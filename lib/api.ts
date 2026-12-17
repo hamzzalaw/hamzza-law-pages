@@ -103,6 +103,17 @@ export async function apiSafe<T = any>(path: string, init?: ApiInit): Promise<T 
   }
 }
 
+export async function apiBlob(path: string): Promise<Blob> {
+  const token = getToken();
+  const base = await resolveApiUrl();
+  const res = await fetch(`${base}${path}`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new ApiError(res.status, null);
+  return res.blob();
+}
+
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
     const b = e.body;

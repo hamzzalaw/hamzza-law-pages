@@ -27,7 +27,7 @@ function normalizeUser(raw: any, prev?: Me | null): Me | null {
   return {
     id: String(u.id ?? prev?.id ?? ''),
     name: u.name ?? u.fullNameAr ?? prev?.name ?? '',
-    firm: u.firm ?? u.firmNameAr ?? prev?.firm ?? '',
+    firm: u.firm ?? (raw as any).firmNameAr ?? u.firmNameAr ?? prev?.firm ?? '',
     roles: Array.isArray(u.roles) ? u.roles : prev?.roles ?? [],
   };
 }

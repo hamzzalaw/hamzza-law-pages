@@ -21,6 +21,10 @@ const NAV = [
   { href: '/', label: 'الرئيسية', icon: '⌂' },
   { href: '/calendar', label: 'الأجندة المركزية', icon: '▤' },
   { href: '/cases', label: 'جميع القضايا', icon: '§' },
+  { href: '/documents', label: 'المستندات', icon: '▤' },
+  { href: '/tasks', label: 'المهام', icon: '✓' },
+  { href: '/finance', label: 'المالية', icon: '₪' },
+  { href: '/reports', label: 'التقارير', icon: '▦' },
 ];
 
 function NavLinks() {

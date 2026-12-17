@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
 import { d, dt, t, DECISION_LABEL } from '@/lib/format';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
+import { DownloadButton } from '@/components/DownloadButton';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 type Session = {
@@ -21,6 +22,17 @@ type Session = {
   courtName?: string | null;
   lawyerName?: string | null;
 };
+type Doc = {
+  id: string;
+  title: string;
+  fileName: string;
+  byteSize: number;
+  uploadedAt: string;
+  version: number;
+  visibleToClient?: boolean;
+  uploadedByName?: string | null;
+};
+
 type CaseDetail = {
   case: {
     id: string;
@@ -48,13 +60,14 @@ type CaseDetail = {
   lawyers: Array<{ role: string; name: string }>;
 };
 
-const ROLE_LABEL: Record<string, string> = { LEAD: 'المحامي المسؤول', ASSISTANT: 'محامٍ مساعد' };
+const ROLE_LABEL: Record<string, string> = { RESPONSIBLE: 'المحامي المسؤول', LEAD: 'المحامي المسؤول', ASSISTANT: 'محامٍ مساعد' };
 
 function CaseInner() {
   const sp = useSearchParams();
   const id = sp.get('id') ?? '';
   const [data, setData] = useState<CaseDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [docs, setDocs] = useState<Doc[] | null>(null);
 
   useEffect(() => {
     if (!id) {
@@ -66,6 +79,8 @@ function CaseInner() {
       try {
         const res = await api<CaseDetail>(`/cases/${id}`);
         if (alive) setData(res);
+        const dres = await api<{ items: Doc[] }>(`/documents?caseId=${id}`).catch(() => null);
+        if (alive) setDocs(dres?.items ?? []);
       } catch (e) {
         if (alive) setError(errorText(e));
       }
@@ -98,7 +113,7 @@ function CaseInner() {
   const c = data.case;
   const clients = data.parties.filter((p) => p.role === 'CLIENT');
   const opponents = data.parties.filter((p) => p.role === 'OPPONENT');
-  const lead = data.lawyers.find((l) => l.role === 'LEAD')?.name ?? data.lawyers[0]?.name ?? null;
+  const lead = data.lawyers.find((l) => l.role === 'RESPONSIBLE' || l.role === 'LEAD')?.name ?? data.lawyers[0]?.name ?? null;
   // A session left as SCHEDULED after its date has passed is stale data; the
   // next session is the earliest one that is still ahead.
   const nextSession = scheduled.find((s) => +new Date(s.startsAt) >= Date.now()) ?? scheduled[0];
@@ -198,6 +213,34 @@ function CaseInner() {
           </div>
         </div>
       </div>
+
+      <Section title={`المستندات (${(docs ?? []).length})`}>
+        {docs === null ? <Spinner /> : docs.length === 0 ? (
+          <Empty>مفيش مستندات مرفوعة للقضية.</Empty>
+        ) : (
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr><th>المستند</th><th>الحجم</th><th>رفعه</th><th>التاريخ</th><th /></tr>
+              </thead>
+              <tbody>
+                {docs.map((doc) => (
+                  <tr key={doc.id}>
+                    <td className="font-semibold">
+                      {doc.title}
+                      <span className="block text-xs text-slate-400">{doc.fileName}{doc.version > 1 ? ` · إصدار ${doc.version}` : ''}</span>
+                    </td>
+                    <td className="whitespace-nowrap text-xs">{Math.max(1, Math.round(doc.byteSize / 1024))} ك.ب</td>
+                    <td className="text-xs">{doc.uploadedByName ?? '—'}</td>
+                    <td className="whitespace-nowrap text-xs">{d(doc.uploadedAt)}</td>
+                    <td className="whitespace-nowrap"><DownloadButton documentId={doc.id} fileName={doc.fileName} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Section>
 
       <Section title="سجل الجلسات" action={<span className="text-xs text-slate-400">{scheduled.length} قادمة · {history.length} سابقة</span>}>
         {scheduled.length === 0 && history.length === 0 ? <Empty>مفيش جلسات مسجلة للقضية.</Empty> : null}

@@ -1,0 +1,115 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { api, errorText } from '@/lib/api';
+import { d, TASK_PRIORITY, TASK_STATUS } from '@/lib/format';
+import { Empty, Spinner } from '@/components/ui';
+
+type Task = {
+  id: string;
+  title: string;
+  description?: string | null;
+  priority: string;
+  status: string;
+  startDate?: string | null;
+  dueDate?: string | null;
+  completedAt?: string | null;
+  caseId?: string | null;
+  caseNumber?: string | null;
+  assigneeName?: string | null;
+  statusLabel?: string | null;
+  priorityLabel?: string | null;
+};
+
+const OPEN = ['NEW', 'IN_PROGRESS', 'OVERDUE'];
+
+export default function TasksPage() {
+  const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    api<{ items: Task[] }>('/tasks')
+      .then((res) => alive && setTasks(res.items ?? []))
+      .catch((e) => alive && setError(errorText(e)));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const counts = useMemo(() => {
+    const rows = tasks ?? [];
+    const open = rows.filter((t) => OPEN.includes(t.status)).length;
+    const overdue = rows.filter((t) => t.dueDate && new Date(t.dueDate).getTime() < Date.now() && OPEN.includes(t.status)).length;
+    return { total: rows.length, open, overdue, done: rows.filter((t) => t.status === 'COMPLETED').length };
+  }, [tasks]);
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <div className="kicker">المهام</div>
+        <h1 className="display mt-2 text-[28px] sm:text-[34px]">مهام المكتب</h1>
+        <p className="muted mt-1">كل مهمة مربوطة بقضية، وكل واحدة ليها مسؤول وموعد استحقاق.</p>
+      </header>
+
+      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+
+      <div className="card strip">
+        {[
+          { label: 'كل المهام', value: counts.total },
+          { label: 'شغّالة', value: counts.open },
+          { label: 'فات موعدها', value: counts.overdue },
+          { label: 'مكتملة', value: counts.done },
+        ].map((s) => (
+          <div key={s.label} className="stat">
+            <b>{tasks ? s.value : '—'}</b>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {tasks === null && !error ? <div className="card"><Spinner /></div> : null}
+      {tasks && tasks.length === 0 ? <Empty>مفيش مهام مسجلة.</Empty> : null}
+
+      {tasks && tasks.length > 0 ? (
+        <div className="card table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>المهمة</th>
+                <th>القضية</th>
+                <th>المسؤول</th>
+                <th>الاستحقاق</th>
+                <th>الأولوية</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tasks.map((t) => {
+                const late = t.dueDate && new Date(t.dueDate).getTime() < Date.now() && OPEN.includes(t.status);
+                return (
+                  <tr key={t.id}>
+                    <td>
+                      <div className="font-semibold">{t.title}</div>
+                      {t.description ? <div className="text-xs text-slate-400">{t.description}</div> : null}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      {t.caseId && t.caseNumber ? (
+                        <Link href={`/cases/view?id=${t.caseId}`} className="text-navy hover:text-gold">{t.caseNumber}</Link>
+                      ) : '—'}
+                    </td>
+                    <td>{t.assigneeName ?? '—'}</td>
+                    <td className={`whitespace-nowrap ${late ? 'font-semibold text-danger' : ''}`}>{t.dueDate ? d(t.dueDate) : '—'}</td>
+                    <td><span className={`pill ${t.priority === 'URGENT' || t.priority === 'HIGH' ? 'pill-red' : ''}`}>{t.priorityLabel ?? TASK_PRIORITY[t.priority] ?? t.priority}</span></td>
+                    <td><span className="badge bg-slate-100 text-slate-700">{t.statusLabel ?? TASK_STATUS[t.status] ?? t.status}</span></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </div>
+  );
+}
