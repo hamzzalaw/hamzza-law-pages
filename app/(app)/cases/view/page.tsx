@@ -9,6 +9,7 @@ import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { DownloadButton } from '@/components/DownloadButton';
 import { DecisionForm } from '@/components/DecisionForm';
 import { StatusForm } from '@/components/StatusForm';
+import { UploadForm } from '@/components/UploadForm';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 type Session = {
@@ -224,6 +225,7 @@ function CaseInner() {
       </div>
 
       <Section title={`المستندات (${(docs ?? []).length})`}>
+        <UploadForm caseId={c.id} onDone={load} />
         {docs === null ? <Spinner /> : docs.length === 0 ? (
           <Empty>مفيش مستندات مرفوعة للقضية.</Empty>
         ) : (
