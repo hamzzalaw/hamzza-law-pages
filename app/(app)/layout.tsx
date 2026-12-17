@@ -21,6 +21,7 @@ const NAV = [
   { href: '/', label: 'الرئيسية', icon: '⌂' },
   { href: '/calendar', label: 'الأجندة المركزية', icon: '▤' },
   { href: '/cases', label: 'جميع القضايا', icon: '§' },
+  { href: '/clients', label: 'الموكلون', icon: '☰' },
   { href: '/documents', label: 'المستندات', icon: '▤' },
   { href: '/notifications', label: 'التنبيهات', icon: '◔' },
   { href: '/tasks', label: 'المهام', icon: '✓' },
