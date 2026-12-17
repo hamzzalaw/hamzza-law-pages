@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { d } from '@/lib/format';
 import { DownloadButton } from '@/components/DownloadButton';
-import { Empty, Spinner } from '@/components/ui';
+import { Empty, Flash, Spinner } from '@/components/ui';
 
 type Doc = {
   id: string;
@@ -34,16 +34,40 @@ export default function DocumentsPage() {
   const [docs, setDocs] = useState<Doc[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [ok, setOk] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api<{ items: Doc[]; storage?: string }>('/documents');
+      setDocs(res.items ?? []);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, []);
 
   useEffect(() => {
-    let alive = true;
-    api<{ items: Doc[]; storage?: string }>('/documents')
-      .then((res) => alive && setDocs(res.items ?? []))
-      .catch((e) => alive && setError(errorText(e)));
-    return () => {
-      alive = false;
-    };
-  }, []);
+    load();
+  }, [load]);
+
+  // Soft delete on the server (permission document:delete). Two taps, because a
+  // document in a law office is evidence and a wrong delete is not visible later.
+  async function remove(doc: Doc) {
+    setBusyId(doc.id);
+    setError(null);
+    setOk(null);
+    try {
+      await api(`/documents/${doc.id}`, { method: 'DELETE' });
+      setOk(`تم حذف «${doc.title}» من الأرشيف.`);
+      setConfirmId(null);
+      await load();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   const rows = useMemo(() => {
     const list = docs ?? [];
@@ -60,7 +84,7 @@ export default function DocumentsPage() {
         <p className="muted mt-1">كل مستند مربوط بقضية، والتحميل بيمر على الخادم بعد التحقق من الصلاحية.</p>
       </header>
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      <Flash ok={ok} error={error} />
 
       <div className="card card-pad">
         <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="ابحث في اسم المستند أو رقم القضية…" />
@@ -99,7 +123,25 @@ export default function DocumentsPage() {
                   <td className="text-xs">{doc.uploadedByName ?? '—'}</td>
                   <td className="whitespace-nowrap text-xs">{d(doc.uploadedAt)}</td>
                   <td className="whitespace-nowrap text-xs">{doc.visibleToClient ? 'ظاهر ✓' : 'داخلي'}</td>
-                  <td className="whitespace-nowrap"><DownloadButton documentId={doc.id} fileName={doc.fileName} /></td>
+                  <td className="whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <DownloadButton documentId={doc.id} fileName={doc.fileName} />
+                      {confirmId === doc.id ? (
+                        <>
+                          <button type="button" className="text-xs font-semibold text-danger disabled:opacity-50" disabled={busyId === doc.id} onClick={() => remove(doc)}>
+                            {busyId === doc.id ? '…' : 'تأكيد الحذف'}
+                          </button>
+                          <button type="button" className="text-xs text-slate-500" onClick={() => setConfirmId(null)}>
+                            إلغاء
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" className="text-xs text-slate-500 hover:text-danger" onClick={() => setConfirmId(doc.id)}>
+                          حذف
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

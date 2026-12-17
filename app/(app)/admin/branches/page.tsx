@@ -97,12 +97,6 @@ export default function AdminBranchesPage() {
       return `${b.nameAr} بقى الفرع الرئيسي.`;
     });
 
-  const remove = (b: Branch) =>
-    run(b.id, async () => {
-      await api(`/branches/${b.id}`, { method: 'DELETE' });
-      return `تم حذف ${b.nameAr}.`;
-    });
-
   if (!isAdmin) {
     return (
       <div className="space-y-5">
@@ -192,11 +186,6 @@ export default function AdminBranchesPage() {
                     {!b.isMain ? (
                       <button type="button" className="btn-ghost" disabled={busy === b.id} onClick={() => makeMain(b)}>
                         اجعله الرئيسي
-                      </button>
-                    ) : null}
-                    {!b.isMain ? (
-                      <button type="button" className="btn-ghost text-danger" disabled={busy === b.id} onClick={() => remove(b)}>
-                        حذف
                       </button>
                     ) : null}
                   </div>

@@ -71,9 +71,9 @@ export default function AdminDevicesPage() {
     <div className="space-y-5">
       <header>
         <div className="kicker">الإدارة</div>
-        <h1 className="display mt-2 text-[28px] sm:text-[34px]">الأجهزة والجلسات</h1>
+        <h1 className="display mt-2 text-[28px] sm:text-[34px]">الجلسات</h1>
         <p className="muted mt-1">
-          {rows ? `${rows.length} جلسة — ${active} مفتوحة` : 'جارٍ التحميل…'} — آخر 30 يومًا. الجلسة الحالية معلّمة، وإنهاؤها معناه تسجيل خروج.
+          {rows ? `${rows.length} جلسة — ${active} مفتوحة` : 'جارٍ التحميل…'} — آخر 30 يومًا، بأسماء المتصفح ونظام التشغيل اللي دخلت منه. الجلسة الحالية معلّمة، وإنهاؤها معناه تسجيل خروج.
         </p>
       </header>
 
