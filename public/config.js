@@ -1,0 +1,6 @@
+// Deployment configuration for the static site.
+// The API base URL is read at page load, so pointing the UI at a new Worker
+// is a one-line change here and needs no rebuild.
+window.__HL_CONFIG__ = {
+  apiUrl: "",
+};
