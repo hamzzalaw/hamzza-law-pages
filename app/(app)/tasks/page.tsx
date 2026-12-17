@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { d, TASK_PRIORITY, TASK_STATUS } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
+import { TaskCreateForm, TaskRowActions } from '@/components/TaskCreateForm';
 
 type Task = {
   id: string;
@@ -28,15 +29,19 @@ export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    api<{ items: Task[] }>('/tasks')
-      .then((res) => alive && setTasks(res.items ?? []))
-      .catch((e) => alive && setError(errorText(e)));
-    return () => {
-      alive = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      const res = await api<{ items: Task[] }>('/tasks');
+      setTasks(res.items ?? []);
+      setError(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const counts = useMemo(() => {
     const rows = tasks ?? [];
@@ -54,6 +59,11 @@ export default function TasksPage() {
       </header>
 
       {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+
+      <section className="card card-pad">
+        <h2 className="h-title mb-3">مهمة جديدة</h2>
+        <TaskCreateForm onDone={load} />
+      </section>
 
       <div className="card strip">
         {[
@@ -83,6 +93,7 @@ export default function TasksPage() {
                 <th>الاستحقاق</th>
                 <th>الأولوية</th>
                 <th>الحالة</th>
+                <th />
               </tr>
             </thead>
             <tbody>
@@ -103,6 +114,7 @@ export default function TasksPage() {
                     <td className={`whitespace-nowrap ${late ? 'font-semibold text-danger' : ''}`}>{t.dueDate ? d(t.dueDate) : '—'}</td>
                     <td><span className={`pill ${t.priority === 'URGENT' || t.priority === 'HIGH' ? 'pill-red' : ''}`}>{t.priorityLabel ?? TASK_PRIORITY[t.priority] ?? t.priority}</span></td>
                     <td><span className="badge bg-slate-100 text-slate-700">{t.statusLabel ?? TASK_STATUS[t.status] ?? t.status}</span></td>
+                    <td><TaskRowActions taskId={t.id} status={t.status} onDone={load} /></td>
                   </tr>
                 );
               })}

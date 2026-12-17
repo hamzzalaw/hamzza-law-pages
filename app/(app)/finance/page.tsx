@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
-import { dt, KIND_LABEL, money, PAY_METHOD } from '@/lib/format';
+import { d, dt, KIND_LABEL, money, PAY_METHOD } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
+import { FeeCreateForm, PaymentForm } from '@/components/FeeForms';
 
 type Summary = {
   totals: { feesTotal: string; paidTotal: string; unpaidFees: number; unpaidTotal: string };
@@ -20,19 +21,39 @@ type Summary = {
   }>;
 };
 
+type Fee = {
+  id: string;
+  kind: string;
+  title: string;
+  amount: string;
+  dueDate?: string | null;
+  status: string;
+  caseId?: string | null;
+  caseNumber?: string | null;
+  clientName?: string | null;
+};
+
+const FEE_STATUS: Record<string, string> = { UNPAID: 'مستحق', PARTIALLY_PAID: 'مدفوع جزئيًا', PAID: 'مدفوع', CANCELLED: 'ملغي' };
+
 export default function FinancePage() {
   const [data, setData] = useState<Summary | null>(null);
+  const [fees, setFees] = useState<Fee[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    api<Summary>('/finance/summary')
-      .then((res) => alive && setData(res))
-      .catch((e) => alive && setError(errorText(e)));
-    return () => {
-      alive = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      const [summary, feeList] = await Promise.all([api<Summary>('/finance/summary'), api<{ items: Fee[] }>('/fees')]);
+      setData(summary);
+      setFees(feeList.items ?? []);
+      setError(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const t = data?.totals;
 
@@ -88,6 +109,40 @@ export default function FinancePage() {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="card card-pad">
+            <h2 className="h-title mb-3">بند مالي جديد</h2>
+            <FeeCreateForm onDone={load} />
+          </section>
+
+          <section className="card overflow-hidden">
+            <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--line)' }}>
+              <h2 className="h-title">البنود</h2>
+              <span className="muted">{fees ? `${fees.length} بند` : '…'}</span>
+            </div>
+            {fees === null ? <Spinner /> : fees.length === 0 ? <Empty>مفيش بنود مسجلة.</Empty> : (
+              <div className="table-wrap">
+                <table className="data">
+                  <thead>
+                    <tr><th>البيان</th><th>النوع</th><th>القضية</th><th>المبلغ</th><th>الحالة</th><th>الاستحقاق</th><th /></tr>
+                  </thead>
+                  <tbody>
+                    {fees.map((f) => (
+                      <tr key={f.id}>
+                        <td className="max-w-[18rem] truncate font-semibold">{f.title}</td>
+                        <td className="whitespace-nowrap text-xs">{KIND_LABEL[f.kind] ?? f.kind}</td>
+                        <td className="whitespace-nowrap">{f.caseNumber ?? '—'}</td>
+                        <td className="whitespace-nowrap font-semibold">{money(f.amount)}</td>
+                        <td className="whitespace-nowrap"><span className={`pill ${f.status === 'PAID' ? 'pill-gold' : f.status === 'UNPAID' ? 'pill-red' : ''}`}>{FEE_STATUS[f.status] ?? f.status}</span></td>
+                        <td className="whitespace-nowrap text-xs">{f.dueDate ? d(f.dueDate) : '—'}</td>
+                        <td className="whitespace-nowrap">{f.status !== 'PAID' ? <PaymentForm feeId={f.id} onDone={load} /> : null}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
 
           <section className="card overflow-hidden">
