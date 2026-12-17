@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { api, apiSafe, getToken, setToken } from '@/lib/api';
+import { deviceInfo } from '@/lib/device';
 
 export type Me = { id: string; name: string; firm: string; roles: string[]; mustChangePassword?: boolean };
 
@@ -114,7 +115,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback(async (identifier: string, password: string) => {
-    const res = await api<any>('/auth/login', { body: { identifier, password } });
+    // The device fields are attribution for the sessions screen; an API that does
+    // not know them yet ignores them, and nothing about sign-in depends on them.
+    const device = deviceInfo();
+    const res = await api<any>('/auth/login', { body: { identifier, password, deviceId: device.deviceId, deviceFingerprint: device.deviceFingerprint, deviceLabel: device.deviceLabel, deviceKind: device.kind } });
     if (res?.token) setToken(res.token);
     const next = normalizeUser(res);
     setMe(next);
