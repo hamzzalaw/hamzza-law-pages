@@ -99,7 +99,9 @@ function CaseInner() {
   const clients = data.parties.filter((p) => p.role === 'CLIENT');
   const opponents = data.parties.filter((p) => p.role === 'OPPONENT');
   const lead = data.lawyers.find((l) => l.role === 'LEAD')?.name ?? data.lawyers[0]?.name ?? null;
-  const nextSession = scheduled[0];
+  // A session left as SCHEDULED after its date has passed is stale data; the
+  // next session is the earliest one that is still ahead.
+  const nextSession = scheduled.find((s) => +new Date(s.startsAt) >= Date.now()) ?? scheduled[0];
 
   return (
     <div className="space-y-4">
