@@ -126,6 +126,12 @@ export default function DocumentsPage() {
                   <td className="whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <DownloadButton documentId={doc.id} fileName={doc.fileName} />
+                      <Link
+                        href={`/documents/sign/?id=${doc.id}&name=${encodeURIComponent(doc.fileName)}`}
+                        className="text-xs font-semibold text-gold hover:underline"
+                      >
+                        توقيع
+                      </Link>
                       {confirmId === doc.id ? (
                         <>
                           <button type="button" className="text-xs font-semibold text-danger disabled:opacity-50" disabled={busyId === doc.id} onClick={() => remove(doc)}>
