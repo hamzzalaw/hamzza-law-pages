@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { d, dt, KIND_LABEL, money, PAY_METHOD } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
@@ -39,6 +39,8 @@ export default function FinancePage() {
   const [data, setData] = useState<Summary | null>(null);
   const [fees, setFees] = useState<Fee[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [feeStatus, setFeeStatus] = useState('OPEN');
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +58,28 @@ export default function FinancePage() {
   }, [load]);
 
   const t = data?.totals;
+
+  // Fees a secretary is chasing: unpaid first, then the ones whose due date passed.
+  const visibleFees = useMemo(() => {
+    const rows = fees ?? [];
+    const needle = q.trim();
+    return rows
+      .filter((f) => {
+        if (feeStatus === 'OPEN' && f.status === 'PAID') return false;
+        if (feeStatus === 'PAID' && f.status !== 'PAID') return false;
+        if (!needle) return true;
+        return [f.title, f.caseNumber, f.clientName].filter(Boolean).some((v) => String(v).includes(needle));
+      })
+      .slice()
+      .sort((a, b) => {
+        const paidA = a.status === 'PAID' ? 1 : 0;
+        const paidB = b.status === 'PAID' ? 1 : 0;
+        if (paidA !== paidB) return paidA - paidB;
+        const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const db = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+  }, [fees, q, feeStatus]);
 
   return (
     <div className="space-y-5">
@@ -119,23 +143,33 @@ export default function FinancePage() {
           <section className="card overflow-hidden">
             <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--line)' }}>
               <h2 className="h-title">البنود</h2>
-              <span className="muted">{fees ? `${fees.length} بند` : '…'}</span>
+              <span className="muted">{fees ? `${visibleFees.length} من ${fees.length} بند` : '…'}</span>
             </div>
-            {fees === null ? <Spinner /> : fees.length === 0 ? <Empty>مفيش بنود مسجلة.</Empty> : (
+            <div className="card-pad grid gap-2 sm:grid-cols-3">
+              <input value={q} onChange={(e) => setQ(e.target.value)} className="input sm:col-span-2" placeholder="ابحث في البيان أو القضية أو الموكل…" />
+              <select value={feeStatus} onChange={(e) => setFeeStatus(e.target.value)} className="input">
+                <option value="OPEN">اللي لسه متحصّلش</option>
+                <option value="PAID">المدفوعة</option>
+                <option value="ALL">الكل</option>
+              </select>
+            </div>
+            {fees === null ? <Spinner /> : fees.length === 0 ? <Empty>مفيش بنود مسجلة.</Empty> : visibleFees.length === 0 ? <Empty>مفيش بنود مطابقة للفلتر.</Empty> : (
               <div className="table-wrap">
                 <table className="data">
                   <thead>
                     <tr><th>البيان</th><th>النوع</th><th>القضية</th><th>المبلغ</th><th>الحالة</th><th>الاستحقاق</th><th /></tr>
                   </thead>
                   <tbody>
-                    {fees.map((f) => (
+                    {visibleFees.map((f) => (
                       <tr key={f.id}>
                         <td className="max-w-[18rem] truncate font-semibold">{f.title}</td>
                         <td className="whitespace-nowrap text-xs">{KIND_LABEL[f.kind] ?? f.kind}</td>
                         <td className="whitespace-nowrap">{f.caseNumber ?? '—'}</td>
                         <td className="whitespace-nowrap font-semibold">{money(f.amount)}</td>
                         <td className="whitespace-nowrap"><span className={`pill ${f.status === 'PAID' ? 'pill-gold' : f.status === 'UNPAID' ? 'pill-red' : ''}`}>{FEE_STATUS[f.status] ?? f.status}</span></td>
-                        <td className="whitespace-nowrap text-xs">{f.dueDate ? d(f.dueDate) : '—'}</td>
+                        <td className={`whitespace-nowrap text-xs ${f.dueDate && f.status !== 'PAID' && new Date(f.dueDate).getTime() < Date.now() ? 'font-semibold text-danger' : ''}`}>
+                          {f.dueDate ? d(f.dueDate) : '—'}
+                        </td>
                         <td className="whitespace-nowrap">{f.status !== 'PAID' ? <PaymentForm feeId={f.id} onDone={load} /> : null}</td>
                       </tr>
                     ))}
