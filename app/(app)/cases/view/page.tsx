@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
-import { d, dt, t, DECISION_LABEL } from '@/lib/format';
+import { d, dt, t, DECISION_LABEL, STATUS_LABEL } from '@/lib/format';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { DownloadButton } from '@/components/DownloadButton';
 import { DecisionForm } from '@/components/DecisionForm';
@@ -70,6 +70,7 @@ function CaseInner() {
   const [data, setData] = useState<CaseDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [docs, setDocs] = useState<Doc[] | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!id) {
@@ -140,7 +141,9 @@ function CaseInner() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      {flash ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+
+      <div className="gap-4 lg:grid-cols-3 grid">
         <div className="card card-pad lg:col-span-2">
           <h2 className="h-title mb-3">البيانات الأساسية</h2>
           <dl className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
@@ -264,7 +267,16 @@ function CaseInner() {
               <span className="badge bg-amber-100 text-amber-800">بانتظار النتيجة</span>
             </div>
             {s.nextRequiredAction ? <div className="mt-2 text-xs text-slate-600">المطلوب: {s.nextRequiredAction}</div> : null}
-            <DecisionForm sessionId={s.id} onDone={load} />
+            <DecisionForm
+              sessionId={s.id}
+              onDone={(res) => {
+                setFlash(
+                  `تم تسجيل قرار الجلسة · حالة القضية: ${STATUS_LABEL[res.caseStatus] ?? res.caseStatus}` +
+                    (res.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''),
+                );
+                load();
+              }}
+            />
           </div>
         ))}
 

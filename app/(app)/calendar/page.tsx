@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
-import { d, fullDate, t } from '@/lib/format';
+import { d, fullDate, t, STATUS_LABEL } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
 import { DecisionForm } from '@/components/DecisionForm';
 
@@ -34,6 +34,7 @@ export default function CalendarPage() {
   const [items, setItems] = useState<Session[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState(30);
+  const [flash, setFlash] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -78,6 +79,7 @@ export default function CalendarPage() {
       </div>
 
       {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {flash ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
       {items === null && !error ? <div className="card"><Spinner /></div> : null}
       {items && items.length === 0 ? <Empty>مفيش جلسات في المدى المحدد.</Empty> : null}
 
@@ -104,7 +106,18 @@ export default function CalendarPage() {
                       {s.courtName ? ` · ${s.courtName}` : ''}
                       {s.lawyerName ? ` · ${s.lawyerName}` : ''}
                     </div>
-                    {s.status === 'SCHEDULED' ? <DecisionForm sessionId={s.id} onDone={load} /> : null}
+                    {s.status === 'SCHEDULED' ? (
+                      <DecisionForm
+                        sessionId={s.id}
+                        onDone={(res) => {
+                          setFlash(
+                            `تم تسجيل قرار الجلسة · حالة القضية: ${STATUS_LABEL[res.caseStatus] ?? res.caseStatus}` +
+                              (res.nextSessionId ? ' · الجلسة الجديدة اتسجلت في الأجندة' : ''),
+                          );
+                          load();
+                        }}
+                      />
+                    ) : null}
                   </div>
                   <div className="shrink-0 self-center text-xs text-slate-400">{d(s.startsAt)}</div>
                 </div>
