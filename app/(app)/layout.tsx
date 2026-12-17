@@ -27,13 +27,16 @@ const NAV = [
   { href: '/tasks', label: 'المهام', icon: '✓' },
   { href: '/finance', label: 'المالية', icon: '₪' },
   { href: '/reports', label: 'التقارير', icon: '▦' },
+  { href: '/admin/users', label: 'الإدارة', icon: '⚙', adminOnly: true },
 ];
 
 function NavLinks() {
   const pathname = usePathname();
+  const { me } = useAuth();
+  const isAdmin = (me?.roles ?? []).includes('ADMIN');
   return (
     <>
-      {NAV.map((item) => {
+      {NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
         const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
         return (
           <Link
