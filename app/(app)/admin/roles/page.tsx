@@ -8,6 +8,26 @@ import { AdminTabs } from '@/components/AdminTabs';
 type Role = { id: string; key: string; nameAr: string; isSystem?: boolean; usersCount?: number; permissions: string[] };
 type CatalogEntry = { key: string; nameAr: string; description?: string | null; module: string; action: string; assignable: boolean };
 
+// The catalogue carries the module key only; the Arabic module names come from
+// the permission matrix vocabulary the API uses elsewhere.
+const MODULE_LABEL: Record<string, string> = {
+  case: 'القضايا',
+  client: 'الموكلون',
+  document: 'المستندات',
+  financial: 'المالية',
+  report: 'التقارير',
+  session: 'الجلسات',
+  task: 'المهام',
+  calendar: 'الأجندة',
+  deadline: 'المواعيد القانونية',
+  expert: 'الخبراء',
+  user: 'المستخدمون',
+  audit: 'سجل الحركات',
+  branch: 'الفروع',
+  role: 'الأدوار',
+  notification: 'التنبيهات',
+};
+
 export default function AdminRolesPage() {
   const [rows, setRows] = useState<Role[] | null>(null);
   const [catalog, setCatalog] = useState<CatalogEntry[] | null>(null);
@@ -95,7 +115,7 @@ export default function AdminRolesPage() {
     <div className="space-y-3">
       {byModule.map((m) => (
         <div key={m.key}>
-          <div className="text-xs font-semibold text-slate-400">{m.items[0]?.nameAr ? m.nameAr : m.key}</div>
+          <div className="text-xs font-semibold text-slate-400">{MODULE_LABEL[m.key] ?? m.key}</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {m.items.map((e) => {
               const on = selected.has(e.key);
@@ -212,7 +232,7 @@ export default function AdminRolesPage() {
                     <>
                       {grouped.map(({ m, items }) => (
                         <div key={m.key}>
-                          <div className="text-xs font-semibold text-slate-400">{m.items[0]?.nameAr ? m.nameAr : m.key}</div>
+                          <div className="text-xs font-semibold text-slate-400">{MODULE_LABEL[m.key] ?? m.key}</div>
                           <div className="mt-1 flex flex-wrap gap-1">
                             {items.map((e) => (
                               <span key={e.key} className="badge bg-slate-100 text-slate-600" title={e.key}>
