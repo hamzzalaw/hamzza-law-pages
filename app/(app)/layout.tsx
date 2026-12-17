@@ -27,6 +27,7 @@ const NAV = [
   { href: '/tasks', label: 'المهام', icon: '✓' },
   { href: '/finance', label: 'المالية', icon: '₪' },
   { href: '/reports', label: 'التقارير', icon: '▦' },
+  { href: '/import', label: 'الاستيراد', icon: '⇪' },
   { href: '/admin/users', label: 'الإدارة', icon: '⚙', adminOnly: true },
 ];
 
