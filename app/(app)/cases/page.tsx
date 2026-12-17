@@ -90,7 +90,10 @@ function CasesInner() {
           <h1 className="text-2xl font-bold text-navy">القضايا</h1>
           <p className="muted">{data ? `${data.total} قضية مطابقة للفلاتر الحالية` : 'جارٍ التحميل…'}</p>
         </div>
-        <Link href="/calendar" className="btn-ghost">الأجندة المركزية</Link>
+        <div className="flex gap-2">
+          <Link href="/cases/new" className="btn-gold">+ قضية جديدة</Link>
+          <Link href="/calendar" className="btn-ghost">الأجندة المركزية</Link>
+        </div>
       </div>
 
       {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}

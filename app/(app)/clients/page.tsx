@@ -52,6 +52,10 @@ export default function ClientsPage() {
 
       {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
 
+      <div className="flex flex-wrap gap-2">
+        <Link href="/clients/new" className="btn-gold">+ موكل جديد</Link>
+      </div>
+
       <div className="card card-pad">
         <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="ابحث بالاسم أو رقم الملف أو التليفون…" />
       </div>

@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, ApiError, apiSafe, errorText } from '@/lib/api';
 
 type Ref = { courts: Array<{ id: string; name: string }>; categories: Array<{ id: string; nameAr: string }> };
 type ClientOption = { id: string; fullName: string; fileNumber?: string | null };
@@ -79,6 +79,9 @@ export function CaseCreateForm() {
   const [clientId, setClientId] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState<{ message: string; caseId?: string; internalNumber?: string; clients?: string[] } | null>(null);
+  const [override, setOverride] = useState(false);
+  const [overrideReason, setOverrideReason] = useState('');
 
   useEffect(() => {
     apiSafe<Ref>('/reference/bootstrap').then((r) => setRef({ courts: r?.courts ?? [], categories: r?.categories ?? [] }));
@@ -100,6 +103,8 @@ export function CaseCreateForm() {
     try {
       const res = await api<{ id: string }>('/cases', {
         body: {
+          overrideDuplicate: override,
+          overrideReason: override ? overrideReason : null,
           caseNumber: form.caseNumber,
           caseYear: Number(form.caseYear),
           categoryId: form.categoryId,
@@ -120,7 +125,19 @@ export function CaseCreateForm() {
       });
       router.push(`/cases/view?id=${res.id}`);
     } catch (err) {
-      setError(errorText(err));
+      // A duplicate case number is a decision, not an error: show the clashing
+      // case and let the secretary confirm with a reason.
+      if (err instanceof ApiError && err.body?.duplicateCaseId) {
+        setDuplicate({
+          message: err.body.message ?? 'يوجد قضية بنفس الرقم',
+          caseId: err.body.duplicateCaseId,
+          internalNumber: err.body.duplicateInternalNumber,
+          clients: err.body.duplicateClients ?? [],
+        });
+        setError(null);
+      } else {
+        setError(errorText(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -157,7 +174,7 @@ export function CaseCreateForm() {
       </label>
       <label className="block"><span className="label">قاعة الجلسة</span><input value={form.courtroom} onChange={set('courtroom')} className="input" /></label>
       <label className="block"><span className="label">قيمة المطالبة</span><input value={form.claimAmount} onChange={set('claimAmount')} type="number" className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">تاريخ القيد</span><input value={form.registeredAt} onChange={set('registeredAt')} type="date" className="input" dir="ltr" /></label>
+      <label className="block"><span className="label">تاريخ القيد *</span><input value={form.registeredAt} onChange={set('registeredAt')} type="date" required className="input" dir="ltr" /></label>
       <label className="block md:col-span-3"><span className="label">الطلبات</span><textarea value={form.claims} onChange={set('claims')} rows={2} className="input" /></label>
       <div className="md:col-span-3">
         <span className="label">الخصوم</span>
@@ -171,8 +188,29 @@ export function CaseCreateForm() {
       </div>
       <label className="block md:col-span-3"><span className="label">المطلوب قبل الجلسة</span><input value={form.nextRequiredAction} onChange={set('nextRequiredAction')} className="input" /></label>
       <label className="block md:col-span-3"><span className="label">ملاحظات</span><textarea value={form.notes} onChange={set('notes')} rows={2} className="input" /></label>
+      {duplicate ? (
+        <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+          <div className="font-semibold text-amber-900">{duplicate.message}</div>
+          <div className="mt-1 text-xs text-amber-800">
+            {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} · </> : null}
+            {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
+          </div>
+          {duplicate.caseId ? (
+            <a href={`/cases/view?id=${duplicate.caseId}`} className="mt-2 inline-block text-xs font-semibold text-gold">افتح القضية القائمة ←</a>
+          ) : null}
+          <label className="mt-3 flex items-center gap-2 text-xs font-semibold">
+            <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
+            دي قضية مختلفة — أكّد الاستمرار
+          </label>
+          {override ? (
+            <input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} className="input mt-2" placeholder="سبب التسجيل رغم التكرار *" />
+          ) : null}
+        </div>
+      ) : null}
       {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-      <button className="btn-primary md:col-span-3" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'تسجيل القضية'}</button>
+      <button className="btn-primary md:col-span-3" type="submit" disabled={busy || (!!duplicate && override && !overrideReason.trim())}>
+        {busy ? 'جارٍ الحفظ…' : duplicate && override ? 'تسجيل القضية رغم التكرار' : 'تسجيل القضية'}
+      </button>
     </form>
   );
 }

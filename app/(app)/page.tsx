@@ -85,6 +85,8 @@ export default function DashboardPage() {
           {todayRows.length} جلسات النهاردة · {c.active ?? 0} قضية شغالة · {c.upcoming ?? 0} جلسة قادمة
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/cases/new" className="btn-gold">+ قضية جديدة</Link>
+          <Link href="/clients/new" className="btn-ghost">+ موكل جديد</Link>
           <Link href="/cases" className="btn-primary">§ جميع القضايا</Link>
           <Link href="/calendar" className="btn-ghost">الأجندة الكاملة</Link>
         </div>
