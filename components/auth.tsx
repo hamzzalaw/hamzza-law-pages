@@ -94,6 +94,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    const onExpired = () => {
+      setMe(null);
+      cacheMe(null);
+      setLoading(false);
+    };
+    window.addEventListener('hl:unauthorized', onExpired);
+    return () => window.removeEventListener('hl:unauthorized', onExpired);
+  }, []);
+
   const login = useCallback(async (identifier: string, password: string) => {
     const res = await api<any>('/auth/login', { body: { identifier, password } });
     if (res?.token) setToken(res.token);

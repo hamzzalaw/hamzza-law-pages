@@ -91,7 +91,15 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
       parsed = text;
     }
   }
-  if (!res.ok) throw new ApiError(res.status, parsed);
+  if (!res.ok) {
+    // An expired session is not an error to show on the page: drop the token
+    // and let the shell send the visitor back to the login screen.
+    if (res.status === 401 && token) {
+      setToken(null);
+      window.dispatchEvent(new Event('hl:unauthorized'));
+    }
+    throw new ApiError(res.status, parsed);
+  }
   return parsed as T;
 }
 
