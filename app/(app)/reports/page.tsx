@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { money, STATUS_LABEL, STATUS_STYLE } from '@/lib/format';
 import { Spinner } from '@/components/ui';
+import { ExportButton } from '@/components/ExportButton';
 
 type Summary = {
   casesByStatus: Array<{ status: string; n: number; label: string }>;
@@ -33,6 +34,19 @@ export default function ReportsPage() {
         <div className="kicker">التقارير</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">حالة المكتب بالأرقام</h1>
         <p className="muted mt-1">توزيع القضايا على الحالات، وحركة الشهر الحالي.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <ExportButton
+            path="/reports/summary/export?format=csv"
+            fileName={`تقرير-الشهر-${new Date().toISOString().slice(0, 7)}.csv`}
+            label="تصدير CSV"
+            className="btn-gold"
+          />
+          <ExportButton
+            path="/reports/summary/export?format=xlsx"
+            fileName={`تقرير-الشهر-${new Date().toISOString().slice(0, 7)}.xlsx`}
+            label="تصدير Excel"
+          />
+        </div>
       </header>
 
       {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
