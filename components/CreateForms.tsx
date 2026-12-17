@@ -1,11 +1,13 @@
 'use client';
 
-// Ready for POST /api/cases and POST /api/clients. Both endpoints return 404 at
-// the time of writing, so nothing mounts these yet: wiring one up is a page that
-// renders it, plus the router push to the record it returns.
+// POST /api/cases and POST /api/clients. Mounted on /cases/new and /clients/new;
+// each pushes the router to the record the endpoint returns. A duplicate case key
+// (number + year + court + category) comes back as a conflict carrying the clashing
+// case, so it renders as a card with a link to that case and an override + reason.
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { api, ApiError, apiSafe, errorText } from '@/lib/api';
 
 type Ref = { courts: Array<{ id: string; name: string }>; categories: Array<{ id: string; nameAr: string }> };
@@ -196,7 +198,7 @@ export function CaseCreateForm() {
             {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
           </div>
           {duplicate.caseId ? (
-            <a href={`/cases/view?id=${duplicate.caseId}`} className="mt-2 inline-block text-xs font-semibold text-gold">افتح القضية القائمة ←</a>
+            <Link href={`/cases/view?id=${duplicate.caseId}`} className="mt-2 inline-block text-xs font-semibold text-gold">افتح القضية القائمة ←</Link>
           ) : null}
           <label className="mt-3 flex items-center gap-2 text-xs font-semibold">
             <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
