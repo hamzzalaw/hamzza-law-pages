@@ -1,0 +1,159 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { api, errorText } from '@/lib/api';
+import { Flash, Spinner } from '@/components/ui';
+import { AdminTabs } from '@/components/AdminTabs';
+
+type Cell = {
+  action: string;
+  label: string;
+  key: string;
+  note?: string | null;
+  available: boolean;
+  roleGranted: boolean;
+  override: boolean | null;
+  effective: boolean;
+  locked: boolean;
+};
+
+type Module = { key: string; nameAr: string; note?: string | null; cells: Cell[] };
+
+type Matrix = {
+  user: { id: string; fullNameAr: string; username: string; roles: string[] };
+  isAdmin: boolean;
+  rolePermissions: string[];
+  overrides: Record<string, boolean>;
+  effectivePermissions: string[];
+  modules: Module[];
+};
+
+export default function UserPermissionsPage() {
+  const params = useSearchParams();
+  const id = params.get('id') ?? '';
+  const [data, setData] = useState<Matrix | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!id) return;
+    try {
+      const res = await api<Matrix>(`/users/${id}/permissions`);
+      setData(res);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }, [id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function cycle(cell: Cell) {
+    const next: boolean | null = cell.override === true ? false : cell.override === false ? null : !cell.roleGranted;
+    setBusy(cell.key);
+    setError(null);
+    setOk(null);
+    try {
+      await api(`/users/${id}/permissions`, { method: 'PATCH', body: { key: cell.key, allowed: next } });
+      setOk(
+        next === null
+          ? `${cell.label}: رجع لحكم الدور.`
+          : next
+            ? `${cell.label}: ممنوحة له شخصيًا.`
+            : `${cell.label}: مسحوبة منه.`,
+      );
+      await load();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <div className="kicker">الإدارة</div>
+        <h1 className="display mt-2 text-[28px] sm:text-[34px]">صلاحيات المستخدم</h1>
+        <p className="muted mt-1">
+          {data ? `${data.user.fullNameAr} · ${data.user.username} · ${(data.user.roles ?? []).join('، ')}` : 'جارٍ التحميل…'} — اضغط الخانة تبدّل بين منح وسحب ورجوع للدور.
+        </p>
+      </header>
+
+      <AdminTabs />
+      <Flash ok={ok} error={error} />
+
+      <div className="flex flex-wrap gap-2 text-xs">
+        <Link href="/admin/users" className="btn-ghost">
+          ← رجوع للمستخدمين
+        </Link>
+        {id ? (
+          <Link href={`/admin/users/cases?id=${id}`} className="btn-ghost">
+            القضايا المسموحة
+          </Link>
+        ) : null}
+      </div>
+
+      {data?.isAdmin ? (
+        <div className="rounded-lg border border-amber/40 bg-amber-50 px-4 py-3 text-sm text-amber-900">مدير المكتب عنده كل الصلاحيات، ومش ممكن سحبها منه.</div>
+      ) : null}
+
+      {!data && !error ? <Spinner label="جارٍ تحميل المصفوفة…" /> : null}
+
+      {data ? (
+        <div className="space-y-4">
+          <div className="card card-pad">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="badge bg-emerald-50 text-ok">ممنوحة فعليًا {data.effectivePermissions.length}</span>
+              <span className="badge bg-slate-100 text-slate-600">من الدور {data.rolePermissions.length}</span>
+              <span className="badge bg-amber-50 text-warn">تعديلات شخصية {Object.keys(data.overrides ?? {}).length}</span>
+              <span className="muted">الصلاحية الفعلية = الدور + المنح − السحب.</span>
+            </div>
+          </div>
+
+          {data.modules.map((m) => (
+            <section key={m.key} className="card">
+              <div className="border-b border-slate-100 px-4 py-3">
+                <h2 className="h-title">{m.nameAr}</h2>
+                {m.note ? <div className="muted text-xs">{m.note}</div> : null}
+              </div>
+              <div className="card-pad flex flex-wrap gap-2">
+                {m.cells.map((c) => {
+                  const tone = !c.available
+                    ? 'bg-slate-50 text-slate-300 cursor-not-allowed'
+                    : c.locked
+                      ? 'bg-navy/10 text-navy cursor-not-allowed'
+                      : c.override === true
+                        ? 'bg-emerald-50 text-ok ring-1 ring-ok/30'
+                        : c.override === false
+                          ? 'bg-red-50 text-danger ring-1 ring-danger/20'
+                          : c.effective
+                            ? 'bg-navy text-white'
+                            : 'bg-white text-slate-500 ring-1 ring-slate-200';
+                  const state = c.override === true ? 'ممنوحة' : c.override === false ? 'مسحوبة' : c.effective ? 'من الدور' : 'ممنوعة';
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      disabled={!c.available || c.locked || busy === c.key}
+                      onClick={() => cycle(c)}
+                      title={c.key}
+                      className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${tone}`}
+                    >
+                      <span>{c.label}</span>
+                      <span className="mr-2 opacity-70">· {state}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}

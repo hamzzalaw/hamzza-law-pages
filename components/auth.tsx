@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { usePathname, useRouter } from 'next/navigation';
 import { api, apiSafe, getToken, setToken } from '@/lib/api';
 
-export type Me = { id: string; name: string; firm: string; roles: string[] };
+export type Me = { id: string; name: string; firm: string; roles: string[]; mustChangePassword?: boolean };
 
 type AuthState = {
   me: Me | null;
@@ -29,6 +29,7 @@ function normalizeUser(raw: any, prev?: Me | null): Me | null {
     name: u.name ?? u.fullNameAr ?? prev?.name ?? '',
     firm: u.firm ?? (raw as any).firmNameAr ?? u.firmNameAr ?? prev?.firm ?? '',
     roles: Array.isArray(u.roles) ? u.roles : prev?.roles ?? [],
+    mustChangePassword: typeof u.mustChangePassword === 'boolean' ? u.mustChangePassword : prev?.mustChangePassword ?? false,
   };
 }
 
@@ -100,8 +101,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cacheMe(null);
       setLoading(false);
     };
+    const onMustChange = () => {
+      setMe((prev) => (prev ? { ...prev, mustChangePassword: true } : prev));
+      if (!/^\/change-password\/?$/.test(window.location.pathname.replace(/^.*?\/hamzza-law-pages/, ''))) router.replace('/change-password');
+    };
     window.addEventListener('hl:unauthorized', onExpired);
-    return () => window.removeEventListener('hl:unauthorized', onExpired);
+    window.addEventListener('hl:password-change-required', onMustChange);
+    return () => {
+      window.removeEventListener('hl:unauthorized', onExpired);
+      window.removeEventListener('hl:password-change-required', onMustChange);
+    };
   }, []);
 
   const login = useCallback(async (identifier: string, password: string) => {
@@ -128,8 +137,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
     const isLogin = pathname === '/login' || pathname === '/login/';
+    const isChange = pathname === '/change-password' || pathname === '/change-password/';
     if (!me && !isLogin) router.replace('/login');
     if (me && isLogin) router.replace('/');
+    // Forced password change: nothing else opens until the temporary one is replaced.
+    if (me && me.mustChangePassword && !isChange) router.replace('/change-password');
   }, [loading, me, pathname, router]);
 
   const value = useMemo<AuthState>(() => ({ me, loading, login, logout, refresh, theme, setTheme }), [me, loading, login, logout, refresh, theme, setTheme]);

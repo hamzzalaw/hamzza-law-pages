@@ -98,6 +98,11 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
       setToken(null);
       window.dispatchEvent(new Event('hl:unauthorized'));
     }
+    // The API locks every route except profile, change-password and logout until
+    // the temporary password is replaced. The code, not a path list, is the signal.
+    if (res.status === 403 && parsed?.code === 'PASSWORD_CHANGE_REQUIRED') {
+      window.dispatchEvent(new Event('hl:password-change-required'));
+    }
     throw new ApiError(res.status, parsed);
   }
   return parsed as T;

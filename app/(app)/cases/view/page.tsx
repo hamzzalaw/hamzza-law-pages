@@ -10,6 +10,7 @@ import { DownloadButton } from '@/components/DownloadButton';
 import { DecisionForm } from '@/components/DecisionForm';
 import { StatusForm } from '@/components/StatusForm';
 import { UploadForm } from '@/components/UploadForm';
+import { CaseArchive } from '@/components/CaseArchive';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 type Session = {
@@ -207,6 +208,8 @@ function CaseInner() {
             <h2 className="h-title mb-2">تغيير الحالة</h2>
             <StatusForm caseId={c.id} current={c.status} onDone={load} />
           </div>
+
+          <CaseArchive caseId={c.id} status={c.status} onDone={load} />
 
           <div className="card card-pad">
             <h2 className="h-title mb-2">فريق القضية</h2>

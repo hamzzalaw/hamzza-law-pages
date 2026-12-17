@@ -77,8 +77,8 @@ export default function AdminAuditPage() {
   const filtered = useMemo(() => {
     const needle = q.trim();
     return (rows ?? [])
-      .filter((r) => (entity ? r.entityType === entity : true))
-      .filter((r) => (action ? r.action === action : true))
+      .filter((r) => (entity.trim() ? String(r.entityType ?? '').toLowerCase().includes(entity.trim().toLowerCase()) : true))
+      .filter((r) => (action.trim() ? String(r.action ?? '').toLowerCase().includes(action.trim().toLowerCase()) : true))
       .filter((r) =>
         needle
           ? [r.actor, r.action, r.entityType, r.entityId, ACTION_LABEL[r.action] ?? '']
@@ -105,22 +105,22 @@ export default function AdminAuditPage() {
       <div className="card card-pad space-y-3">
         <div className="grid gap-2 sm:grid-cols-3">
           <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="ابحث بالفاعل أو الحركة…" />
-          <select value={entity} onChange={(e) => setEntity(e.target.value)} className="input">
-            <option value="">كل الأنواع</option>
+          <input list="audit-entities" value={entity} onChange={(e) => setEntity(e.target.value)} className="input" placeholder="نوع الكيان (اقتراحات من السجل)" />
+          <datalist id="audit-entities">
             {entities.map((e) => (
               <option key={e} value={e}>
                 {ENTITY_LABEL[e] ?? e}
               </option>
             ))}
-          </select>
-          <select value={action} onChange={(e) => setAction(e.target.value)} className="input">
-            <option value="">كل الحركات</option>
+          </datalist>
+          <input list="audit-actions" value={action} onChange={(e) => setAction(e.target.value)} className="input" placeholder="الحركة (نص حر أو من الاقتراحات)" />
+          <datalist id="audit-actions">
             {actions.map((a) => (
               <option key={a} value={a}>
                 {ACTION_LABEL[a] ?? a}
               </option>
             ))}
-          </select>
+          </datalist>
         </div>
 
         {!rows && !error ? <Spinner label="جارٍ تحميل السجل…" /> : null}
