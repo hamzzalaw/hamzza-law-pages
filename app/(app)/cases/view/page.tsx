@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
 import { d, dt, t, DECISION_LABEL } from '@/lib/format';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { DownloadButton } from '@/components/DownloadButton';
+import { DecisionForm } from '@/components/DecisionForm';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 type Session = {
@@ -69,26 +70,25 @@ function CaseInner() {
   const [error, setError] = useState<string | null>(null);
   const [docs, setDocs] = useState<Doc[] | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!id) {
       setError('القضية غير محددة.');
       return;
     }
-    let alive = true;
-    (async () => {
-      try {
-        const res = await api<CaseDetail>(`/cases/${id}`);
-        if (alive) setData(res);
-        const dres = await api<{ items: Doc[] }>(`/documents?caseId=${id}`).catch(() => null);
-        if (alive) setDocs(dres?.items ?? []);
-      } catch (e) {
-        if (alive) setError(errorText(e));
-      }
-    })();
-    return () => {
-      alive = false;
-    };
+    try {
+      const res = await api<CaseDetail>(`/cases/${id}`);
+      setData(res);
+      setError(null);
+      const dres = await api<{ items: Doc[] }>(`/documents?caseId=${id}`).catch(() => null);
+      setDocs(dres?.items ?? []);
+    } catch (e) {
+      setError(errorText(e));
+    }
   }, [id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const sessions = data?.sessions ?? [];
   const scheduled = useMemo(
@@ -258,6 +258,7 @@ function CaseInner() {
               <span className="badge bg-amber-100 text-amber-800">بانتظار النتيجة</span>
             </div>
             {s.nextRequiredAction ? <div className="mt-2 text-xs text-slate-600">المطلوب: {s.nextRequiredAction}</div> : null}
+            <DecisionForm sessionId={s.id} onDone={load} />
           </div>
         ))}
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
+import { DecisionForm } from '@/components/DecisionForm';
 
 type Session = {
   id: string;
@@ -34,21 +35,20 @@ export default function CalendarPage() {
   const [error, setError] = useState<string | null>(null);
   const [days, setDays] = useState(30);
 
-  useEffect(() => {
-    let alive = true;
-    setItems(null);
+  const load = useCallback(async () => {
     setError(null);
-    api(`/sessions?days=${days}`)
-      .then((res: { items: Session[] }) => {
-        if (alive) setItems(res.items ?? []);
-      })
-      .catch((e) => {
-        if (alive) setError(errorText(e));
-      });
-    return () => {
-      alive = false;
-    };
+    try {
+      const res = await api<{ items: Session[] }>(`/sessions?days=${days}`);
+      setItems(res.items ?? []);
+    } catch (e) {
+      setError(errorText(e));
+    }
   }, [days]);
+
+  useEffect(() => {
+    setItems(null);
+    load();
+  }, [load]);
 
   const groups = useMemo(() => {
     const map = new Map<string, Session[]>();
@@ -104,6 +104,7 @@ export default function CalendarPage() {
                       {s.courtName ? ` · ${s.courtName}` : ''}
                       {s.lawyerName ? ` · ${s.lawyerName}` : ''}
                     </div>
+                    {s.status === 'SCHEDULED' ? <DecisionForm sessionId={s.id} onDone={load} /> : null}
                   </div>
                   <div className="shrink-0 self-center text-xs text-slate-400">{d(s.startsAt)}</div>
                 </div>
