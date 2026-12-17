@@ -8,6 +8,7 @@ const TABS = [
   { href: '/admin/roles', label: 'الأدوار والصلاحيات' },
   { href: '/admin/audit', label: 'سجل الحركات' },
   { href: '/admin/devices', label: 'الأجهزة' },
+  { href: '/admin/branches', label: 'الفروع' },
 ];
 
 export function AdminTabs() {
