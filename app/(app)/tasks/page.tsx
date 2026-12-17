@@ -28,6 +28,9 @@ const OPEN = ['NEW', 'IN_PROGRESS', 'OVERDUE'];
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [status, setStatus] = useState('OPEN');
+  const [onlyLate, setOnlyLate] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +53,27 @@ export default function TasksPage() {
     return { total: rows.length, open, overdue, done: rows.filter((t) => t.status === 'COMPLETED').length };
   }, [tasks]);
 
+  const visible = useMemo(() => {
+    const rows = tasks ?? [];
+    const needle = q.trim();
+    const isLate = (t: Task) => !!t.dueDate && new Date(t.dueDate).getTime() < Date.now() && OPEN.includes(t.status);
+    return rows
+      .filter((t) => {
+        if (status === 'OPEN' && !OPEN.includes(t.status)) return false;
+        if (status === 'COMPLETED' && t.status !== 'COMPLETED') return false;
+        if (status === 'LATE' && !isLate(t)) return false;
+        if (onlyLate && !isLate(t)) return false;
+        if (!needle) return true;
+        return [t.title, t.description, t.caseNumber, t.assigneeName].filter(Boolean).some((v) => String(v).includes(needle));
+      })
+      .slice()
+      .sort((a, b) => {
+        const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const db = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+  }, [tasks, q, status, onlyLate]);
+
   return (
     <div className="space-y-5">
       <header>
@@ -64,6 +88,20 @@ export default function TasksPage() {
         <h2 className="h-title mb-3">مهمة جديدة</h2>
         <TaskCreateForm onDone={load} />
       </section>
+
+      <div className="card card-pad grid gap-2 sm:grid-cols-4">
+        <input value={q} onChange={(e) => setQ(e.target.value)} className="input sm:col-span-2" placeholder="ابحث في المهمة أو القضية أو المسؤول…" />
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="input">
+          <option value="OPEN">الشغّالة</option>
+          <option value="LATE">اللي فات موعدها</option>
+          <option value="COMPLETED">المكتملة</option>
+          <option value="ALL">الكل</option>
+        </select>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={onlyLate} onChange={(e) => setOnlyLate(e.target.checked)} />
+          فات موعدها فقط
+        </label>
+      </div>
 
       <div className="card strip">
         {[
@@ -81,8 +119,9 @@ export default function TasksPage() {
 
       {tasks === null && !error ? <div className="card"><Spinner /></div> : null}
       {tasks && tasks.length === 0 ? <Empty>مفيش مهام مسجلة.</Empty> : null}
+      {tasks && tasks.length > 0 && visible.length === 0 ? <Empty>مفيش مهام مطابقة للفلتر.</Empty> : null}
 
-      {tasks && tasks.length > 0 ? (
+      {visible.length > 0 ? (
         <div className="card table-wrap">
           <table className="data">
             <thead>
@@ -97,7 +136,7 @@ export default function TasksPage() {
               </tr>
             </thead>
             <tbody>
-              {tasks.map((t) => {
+              {visible.map((t) => {
                 const late = t.dueDate && new Date(t.dueDate).getTime() < Date.now() && OPEN.includes(t.status);
                 return (
                   <tr key={t.id}>
