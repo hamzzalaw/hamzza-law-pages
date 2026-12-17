@@ -1,5 +1,7 @@
 'use client';
 
+import { BASE_PATH } from './base';
+
 // The static site talks to the Cloudflare Worker API from the browser.
 // Nothing here runs on a server: there is no server at build or run time.
 declare global {
@@ -8,12 +10,30 @@ declare global {
   }
 }
 
-// Resolved at call time: public/config.js wins (so a deploy can be repointed
-// without a rebuild), then the value baked in at build time.
-export function apiUrl(): string {
-  const runtime = typeof window !== 'undefined' ? window.__HL_CONFIG__?.apiUrl : '';
-  const raw = (runtime || process.env.NEXT_PUBLIC_API_URL || '').trim();
-  return raw.replace(/\/$/, '');
+// The API base URL (including the /api prefix) comes from public/config.json,
+// fetched with no-store so a deploy can be repointed without a rebuild. The
+// value baked in at build time is the fallback.
+let configPromise: Promise<string> | null = null;
+
+function clean(raw: string | undefined | null): string {
+  return (raw ?? '').trim().replace(/\/$/, '');
+}
+
+async function resolveApiUrl(): Promise<string> {
+  if (typeof window === 'undefined') return clean(process.env.NEXT_PUBLIC_API_URL);
+  if (configPromise) return configPromise;
+  configPromise = (async () => {
+    try {
+      const res = await fetch(`${BASE_PATH}/config.json`, { cache: 'no-store' });
+      if (res.ok) {
+        const cfg = await res.json();
+        const url = clean(cfg?.apiUrl);
+        if (url) return url;
+      }
+    } catch {}
+    return clean(process.env.NEXT_PUBLIC_API_URL);
+  })();
+  return configPromise;
 }
 
 const TOKEN_KEY = 'hl_token';
@@ -54,7 +74,8 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
   }
   if (token) headers.authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${apiUrl()}${path}`, {
+  const base = await resolveApiUrl();
+  const res = await fetch(`${base}${path}`, {
     method: init?.method ?? (body ? 'POST' : 'GET'),
     headers,
     body,

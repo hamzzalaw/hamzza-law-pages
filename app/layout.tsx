@@ -30,7 +30,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" data-theme="light">
       <head>
-        <script src={asset('/config.js')} />
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>
