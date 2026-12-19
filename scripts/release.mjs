@@ -55,9 +55,16 @@ const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Cairo' 
 const changelog = readFileSync('CHANGELOG.md', 'utf8');
 if (!changelog.includes('## [Unreleased]')) fail('CHANGELOG.md has no "## [Unreleased]" heading');
 
-// The new section goes under Unreleased, so Unreleased stays the place where
-// the next change is written.
-const withSection = changelog.replace('## [Unreleased]', `## [Unreleased]\n\n## [${next}] - ${today}`);
+// Entries written under "Unreleased" move under the new version, and Unreleased
+// stays empty for the next change.
+const lines = changelog.split('\n');
+const start = lines.findIndex((line) => line.startsWith('## [Unreleased]'));
+if (start < 0) fail('CHANGELOG.md has no "## [Unreleased]" heading');
+const endOffset = lines.slice(start + 1).findIndex((line) => line.startsWith('## ['));
+const end = endOffset < 0 ? lines.length : start + 1 + endOffset;
+const pending = lines.slice(start + 1, end).filter((line) => line.trim().length > 0);
+const released = [`## [${next}] - ${today}`, ...(pending.length ? ['', ...pending] : [])];
+const withSection = [...lines.slice(0, start + 1), '', ...released, '', ...lines.slice(end)].join('\n');
 // Keep the compare links at the bottom pointing at the new tag.
 const withLinks = withSection
   .replace(/^\[Unreleased\]: .*$/m, `[Unreleased]: https://github.com/hamzzalaw/hamzza-law-pages/compare/v${next}...HEAD`)
