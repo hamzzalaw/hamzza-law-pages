@@ -14,7 +14,6 @@
     "prebuild": "node scripts/slots.mjs",
     "predev": "node scripts/slots.mjs",
     "preview": "node scripts/serve.mjs",
-    "serve": "node scripts/serve.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

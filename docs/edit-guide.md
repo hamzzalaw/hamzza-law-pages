@@ -10,20 +10,23 @@
 
 ## ١) أين يعيش كل شيء
 
-| اللي عايز تغيّره                   | الملف                              | اسم الحقل                                                 |
-| --------------------------------- | ---------------------------------- | --------------------------------------------------------- |
-| اسم المنتج في الشريط وعنوان التاب | `lib/site.ts`                      | `name`, `title`                                           |
-| الجملة اللي تحت اللوجو            | `lib/site.ts`                      | `tagline`                                                 |
-| الاسم الاحتياطي للمكتب            | `lib/site.ts`                      | `firmFallback`                                            |
-| إيميل الدعم                       | `lib/site.ts`                      | `supportEmail`                                            |
-| ألوان الهوية                      | `lib/theme.ts` + `app/globals.css` | `COLORS`, `--navy`, `--gold` …                            |
-| تدرّج الأزرار الذهبية              | `lib/theme.ts`                     | `GOLD_GRADIENT`                                           |
-| قائمة الشاشات                     | `lib/nav.ts`                       | `NAV_ITEMS`                                               |
-| مسمّيات الأدوار                    | `lib/roles.ts`                     | `ROLE_LABEL`, `CASE_ROLE_LABEL`                           |
-| حالات القضية والمهمة بالعربي      | `lib/format.ts`                    | `STATUS_LABEL`, `TASK_STATUS` …                           |
-| اللوجو والأيقونات                 | `public/`                          | `mark.png`, `icon-192.png`, `icon-512.png`, `favicon.ico` |
-| عنوان الـAPI                      | `public/config.json`               | `apiUrl`                                                  |
-| أنماط الأزرار والجداول والكروت    | `app/globals.css`                  | `.btn-*`, `table.data`, `.card`                           |
+| اللي عايز تغيّره                             | الملف                                 | اسم الحقل                                                 |
+| ------------------------------------------- | ------------------------------------- | --------------------------------------------------------- |
+| اسم المنتج في الشريط وعنوان التاب           | `lib/site.ts`                         | `name`, `title`                                           |
+| الجملة اللي تحت اللوجو                      | `lib/site.ts`                         | `tagline`                                                 |
+| الاسم الاحتياطي للمكتب                      | `lib/site.ts`                         | `firmFallback`                                            |
+| إيميل الدعم                                 | `lib/site.ts`                         | `supportEmail`                                            |
+| ألوان الهوية                                | `lib/theme.ts` + `app/globals.css`    | `COLORS`, `--navy`, `--gold` …                            |
+| تدرّج الأزرار الذهبية                        | `lib/theme.ts`                        | `GOLD_GRADIENT`                                           |
+| قائمة الشاشات                               | `lib/nav.ts`                          | `NAV_ITEMS`                                               |
+| مسمّيات الأدوار                              | `lib/roles.ts`                        | `ROLE_LABEL`, `CASE_ROLE_LABEL`                           |
+| حالات القضية والمهمة بالعربي                | `lib/format.ts`                       | `STATUS_LABEL`, `TASK_STATUS` …                           |
+| اللوجو والأيقونات                           | `public/`                             | `mark.png`, `icon-192.png`, `icon-512.png`, `favicon.ico` |
+| شاشة في `src/` (المالية، الإدارة، القنوات…) | `src/features/<المجال>/<XScreen>.tsx` | الشاشة نفسها: الحالة والواجهة                             |
+| العدّة المشتركة لشاشات `src/`                | `src/features/ui/`                    | `kit.tsx`, `format.ts`, `use-resource.ts`                 |
+| أي نص عربي في شاشات `src/`                  | `src/i18n/ar.ts`                      | `ar.screens.<الشاشة>.<النص>`                              |
+| عنوان الـAPI                                | `public/config.json`                  | `apiUrl`                                                  |
+| أنماط الأزرار والجداول والكروت              | `app/globals.css`                     | `.btn-*`, `table.data`, `.card`                           |
 
 ---
 
@@ -88,17 +91,34 @@ const EMPTY_HINT = 'لسه مفيش قضايا مسجّلة. اضغط «قضية
 
 ## ٥) إضافة شاشة جديدة
 
-1. اعمل مجلد في `app/(app)/` باسم الشاشة، وجواه `page.tsx`:
+فيه نمطين، واختار على حسب حجم الشاشة:
+
+**أ) شاشة كبيرة — الشاشة في `src/` والمسار في `app/` (نمط المالية والإدارة):**
+
+1. اعمل `src/features/expenses/ExpensesScreen.tsx` وحط فيه الشاشة.
+2. اعمل `app/(app)/expenses/page.tsx` كغلاف رقيق:
 
    ```tsx
    'use client';
 
-   import { apiSafe } from '@/lib/api';
+   import { ExpensesScreen } from '@/features/expenses/ExpensesScreen';
 
    export default function ExpensesPage() {
-     return <h1 className="h-title">المصروفات</h1>;
+     return <ExpensesScreen />;
    }
    ```
+
+**ب) شاشة صغيرة — صفحة واحدة في `app/` على طول:**
+
+```tsx
+'use client';
+
+import { apiSafe } from '@/lib/api';
+
+export default function ExpensesPage() {
+  return <h1 className="h-title">المصروفات</h1>;
+}
+```
 
 2. ضيف سطر في `lib/nav.ts`:
 
