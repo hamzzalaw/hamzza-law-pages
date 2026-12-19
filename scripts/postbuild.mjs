@@ -50,7 +50,10 @@ async function walk(dir) {
   for (const entry of await rd(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...(await walk(p)));
-    else if (/\.(html|js)$/.test(entry.name)) out.push(p);
+    // .txt is the RSC payload Next ships beside each exported route: the client
+    // router reads its CSS list from there, so a rename that skips it 404s the
+    // stylesheet on every client-side navigation to that route (unstyled screen).
+    else if (/\.(html|js|txt|json|rsc)$/.test(entry.name)) out.push(p);
   }
   return out;
 }
