@@ -98,7 +98,7 @@ export function CasesScreen() {
         title="القضايا"
         subtitle="كل قضية في المكتب برقمها ومحكمتها وموكلها، وحالتها الحالية."
         actions={
-          <Link href="/cases/new" className="hl-btn hl-btn-gold">
+          <Link href="/cases/new" className="btn btn-gold">
             قضية جديدة
           </Link>
         }
@@ -140,7 +140,7 @@ export function CasesScreen() {
               q || status !== 'all' ? (
                 <button
                   type="button"
-                  className="hl-btn"
+                  className="btn"
                   onClick={() => {
                     setQ('');
                     setStatus('all');
@@ -149,7 +149,7 @@ export function CasesScreen() {
                   مسح الفلاتر
                 </button>
               ) : (
-                <Link href="/cases/new" className="hl-btn hl-btn-gold">
+                <Link href="/cases/new" className="btn btn-gold">
                   تسجيل أول قضية
                 </Link>
               )
