@@ -447,10 +447,9 @@ html {
 }
 
 body {
-  /* نص الجسم يفضل 14px — التصغير هنا مابيأثرش على مقاسات الـrem. */
-  background-color: var(--bg-app);
-  background-image: var(--bg-image);
-  background-attachment: fixed;
+  /* الخلفية على html بس — كده طبقة الخلفية المحيطة (z-index:-1) بتبان تحتها
+     بدل ما تغطي البانرات والسايدبار. */
+  background: transparent;
   color: var(--text);
   font-family: 'Cairo', 'Tajawal', 'Inter', 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
@@ -1527,7 +1526,7 @@ table.data th {
 .hl-ambient {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
   background:
