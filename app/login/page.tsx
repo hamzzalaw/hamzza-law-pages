@@ -4,6 +4,7 @@
 // اللوجو الدهبي في النص، حقول بحواف دهبية، وزرار «دخول» دهبي متدرّج.
 // المنطق زي ما هو: دخول عادي، بصمة، ثم كود 2FA جوّه نفس الصفحة.
 
+import { BrandMark } from '@/components/BrandMark';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
@@ -201,8 +202,9 @@ export default function LoginPage() {
       <div style={{ position: 'relative', width: '100%', maxWidth: 430 }}>
         <div className="hl-card" style={{ border: '1px solid rgba(217,183,102,0.48)', borderRadius: 26, padding: '32px 24px 26px', background: 'linear-gradient(180deg, rgba(17,23,38,0.94) 0%, rgba(11,15,26,0.96) 55%, rgba(7,10,19,0.98) 100%)', boxShadow: '0 0 0 1px rgba(217,183,102,0.06), 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(217,183,102,0.07) inset, 0 0 24px rgba(217,183,102,0.10)' }}>
           <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoSrc} alt="HAMZZA LAW FIRM" width={212} height={212} style={{ display: 'block', width: '62%', maxWidth: 260, height: 'auto', filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }} />
+            <div style={{ width: '62%', maxWidth: 260, filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }}>
+              <BrandMark src="/logo-gold.png" size={212} alt="HAMZZA LAW FIRM" />
+            </div>
             <span aria-hidden className="hl-shimmer" style={{ WebkitMaskImage: `url(${logoSrc})`, maskImage: `url(${logoSrc})` }} />
           </div>
 
