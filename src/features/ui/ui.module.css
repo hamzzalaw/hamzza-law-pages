@@ -1532,3 +1532,45 @@
     display: grid;
   }
 }
+
+/* عدّاد جوه الشريحة: رقم صغير جنب الاسم */
+.chipCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.chipOn .chipCount {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+/* فعل نصي عادي داخل صف/كارت — مش زر خطر */
+.rowAction {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rowAction:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.rowAction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

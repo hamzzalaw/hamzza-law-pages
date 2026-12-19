@@ -1,0 +1,288 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { api } from '@/lib/api';
+import { useResource } from '@/features/ui/use-resource';
+import { dateYMD, timeHM } from '@/features/ui/format';
+import { Card, ChipBar, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
+import { ErrorState } from '@/components';
+import { Drawer } from '@/components/ds';
+import { DecisionForm, type DecisionResult } from '@/components/DecisionForm';
+import { CASE_STATUS, label } from '@/lib/enums';
+import s from '@/features/ui/ui.module.css';
+
+// عقد /sessions: الحقول دي بالظبط هي اللي بيرجّعها الخادم لكل جلسة.
+type SessionRow = {
+  id: string;
+  caseId?: string | null;
+  caseNumber?: string | number | null;
+  caseSubject?: string | null;
+  status?: string | null;
+  statusLabel?: string | null;
+  attendanceStatus?: string | null;
+  attendanceLabel?: string | null;
+  clientName?: string | null;
+  courtroom?: string | null;
+  courtName?: string | null;
+  lawyerName?: string | null;
+  decisionType?: string | null;
+  decisionLabel?: string | null;
+  nextRequiredAction?: string | null;
+  caseYear?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  hasDecision?: boolean;
+  caseArchived?: boolean;
+  needsResult?: boolean;
+};
+
+type SessionsPayload = { items: SessionRow[]; total?: number; limited?: boolean };
+
+const STATUS_FILTERS = [
+  { value: 'all', label: 'الكل' },
+  { value: 'SCHEDULED', label: 'مجدولة' },
+  { value: 'COMPLETED', label: 'تمت' },
+  { value: 'MISSED', label: 'لم تُحضَر' },
+  { value: 'CANCELLED', label: 'ملغاة' },
+] as const;
+
+function caseRef(r: SessionRow): string {
+  if (r.caseNumber === null || r.caseNumber === undefined || r.caseNumber === '') return '—';
+  return r.caseYear ? `${r.caseNumber}/${r.caseYear}` : String(r.caseNumber);
+}
+
+export function SessionsScreen() {
+  const [status, setStatus] = useState<string>('all');
+  const [q, setQ] = useState('');
+  const [onlyNeedsResult, setOnlyNeedsResult] = useState(false);
+  const [deciding, setDeciding] = useState<SessionRow | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const params = new URLSearchParams();
+    params.set('limit', '50');
+    if (status !== 'all') params.set('status', status);
+    if (q.trim()) params.set('q', q.trim());
+    return api<SessionsPayload>(`/sessions?${params.toString()}`);
+  }, [status, q]);
+
+  const { data, error, loading, reload } = useResource(load, [status, q]);
+
+  const rows = useMemo(() => {
+    const all = data?.items ?? [];
+    return onlyNeedsResult ? all.filter((r) => r.needsResult === true) : all;
+  }, [data, onlyNeedsResult]);
+
+  const limited = data?.limited === true;
+  const filtered = Boolean(q.trim()) || status !== 'all' || onlyNeedsResult;
+
+  const counts = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const r of data?.items ?? []) {
+      const k = r.status ?? '';
+      out[k] = (out[k] ?? 0) + 1;
+    }
+    return out;
+  }, [data]);
+
+  const needsResultCount = (data?.items ?? []).filter((r) => r.needsResult === true).length;
+
+  return (
+    <div className={s.page}>
+      <PageHeader
+        kicker="المواعيد"
+        title="الجلسات"
+        subtitle="كل جلسات المكتب بمواعيدها وحالتها، والجلسات اللي لسه محتاجة نتيجة."
+      />
+
+      <div className={s.toolbar}>
+        <input
+          className="input"
+          style={{ maxWidth: 320 }}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="ابحث برقم القضية أو الموضوع أو الموكل"
+          aria-label="بحث في الجلسات"
+        />
+        <ChipBar
+          label="تصفية بالحالة"
+          value={status}
+          onChange={setStatus}
+          options={STATUS_FILTERS.map((f) => ({
+            value: f.value,
+            label: f.label,
+            count: f.value === 'all' ? (data?.items ?? []).length : counts[f.value],
+          }))}
+        />
+        {/* الفلتر ده على حقل بيرجّعه الخادم (needsResult) — مش إعادة حساب لقاعدة. */}
+        <button
+          type="button"
+          className={onlyNeedsResult ? s.chipOn : s.chip}
+          aria-pressed={onlyNeedsResult}
+          onClick={() => setOnlyNeedsResult((v) => !v)}
+        >
+          تحتاج نتيجة
+          {needsResultCount > 0 ? <span className={s.chipCount}>{needsResultCount}</span> : null}
+        </button>
+      </div>
+
+      {limited ? <Notice tone="info">قايمة الجلسات مش متاحة لدورك.</Notice> : null}
+
+      <Card>
+        {loading ? (
+          <LoadingRows rows={6} />
+        ) : error ? (
+          <ErrorState onRetry={reload} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            title={filtered ? 'مفيش جلسات بالفلتر ده' : 'مفيش جلسات مسجلة بعد'}
+            body={
+              filtered
+                ? 'جرّب حالة تانية أو امسح الفلاتر.'
+                : 'أول جلسة تتسجل على قضية هتظهر هنا بموعدها وحالتها.'
+            }
+            action={
+              filtered ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setQ('');
+                    setStatus('all');
+                    setOnlyNeedsResult(false);
+                  }}
+                >
+                  مسح الفلاتر
+                </button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <>
+            <div className={s.tableWrap}>
+              <table className={s.table}>
+                <thead>
+                  <tr>
+                    <th>الجلسة</th>
+                    <th>القضية</th>
+                    <th>الموكل</th>
+                    <th>المحكمة</th>
+                    <th>الحالة</th>
+                    <th>النتيجة</th>
+                    <th aria-label="إجراء" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <span className={s.num}>{dateYMD(r.startsAt)}</span>
+                        <span className={s.sub}>{timeHM(r.startsAt)}</span>
+                      </td>
+                      <td>
+                        {r.caseId ? (
+                          <Link href={`/cases/view?id=${r.caseId}`} className={s.rowLink}>
+                            <span className={s.num}>{caseRef(r)}</span>
+                            <span className={s.sub}>{r.caseSubject ?? '—'}</span>
+                          </Link>
+                        ) : (
+                          <span className={s.num}>{caseRef(r)}</span>
+                        )}
+                      </td>
+                      <td>{r.clientName ?? '—'}</td>
+                      <td>{[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</td>
+                      <td>
+                        <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>
+                          {r.statusLabel ?? '—'}
+                        </Pill>
+                      </td>
+                      <td>
+                        {r.needsResult ? (
+                          <Pill tone="warn" dot>
+                            محتاجة نتيجة
+                          </Pill>
+                        ) : r.decisionLabel ? (
+                          <span>{r.decisionLabel}</span>
+                        ) : (
+                          <span className={s.sub}>{r.nextRequiredAction ?? '—'}</span>
+                        )}
+                      </td>
+                      <td>
+                        {r.hasDecision ? null : (
+                          <button type="button" className={s.rowAction} onClick={() => setDeciding(r)}>
+                            تسجيل القرار
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className={s.cards}>
+              {rows.map((r) => (
+                <li key={r.id} className={s.rowCard}>
+                  <div className={s.rowBetween}>
+                    {r.caseId ? (
+                      <Link href={`/cases/view?id=${r.caseId}`} className={s.rowLink}>
+                        <span className={s.num}>{caseRef(r)}</span>
+                        <span className={s.sub}>{r.caseSubject ?? '—'}</span>
+                      </Link>
+                    ) : (
+                      <span className={s.num}>{caseRef(r)}</span>
+                    )}
+                    {r.needsResult ? (
+                      <Pill tone="warn" dot>
+                        محتاجة نتيجة
+                      </Pill>
+                    ) : (
+                      <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>
+                        {r.statusLabel ?? '—'}
+                      </Pill>
+                    )}
+                  </div>
+                  <div className={s.metaGrid}>
+                    <span>الموعد: {dateYMD(r.startsAt)} · {timeHM(r.startsAt)}</span>
+                    <span>الموكل: {r.clientName ?? '—'}</span>
+                    <span>المحكمة: {[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</span>
+                  </div>
+                  {r.hasDecision ? null : (
+                    <button type="button" className={s.rowAction} onClick={() => setDeciding(r)}>
+                      تسجيل قرار الجلسة
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+
+      {flash ? <Notice tone="ok">{flash}</Notice> : null}
+
+      <Drawer
+        open={Boolean(deciding)}
+        onClose={() => setDeciding(null)}
+        title={deciding ? `قرار جلسة ${caseRef(deciding)}` : 'قرار الجلسة'}
+      >
+        {deciding ? (
+          <DecisionForm
+            key={deciding.id}
+            sessionId={deciding.id}
+            autoOpen
+            onDone={(result: DecisionResult) => {
+              setDeciding(null);
+              setFlash(
+                `تم تسجيل قرار الجلسة · المرحلة الحالية الآن: ${label(CASE_STATUS, result.caseStatus)}` +
+                  (result.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''),
+              );
+              void reload();
+            }}
+          />
+        ) : null}
+      </Drawer>
+    </div>
+  );
+}
