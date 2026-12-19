@@ -1,0 +1,303 @@
+'use client';
+
+import { useCallback, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { api, ApiError, errorText } from '@/lib/api';
+import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, SearchInput, Select, Skeleton } from '@/components';
+import { ScreenHeader } from './components/screen-header';
+import { useResource } from '@/features/ui/use-resource';
+import { dateYMD } from '@/features/ui/format';
+
+type Doc = {
+  id: string;
+  title: string;
+  fileName: string;
+  mimeType?: string | null;
+  byteSize: number;
+  uploadedAt: string;
+  version: number;
+  caseId?: string | null;
+  caseNumber?: string | null;
+  uploadedByName?: string | null;
+};
+type CaseOpt = { id: string; caseNumber: string; caseYear: number; clientName?: string | null };
+
+// The server's own limits. They are shown before a file is picked, not after a
+// rejection, and the server stays the judge: its Arabic message is printed as-is.
+const MAX_FILE = 8 * 1024 * 1024;
+const MAX_BATCH = 12 * 1024 * 1024;
+const MAX_FILES = 20;
+const ACCEPT = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
+
+function size(bytes: number): string {
+  if (bytes < 1024) return `${bytes} بايت`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} ك.ب`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} م.ب`;
+}
+
+type Queued = { file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; message?: string };
+
+export function DocumentsScreen() {
+  const load = useCallback(async () => {
+    const [docs, cases] = await Promise.all([
+      api<{ items: Doc[]; storage?: string }>('/documents'),
+      api<{ items: CaseOpt[] }>('/cases?limit=200').catch(() => ({ items: [] })),
+    ]);
+    return { docs: docs.items ?? [], storage: docs.storage ?? null, cases: cases.items ?? [] };
+  }, []);
+
+  const { data, error, loading, reload } = useResource(load, []);
+  const [q, setQ] = useState('');
+  const [caseId, setCaseId] = useState('');
+  const [queue, setQueue] = useState<Queued[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const input = useRef<HTMLInputElement | null>(null);
+
+  const docs = data?.docs ?? [];
+  const cases = data?.cases ?? [];
+
+  const rows = useMemo(() => {
+    const needle = q.trim();
+    return docs.filter((d) => {
+      if (caseId && d.caseId !== caseId) return false;
+      if (!needle) return true;
+      return [d.title, d.fileName, d.caseNumber, d.uploadedByName].filter(Boolean).some((v) => String(v).includes(needle));
+    });
+  }, [docs, q, caseId]);
+
+  const accept = useCallback((list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    setUploadError(null);
+    const next: Queued[] = Array.from(list).map((file) => ({ file, state: 'waiting' as const }));
+    setQueue((prev) => [...prev, ...next].slice(0, MAX_FILES));
+  }, []);
+
+  async function upload() {
+    if (queue.length === 0) return;
+    const total = queue.reduce((sum, q2) => sum + q2.file.size, 0);
+    const tooBig = queue.find((q2) => q2.file.size > MAX_FILE);
+    if (tooBig) return setUploadError(`${tooBig.file.name} أكبر من ٨ ميجا — الخادم بيرفضه.`);
+    if (total > MAX_BATCH) return setUploadError('مجموع الملفات أكبر من ١٢ ميجا — قسّمهم على دفعتين.');
+
+    setUploading(true);
+    setUploadError(null);
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      setQueue((prev) => prev.map((x, idx) => (idx === i ? { ...x, state: 'sending' } : x)));
+      try {
+        const fd = new FormData();
+        fd.append('file', item.file);
+        if (caseId) fd.append('caseId', caseId);
+        await api('/documents', { form: fd });
+        setQueue((prev) => prev.map((x, idx) => (idx === i ? { ...x, state: 'done' } : x)));
+      } catch (e) {
+        const message = e instanceof ApiError ? errorText(e) : 'تعذّر رفع الملف.';
+        setQueue((prev) => prev.map((x, idx) => (idx === i ? { ...x, state: 'failed', message } : x)));
+      }
+    }
+    setUploading(false);
+    await reload();
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <ScreenHeader
+        eyebrow="المستندات"
+        title="مستندات المكتب"
+        hint="كل ملف مربوط بقضية أو موكل، وله نسخة محفوظة. الرفع بيقبل PDF و JPG و PNG و DOC و DOCX."
+        primary={
+          <Button variant="gold" onClick={() => input.current?.click()}>
+            ارفع مستندات
+          </Button>
+        }
+        secondary={
+          <Link href="/documents/bin" className="no-underline">
+            <Button variant="ghost">المحذوفات</Button>
+          </Link>
+        }
+      />
+
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept={ACCEPT}
+        className="hidden"
+        onChange={(e) => accept(e.target.files)}
+      />
+
+      <Card>
+        <CardHeader title="رفع دفعة" subtitle="PDF · JPG · PNG · DOC · DOCX — ٨ ميجا للملف، ١٢ ميجا للدفعة، ٢٠ ملف" />
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            accept(e.dataTransfer.files);
+          }}
+          onClick={() => input.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') input.current?.click();
+          }}
+          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl px-4 py-8 text-center transition-[transform,border-color,background-color] duration-200"
+          style={{
+            border: `2px dashed ${dragging ? 'var(--gold)' : 'var(--line)'}`,
+            background: dragging ? 'rgba(200,162,74,.10)' : 'var(--soft)',
+            transform: dragging ? 'scale(1.01)' : 'none',
+          }}
+        >
+          <span className="text-[13.5px] font-bold">اسحب الملفات هنا أو اضغط للاختيار</span>
+          <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+            الفحص على الخادم بيتأكد إن نوع الملف مطابق لامتداده قبل الحفظ
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+          <Select
+            label="القضية"
+            value={caseId}
+            onChange={(e) => setCaseId(e.target.value)}
+            options={[{ value: '', label: 'بدون قضية' }, ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}${c.clientName ? ` — ${c.clientName}` : ''}` }))]}
+          />
+          <Button variant="primary" onClick={upload} disabled={queue.length === 0} loading={uploading}>
+            {uploading ? 'جارٍ الرفع…' : `ارفع ${queue.length || ''}`.trim()}
+          </Button>
+        </div>
+
+        {uploadError ? (
+          <div className="mt-3">
+            <Alert tone="danger" title="الرفع متوقف">
+              {uploadError}
+            </Alert>
+          </div>
+        ) : null}
+
+        {queue.length > 0 ? (
+          <ul className="mt-4 flex list-none flex-col gap-2 p-0">
+            {queue.map((item, i) => (
+              <li key={`${item.file.name}-${i}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: 'var(--soft)' }}>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-4 w-4 shrink-0 rounded-full border-2"
+                    style={{
+                      borderColor: item.state === 'failed' ? '#b3403a' : item.state === 'done' ? '#21865b' : 'var(--gold)',
+                      borderTopColor: item.state === 'sending' ? 'transparent' : undefined,
+                      animation: item.state === 'sending' ? 'spin 0.9s linear infinite' : undefined,
+                    }}
+                  />
+                  <span className="truncate text-[13px]">{item.file.name}</span>
+                  <span className="shrink-0 text-[11px]" style={{ color: 'var(--muted)' }}>
+                    {size(item.file.size)}
+                  </span>
+                </span>
+                <span className="shrink-0 text-[11.5px] font-semibold" style={{ color: item.state === 'failed' ? '#b03a34' : 'var(--muted)' }}>
+                  {item.state === 'waiting' ? 'مستني' : item.state === 'sending' ? 'بيترفع' : item.state === 'done' ? 'تم' : (item.message ?? 'فشل')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <style jsx>{`
+          @keyframes spin {
+            to {
+              transform: rotate(360deg);
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            span[aria-hidden='true'] {
+              animation: none !important;
+            }
+          }
+        `}</style>
+      </Card>
+
+      <Card pad={false}>
+        <div className="flex flex-wrap items-end gap-3 p-4">
+          <div className="min-w-[220px] flex-1">
+            <SearchInput value={q} onChange={setQ} placeholder="ابحث باسم المستند أو الملف أو القضية" />
+          </div>
+          <div className="min-w-[200px]">
+            <Select
+              value={caseId}
+              onChange={(e) => setCaseId(e.target.value)}
+              options={[{ value: '', label: 'كل القضايا' }, ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}` }))]}
+            />
+          </div>
+        </div>
+
+        {error ? <ErrorState hint={error} onRetry={reload} /> : null}
+        {loading ? (
+          <div className="flex flex-col gap-2 p-4">
+            <Skeleton h={44} />
+            <Skeleton h={44} />
+            <Skeleton h={44} />
+          </div>
+        ) : rows.length === 0 ? (
+          <EmptyState
+            title={docs.length === 0 ? 'مفيش مستندات مرفوعة' : 'مفيش مستند مطابق'}
+            hint={docs.length === 0 ? 'أول ملف ترفعه بيظهر هنا بنسخته وتاريخه، ومقدر تفتح نسخه القديمة.' : 'جرّب بحث أوسع أو امسح فلتر القضية.'}
+            action={<Button variant="gold" onClick={() => input.current?.click()}>ارفع أول مستند</Button>}
+          />
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <table className="w-full text-[13.5px]">
+                <thead>
+                  <tr style={{ background: 'var(--soft)', color: 'var(--muted)' }}>
+                    <th className="px-4 py-2 text-start text-[11.5px]">المستند</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]">القضية</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]">الحجم</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]">النسخة</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]">التاريخ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((d) => (
+                    <tr key={d.id} style={{ borderTop: '1px solid var(--line)' }}>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold">{d.title}</div>
+                        <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                          {d.fileName}
+                          {d.uploadedByName ? ` · ${d.uploadedByName}` : ''}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">{d.caseNumber ?? '—'}</td>
+                      <td className="px-4 py-3">{size(d.byteSize)}</td>
+                      <td className="px-4 py-3">
+                        <Badge tone="neutral">v{d.version}</Badge>
+                      </td>
+                      <td className="px-4 py-3">{dateYMD(d.uploadedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="flex list-none flex-col gap-2 p-3 md:hidden">
+              {rows.map((d) => (
+                <li key={d.id} className="rounded-2xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold">{d.title}</span>
+                    <Badge tone="neutral">v{d.version}</Badge>
+                  </div>
+                  <div className="mt-1 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                    {d.caseNumber ?? 'بدون قضية'} · {size(d.byteSize)} · {dateYMD(d.uploadedAt)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}
