@@ -14,7 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
 import { CASE_STATUS, REVIEW_STATUS, label } from '@/lib/enums';
 import { d, dt } from '@/lib/format';
-import { Badge, Button, EmptyState, ErrorState, Select, Skeleton, Table } from '@/components';
+import { Badge, Button, Card, EmptyState, ErrorState, Select, Skeleton, Table } from '@/components';
 import { ScreenHeader } from './components/screen-header';
 
 type Row = Record<string, unknown>;
@@ -43,12 +43,10 @@ function money(value: string): string {
 
 const s = (row: Row, key: string) => (row[key] === null || row[key] === undefined ? '' : String(row[key]));
 
-// /bookmarks hands back wall-clock timestamps with no offset ("2026-12-21T21:30:00") while the
-// same session comes back as "2026-12-21T21:30:00Z" from /agenda. Read them as UTC explicitly:
-// letting the browser assume local time shows a 21:30 session as 23:30, and a court time two
-// hours off is a lawyer arriving late.
-const stamp = (value: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?$/.test(value) ? `${value}Z` : value);
-const T = (value: string) => (value ? stamp(value) : value);
+// The API sends instants as ISO with Z, and day-only fields (startDate, endDate,
+// suspensionDate, reviewDate...) as YYYY-MM-DD with no time. A day-only value is printed as it
+// came: adding a time to it would shift the day for anyone east or west of UTC.
+const when = (value: string) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? d(value) : dt(value));
 
 const MUTED = { color: 'var(--text-muted)' } as const;
 
@@ -98,9 +96,9 @@ function DeadlineDate({ row }: { row: Row }) {
   const pending = s(row, 'dateStatus') === 'PENDING_APPROVAL';
   if (pending) {
     return (
-      <Badge tone="warning">
+      <span className="text-[11.5px] font-semibold" style={{ color: 'var(--warning)' }}>
         قاعدة غير معتمدة{s(row, 'ruleName') ? ` — ${s(row, 'ruleName')}` : ''}
-      </Badge>
+      </span>
     );
   }
   const end = s(row, 'endDate');
@@ -139,7 +137,7 @@ const SESSION_COLUMNS: Column[] = [
     label: 'المحكمة / القاعة',
     render: (row) => <span>{[s(row, 'court'), s(row, 'circuit'), s(row, 'courtroom')].filter(Boolean).join(' — ') || '—'}</span>,
   },
-  { key: 'startsAt', label: 'الجلسة', render: (row) => <span>{s(row, 'startsAt') ? dt(T(s(row, 'startsAt'))) : '—'}</span> },
+  { key: 'startsAt', label: 'الجلسة', render: (row) => <span>{s(row, 'startsAt') ? when(s(row, 'startsAt')) : '—'}</span> },
   { key: 'latestAction', label: 'آخر إجراء', render: (row) => <span>{s(row, 'latestAction') || '—'}</span> },
   { key: 'nextRequiredAction', label: 'المطلوب', render: (row) => <span>{s(row, 'nextRequiredAction') || '—'}</span> },
 ];
@@ -166,7 +164,7 @@ const COLUMNS: Record<string, Column[]> = {
     { key: 'case', label: 'القضية', render: (row) => <CaseCell row={row} /> },
     { key: 'client', label: 'الموكل' },
     { key: 'ruleName', label: 'الميعاد', render: (row) => <span>{s(row, 'ruleName') || s(row, 'procedureKey')}</span> },
-    { key: 'startDate', label: 'البداية', render: (row) => <span>{s(row, 'startDate') ? d(T(s(row, 'startDate'))) : '—'}</span> },
+    { key: 'startDate', label: 'البداية', render: (row) => <span>{s(row, 'startDate') ? d(s(row, 'startDate')) : '—'}</span> },
     { key: 'endDate', label: 'آخر ميعاد', render: (row) => <DeadlineDate row={row} /> },
     { key: 'daysRemaining', label: 'الباقي', render: (row) => <Remaining row={row} /> },
     { key: 'reviewStatus', label: 'المراجعة', render: (row) => <span>{label(REVIEW_STATUS, s(row, 'reviewStatus'))}</span> },
@@ -190,7 +188,7 @@ const COLUMNS: Record<string, Column[]> = {
         </span>
       ),
     },
-    { key: 'appointmentAt', label: 'المأمورية', render: (row) => <span>{s(row, 'appointmentAt') ? dt(T(s(row, 'appointmentAt'))) : 'لسه متحددش'}</span> },
+    { key: 'appointmentAt', label: 'المأمورية', render: (row) => <span>{s(row, 'appointmentAt') ? when(s(row, 'appointmentAt')) : 'لسه متحددش'}</span> },
     {
       key: 'deposit',
       label: 'الأمانة',
@@ -206,7 +204,7 @@ const COLUMNS: Record<string, Column[]> = {
     {
       key: 'reportSubmittedAt',
       label: 'التقرير',
-      render: (row) => <span>{s(row, 'reportSubmittedAt') ? `اتسلّم ${d(T(s(row, 'reportSubmittedAt')))}` : 'لسه'}</span>,
+      render: (row) => <span>{s(row, 'reportSubmittedAt') ? `اتسلّم ${d(s(row, 'reportSubmittedAt'))}` : 'لسه'}</span>,
     },
     { key: 'nextAction', label: 'المطلوب', render: (row) => <span>{s(row, 'nextAction') || '—'}</span> },
   ],
@@ -218,11 +216,12 @@ const COLUMNS: Record<string, Column[]> = {
       label: 'المحكمة / الدائرة',
       render: (row) => <span>{[s(row, 'court'), s(row, 'circuit')].filter(Boolean).join(' — ') || '—'}</span>,
     },
-    { key: 'reservedAt', label: 'تاريخ الحجز', render: (row) => <span>{s(row, 'reservedAt') ? dt(T(s(row, 'reservedAt'))) : '—'}</span> },
+    { key: 'reservedOn', label: 'تاريخ الحجز', render: (row) => <span>{s(row, 'reservedOn') ? d(s(row, 'reservedOn')) : '—'}</span> },
+    { key: 'reservedAt', label: 'وقت الجلسة', render: (row) => <span>{s(row, 'reservedAt') ? when(s(row, 'reservedAt')) : '—'}</span> },
     {
       key: 'judgmentAnnouncementAt',
       label: 'النطق بالحكم',
-      render: (row) => <span>{s(row, 'judgmentAnnouncementAt') ? dt(T(s(row, 'judgmentAnnouncementAt'))) : 'لسه متحددش'}</span>,
+      render: (row) => <span>{s(row, 'judgmentAnnouncementAt') ? when(s(row, 'judgmentAnnouncementAt')) : 'لسه متحددش'}</span>,
     },
     { key: 'lawyer', label: 'المحامي', render: (row) => <span>{s(row, 'lawyer') || '—'}</span> },
   ],
@@ -238,12 +237,12 @@ const COLUMNS: Record<string, Column[]> = {
     { key: 'client', label: 'الموكل' },
     { key: 'status', label: 'الحالة', render: (row) => <Badge>{label(CASE_STATUS, s(row, 'status'))}</Badge> },
     { key: 'lawyer', label: 'المحامي', render: (row) => <span>{s(row, 'lawyer') || '—'}</span> },
-    { key: 'lastUpdatedAt', label: 'آخر تحديث', render: (row) => <span>{s(row, 'lastUpdatedAt') ? d(T(s(row, 'lastUpdatedAt'))) : '—'}</span> },
+    { key: 'lastUpdatedAt', label: 'آخر تحديث', render: (row) => <span>{s(row, 'lastUpdatedAt') ? d(s(row, 'lastUpdatedAt')) : '—'}</span> },
   ],
   archive: [
     { key: 'case', label: 'القضية', render: (row) => <CaseCell row={row} /> },
     { key: 'client', label: 'الموكل' },
-    { key: 'archivedAt', label: 'تاريخ الأرشفة', render: (row) => <span>{s(row, 'archivedAt') ? dt(T(s(row, 'archivedAt'))) : '—'}</span> },
+    { key: 'archivedAt', label: 'تاريخ الأرشفة', render: (row) => <span>{s(row, 'archivedAt') ? when(s(row, 'archivedAt')) : '—'}</span> },
     { key: 'archiveReason', label: 'سبب الأرشفة', render: (row) => <span>{s(row, 'archiveReason') || '—'}</span> },
   ],
   suspended: [
@@ -259,8 +258,8 @@ const COLUMNS: Record<string, Column[]> = {
         return <span>{[SUSPENSION[type] ?? type, reason].filter(Boolean).join(' — ')}</span>;
       },
     },
-    { key: 'suspensionDate', label: 'تاريخ الوقف', render: (row) => <span>{s(row, 'suspensionDate') ? d(T(s(row, 'suspensionDate'))) : '—'}</span> },
-    { key: 'reviewDate', label: 'مراجعة التعجيل', render: (row) => <span>{s(row, 'reviewDate') ? d(T(s(row, 'reviewDate'))) : '—'}</span> },
+    { key: 'suspensionDate', label: 'تاريخ الوقف', render: (row) => <span>{s(row, 'suspensionDate') ? d(s(row, 'suspensionDate')) : '—'}</span> },
+    { key: 'reviewDate', label: 'مراجعة التعجيل', render: (row) => <span>{s(row, 'reviewDate') ? d(s(row, 'reviewDate')) : '—'}</span> },
     { key: 'requiredProcedure', label: 'الإجراء المطلوب', render: (row) => <span>{s(row, 'requiredProcedure') || '—'}</span> },
   ],
 };
@@ -383,6 +382,37 @@ export function BookmarksViewScreen() {
 
       {rows.length > 0 ? (
         <>
+          {/* A bookmark carries eight columns at its widest; on a phone the table only
+              scrolls sideways and wraps every cell to three lines, so the same rows are
+              laid out as cards below the tablet width. */}
+          <div className="flex flex-col gap-2 lg:hidden">
+            {rows.map((row, index) => (
+              <Card key={`m-${s(row, 'caseId')}-${index}`}>
+                <div className="flex flex-col gap-1.5">
+                  {columns.map((column) => {
+                    const value = column.render ? column.render(row) : s(row, column.key) || '—';
+                    if (!column.label) {
+                      return (
+                        <div key={column.key} className="pt-1">
+                          {value}
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={column.key} className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-[11.5px] font-semibold" style={MUTED}>
+                          {column.label}
+                        </span>
+                        <span className="text-end text-[13px]">{value}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden lg:block">
           <Table
             columns={columns.map((c) => ({ key: c.key, label: c.label }))}
             empty="مفيش حاجة هنا دلوقتي"
@@ -397,6 +427,7 @@ export function BookmarksViewScreen() {
               </tr>
             ))}
           </Table>
+          </div>
 
           {remaining > 0 ? (
             <div className="flex justify-center">

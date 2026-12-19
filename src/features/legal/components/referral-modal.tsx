@@ -28,11 +28,21 @@ export function ReferralModal({
   const [expertId, setExpertId] = useState('');
   const [appointmentAt, setAppointmentAt] = useState('');
   const [deposit, setDeposit] = useState('');
+  const [depositStatus, setDepositStatus] = useState('');
+  const [notes, setNotes] = useState('');
+  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
 
-  const experts = offices.flatMap((o) => o.experts.map((e) => ({ id: e.id, label: `${e.name} — ${o.name}` })));
+  // The contract takes an expertId or a whole officeId; offices with no expert on file
+  // can still be assigned as an office.
+  const experts = offices.flatMap((o) =>
+    o.experts.length > 0
+      ? o.experts.map((e) => ({ value: `expert:${e.id}`, label: `${e.name} — ${o.name}` }))
+      : [{ value: `office:${o.id}`, label: `${o.name} — المكتب كله` }],
+  );
+  const picked = expertId.includes(':') ? expertId.split(':') : ['', ''];
 
   async function search() {
     if (!term.trim()) return;
@@ -49,19 +59,32 @@ export function ReferralModal({
   }
 
   async function submit() {
-    if (!chosen || !expertId) {
+    if (!chosen || !picked[1]) {
       setError('اختار القضية والخبير الأول.');
+      return;
+    }
+    if (deposit.trim() && !depositStatus) {
+      setError('اختار حالة التأمين — المبلغ لوحده بيخلي الخادم يسجّل «مش مطلوب».');
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const body: Record<string, unknown> = { expertId };
-      if (appointmentAt) body.appointmentAt = appointmentAt;
-      if (deposit.trim()) body.depositAmount = Number(deposit);
+      const body: Record<string, unknown> = { referredAt: new Date().toISOString().slice(0, 10) };
+      if (picked[0] === 'expert') body.expertId = picked[1];
+      else body.officeId = picked[1];
+      // The office writes an assignment date; the API wants a full instant.
+      if (appointmentAt) body.appointmentAt = `${appointmentAt}T00:00:00Z`;
+      if (deposit.trim()) {
+        body.depositAmount = Number(deposit);
+        body.depositStatus = depositStatus;
+      } else {
+        body.depositStatus = 'NOT_REQUIRED';
+      }
+      if (notes.trim()) body.notes = notes.trim();
       await api(`/cases/${chosen.id}/experts`, { body });
+      setDone(true);
       onDone();
-      onClose();
     } catch (e) {
       setError(e instanceof ApiError ? errorText(e) : 'تعذّرت الإحالة.');
     } finally {
@@ -81,8 +104,8 @@ export function ReferralModal({
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             إلغاء
           </Button>
-          <Button variant="gold" onClick={submit} loading={busy}>
-            افتح المأمورية
+          <Button variant="gold" onClick={done ? onClose : submit} loading={busy}>
+            {done ? 'تمام' : 'افتح المأمورية'}
           </Button>
         </>
       }
@@ -136,7 +159,7 @@ export function ReferralModal({
           label="الخبير"
           value={expertId}
           onChange={(e) => setExpertId(e.target.value)}
-          options={[{ value: '', label: 'اختار الخبير' }, ...experts.map((e) => ({ value: e.id, label: e.label }))]}
+          options={[{ value: '', label: 'اختار الخبير' }, ...experts]}
         />
         <DateField id="referral-date" label="تاريخ التكليف" value={appointmentAt} onChange={(iso) => setAppointmentAt(iso ?? '')} hint="اختياري" />
         <Input
@@ -147,8 +170,27 @@ export function ReferralModal({
           dir="ltr"
           hint="اختياري — لو المأمورية بتحتاج تأمين"
         />
+        {deposit.trim() ? (
+          <Select
+            label="حالة التأمين"
+            value={depositStatus}
+            onChange={(e) => setDepositStatus(e.target.value)}
+            options={[
+              { value: '', label: 'اختار الحالة' },
+              { value: 'UNPAID', label: 'غير مدفوع' },
+              { value: 'PARTIALLY_PAID', label: 'مدفوع جزئيًا' },
+              { value: 'PAID', label: 'مدفوع' },
+            ]}
+          />
+        ) : null}
+        <Input label="ملاحظات" value={notes} onChange={(e) => setNotes(e.target.value)} hint="اختياري" />
 
         {error ? <Alert tone="danger">{error}</Alert> : null}
+        {done ? (
+          <Alert tone="success">
+            اتسجلت الإحالة. لو عايزها تظهر في علامة «قضايا الخبراء»، غيّر حالة القضية لـ«عند الخبراء» — العلامة بتشترط الحالة دي.
+          </Alert>
+        ) : null}
       </div>
     </Modal>
   );
