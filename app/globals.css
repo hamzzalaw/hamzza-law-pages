@@ -436,10 +436,18 @@ html {
   /* مرجع الـrem لازم يفضل 16px: أي تصغير هنا بيصغّر كل أدوات Tailwind
      (h-11 بقى 38.5px بدل 44px) وده كان سبب أهداف اللمس الصغيرة. */
   font-size: 16px;
+  background-color: var(--bg-app);
+  background-image: var(--bg-image);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Cairo', 'Tajawal', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  /* Tooltips and other hover popovers sit outside their trigger; clip the page
+     instead of letting a hidden popover add a 1px horizontal scrollbar. */
+  overflow-x: clip;
 }
 
-html,
 body {
+  /* نص الجسم يفضل 14px — التصغير هنا مابيأثرش على مقاسات الـrem. */
   background-color: var(--bg-app);
   background-image: var(--bg-image);
   background-attachment: fixed;
@@ -449,10 +457,8 @@ body {
   line-height: 1.75; /* سطر أوسع للعربية */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Tooltips and other hover popovers sit outside their trigger; clip the page
-     instead of letting a hidden popover add a 1px horizontal scrollbar. */
-  overflow-x: clip;
 }
+
 /* العربية بخط القاهرة، والإنجليزي إنتر — الفصل بيحصل بالحرف نفسه */
 html[lang='ar'] body {
   font-feature-settings:
@@ -1156,7 +1162,8 @@ html[data-theme='dark'] header.sticky {
 .btn-ghost,
 .btn-primary,
 .btn-err,
-.btn-ok {
+.btn-ok,
+.btn-danger {
   /* أقل ارتفاع لمس مسموح: 44px */
   min-height: 44px;
   display: inline-flex;
