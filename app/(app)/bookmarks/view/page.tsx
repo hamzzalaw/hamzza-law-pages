@@ -32,7 +32,7 @@ type Column = { key: string; label: string; render?: (row: Row) => React.ReactNo
 
 const KINDS = ['missed', 'appeal', 'needs-action', 'experts', 'reserved', 'suspended', 'stale', 'archive'] as const;
 
-const MONEY = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 });
+const MONEY = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 0 });
 
 // The deposit comes back as numeric text ("6000.00"); show it as the office writes money.
 function money(value: string): string {

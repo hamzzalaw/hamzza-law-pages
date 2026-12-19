@@ -20,7 +20,7 @@ import { ar } from '@/i18n/ar';
 const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
 function todayLine(): string {
-  return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }).format(new Date());
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }).format(new Date());
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

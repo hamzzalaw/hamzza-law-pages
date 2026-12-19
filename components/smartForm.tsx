@@ -198,7 +198,7 @@ export function useLeaveGuard(dirty: boolean) {
 // شريط حالة المسودة: بيتعرض تحت الفورم.
 export function DraftNote({ savedAt, restored, onDiscard }: { savedAt: number | null; restored: boolean; onDiscard?: () => void }) {
   if (!savedAt) return null;
-  const time = new Date(savedAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  const time = new Date(savedAt).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-3 py-1.5 text-[11.5px] text-[var(--text-muted)]">
       <span>{restored ? `استرجعنا مسودة محفوظة من ${time}.` : `المسودة محفوظة تلقائيًا ${time}.`}</span>
