@@ -20,10 +20,12 @@ const BTN_VARIANT: Record<BtnVariant, string> = {
   ghost: 'bg-transparent text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]',
   danger: 'bg-[var(--danger-solid)] text-white hover:brightness-110',
 };
+// مقاسات اللمس: md الافتراضي 48px (البريف)، sm 44px للمكان المزدحم،
+// وlg أكبر. الارتفاع حقيقي مش padding شفاف — العنصر بيتقاس كده فعلًا.
 const BTN_SIZE: Record<BtnSize, string> = {
-  sm: 'h-8 px-3 text-[12.5px] gap-1.5',
-  md: 'h-10 px-4 text-[13.5px] gap-2',
-  lg: 'h-12 px-6 text-[15px] gap-2',
+  sm: 'h-11 px-3.5 text-[12.5px] gap-1.5',
+  md: 'h-12 px-4 text-[13.5px] gap-2',
+  lg: 'h-14 px-6 text-[15px] gap-2',
 };
 
 // حالات الزرار في مكان واحد: عادي · hover · pressed · loading · disabled ·
@@ -58,7 +60,7 @@ export function Button({
 export function IconButton({ label, icon: Icon, variant = 'ghost', size = 'md', className = '', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string; icon: React.ElementType; variant?: BtnVariant; size?: BtnSize;
 }) {
-  const box = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-10 w-10';
+  const box = size === 'sm' ? 'h-11 w-11' : size === 'lg' ? 'h-14 w-14' : 'h-12 w-12';
   return (
     <Tooltip label={label}>
       <button
@@ -433,7 +435,7 @@ export function Td({ children, align = 'start', className = '' }: { children: Re
 /* ─────────────────────── Pagination ─────────────────────── */
 export function Pagination({ page, pages, onChange, total }: { page: number; pages: number; onChange: (p: number) => void; total?: number }) {
   if (pages <= 1) return null;
-  const btn = 'flex h-8 min-w-8 items-center justify-center rounded-[8px] border border-[var(--border)] px-2 text-[12.5px] text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-40';
+  const btn = 'flex h-11 min-w-11 items-center justify-center rounded-[8px] border border-[var(--border)] px-2 text-[12.5px] text-[var(--text)] hover:bg-[var(--surface-hover)] disabled:opacity-40';
   return (
     <div className="mt-3 flex items-center justify-between gap-3">
       <span className="text-[11.5px] text-[var(--text-muted)]">

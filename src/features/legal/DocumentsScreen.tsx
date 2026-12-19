@@ -142,13 +142,13 @@ export function DocumentsScreen() {
           }}
           className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl px-4 py-8 text-center transition-[transform,border-color,background-color] duration-200"
           style={{
-            border: `2px dashed ${dragging ? 'var(--gold)' : 'var(--line)'}`,
-            background: dragging ? 'rgba(200,162,74,.10)' : 'var(--soft)',
+            border: `2px dashed ${dragging ? 'var(--accent)' : 'var(--border)'}`,
+            background: dragging ? 'rgba(200,162,74,.10)' : 'var(--bg-subtle)',
             transform: dragging ? 'scale(1.01)' : 'none',
           }}
         >
           <span className="text-[13.5px] font-bold">اسحب الملفات هنا أو اضغط للاختيار</span>
-          <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+          <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
             الفحص على الخادم بيتأكد إن نوع الملف مطابق لامتداده قبل الحفظ
           </span>
         </div>
@@ -182,26 +182,26 @@ export function DocumentsScreen() {
               <li
                 key={`${item.file.name}-${i}`}
                 className="flex items-center justify-between gap-3 rounded-xl px-3 py-2"
-                style={{ background: 'var(--soft)' }}
+                style={{ background: 'var(--bg-subtle)' }}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="inline-block h-4 w-4 shrink-0 rounded-full border-2"
                     style={{
-                      borderColor: item.state === 'failed' ? '#b3403a' : item.state === 'done' ? '#21865b' : 'var(--gold)',
+                      borderColor: item.state === 'failed' ? '#b3403a' : item.state === 'done' ? '#21865b' : 'var(--accent)',
                       borderTopColor: item.state === 'sending' ? 'transparent' : undefined,
                       animation: item.state === 'sending' ? 'spin 0.9s linear infinite' : undefined,
                     }}
                   />
                   <span className="truncate text-[13px]">{item.file.name}</span>
-                  <span className="shrink-0 text-[11px]" style={{ color: 'var(--muted)' }}>
+                  <span className="shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {size(item.file.size)}
                   </span>
                 </span>
                 <span
                   className="shrink-0 text-[11.5px] font-semibold"
-                  style={{ color: item.state === 'failed' ? '#b03a34' : 'var(--muted)' }}
+                  style={{ color: item.state === 'failed' ? '#b03a34' : 'var(--text-muted)' }}
                 >
                   {item.state === 'waiting'
                     ? 'مستني'
@@ -270,7 +270,7 @@ export function DocumentsScreen() {
             <div className="hidden md:block">
               <table className="w-full text-[13.5px]">
                 <thead>
-                  <tr style={{ background: 'var(--soft)', color: 'var(--muted)' }}>
+                  <tr style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                     <th className="px-4 py-2 text-start text-[11.5px]">المستند</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">القضية</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">الحجم</th>
@@ -280,10 +280,10 @@ export function DocumentsScreen() {
                 </thead>
                 <tbody>
                   {rows.map((d) => (
-                    <tr key={d.id} style={{ borderTop: '1px solid var(--line)' }}>
+                    <tr key={d.id} style={{ borderTop: '1px solid var(--border)' }}>
                       <td className="px-4 py-3">
                         <div className="font-semibold">{d.title}</div>
-                        <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                        <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                           {d.fileName}
                           {d.uploadedByName ? ` · ${d.uploadedByName}` : ''}
                         </div>
@@ -302,12 +302,12 @@ export function DocumentsScreen() {
 
             <ul className="flex list-none flex-col gap-2 p-3 md:hidden">
               {rows.map((d) => (
-                <li key={d.id} className="rounded-2xl border p-3" style={{ borderColor: 'var(--line)', background: 'var(--paper)' }}>
+                <li key={d.id} className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold">{d.title}</span>
                     <Badge tone="neutral">v{d.version}</Badge>
                   </div>
-                  <div className="mt-1 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                  <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                     {d.caseNumber ?? 'بدون قضية'} · {size(d.byteSize)} · {dateYMD(d.uploadedAt)}
                   </div>
                 </li>

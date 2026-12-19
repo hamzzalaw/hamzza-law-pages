@@ -20,15 +20,15 @@ export function ScreenHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div className="flex items-center gap-2 text-[11.5px] font-bold tracking-[.06em]" style={{ color: 'var(--gold-ink)' }}>
-          <span className="block h-px w-7" style={{ background: 'var(--gold-ink)' }} />
+        <div className="flex items-center gap-2 text-[11.5px] font-bold tracking-[.06em]" style={{ color: 'var(--accent-ink)' }}>
+          <span className="block h-px w-7" style={{ background: 'var(--accent-ink)' }} />
           {eyebrow}
         </div>
-        <h1 className="display mt-2 text-[30px] md:text-[36px]" style={{ color: 'var(--ink)' }}>
+        <h1 className="display mt-2 text-[30px] md:text-[36px]" style={{ color: 'var(--text)' }}>
           {title}
         </h1>
         {hint ? (
-          <p className="mt-1.5 max-w-[62ch] text-[13.5px] leading-7" style={{ color: 'var(--muted)' }}>
+          <p className="mt-1.5 max-w-[62ch] text-[13.5px] leading-7" style={{ color: 'var(--text-muted)' }}>
             {hint}
           </p>
         ) : null}

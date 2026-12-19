@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "id": "cas-001",
+      "caseNumber": "1245",
+      "caseYear": 2026,
+      "subject": "نزاع تجاري — توريد بضائع",
+      "clientName": "سارة السيد حسن"
+    },
+    {
+      "id": "cas-004",
+      "caseNumber": "0987",
+      "caseYear": 2026,
+      "subject": "استئناف حكم تعويض",
+      "clientName": "محمد عبد الرحمن"
+    },
+    {
+      "id": "cas-007",
+      "caseNumber": "1566",
+      "caseYear": 2026,
+      "subject": "منازعة تنفيذ",
+      "clientName": "شركة النيل للتجارة"
+    }
+  ]
+}

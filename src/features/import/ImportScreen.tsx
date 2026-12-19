@@ -94,14 +94,21 @@ export function ImportScreen() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ created?: number; count?: number; imported?: number; errors?: unknown[] }>('/import/commit', {
-        body: { kind, csv, previewToken: preview.previewToken },
-      });
-      const created = res?.created ?? res?.count ?? res?.imported;
-      setDone(
-        `تم التنفيذ${created !== undefined ? ` — ${num(created)} سجل` : ''}.` +
-          (Array.isArray(res?.errors) && res.errors.length ? ` وفيه ${num(res.errors.length)} ملاحظة في الرد.` : ''),
-      );
+      const res = await api<{
+        ok?: boolean;
+        importId?: string;
+        createdClients?: number;
+        createdCases?: number;
+        skipped?: number;
+      }>('/import/commit', { body: { kind, csv, previewToken: preview.previewToken } });
+      // The reply counts clients and cases apart: "10 clients and 3 cases" is not "13 records",
+      // and a run that saved nothing still answered ok, so the numbers carry the truth.
+      const saved: string[] = [];
+      if (typeof res?.createdClients === 'number') saved.push(`${num(res.createdClients)} عميل`);
+      if (typeof res?.createdCases === 'number') saved.push(`${num(res.createdCases)} قضية`);
+      const skipped = typeof res?.skipped === 'number' && res.skipped > 0 ? ` — و${num(res.skipped)} سجل اتخطى` : '';
+      const ref = res?.importId ? ` · رقم الدفعة ${res.importId}` : '';
+      setDone(`${saved.length ? `اتحفظ ${saved.join(' و')}` : 'تم التنفيذ'}${skipped}.${ref}`);
       setStep(2);
       setPreview(null);
       setConfirmed(false);

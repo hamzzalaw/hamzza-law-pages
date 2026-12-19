@@ -1,0 +1,33 @@
+{
+  "key": "reserved",
+  "title": "محجوزة للحكم",
+  "count": 2,
+  "caseCount": 2,
+  "rows": [
+    {
+      "caseId": "cas-002",
+      "caseNumber": "1310",
+      "internalNumber": "2026/1310",
+      "client": "شركة الأمل للمقاولات",
+      "court": "محكمة جنوب القاهرة",
+      "circuit": "الدائرة السابعة",
+      "reservedOn": "2026-11-30",
+      "reservedAt": "2026-12-22T09:00:00.000Z",
+      "judgmentAnnouncementAt": "2026-12-22T09:00:00.000Z",
+      "lawyer": "أحمد صلاح الدين"
+    },
+    {
+      "caseId": "cas-006",
+      "caseNumber": "0742",
+      "internalNumber": "2026/0742",
+      "client": "نادية فؤاد",
+      "court": "محكمة استئناف المنصورة",
+      "circuit": "الدائرة الثالثة",
+      "reservedOn": "2026-12-02",
+      "reservedAt": "2026-12-29T08:30:00.000Z",
+      "lawyer": "منى فتحي"
+    }
+  ],
+  "limit": 50,
+  "offset": 0
+}
