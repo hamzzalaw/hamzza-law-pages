@@ -39,45 +39,68 @@
 
 ```
 .
-├── app/                     ← الشاشات (Next.js App Router)
-│   ├── layout.tsx           ← الإطار العام: اللغة، الاتجاه، الخطوط، الثيم
-│   ├── globals.css          ← التوكنز (ألوان/ظلال) وأنماط المكوّنات
-│   ├── login/               ← تسجيل الدخول
-│   ├── change-password/     ← تغيير كلمة المرور الإجبارية
-│   └── (app)/               ← كل الشاشات بعد الدخول (فيها الشريط الجانبي)
-│       ├── page.tsx         ← الرئيسية
-│       ├── cases/           ← القضايا: القائمة، التفاصيل، قضية جديدة
-│       ├── clients/         ← الموكلون
-│       ├── calendar/        ← الأجندة المركزية
-│       ├── documents/       ← المستندات والتوقيع
-│       ├── tasks/           ← المهام
-│       ├── finance/         ← المالية
-│       ├── reports/         ← التقارير والتصدير
-│       ├── notifications/   ← التنبيهات
-│       ├── import/          ← استيراد البيانات
-│       └── admin/           ← الإدارة: المستخدمون، الأدوار، الفروع، الأجهزة، سجل التدقيق
-├── components/              ← مكوّنات مشتركة (النماذج، الجداول، الأزرار، الحماية)
+├── app/                        ← المسارات فقط (Next.js App Router)
+│   ├── layout.tsx              ← الإطار العام: اللغة، الاتجاه، الخطوط، الثيم
+│   ├── globals.css             ← التوكنز (ألوان/ظلال) وأنماط المكوّنات
+│   ├── login/                  ← تسجيل الدخول
+│   ├── change-password/        ← تغيير كلمة المرور الإجبارية
+│   └── (app)/                  ← كل المسارات بعد الدخول (فيها الشريط الجانبي)
+│       ├── page.tsx            ← الرئيسية
+│       ├── cases/ clients/ calendar/ documents/ tasks/
+│       ├── finance/ reports/ notifications/ import/
+│       ├── appeals/ deadlines/ sessions/ judgments/ experts/ bookmarks/ account/
+│       ├── admin/              ← المستخدمون، الأدوار، الصلاحيات، الفروع، القنوات،
+│       │                          النسخ الاحتياطي، سجل التدقيق، الإجازات، الأجهزة
+│       └── two-factor/         ← إعداد التحقق بخطوتين
+├── src/                        ← الشاشات الحقيقية (المنطق والواجهة)
+│   ├── features/               ← شاشة لكل مجال، وكل واحدة ليها مجلد components/ لو محتاجة
+│   │   ├── users/ roles/ access/ audit/ backup/ branches/ channels/
+│   │   ├── finance/ holidays/ import/ notifications/
+│   │   └── ui/                 ← العدّة المشتركة: kit.tsx، format.ts، use-resource.ts،
+│   │                              date-field.tsx، admin-nav.tsx، ui.module.css
+│   └── i18n/                   ← ar.ts + ar.json: كل نص عربي يراه المستخدم
+├── components/                 ← مكوّنات مشتركة على مستوى التطبيق (النماذج، الجداول، auth)
 ├── lib/
-│   ├── api.ts               ← كل نداءات الـAPI في مكان واحد
-│   ├── base.ts              ← بناء مسارات الملفات مع مسار GitHub Pages
-│   ├── format.ts            ← تنسيق التواريخ والمبالغ والمسمّيات
-│   ├── site.ts              ← اسم المنتج ووصفه (عدّل من هنا)
-│   ├── theme.ts             ← ألوان الهوية (عدّل من هنا)
-│   ├── nav.ts               ← قائمة الشاشات في الشريط الجانبي
-│   ├── roles.ts             ← مسمّيات الأدوار بالعربية
-│   ├── device.ts            ← بصمة الجهاز لشاشة الأجهزة
-│   └── signatureAppendix.ts ← ملحق التوقيع في PDF
-├── public/                  ← اللوجو، الأيقونات، الخطوط، config.json
-├── scripts/                 ← postbuild، serve، backup، release، clean، check-secrets
-├── tests/                   ← اختبارات وحدة (node:test)
-├── sample-data/             ← بيانات وهمية للعرض فقط
-├── docs/                    ← الأدلة التفصيلية (شوف الجدول تحت)
-├── .github/                 ← الفحص التلقائي، النشر، النسخ الاحتياطي، القوالب
-├── README.md                ← الملف ده
-├── CHANGELOG.md             ← سجل التغييرات
-├── CONTRIBUTING.md          ← قواعد المساهمة
-└── LICENSE                  ← MIT
+│   ├── api.ts                  ← كل نداءات الـAPI في مكان واحد
+│   ├── base.ts                 ← بناء مسارات الملفات مع مسار GitHub Pages
+│   ├── format.ts               ← تنسيق التواريخ والمبالغ (أرقام عربية ar-EG)
+│   ├── site.ts                 ← اسم المنتج ووصفه (عدّل من هنا)
+│   ├── theme.ts                ← ألوان الهوية (عدّل من هنا)
+│   ├── nav.ts                  ← قائمة الشاشات في الشريط الجانبي
+│   ├── roles.ts                ← مسمّيات الأدوار بالعربية
+│   ├── device.ts               ← بصمة الجهاز لشاشة الأجهزة
+│   └── signatureAppendix.ts    ← ملحق التوقيع في PDF
+├── public/                     ← اللوجو، الأيقونات، الخطوط، config.json
+├── scripts/                    ← postbuild، serve، slots، backup، release، clean، check-secrets
+├── tests/                      ← اختبارات وحدة (node:test)
+├── sample-data/                ← بيانات وهمية للعرض فقط
+├── docs/                       ← الأدلة التفصيلية (شوف الجدول تحت)
+├── .github/                    ← الفحص التلقائي، النشر، النسخ الاحتياطي، القوالب
+├── README.md · CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE
+└── setup.sh · setup.bat · .env.example
 ```
+
+### فين الشاشة؟ `app/` ولا `src/`؟
+
+- **`app/`** فيه **المسار** بس: صفحة رقيقة شغلها إنها تنده الشاشة.
+  ```tsx
+  // app/(app)/finance/page.tsx
+  'use client';
+  import { FinanceScreen } from '@/features/finance/FinanceScreen';
+  export default function FinancePage() {
+    return <FinanceScreen />;
+  }
+  ```
+- **`src/features/`** فيه الشاشة نفسها: الحالة، النداءات، والواجهة.
+- **`src/features/ui/`** العدّة المشتركة لكل شاشات `src/` (المكوّنات، التنسيق، `use-resource`).
+- **`src/i18n/ar.ts`** كل نص عربي. القاعدة: مفيش جملة عربية مكتوبة جوّه شاشة في `src/`.
+
+عايز تعدّل شاشة؟ عدّل `src/features/<المجال>/<XScreen>.tsx`. عايز تضيف مسار جديد؟ اعمل صفحة في `app/` تنده شاشة في `src/`.
+المسار `@/features/*` مضبوط في `tsconfig.json`، فممكن تستورد بأي مكان.
+
+> **تنسيقين للأرقام عن قصد:** `lib/format.ts` بيطلع أرقام عربية (١٢٣) للشاشات القديمة في `app/`،
+> و`src/features/ui/format.ts` بيطلع أرقام لاتينية (123) وتواريخ `YYYY/MM/DD` لشاشات المالية والإدارة،
+> لأن المحامي بيقرا الرقم في التليفون بالأرقام اللاتينية. مش تكرار — القرار مكتوب في أول الملف.
 
 **الأدلة التفصيلية في `docs/`:**
 
@@ -215,18 +238,18 @@ set NEXT_PUBLIC_BASE_PATH=/hamzza-law-pages && npm run build
 
 ### ٦) إزاي تلاقي أي شاشة بسرعة
 
-| الشاشة      | المسار في الموقع   | الملف                            |
-| ----------- | ------------------ | -------------------------------- |
-| الدخول      | `/login`           | `app/login/page.tsx`             |
-| الرئيسية    | `/`                | `app/(app)/page.tsx`             |
-| القضايا     | `/cases`           | `app/(app)/cases/page.tsx`       |
-| تفاصيل قضية | `/cases/view?id=…` | `app/(app)/cases/view/page.tsx`  |
-| موكلون      | `/clients`         | `app/(app)/clients/page.tsx`     |
-| الأجندة     | `/calendar`        | `app/(app)/calendar/page.tsx`    |
-| المستندات   | `/documents`       | `app/(app)/documents/page.tsx`   |
-| المالية     | `/finance`         | `app/(app)/finance/page.tsx`     |
-| التقارير    | `/reports`         | `app/(app)/reports/page.tsx`     |
-| الإدارة     | `/admin/users`     | `app/(app)/admin/users/page.tsx` |
+| الشاشة      | المسار في الموقع   | الملف                                                                   |
+| ----------- | ------------------ | ----------------------------------------------------------------------- |
+| الدخول      | `/login`           | `app/login/page.tsx`                                                    |
+| الرئيسية    | `/`                | `app/(app)/page.tsx`                                                    |
+| القضايا     | `/cases`           | `app/(app)/cases/page.tsx`                                              |
+| تفاصيل قضية | `/cases/view?id=…` | `app/(app)/cases/view/page.tsx`                                         |
+| موكلون      | `/clients`         | `app/(app)/clients/page.tsx`                                            |
+| الأجندة     | `/calendar`        | `app/(app)/calendar/page.tsx`                                           |
+| المستندات   | `/documents`       | `app/(app)/documents/page.tsx`                                          |
+| المالية     | `/finance`         | `app/(app)/finance/page.tsx` → `src/features/finance/FinanceScreen.tsx` |
+| التقارير    | `/reports`         | `app/(app)/reports/page.tsx`                                            |
+| الإدارة     | `/admin/users`     | `app/(app)/admin/users/page.tsx` → `src/features/users/UsersScreen.tsx` |
 
 ## إزاي تنسخ المشروع
 
@@ -421,6 +444,13 @@ npx next dev -p 3011
 > **قاعدة واحدة تحمي المشروع:** أي متغير بيبدأ بـ`NEXT_PUBLIC_` بيتحط في كود الصفحة، وأي زائر يقدر يشوفه.
 > متحطش فيه كلمة مرور ولا توكن ولا مفتاح. المفاتيح الحقيقية مكانها سيرفر الـAPI مش هنا.
 
+## قاعدة بيانات العرض
+
+`sample-data/` بيانات وهمية للعرض، ومفيش أي حاجة في الكود بتقراها وقت التشغيل.
+**قاعدة الأرقام:** أي رقم موبايل في بيانات العرض لازم يكون فيه **٦ أصفار متتالية على الأقل**
+(مثال: `01000000066`). فحص الأسرار (`npm run check:secrets`) بيعتبر أي رقم فيه `000000` رقم وهمي
+وبيتخطاه، وأي رقم شكله حقيقي بيوقف الـCI. الرقم الحقيقي مستحيل يكون فيه ٦ أصفار ورا بعض.
+
 ## المساهمة والترخيص
 
 - قبل أي تعديل اقرأ `CONTRIBUTING.md` (قصير).
@@ -478,15 +508,17 @@ NEXT_PUBLIC_BASE_PATH=/hamzza-law-pages npm run build
 
 ## Where to change things
 
-| What                            | File                                                    |
-| ------------------------------- | ------------------------------------------------------- |
-| Product name, tagline, metadata | `lib/site.ts`                                           |
-| Brand colours                   | `lib/theme.ts` + the CSS variables in `app/globals.css` |
-| Sidebar menu                    | `lib/nav.ts`                                            |
-| Arabic role labels              | `lib/roles.ts`                                          |
-| Logo and icons                  | `public/mark.png`, `public/icon-*.png`                  |
-| API address at runtime          | `public/config.json`                                    |
-| Shared button/table/card styles | `app/globals.css`                                       |
+| What                            | File                                                                               |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| Product name, tagline, metadata | `lib/site.ts`                                                                      |
+| Brand colours                   | `lib/theme.ts` + the CSS variables in `app/globals.css`                            |
+| Sidebar menu                    | `lib/nav.ts`                                                                       |
+| Arabic role labels              | `lib/roles.ts`                                                                     |
+| Logo and icons                  | `public/mark.png`, `public/icon-*.png`                                             |
+| API address at runtime          | `public/config.json`                                                               |
+| Shared button/table/card styles | `app/globals.css`                                                                  |
+| Screen logic and UI             | `src/features/<domain>/<XScreen>.tsx` (the file in `app/` is only a route wrapper) |
+| Arabic copy                     | `src/i18n/ar.ts`                                                                   |
 
 Five worked examples (change the gold colour, rename the firm, add a menu item, change a screen's
 text, restyle a shared button) are in the Arabic section above and in `docs/edit-guide.md`.

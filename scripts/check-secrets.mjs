@@ -19,8 +19,31 @@ const checks = [
   { name: 'JSON web token', re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
   { name: 'password assignment', re: /\b(?:password|passwd|pwd)\s*[:=]\s*['"][^'"\s]{6,}['"]/i },
   { name: 'bearer token literal', re: /Bearer\s+[A-Za-z0-9._-]{20,}/ },
-  { name: 'Egyptian mobile number', re: /(?:\+?20|0)1[0125]\d{8}\b/ },
+  // A real Egyptian mobile number never contains a run of zeros; the sample
+  // data uses numbers built on them on purpose (0100 000 0066).
+  // Boundaries keep a 14-digit national ID from reading as a phone number.
+  { name: 'Egyptian mobile number', re: /(?<!\d)(?:\+?20|0)1[0125]\d{8}(?!\d)/, placeholder: /0{6,}/ },
 ];
+
+// Guard the guard. A placeholder rule that also lets a real number through is
+// worse than no rule, so the phone rule is checked against known values before
+// the scan runs.
+const phoneRule = checks.find((c) => c.name === 'Egyptian mobile number');
+const phoneSelfCheck = [
+  { value: '01012345678', flagged: true, why: 'a realistic mobile number must be caught' },
+  { value: '+201012345678', flagged: true, why: 'the international form must be caught' },
+  { value: '01198765432', flagged: true, why: 'a second operator prefix must be caught' },
+  { value: '01000000066', flagged: false, why: 'a zero-run number is a placeholder' },
+  { value: '29001010000012', flagged: false, why: 'a 14-digit national ID is not a phone' },
+];
+for (const sample of phoneSelfCheck) {
+  const hit = sample.value.match(phoneRule.re);
+  const flagged = Boolean(hit) && !phoneRule.placeholder?.test(hit[0]);
+  if (flagged !== sample.flagged) {
+    console.error(`check:secrets: the phone rule is broken — ${sample.why} (${sample.value})`);
+    process.exit(1);
+  }
+}
 
 // Files whose job is to describe these shapes, plus generated output.
 const skipFiles = new Set(['scripts/check-secrets.mjs', 'package-lock.json', 'tsconfig.tsbuildinfo']);
@@ -47,7 +70,10 @@ for (const file of tracked) {
   const lines = text.split('\n');
   lines.forEach((line, i) => {
     for (const check of checks) {
-      if (check.re.test(line) && !allowLine.test(line)) {
+      const hit = line.match(check.re);
+      // `placeholder` marks a shape that is obviously fake rather than a secret.
+      if (hit && check.placeholder?.test(hit[0])) continue;
+      if (hit && !allowLine.test(line)) {
         findings.push({ file, line: i + 1, check: check.name, excerpt: line.trim().slice(0, 120) });
       }
     }
