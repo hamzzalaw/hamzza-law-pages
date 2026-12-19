@@ -142,7 +142,7 @@ curl -i -H "Authorization: Bearer garbage" https://hamzza-law.info-hamzzalaw.wor
 
 ---
 
-## ٥) 🟠 مكتبة `xlsx` فيها ثغرتان معروفتان بلا إصلاح على npm
+## ٥) ✅ مكتبة `xlsx` — اتصلحت (0.20.3 من موقع SheetJS)
 
 **ليه خطر:** `npm audit` بيلاقي في `xlsx@0.18.5` **Prototype Pollution** و**ReDoS**، ومفيش نسخة مُصلَحة
 على npm (SheetJS نقل توزيعه لموقعهم). التصدير بيشتغل على بيانات النظام، والاستيراد ممكن يقرا ملف
@@ -155,23 +155,20 @@ npm audit
 # xlsx  *  Severity: high  No fix available
 ```
 
-**خطوات الإصلاح (اختار واحد):**
+**اللي اتعمل:** المكتبة اتغيّرت لنسخة SheetJS الرسمية:
 
-1. **الأسرع:** ثبّت النسخة المُصلَحة من موقع SheetJS:
+```bash
+npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+```
 
-   ```bash
-   npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-   npm audit
-   ```
+- `npm audit` مبقاش فيه أي تحذير على `xlsx` (فضل `postcss` جوه `next` — البند ٧).
+- الاستخدام زي ما هو: `XLSX.read(buf, { type: 'array' })` + `sheet_to_csv` في
+  `src/features/import/ImportScreen.tsx` و`components/ImportFlow.tsx`.
+- `tests/xlsx.test.ts` بيثبت إن ملف Excel بيتكتب ويتقرأ بنفس المسار، وإن العربي بيعيش،
+  **وإن ملف CSV مش بيتوجّه للقارئ الثنائي** (اللي بيقرا البايتات Latin-1 وبيخرّب العربي).
 
-   (بتحتاج إنترنت لموقع SheetJS وقت التثبيت — وثّق ده في `docs/architecture.md`.)
-
-2. **الأنضف على المدى الطويل:** استبدلها بـ`exceljs` (مدعومة على npm) للتصدير، واقرا ملفات المستخدم
-   على السيرفر مش في المتصفح.
-3. **حل مؤقت:** خلي الاستيراد من ملفات Excel مقفول للمدير بس، وحدّد حجم أقصى للملف (٢ ميجا)،
-   واقرا الملف في Web Worker عشان ReDoS ميعلّقش التاب.
-
----
+**ملاحظة تشغيلية:** المكتبة بتيجي من `cdn.sheetjs.com` مش من npm، فالتثبيت والـCI محتاجين وصول
+للموقع ده. لو الشبكة قافلته، البديل `exceljs` (ومحتاج إعادة كتابة المسارين).
 
 ## ٦) 🟠 توكن في `localStorage` بدون Content-Security-Policy
 
