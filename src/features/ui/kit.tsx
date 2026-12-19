@@ -58,7 +58,7 @@ export function Card({
 /* ── stat card ───────────────────────────────────────────────── */
 const TONES: Record<string, string> = {
   navy: 'var(--navy)',
-  gold: 'var(--gold)',
+  gold: 'var(--accent)',
   ok: '#21865b',
   warn: '#e5a52b',
   red: '#b3403a',

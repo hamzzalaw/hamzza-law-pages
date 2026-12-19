@@ -182,7 +182,7 @@ export function NotificationsScreen() {
                     gap: 12,
                     padding: '14px 18px',
                     borderTop: '1px solid var(--line)',
-                    borderInlineStart: open ? '3px solid var(--gold)' : '3px solid transparent',
+                    borderInlineStart: open ? '3px solid var(--accent)' : '3px solid transparent',
                     background: open ? 'rgba(200,162,74,.06)' : 'transparent',
                   }}
                 >

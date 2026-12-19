@@ -135,7 +135,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             className="w-full border-b px-4 py-3 md:px-6"
             style={{
               borderColor: 'var(--danger)',
-              borderInlineStart: '3px solid var(--gold)',
+              borderInlineStart: '3px solid var(--accent)',
               background: '#3a1518',
               color: '#ffeceb',
             }}

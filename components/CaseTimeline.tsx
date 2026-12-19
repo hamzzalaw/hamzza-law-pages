@@ -76,7 +76,7 @@ export function CaseTimeline({
         kind: 'جلسة',
         title: SESSION_STATUS[s.status] ?? 'جلسة',
         detail: [s.decisionType ? `قرار: ${label(DECISION_TYPE, s.decisionType)}` : null, s.courtName].filter(Boolean).join(' · ') || null,
-        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--gold)]' : 'bg-emerald-600',
+        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--accent)]' : 'bg-emerald-600',
       });
     }
     for (const dl of deadlines) {

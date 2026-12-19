@@ -1449,7 +1449,7 @@ table.data th {
 }
 .hl-mark-ring {
   /* كان ناقص stroke فالحلقة ما كانتش بتترسم أصلاً (stroke-width/dasharray بس) */
-  stroke: var(--gold);
+  stroke: var(--accent);
   position: absolute;
   inset: -7%;
   width: 114%;
@@ -1573,5 +1573,5 @@ table.data th {
 input[type="checkbox"] {
   width: 17px;
   height: 17px;
-  accent-color: var(--gold);
+  accent-color: var(--accent);
 }
