@@ -594,6 +594,7 @@ html[lang='ar'] body {
 
 .input {
   @apply w-full rounded-lg px-3 py-2 text-sm outline-none;
+  min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
@@ -1100,11 +1101,13 @@ html[data-theme='dark'] header.sticky {
 /* ══════════════════════════════════════════════════════════
    الموبايل: أهداف لمس ٤٤×٤٤، والجدول بيتشال لأن الكروت هي العرض
    ══════════════════════════════════════════════════════════ */
+/* أهداف اللمس على كل المقاسات — مش على الموبايل بس. */
+.touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 @media (max-width: 767px) {
-  .touch {
-    min-height: 44px;
-    min-width: 44px;
-  }
   nav a {
     min-height: 44px;
   }

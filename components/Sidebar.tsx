@@ -198,7 +198,7 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
             {collapsed ? <PanelRightOpen size={17} aria-hidden /> : <PanelRightClose size={17} aria-hidden />}
           </button>
           <button type="button" onClick={logout} aria-label="تسجيل الخروج" title="تسجيل الخروج"
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white ${collapsed ? 'w-9' : 'px-2.5 text-[12px]'}`}>
+            className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white ${collapsed ? 'w-11' : 'px-2.5 text-[12px]'}`}>
             <LogOut size={16} aria-hidden />
             {!collapsed ? 'خروج' : null}
           </button>

@@ -103,7 +103,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] px-3 py-2.5 backdrop-blur md:px-6">
           <div className="flex items-center gap-2.5">
             <button type="button" onClick={() => setMobileNav(true)} aria-label="القائمة"
-              className="touch flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] md:h-9 md:w-9">
+              className="touch flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)]">
               <Menu size={17} aria-hidden />
             </button>
 
@@ -115,7 +115,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="mx-auto w-full min-w-0 max-w-xl flex-1"><GlobalSearch /></div>
 
             <div className="flex items-center gap-1.5">
-              <Link href="/notifications" aria-label="التنبيهات" className="touch relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] md:h-9 md:w-9">
+              <Link href="/notifications" aria-label="التنبيهات" className="touch relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
                 <Bell size={17} aria-hidden />
                 {unread ? (
                   <span className="absolute -top-1.5 rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-bold text-white" style={{ insetInlineEnd: -4 }}>
