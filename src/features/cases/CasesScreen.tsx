@@ -94,11 +94,11 @@ export function CasesScreen() {
   return (
     <div className={s.page}>
       <PageHeader
-        kicker="القضايا"
+        kicker="السجل"
         title="القضايا"
         subtitle="كل قضية في المكتب برقمها ومحكمتها وموكلها، وحالتها الحالية."
         actions={
-          <Link href="/cases/new" className="btn btn-gold">
+          <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
             قضية جديدة
           </Link>
         }
@@ -225,6 +225,11 @@ export function CasesScreen() {
           </>
         )}
       </Card>
+
+      {/* الموبايل: فعل أساسي واحد ثابت تحت، مش سطر معلّق في النص. */}
+      <Link href="/cases/new" className="btn btn-gold fixed bottom-4 z-40 md:hidden" style={{ insetInlineEnd: 16 }}>
+        قضية جديدة
+      </Link>
 
       <ConfirmSheet
         open={Boolean(confirmFor)}

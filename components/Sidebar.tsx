@@ -78,7 +78,12 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
   const [userGroups, setUserGroups] = useState<Record<string, boolean> | null>(null);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem('hl_nav_collapsed') === '1'); } catch {}
+    // على الشاشات الواسعة القائمة تفضل مفتوحة دايمًا: قائمة 76px بلا ليبلز
+    // بتتقري كأنها ناقصة. الطي بيبدأ من 1024 وتحت بس.
+    try {
+      const stored = localStorage.getItem('hl_nav_collapsed') === '1';
+      setCollapsed(stored && window.innerWidth < 1024);
+    } catch {}
     try {
       const raw = localStorage.getItem('hl_nav_groups_v2');
       if (raw) setUserGroups(JSON.parse(raw) as Record<string, boolean>);
