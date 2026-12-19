@@ -26,6 +26,8 @@ function todayLine(): string {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { me, loading, logout, theme, setTheme } = useAuth();
+  // الوقت الباقي قبل قفل الجلسة، من /auth/me.session.idleMinutesRemaining.
+  const idleLeft = typeof me?.session?.idleMinutesRemaining === 'number' ? me.session.idleMinutesRemaining : null;
   const router = useRouter();
   const pathname = usePathname();
   const [unread, setUnread] = useState<number | null>(null);
@@ -107,6 +109,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Every route change re-mounts this wrapper, so the screen fades in instead
             of snapping. The reduced-motion guard turns it off for anyone who asked. */}
         <main className="flex-1 p-3 md:p-6">
+          {/* تحذير القفل قبل الخروج: بيظهر بس لما الباقي من الجلسة أقل من ١٠ دقايق.
+              الجلسة الطويلة (٣٠ يوم) مش المفروض ترعب صاحبها بتحذير كل شوية. */}
+          {idleLeft !== null && idleLeft < 10 ? (
+            <div className="mb-3 rounded-[var(--radius)] border px-3 py-2 text-[12.5px]"
+              style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', color: 'var(--warning)' }}>
+              الجلسة هتقفل بعد {arNum(idleLeft)} دقيقة من غير نشاط. احفظ اللي بتعمله.
+            </div>
+          ) : null}
           <div key={pathname} className="page-enter">
             {children}
           </div>
