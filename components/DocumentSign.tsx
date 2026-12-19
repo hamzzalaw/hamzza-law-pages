@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, apiBlob, ApiError, errorText } from '@/lib/api';
 import { buildAppendixCanvas, stampPdf } from '@/lib/signatureAppendix';
+import { COLORS } from '@/lib/theme';
 
 // Signing is client-side. The API records the signature (image, checksum of the
 // previewed PDF, the signer from the session) and hands back identifiers and
@@ -59,7 +60,7 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#0B1F3A';
+    ctx.strokeStyle = COLORS.navy;
     setHasInk(false);
   }, []);
 

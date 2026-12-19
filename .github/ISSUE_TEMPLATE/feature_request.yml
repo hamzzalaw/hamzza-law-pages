@@ -1,0 +1,64 @@
+name: ✨ طلب ميزة / Feature request
+description: اقتراح تحسين أو وظيفة جديدة — suggest an improvement
+title: '[feat] '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        قولنا المشكلة اللي بتواجهك، مش الحل بس — كده نقدر نختار أفضل طريقة.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة
+      description: إيه اللي بيتعبك دلوقتي في النظام؟
+      placeholder: كل مرة أسجّل جلسة، لازم أدوّر على القضية من الأول.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: الفكرة المقترحة
+      description: إيه اللي تتمناه يحصل؟
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل فكّرت فيها
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: الشاشة أو الجزء
+      options:
+        - الرئيسية
+        - القضايا
+        - الموكلون
+        - الأجندة والجلسات
+        - المستندات والتوقيع
+        - المهام
+        - المالية
+        - التقارير
+        - الإدارة والصلاحيات
+        - التصميم والواجهة
+        - التوثيق أو النشر
+        - حاجة تانية
+    validations:
+      required: true
+
+  - type: dropdown
+    id: importance
+    attributes:
+      label: الأهمية
+      options:
+        - مهمة جداً (بتوقف الشغل)
+        - مهمة (بتضيّع وقت كل يوم)
+        - تحسين لطيف
+    validations:
+      required: true

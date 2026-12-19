@@ -1,0 +1,81 @@
+# نسخة احتياطية يدوية: بتاخد أرشيف المشروع وترفعه كـartifact على GitHub.
+#
+# من تبويب Actions: اختار "Backup" → Run workflow.
+# الأرشيف بيتحفظ ٩٠ يوم (أقصى مدة GitHub) وبيتنزّل من صفحة التشغيل.
+#
+# النسخة دي كود بس: مفيش node_modules، مفيش .env، مفيش أسرار، مفيش بيانات.
+name: Backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: 'ملاحظة على النسخة (اختياري)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    name: Archive the project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the archive
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%d-%H%M)
+          NAME="hamzza-law-${STAMP}"
+          mkdir -p "dist/${NAME}"
+
+          # الملفات المتتبعة في git بس — مش أي حاجة على القرص.
+          git archive --format=tar HEAD | tar -x -C "dist/${NAME}"
+
+          # التاريخ الكامل للفروع والوسوم، عشان النسخة ترجع مشروع كامل.
+          git bundle create "dist/${NAME}/history.bundle" --all
+
+          # نسخة من الـREADME والـCHANGELOG فوق الملفات.
+          cp README.md "dist/${NAME}/README.copy.md" || true
+
+          cat > "dist/${NAME}/RESTORE.md" <<'EOF'
+          # استرجاع النسخة
+
+          1. فك ضغط الأرشيف: `unzip hamzza-law-<date>.zip`
+          2. ارجع تاريخ Git كامل: `git clone hamzza-law-<date>/history.bundle hamzza-law`
+          3. ثبّت وشغّل: `cd hamzza-law && npm install && npm run dev`
+
+          مفيش أسرار في الأرشيف: أي `.env` محتاج يتحط من جديد من صاحب المشروع.
+          EOF
+
+          (cd dist && zip -r -q "${NAME}.zip" "${NAME}")
+          rm -rf "dist/${NAME}"
+          ls -lh dist/
+          echo "ARCHIVE=dist/${NAME}.zip" >> "$GITHUB_ENV"
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamzza-law-backup-${{ github.run_number }}
+          path: ${{ env.ARCHIVE }}
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          {
+            echo "### Backup ready"
+            echo ""
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Note: ${{ inputs.note || '(none)' }}"
+            echo "- Kept for 90 days — download it from the Artifacts section of this run."
+            echo "- Restore steps are inside the archive in \`RESTORE.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"

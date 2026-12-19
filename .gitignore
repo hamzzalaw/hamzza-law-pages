@@ -1,4 +1,42 @@
+# ── dependencies ──
 node_modules/
+.pnp
+.pnp.*
+
+# ── build output ──
 .next/
 out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# ── secrets: never commit a real .env ──
+.env
+.env.*
+!.env.example
+
+# ── local backups and logs ──
+backups/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── test and coverage output ──
+coverage/
+.nyc_output/
+
+# ── editors and operating systems ──
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── temporary files ──
+*.tmp
+*.bak

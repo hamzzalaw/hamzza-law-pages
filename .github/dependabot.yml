@@ -1,0 +1,45 @@
+# تحديثات المكتبات تلقائياً — Dependabot
+#
+# أسبوعياً: نسخة محدّثة لمكتبة، الـCI بيشتغل عليها لوحده، ولو نجح تدمجها بضغطة.
+# الأمان: التحديثات الأمنية بتوصل فوراً مش أسبوعياً.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Africa/Cairo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      # تحديثات صغيرة مع بعض في PR واحد، عشان مفيش عشرة PRs في الأسبوع
+      dev-minor-and-patch:
+        patterns:
+          - '*'
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Next بيتحدّث يدوياً لما التصميم يستقر (ترقية كبيرة بتلمس next.config والأنماط)
+      - dependency-name: next
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+      - github-actions
