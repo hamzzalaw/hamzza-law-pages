@@ -61,7 +61,13 @@ export const ACTION_LABEL: Record<string, string> = {
 
 const dateFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' });
 const timeFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true });
-const fullFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fullFmt = new Intl.DateTimeFormat('ar-EG', {
+  timeZone: 'Africa/Cairo',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 
 export function d(value?: string | Date | null): string {
   if (!value) return '—';
@@ -85,7 +91,12 @@ export function fullDate(value?: string | Date | null): string {
 
 export function todayKey(): string {
   const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) {
+  for (const part of new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())) {
     p[part.type] = part.value;
   }
   return `${p.year}-${p.month}-${p.day}`;
@@ -93,7 +104,9 @@ export function todayKey(): string {
 
 export function monthKey(date = new Date()): string {
   const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit' }).formatToParts(date)) {
+  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit' }).formatToParts(
+    date,
+  )) {
     p[part.type] = part.value;
   }
   return `${p.year}-${p.month}`;
@@ -112,11 +125,17 @@ export const PROCEDURE_LABEL: Record<string, string> = {
 const moneyFmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
 
 export function money(value?: string | number | null): string {
-  const n = typeof value === 'string' ? Number(value) : value ?? 0;
+  const n = typeof value === 'string' ? Number(value) : (value ?? 0);
   return moneyFmt.format(Number.isFinite(n as number) ? (n as number) : 0);
 }
 
-export const TASK_STATUS: Record<string, string> = { NEW: 'جديدة', IN_PROGRESS: 'قيد التنفيذ', COMPLETED: 'مكتملة', OVERDUE: 'متأخرة', CANCELLED: 'ملغاة' };
+export const TASK_STATUS: Record<string, string> = {
+  NEW: 'جديدة',
+  IN_PROGRESS: 'قيد التنفيذ',
+  COMPLETED: 'مكتملة',
+  OVERDUE: 'متأخرة',
+  CANCELLED: 'ملغاة',
+};
 export const TASK_PRIORITY: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
 export const PAY_METHOD: Record<string, string> = { CASH: 'نقدي', BANK: 'بنك', TRANSFER: 'تحويل', CHEQUE: 'شيك' };
 export const KIND_LABEL: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصروف' };

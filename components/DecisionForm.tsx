@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { api, errorText } from '@/lib/api';
-import { d, DECISION_LABEL, STATUS_LABEL } from '@/lib/format';
+import { DECISION_LABEL, STATUS_LABEL } from '@/lib/format';
 
 export type DecisionResult = { decisionId: string; nextSessionId: string | null; caseStatus: string };
 

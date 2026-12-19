@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener('hl:unauthorized', onExpired);
       window.removeEventListener('hl:password-change-required', onMustChange);
     };
-  }, []);
+  }, [router]);
 
   const login = useCallback(async (identifier: string, password: string) => {
     // The device fields are attribution for the sessions screen; an API that does

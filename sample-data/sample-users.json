@@ -1,0 +1,45 @@
+{
+  "_note": "مستخدمون وهميون بأدوار مختلفة. كلمات المرور مش موجودة هنا — ولا في أي مكان في الريبو.",
+  "users": [
+    {
+      "id": "user-0001",
+      "username": "admin.test",
+      "fullNameAr": "مدير تجريبي",
+      "role": "ADMIN",
+      "jobTitle": "مدير المكتب",
+      "phone": "0100 000 0010",
+      "email": "admin.test@example.com",
+      "mustChangePassword": true
+    },
+    {
+      "id": "user-0002",
+      "username": "lawyer.test",
+      "fullNameAr": "محامي تجريبي",
+      "role": "LAWYER",
+      "jobTitle": "محامي",
+      "phone": "0100 000 0011",
+      "email": "lawyer.test@example.com",
+      "mustChangePassword": true
+    },
+    {
+      "id": "user-0003",
+      "username": "secretary.test",
+      "fullNameAr": "موظف إداري تجريبي",
+      "role": "SECRETARY",
+      "jobTitle": "سكرتير",
+      "phone": "0100 000 0012",
+      "email": "secretary.test@example.com",
+      "mustChangePassword": true
+    },
+    {
+      "id": "user-0004",
+      "username": "accountant.test",
+      "fullNameAr": "محاسب تجريبي",
+      "role": "ACCOUNTANT",
+      "jobTitle": "محاسب",
+      "phone": "0100 000 0013",
+      "email": "accountant.test@example.com",
+      "mustChangePassword": true
+    }
+  ]
+}

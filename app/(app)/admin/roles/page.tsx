@@ -67,8 +67,6 @@ export default function AdminRolesPage() {
     return Array.from(map.entries()).map(([key, v]) => ({ key, ...v }));
   }, [catalog]);
 
-  const labelOf = useCallback((key: string) => (catalog ?? []).find((c) => c.key === key)?.nameAr ?? key, [catalog]);
-
   function toggleDraft(set: Set<string>, key: string, apply: (s: Set<string>) => void) {
     const next = new Set(set);
     if (next.has(key)) next.delete(key);

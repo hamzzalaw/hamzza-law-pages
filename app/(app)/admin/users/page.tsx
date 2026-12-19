@@ -7,6 +7,7 @@ import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
+import { ROLE_LABEL } from '@/lib/roles';
 
 type User = {
   id: string;
@@ -26,13 +27,6 @@ type User = {
 };
 
 type Role = { id: string; key: string; nameAr: string };
-
-const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'مدير المكتب',
-  LAWYER: 'محامي',
-  SECRETARY: 'موظف إداري',
-  ACCOUNTANT: 'محاسب',
-};
 
 const EMPTY_NEW = { username: '', fullNameAr: '', role: 'SECRETARY', password: '', jobTitle: '', phone: '', email: '' };
 

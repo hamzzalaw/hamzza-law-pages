@@ -1,0 +1,85 @@
+# فحص الجودة: كل push وكل Pull Request.
+#
+# الهدف: مستحيل يوصل كود لـmain وهو مش بينجح. أي خطوة هنا فاشلة = الدمج مقفول.
+# ليه اسم الـworkflow "CI"؟ لأن deploy-pages.yml بيستنى نجاحه بالاسم ده.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+# تشغيل واحد لكل فرع: push جديد بيلغي اللي قبله على نفس الفرع
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Install, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (exact versions from the lockfile)
+        run: npm ci
+
+      - name: Scan for secrets
+        run: npm run check:secrets
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Type-check (TypeScript)
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build the static export
+        run: npm run build
+        env:
+          # نفس مسار النشر، عشان البناء هنا يطابق اللي بينشر فعلاً
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Check the export is usable
+        run: |
+          test -f out/index.html || { echo "::error::out/index.html is missing — the export produced nothing"; exit 1; }
+          test -f out/login/index.html || { echo "::error::out/login/index.html is missing"; exit 1; }
+          test -f out/config.json || { echo "::error::out/config.json is missing — the runtime API address would break"; exit 1; }
+          echo "Static export looks complete."
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### CI — ${{ job.status }}"
+            echo ""
+            echo "| Check | Command |"
+            echo "| --- | --- |"
+            echo "| Secrets | \`npm run check:secrets\` |"
+            echo "| Lint | \`npm run lint\` |"
+            echo "| Format | \`npm run format:check\` |"
+            echo "| Types | \`npm run typecheck\` |"
+            echo "| Tests | \`npm run test\` |"
+            echo "| Build | \`npm run build\` |"
+            echo ""
+            echo "Run the same six commands locally before you push."
+          } >> "$GITHUB_STEP_SUMMARY"

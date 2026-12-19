@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { errorText } from '@/lib/api';
 import { asset } from '@/lib/base';
+import { SITE } from '@/lib/site';
 import { Flash } from '@/components/ui';
 
 export default function LoginPage() {
@@ -33,9 +34,9 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-navy px-4">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center text-white">
-          <img src={asset('/mark.png')} alt="HAMZZA LAW" width={112} height={112} className="mx-auto mb-3 block rounded-full shadow-lg ring-1 ring-white/20" />
-          <h1 className="text-2xl font-bold">HAMZZA LAW</h1>
-          <p className="mt-1 text-sm text-white/60">كل قضية في مكانها، وكل موعد تحت السيطرة.</p>
+          <img src={asset('/mark.png')} alt={SITE.name} width={112} height={112} className="mx-auto mb-3 block rounded-full shadow-lg ring-1 ring-white/20" />
+          <h1 className="text-2xl font-bold">{SITE.name}</h1>
+          <p className="mt-1 text-sm text-white/60">{SITE.tagline}</p>
         </div>
         <form onSubmit={onSubmit} className="card card-pad space-y-4">
           <div>
