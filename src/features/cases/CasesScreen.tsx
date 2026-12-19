@@ -70,6 +70,7 @@ export function CasesScreen() {
 
   const rows = data?.items ?? [];
   const limited = data?.limited === true;
+  const hasRows = rows.length > 0;
 
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -98,9 +99,11 @@ export function CasesScreen() {
         title="القضايا"
         subtitle="كل قضية في المكتب برقمها ومحكمتها وموكلها، وحالتها الحالية."
         actions={
-          <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
-            قضية جديدة
-          </Link>
+          hasRows ? (
+            <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
+              قضية جديدة
+            </Link>
+          ) : null
         }
       />
 
