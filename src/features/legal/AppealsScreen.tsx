@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
+import { ChipBar } from '@/features/ui/kit';
 import { RELATION_LABEL, REVIEW_STATUS, fetchAppeals, type AppealList } from '@/lib/appeals';
 import { ScreenHeader, countdownTone } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
@@ -47,24 +48,15 @@ export function AppealsScreen() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11.5px] font-semibold" style={{ color: 'var(--text-muted)' }}>
-          نوع الطعن
-        </span>
-        {RELATIONS.map((r) => (
-          <Button
-            key={r.key || 'all'}
-            variant={relation === r.key ? 'gold' : 'secondary'}
-            size="sm"
-            onClick={() => {
-              setRelation(r.key);
-              setPage(1);
-            }}
-          >
-            {r.label}
-          </Button>
-        ))}
-      </div>
+      <ChipBar
+        label="نوع الطعن"
+        value={relation}
+        onChange={(v) => {
+          setRelation(v);
+          setPage(1);
+        }}
+        options={RELATIONS.map((r) => ({ value: r.key, label: r.label }))}
+      />
 
       {error ? <ErrorState hint={error} onRetry={reload} /> : null}
 
@@ -79,8 +71,17 @@ export function AppealsScreen() {
       ) : rows.length === 0 ? (
         <Card>
           <EmptyState
-            title="مفيش طعون في التصنيف ده"
-            hint="الطعن بيتسجل من صفحة القضية الأصلية، وبياخد ميعاده من القاعدة المطبقة على نوع الطعن."
+            title={relation ? 'مفيش طعون في التصنيف ده' : 'مفيش طعون مسجلة'}
+            hint={
+              relation
+                ? 'الطعن بيتسجل من صفحة القضية الأصلية، وبياخد ميعاده من القاعدة المطبقة على نوع الطعن. جرّب «كل الطعون» أو افتح القضية وسجّل الطعن منها.'
+                : 'الطعن بيتسجل من صفحة القضية الأصلية، وبياخد ميعاده من القاعدة المطبقة على نوع الطعن.'
+            }
+            action={
+              <Link href="/cases" className="hl-btn" style={{ textDecoration: 'none' }}>
+                افتح القضايا وسجّل طعنًا
+              </Link>
+            }
           />
         </Card>
       ) : (

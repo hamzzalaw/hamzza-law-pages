@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
+import { ChipBar } from '@/features/ui/kit';
 import { ScreenHeader, countdownTone } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
@@ -94,14 +95,12 @@ export function DeadlinesScreen() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
-        {chips.map((c) => (
-          <Button key={c.key} variant={filter === c.key ? 'primary' : 'ghost'} size="sm" onClick={() => setFilter(c.key)}>
-            {c.label}
-            {c.count !== undefined ? <span className="opacity-70">{c.count}</span> : null}
-          </Button>
-        ))}
-      </div>
+      <ChipBar
+        label="تصفية المواعيد"
+        value={filter}
+        onChange={setFilter}
+        options={chips.map((c) => ({ value: c.key, label: c.label, count: c.count }))}
+      />
 
       {error ? <ErrorState hint={error} onRetry={reload} /> : null}
 
