@@ -145,7 +145,7 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
             <div key={g.title} className="mb-2">
               {!collapsed ? (
                 <button type="button" onClick={() => toggleGroup(g.title)} aria-expanded={!isClosed}
-                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 40 }}>
+                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 44 }}>
                   <span>{g.title}</span>
                   <span className="flex items-center gap-1.5">
                     {isClosed ? <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/60">{arNum(items.length)} عناصر</span> : null}
