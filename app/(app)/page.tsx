@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, apiSafe } from '@/lib/api';
+import { apiSafe } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
 import { Empty, Spinner } from '@/components/ui';
