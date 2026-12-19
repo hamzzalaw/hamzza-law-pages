@@ -98,7 +98,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [openAccessError, setOpenAccessError] = useState<string | null>(null);
-  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
+  // الثيم الافتراضي غامق (DARK LUXE). الاختيار المحفوظ للمستخدم هو اللي يغيّره.
+  const [theme, setThemeState] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'dark';
+    try {
+      const stored = window.localStorage.getItem('hl_theme');
+      if (stored === 'light' || stored === 'dark') return stored;
+    } catch {}
+    const attr = document.documentElement.dataset.theme;
+    return attr === 'light' ? 'light' : 'dark';
+  });
   const router = useRouter();
   const pathname = usePathname();
 
