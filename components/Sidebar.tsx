@@ -140,7 +140,7 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
             <div key={g.title} className="mb-2">
               {!collapsed ? (
                 <button type="button" onClick={() => toggleGroup(g.title)} aria-expanded={!isClosed}
-                  className={`mb-1 flex min-h-10 w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`}>
+                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 40 }}>
                   <span>{g.title}</span>
                   <span className="flex items-center gap-1.5">
                     {isClosed ? <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/60">{arNum(items.length)} عناصر</span> : null}
@@ -157,7 +157,8 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'h-11 justify-center' : 'min-h-11 gap-2.5 px-2.5 py-2'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
+                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'justify-center' : 'gap-2.5 px-2.5'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
+                    style={{ minHeight: 44 }}
                   >
                     {active ? <span className="absolute inset-y-1.5 rounded-full bg-[var(--brand-gold)]" style={{ insetInlineStart: 0, width: 3 }} aria-hidden /> : null}
                     <item.icon size={17} className={active ? 'text-[var(--brand-champagne)]' : 'text-white/55 group-hover:text-white/80'} aria-hidden />
