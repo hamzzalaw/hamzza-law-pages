@@ -207,7 +207,7 @@ export function ImportScreen() {
                 ref={fileRef}
                 type="file"
                 accept=".csv,text/csv,.xlsx,.xls"
-                className={s.srOnly}
+                className={`${s.srOnly} ${s.fileInput}`}
                 onChange={(e) => onFile(e.target.files?.[0] ?? null)}
               />
               <div className={s.row}>

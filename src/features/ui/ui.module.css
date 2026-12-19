@@ -1266,6 +1266,47 @@
   animation: fadeUp var(--m2) var(--e1) both;
 }
 
+/* One visible ring for everything focusable in these screens, including the
+   controls that are plain buttons with no class of their own. */
+.page :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* The ivory theme's muted token (#7C8797) measures 3.3:1 on paper, under AA for
+   body text. These screens darken it locally rather than changing the shared
+   token, which the shell owns. */
+:global(html[data-theme='light']) .sub,
+:global(html[data-theme='light']) .statLabel,
+:global(html[data-theme='light']) .statHint,
+:global(html[data-theme='light']) .rowMeta,
+:global(html[data-theme='light']) .tlMeta,
+:global(html[data-theme='light']) .tlBody,
+:global(html[data-theme='light']) .emptyBody,
+:global(html[data-theme='light']) .label,
+:global(html[data-theme='light']) .stepLabels,
+:global(html[data-theme='light']) .menuItem {
+  color: #55616f;
+}
+
+:global(html[data-theme='light']) .pill {
+  color: #55616f;
+}
+
+/* The file control is visually hidden, so its focus ring is drawn on the label
+   that opens it: otherwise keyboard focus lands on a 1px box. */
+.fileInput:focus-visible ~ div label {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* One variable override beats patching every class: everything inside a screen
+   that reads var(--muted) — including inline styles — gets the darker value. */
+:global(html[data-theme='light']) .page {
+  --muted: #55616f;
+}
+
 /* Overdue text: #a8372f is 2.3:1 on the dark paper, so dark mode lifts it. */
 .dangerText {
   color: #a8372f;
