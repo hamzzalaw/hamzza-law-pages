@@ -190,11 +190,11 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
         ) : null}
         <div className={`flex items-center ${collapsed ? 'flex-col gap-1' : 'gap-1.5'}`}>
           <Link href="/account/security" title="التحقق بخطوتين" aria-label="التحقق بخطوتين"
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
             <ShieldCheck size={17} aria-hidden />
           </Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
             {collapsed ? <PanelRightOpen size={17} aria-hidden /> : <PanelRightClose size={17} aria-hidden />}
           </button>
           <button type="button" onClick={logout} aria-label="تسجيل الخروج" title="تسجيل الخروج"
