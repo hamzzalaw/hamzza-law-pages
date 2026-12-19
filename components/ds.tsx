@@ -57,12 +57,12 @@ export function Button({
 }
 
 /* ─────────────────────── IconButton ─────────────────────── */
-export function IconButton({ label, icon: Icon, variant = 'ghost', size = 'md', className = '', tipAlign = 'center', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  label: string; icon: React.ElementType; variant?: BtnVariant; size?: BtnSize; tipAlign?: 'center' | 'start' | 'end';
+export function IconButton({ label, icon: Icon, variant = 'ghost', size = 'md', className = '', tipAlign = 'center', tipSide = 'top', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  label: string; icon: React.ElementType; variant?: BtnVariant; size?: BtnSize; tipAlign?: 'center' | 'start' | 'end'; tipSide?: 'top' | 'bottom';
 }) {
   const box = size === 'sm' ? 'h-11 w-11' : size === 'lg' ? 'h-14 w-14' : 'h-12 w-12';
   return (
-    <Tooltip label={label} align={tipAlign}>
+    <Tooltip label={label} align={tipAlign} side={tipSide}>
       <button
         {...rest}
         aria-label={label}
@@ -264,9 +264,9 @@ export function Badge({ children, tone = 'neutral', dot, className = '' }: { chi
 }
 
 /* ──────────────────────── Tooltip ───────────────────────── */
-export function Tooltip({ label, children, align = 'center' }: { label: string; children: React.ReactNode; align?: 'center' | 'start' | 'end' }) {
+export function Tooltip({ label, children, align = 'center', side = 'top' }: { label: string; children: React.ReactNode; align?: 'center' | 'start' | 'end'; side?: 'top' | 'bottom' }) {
   return (
-    <span className="ds-tip" data-tip-align={align}>
+    <span className="ds-tip" data-tip-align={align} data-tip-side={side}>
       {children}
       <span role="tooltip">{label}</span>
     </span>

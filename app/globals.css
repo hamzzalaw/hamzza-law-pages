@@ -921,6 +921,11 @@ html[data-theme='dark'] .ds-skel {
   inset-inline-end: auto;
   transform: none;
 }
+/* في الهيدر مفيش مكان فوق: التلميح تحت الزرار مش فوقه (كان بيطلع بره الشاشة) */
+.ds-tip[data-tip-side='bottom'] > span[role='tooltip'] {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
 .ds-tip:hover > span[role='tooltip'],
 .ds-tip:focus-within > span[role='tooltip'] {
   opacity: 1;
