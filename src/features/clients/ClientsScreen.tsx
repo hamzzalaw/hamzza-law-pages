@@ -165,7 +165,7 @@ export function ClientsScreen() {
         )}
       </Card>
 
-      <Link href="/clients/new" className="btn btn-gold fixed bottom-4 z-40 md:hidden" style={{ insetInlineEnd: 16 }}>
+      <Link href="/clients/new" className="btn btn-gold sticky bottom-4 z-40 md:hidden self-start" style={{ insetInlineEnd: 16 }}>
         موكل جديد
       </Link>
     </div>

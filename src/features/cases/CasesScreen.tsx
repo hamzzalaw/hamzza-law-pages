@@ -230,7 +230,7 @@ export function CasesScreen() {
       </Card>
 
       {/* الموبايل: فعل أساسي واحد ثابت تحت، مش سطر معلّق في النص. */}
-      <Link href="/cases/new" className="btn btn-gold fixed bottom-4 z-40 md:hidden" style={{ insetInlineEnd: 16 }}>
+      <Link href="/cases/new" className="btn btn-gold sticky bottom-4 z-40 md:hidden self-start" style={{ insetInlineEnd: 16 }}>
         قضية جديدة
       </Link>
 
