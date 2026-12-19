@@ -124,7 +124,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 ) : null}
               </Link>
               <IconButton label={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'} icon={theme === 'dark' ? Sun : Moon}
-                variant="secondary" className="touch h-11 w-11 md:h-10 md:w-10" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+                tipAlign="end" variant="secondary" className="touch h-11 w-11 md:h-10 md:w-10" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
             </div>
           </div>
         </header>

@@ -299,6 +299,8 @@
   /* حدود */
   --border: #e5e7eb;
   --border-strong: #cfd6df;
+  /* حدود الحقول: لازم ≥3:1 على الخلفية (كانت 1.24 وده مش مقروء) */
+  --field-border: #868e99;
   --border-inverse: rgba(255, 255, 255, 0.14);
   --border-accent: rgba(197, 161, 90, 0.45);
 
@@ -383,6 +385,8 @@ html[data-theme='dark'] {
 
   --border: rgba(212, 175, 55, 0.18);
   --border-strong: rgba(212, 175, 55, 0.32);
+  /* 3.38:1 على --surface و3.45:1 على --bg-app */
+  --field-border: rgba(212, 175, 55, 0.55);
   --border-inverse: rgba(255, 255, 255, 0.12);
   --border-accent: rgba(212, 175, 55, 0.45);
 
@@ -595,7 +599,7 @@ html[lang='ar'] body {
   @apply w-full rounded-lg px-3 py-2 text-sm outline-none;
   min-height: 44px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   color: var(--text);
   transition:
     border-color 0.15s,
@@ -904,6 +908,18 @@ html[data-theme='dark'] .ds-skel {
   pointer-events: none;
   transition: opacity 0.12s;
   z-index: 70;
+}
+/* تلميح عند حد الشاشة: يتمدد ناحية جوه الصفحة بدل ما يخرج عنها
+   (تلميح زر الوضع الليلي كان بيعمل 4px overflow أفقي على 360). */
+.ds-tip[data-tip-align='end'] > span[role='tooltip'] {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform: none;
+}
+.ds-tip[data-tip-align='start'] > span[role='tooltip'] {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  transform: none;
 }
 .ds-tip:hover > span[role='tooltip'],
 .ds-tip:focus-within > span[role='tooltip'] {
