@@ -1,6 +1,7 @@
 'use client';
 
 import { BASE_PATH } from './base';
+import { ar, fill } from '@/i18n/ar';
 
 // The static site talks to the Cloudflare Worker API from the browser.
 // Nothing here runs on a server: there is no server at build or run time.
@@ -147,18 +148,51 @@ export async function apiBlob(path: string): Promise<Blob> {
   return res.blob();
 }
 
+/** الرد الخام للسيرفر بيتسجل في الـconsole بس — مايظهرش لمستخدم أبدًا. */
+function logRaw(e: unknown) {
+  try {
+    // eslint-disable-next-line no-console
+    console.warn('[api]', e instanceof ApiError ? { status: e.status, body: e.body } : e);
+  } catch {}
+}
+
+/**
+ * نص الخطأ اللي المستخدم بيقراه. الترتيب: كود معروف (byCode) → صلاحية (byPermission)
+ * → حالة HTTP (byStatus) → رسالة عامة. الرقم والكود الخام مايوصلوش للشاشة.
+ */
 export function errorText(e: unknown): string {
+  const E = ar.errors as any;
   if (e instanceof ApiError) {
-    const b = e.body;
-    // رد السيرفر الخام (HTML من بوابة أو صفحة خطأ) مش رسالة للمستخدم.
-    if (typeof b === 'string') {
-      const looksLikeMarkup = /<[a-z!/]/i.test(b);
-      if (!looksLikeMarkup && b.trim().length > 0 && b.trim().length < 300) return b.trim();
-      return `تعذّر تنفيذ الطلب (${e.status}). جرّب تاني أو كلّم مدير المكتب.`;
+    logRaw(e);
+    const b: any = e.body;
+    const code: string | null =
+      (typeof b?.code === 'string' && b.code) ||
+      (typeof b?.error?.code === 'string' && b.error.code) ||
+      (typeof b?.errorCode === 'string' && b.errorCode) ||
+      null;
+    const params: Record<string, string | number> = { status: e.status };
+    if (b && typeof b === 'object' && !Array.isArray(b)) {
+      for (const [k, v] of Object.entries(b)) {
+        if (typeof v === 'string' || typeof v === 'number') params[k] = v as string | number;
+      }
+      if (b.retryAfterMinutes != null) params.minutes = b.retryAfterMinutes;
+      if (b.retryAfterSeconds != null && b.retryAfterMinutes == null) {
+        params.minutes = Math.max(1, Math.ceil(Number(b.retryAfterSeconds) / 60));
+      }
     }
-    if (b?.message) return Array.isArray(b.message) ? b.message.join('، ') : String(b.message);
-    return `خطأ ${e.status}`;
+    const byCode = (E.byCode ?? {}) as Record<string, string>;
+    if (code && byCode[code]) return fill(byCode[code], params);
+    const byPermission = (E.byPermission ?? {}) as Record<string, string>;
+    if (e.status === 403) return fill(byPermission[code ?? 'default'] ?? byPermission.default ?? E.genericCode, params);
+    const byStatus = (E.byStatus ?? {}) as Record<string, string>;
+    const statusText = byStatus[String(e.status)];
+    if (statusText) return fill(statusText, params);
+    return fill(E.genericCode ?? E.unexpected, params);
   }
-  if (e instanceof TypeError) return 'تعذّر الاتصال بالخادم';
-  return e instanceof Error ? e.message : 'خطأ غير متوقع';
+  if (e instanceof TypeError) return ar.errors.network;
+  if (e instanceof Error) {
+    try { console.warn('[api]', e); } catch {}
+    return ar.errors.unexpected;
+  }
+  return ar.errors.unexpected;
 }

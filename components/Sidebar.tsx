@@ -13,6 +13,7 @@ import {
 import { useAuth } from '@/components/auth';
 import { asset } from '@/lib/base';
 import { arNum } from '@/lib/ar';
+import { ar } from '@/i18n/ar';
 
 export const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: React.ElementType; adminOnly?: boolean; badge?: 'unread' }[] }[] = [
   {
@@ -63,9 +64,7 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
   },
 ];
 
-const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'مدير المكتب', LAWYER: 'محامي', SECRETARY: 'موظف إداري', ACCOUNTANT: 'محاسب',
-};
+const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
 export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavigate?: () => void }) {
   const pathname = usePathname();

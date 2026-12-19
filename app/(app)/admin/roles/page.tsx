@@ -17,7 +17,7 @@ const MODULE_LABEL: Record<string, string> = {
   document: 'المستندات',
   financial: 'المالية',
   report: 'التقارير',
-  session: 'الجلسات',
+  session: 'جلسات الدخول',
   task: 'المهام',
   calendar: 'الأجندة',
   deadline: 'المواعيد القانونية',

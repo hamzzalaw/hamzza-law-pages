@@ -1,0 +1,90 @@
+[
+  {
+    "id": "br-01",
+    "code": "BR-01",
+    "name": "المنصورة — الفرع الرئيسي",
+    "address": "شارع الجمهورية، المنصورة، الدقهلية",
+    "phone": "01000000090",
+    "isMain": true,
+    "isActive": true,
+    "usersCount": 5,
+    "casesCount": 9
+  },
+  {
+    "id": "br-02",
+    "code": "BR-02",
+    "name": "طلخا",
+    "address": "شارع بورسعيد، طلخا، الدقهلية",
+    "phone": "01000000091",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 2,
+    "casesCount": 3
+  },
+  {
+    "id": "br-03",
+    "code": "BR-03",
+    "name": "المحلة الكبرى",
+    "address": "شارع البحر، المحلة الكبرى، الغربية",
+    "phone": "01000000092",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 1,
+    "casesCount": 1
+  },
+  {
+    "id": "br-04",
+    "code": "BR-04",
+    "name": "الزقازيق",
+    "address": "شارع الجيش، الزقازيق، الشرقية",
+    "phone": "01000000093",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 1,
+    "casesCount": 1
+  },
+  {
+    "id": "br-05",
+    "code": "BR-05",
+    "name": "طنطا",
+    "address": "شارع سعيد، طنطا، الغربية",
+    "phone": "01000000094",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 1,
+    "casesCount": 0
+  },
+  {
+    "id": "br-06",
+    "code": "BR-06",
+    "name": "القاهرة — الدقي",
+    "address": "شارع التحرير، الدقي، الجيزة",
+    "phone": "01000000095",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 1,
+    "casesCount": 2
+  },
+  {
+    "id": "br-07",
+    "code": "BR-07",
+    "name": "الإسكندرية",
+    "address": "شارع صفية زغلول، محرم بك، الإسكندرية",
+    "phone": "01000000096",
+    "isMain": false,
+    "isActive": true,
+    "usersCount": 1,
+    "casesCount": 0
+  },
+  {
+    "id": "br-08",
+    "code": "BR-08",
+    "name": "دمياط الجديدة",
+    "address": "الحي الأول، دمياط الجديدة",
+    "phone": "01000000097",
+    "isMain": false,
+    "isActive": false,
+    "usersCount": 0,
+    "casesCount": 0
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ntf-001",
+    "type": "SESSION_REMINDER",
+    "title": "جلسة غدًا في محكمة طلخا",
+    "body": "قضية 3312 / 2026 — تعويض عن إصابة عمل، الساعة 09:00.",
+    "caseId": "cas-002",
+    "caseNumber": "3312",
+    "userId": "usr-01",
+    "createdAt": "2026-12-19T18:10:00+02:00",
+    "readAt": null,
+    "read": false
+  },
+  {
+    "id": "ntf-002",
+    "type": "DEADLINE_APPROACHING",
+    "title": "ميعاد استئناف بعد 5 أيام",
+    "body": "قضية 6630 / 2026 — آخر ميعاد للطعن بالاستئناف 2026/12/24.",
+    "caseId": "cas-007",
+    "caseNumber": "6630",
+    "userId": "usr-01",
+    "createdAt": "2026-12-19T16:40:00+02:00",
+    "readAt": null,
+    "read": false
+  },
+  {
+    "id": "ntf-003",
+    "type": "MISSED_SESSION",
+    "title": "جلسة بدون نتيجة",
+    "body": "قضية 5566 / 2026 — جلسة 2026/12/03 لم يُسجل لها قرار.",
+    "caseId": "cas-005",
+    "caseNumber": "5566",
+    "userId": "usr-01",
+    "createdAt": "2026-12-19T09:05:00+02:00",
+    "readAt": null,
+    "read": false
+  },
+  {
+    "id": "ntf-004",
+    "type": "TASK_OVERDUE",
+    "title": "مهمة تجاوزت موعدها",
+    "body": "مراجعة أسباب الحكم قبل الطعن — استحقاق 2026/12/17.",
+    "caseId": "cas-007",
+    "caseNumber": "6630",
+    "userId": "usr-01",
+    "createdAt": "2026-12-18T08:30:00+02:00",
+    "readAt": null,
+    "read": false
+  },
+  {
+    "id": "ntf-005",
+    "type": "EXPERT_APPOINTMENT",
+    "title": "موعد جلسة خبرة",
+    "body": "قضية 8821 / 2026 — جلسة الخبرة 2026/12/21 الساعة 10:00.",
+    "caseId": "cas-008",
+    "caseNumber": "8821",
+    "userId": "usr-01",
+    "createdAt": "2026-12-17T12:00:00+02:00",
+    "readAt": "2026-12-17T13:10:00+02:00",
+    "read": true
+  },
+  {
+    "id": "ntf-006",
+    "type": "SESSION_CHANGED",
+    "title": "تعديل موعد جلسة",
+    "body": "قضية 7788 / 2026 — نُقلت الجلسة من 2026/12/20 إلى 2026/12/22.",
+    "caseId": "cas-003",
+    "caseNumber": "7788",
+    "userId": "usr-01",
+    "createdAt": "2026-12-16T15:25:00+02:00",
+    "readAt": "2026-12-16T16:00:00+02:00",
+    "read": true
+  },
+  {
+    "id": "ntf-007",
+    "type": "GENERAL",
+    "title": "تحديث صلاحيات",
+    "body": "أُضيفت صلاحية الاطلاع على المستندات لدور موظف إداري.",
+    "caseId": null,
+    "caseNumber": null,
+    "userId": "usr-01",
+    "createdAt": "2026-12-15T11:15:00+02:00",
+    "readAt": "2026-12-15T11:40:00+02:00",
+    "read": true
+  },
+  {
+    "id": "ntf-008",
+    "type": "SESSION_REMINDER",
+    "title": "جلسة الأسبوع القادم",
+    "body": "قضية 1904 / 2026 — استئناف نزاع حدود عقارية 2026/12/27.",
+    "caseId": "cas-006",
+    "caseNumber": "1904",
+    "userId": "usr-01",
+    "createdAt": "2026-12-14T10:20:00+02:00",
+    "readAt": "2026-12-14T10:50:00+02:00",
+    "read": true
+  },
+  {
+    "id": "ntf-009",
+    "type": "DEADLINE_APPROACHING",
+    "title": "ميعاد إيداع مذكرة",
+    "body": "قضية 3377 / 2026 — إيداع مذكرة الدفاع 2026/12/21.",
+    "caseId": "cas-009",
+    "caseNumber": "3377",
+    "userId": "usr-01",
+    "createdAt": "2026-12-13T09:00:00+02:00",
+    "readAt": "2026-12-13T09:30:00+02:00",
+    "read": true
+  },
+  {
+    "id": "ntf-010",
+    "type": "GENERAL",
+    "title": "نسخة احتياطية أسبوعية",
+    "body": "اكتملت النسخة الاحتياطية لبيانات المكتب.",
+    "caseId": null,
+    "caseNumber": null,
+    "userId": "usr-01",
+    "createdAt": "2026-12-12T02:00:00+02:00",
+    "readAt": "2026-12-12T08:15:00+02:00",
+    "read": true
+  }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "usr-01",
+    "username": "m.hamza",
+    "fullName": "محمد حمزة مهدي",
+    "jobTitle": "المحامي الأول — مدير المكتب",
+    "roles": [
+      "ADMIN"
+    ],
+    "roleNames": [
+      "مدير المكتب"
+    ],
+    "branchId": "br-01",
+    "branchName": "المنصورة — الفرع الرئيسي",
+    "phone": "01000000001",
+    "email": "m.hamza@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-19T08:12:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-02",
+    "username": "s.elsayed",
+    "fullName": "سارة السيد حسن",
+    "jobTitle": "محامية — قضايا مدنية",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "branchId": "br-01",
+    "branchName": "المنصورة — الفرع الرئيسي",
+    "phone": "01000000002",
+    "email": "s.elsayed@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-19T09:05:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-03",
+    "username": "a.ibrahim",
+    "fullName": "أحمد إبراهيم عبد الله",
+    "jobTitle": "محامي — جنح واستئناف",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "branchId": "br-02",
+    "branchName": "طلخا",
+    "phone": "01000000003",
+    "email": "a.ibrahim@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-18T17:40:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-04",
+    "username": "n.mahmoud",
+    "fullName": "نورهان محمود سليم",
+    "jobTitle": "محامية — أسرة وأحوال شخصية",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "branchId": "br-01",
+    "branchName": "المنصورة — الفرع الرئيسي",
+    "phone": "01000000004",
+    "email": "n.mahmoud@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-17T11:20:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-05",
+    "username": "k.mostafa",
+    "fullName": "كريم مصطفى فؤاد",
+    "jobTitle": "محامي — إداري وعقود",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "branchId": "br-06",
+    "branchName": "القاهرة — الدقي",
+    "phone": "01000000005",
+    "email": "k.mostafa@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-16T13:15:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-06",
+    "username": "h.fathy",
+    "fullName": "هبة فتحي عبد الرحمن",
+    "jobTitle": "سكرتيرة الجلسات",
+    "roles": [
+      "SECRETARY"
+    ],
+    "roleNames": [
+      "موظف إداري"
+    ],
+    "branchId": "br-01",
+    "branchName": "المنصورة — الفرع الرئيسي",
+    "phone": "01000000006",
+    "email": "h.fathy@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-19T08:55:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-07",
+    "username": "m.tarek",
+    "fullName": "محمود طارق عوض",
+    "jobTitle": "موظف استقبال وتوثيق",
+    "roles": [
+      "SECRETARY"
+    ],
+    "roleNames": [
+      "موظف إداري"
+    ],
+    "branchId": "br-03",
+    "branchName": "المحلة الكبرى",
+    "phone": "01000000007",
+    "email": "m.tarek@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-15T10:00:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-08",
+    "username": "r.adel",
+    "fullName": "رامي عادل شاكر",
+    "jobTitle": "محاسب المكتب",
+    "roles": [
+      "ACCOUNTANT"
+    ],
+    "roleNames": [
+      "محاسب"
+    ],
+    "branchId": "br-01",
+    "branchName": "المنصورة — الفرع الرئيسي",
+    "phone": "01000000008",
+    "email": "r.adel@example.invalid",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-18T12:30:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-09",
+    "username": "y.hassan",
+    "fullName": "ياسمين حسن عبد الغني",
+    "jobTitle": "محامية متدربة",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "branchId": "br-04",
+    "branchName": "الزقازيق",
+    "phone": "01000000009",
+    "email": "y.hassan@example.invalid",
+    "isActive": true,
+    "mustChangePassword": true,
+    "lastLoginAt": "2026-12-14T09:45:00+02:00",
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  },
+  {
+    "id": "usr-10",
+    "username": "o.samir",
+    "fullName": "أسامة سمير جاد",
+    "jobTitle": "موظف أرشيف (موقوف)",
+    "roles": [
+      "SECRETARY"
+    ],
+    "roleNames": [
+      "موظف إداري"
+    ],
+    "branchId": "br-07",
+    "branchName": "الإسكندرية",
+    "phone": "01000000010",
+    "email": "o.samir@example.invalid",
+    "isActive": false,
+    "mustChangePassword": false,
+    "lastLoginAt": null,
+    "createdAt": "2026-01-12T10:00:00+02:00"
+  }
+]

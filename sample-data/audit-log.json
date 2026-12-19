@@ -1,0 +1,150 @@
+[
+  {
+    "id": "aud-001",
+    "at": "2026-12-19T18:22:00+02:00",
+    "actor": "هبة فتحي عبد الرحمن",
+    "action": "session.decision",
+    "actionLabel": "تسجيل قرار جلسة",
+    "entityType": "CaseSession",
+    "entityId": "ses-001",
+    "ip": "10.0.0.20",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-002",
+    "at": "2026-12-19T17:05:00+02:00",
+    "actor": "سارة السيد حسن",
+    "action": "document.upload",
+    "actionLabel": "رفع مستند",
+    "entityType": "Document",
+    "entityId": "doc-001",
+    "ip": "10.0.0.21",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-003",
+    "at": "2026-12-19T15:40:00+02:00",
+    "actor": "محمد حمزة مهدي",
+    "action": "USER_DEACTIVATE",
+    "actionLabel": "إيقاف مستخدم",
+    "entityType": "User",
+    "entityId": "usr-10",
+    "ip": "10.0.0.22",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-004",
+    "at": "2026-12-19T14:12:00+02:00",
+    "actor": "رامي عادل شاكر",
+    "action": "payment.create",
+    "actionLabel": "تسجيل دفعة",
+    "entityType": "Payment",
+    "entityId": "pay-010",
+    "ip": "10.0.0.23",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-005",
+    "at": "2026-12-19T12:30:00+02:00",
+    "actor": "محمد حمزة مهدي",
+    "action": "case.archive",
+    "actionLabel": "أرشفة قضية",
+    "entityType": "Case",
+    "entityId": "cas-014",
+    "ip": "10.0.0.24",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-006",
+    "at": "2026-12-18T16:55:00+02:00",
+    "actor": "أحمد إبراهيم عبد الله",
+    "action": "case.status",
+    "actionLabel": "تغيير حالة قضية",
+    "entityType": "Case",
+    "entityId": "cas-007",
+    "ip": "10.0.0.25",
+    "before": {
+      "status": "ADJOURNED"
+    },
+    "after": {
+      "status": "JUDGMENT_ISSUED"
+    }
+  },
+  {
+    "id": "aud-007",
+    "at": "2026-12-18T13:20:00+02:00",
+    "actor": "هبة فتحي عبد الرحمن",
+    "action": "client.create",
+    "actionLabel": "إضافة موكل",
+    "entityType": "Client",
+    "entityId": "cli-012",
+    "ip": "10.0.0.26",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-008",
+    "at": "2026-12-18T11:00:00+02:00",
+    "actor": "كريم مصطفى فؤاد",
+    "action": "deadline.review",
+    "actionLabel": "اعتماد ميعاد",
+    "entityType": "Deadline",
+    "entityId": "dl-003",
+    "ip": "10.0.0.27",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-009",
+    "at": "2026-12-17T17:45:00+02:00",
+    "actor": "محمد حمزة مهدي",
+    "action": "task.update",
+    "actionLabel": "تعديل مهمة",
+    "entityType": "Task",
+    "entityId": "tsk-002",
+    "ip": "10.0.0.28",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-010",
+    "at": "2026-12-17T10:10:00+02:00",
+    "actor": "نورهان محمود سليم",
+    "action": "session.create",
+    "actionLabel": "جدولة جلسة",
+    "entityType": "CaseSession",
+    "entityId": "ses-006",
+    "ip": "10.0.0.29",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-011",
+    "at": "2026-12-16T18:05:00+02:00",
+    "actor": "سارة السيد حسن",
+    "action": "case.create",
+    "actionLabel": "تسجيل قضية",
+    "entityType": "Case",
+    "entityId": "cas-013",
+    "ip": "10.0.0.30",
+    "before": null,
+    "after": null
+  },
+  {
+    "id": "aud-012",
+    "at": "2026-12-16T09:30:00+02:00",
+    "actor": "محمود طارق عوض",
+    "action": "auth.login",
+    "actionLabel": "تسجيل دخول",
+    "entityType": "User",
+    "entityId": "usr-07",
+    "ip": "10.0.0.31",
+    "before": null,
+    "after": null
+  }
+]

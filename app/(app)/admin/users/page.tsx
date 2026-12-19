@@ -8,6 +8,7 @@ import { dt } from '@/lib/format';
 import { arNum } from '@/lib/ar';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
+import { ar } from '@/i18n/ar';
 
 type User = {
   id: string;
@@ -30,12 +31,7 @@ type User = {
 
 type Role = { id: string; key: string; nameAr: string };
 
-const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'مدير المكتب',
-  LAWYER: 'محامي',
-  SECRETARY: 'موظف إداري',
-  ACCOUNTANT: 'محاسب',
-};
+const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
 const EMPTY_NEW = { username: '', fullNameAr: '', role: 'SECRETARY', password: '', jobTitle: '', phone: '', email: '' };
 

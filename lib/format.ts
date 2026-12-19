@@ -1,18 +1,8 @@
-export const STATUS_LABEL: Record<string, string> = {
-  NEW: 'جديدة',
-  IN_PROGRESS: 'قيد النظر',
-  ADJOURNED: 'مؤجلة',
-  AT_EXPERTS: 'عند الخبراء',
-  RESERVED_FOR_JUDGMENT: 'محجوزة للحكم',
-  SUSPENDED: 'موقوفة',
-  STRUCK_OFF: 'شطب',
-  JUDGMENT_ISSUED: 'صدر الحكم',
-  APPEAL: 'استئناف',
-  CASSATION: 'نقض',
-  EXECUTION: 'تنفيذ',
-  COMPLETED: 'منتهية',
-  ARCHIVED: 'مؤرشفة',
-};
+// كل الليبلز من مصدر واحد: src/i18n/ar.ts (status.* / enum.*).
+// مفيش قاموس تاني هنا؛ الشاشات بتستورد نفس الأسماء زي ما هي.
+import { ar } from '@/i18n/ar';
+
+export const STATUS_LABEL: Record<string, string> = ar.status.case as Record<string, string>;
 
 export const STATUS_STYLE: Record<string, string> = {
   NEW: 'bg-sky-50 text-sky-700',
@@ -30,47 +20,32 @@ export const STATUS_STYLE: Record<string, string> = {
   ARCHIVED: 'bg-slate-200 text-slate-700',
 };
 
-export const DECISION_LABEL: Record<string, string> = {
-  ADJOURNED: 'تأجيل',
-  RESERVED_FOR_JUDGMENT: 'حجز للحكم',
-  REFERRED_TO_EXPERT: 'إحالة للخبراء',
-  SUSPENDED: 'وقف',
-  STRUCK_OFF: 'شطب',
-  JUDGMENT: 'صدور حكم',
-  OTHER: 'قرار آخر',
-};
+export const DECISION_LABEL: Record<string, string> = ar.enum.decision as Record<string, string>;
 
-export const ACTION_LABEL: Record<string, string> = {
-  'case.create': 'تسجيل قضية',
-  'case.update': 'تعديل قضية',
-  'case.status_change': 'تغيير حالة قضية',
-  'case.archive': 'أرشفة قضية',
-  'case.restore': 'استرجاع قضية',
-  'client.create': 'إضافة موكل',
-  'client.update': 'تعديل موكل',
-  'session.create': 'جدولة جلسة',
-  'session.decision': 'تسجيل قرار جلسة',
-  'session.mark_missed': 'جلسة بدون نتيجة',
-  'deadline.review': 'اعتماد ميعاد',
-  'deadline.action_taken': 'اتخاذ إجراء ميعاد',
-  'task.create': 'إضافة مهمة',
-  'task.update': 'تعديل مهمة',
-  'auth.login': 'تسجيل دخول',
-  'auth.logout': 'تسجيل خروج',
-};
+export const ACTION_LABEL: Record<string, string> = ar.enum.auditAction as Record<string, string>;
 
-const dateFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' });
-const timeFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true });
-const fullFmt = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+// أرقام غربية في كل حاجة، والتاريخ YYYY/MM/DD، والوقت HH:mm بنظام ٢٤ ساعة.
+// (docs/copy-guide.md §2.3) — الأرقام العربية-الهندية ممنوعة في الواجهة.
+const LATIN = 'ar-EG-u-nu-latn';
+const parts = (fmt: Intl.DateTimeFormat, value: Date): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const p of fmt.formatToParts(value)) out[p.type] = p.value;
+  return out;
+};
+const dateParts = new Intl.DateTimeFormat(LATIN, { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+const timeParts = new Intl.DateTimeFormat(LATIN, { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false });
+const fullFmt = new Intl.DateTimeFormat(LATIN, { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 export function d(value?: string | Date | null): string {
   if (!value) return '—';
-  return dateFmt.format(new Date(value));
+  const p = parts(dateParts, new Date(value));
+  return `${p.year}/${p.month}/${p.day}`;
 }
 
 export function t(value?: string | Date | null): string {
   if (!value) return '';
-  return timeFmt.format(new Date(value));
+  const p = parts(timeParts, new Date(value));
+  return `${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
 }
 
 export function dt(value?: string | Date | null): string {
@@ -99,15 +74,7 @@ export function monthKey(date = new Date()): string {
   return `${p.year}-${p.month}`;
 }
 
-export const PROCEDURE_LABEL: Record<string, string> = {
-  'civil-appeal': 'استئناف مدني',
-  urgent: 'دعوى مستعجلة',
-  family: 'أسرة',
-  'misdemeanor-appeal': 'استئناف جنح',
-  administrative: 'إداري',
-  cassation: 'نقض',
-  'renewal-after-strike': 'تجديد بعد شطب',
-};
+export const PROCEDURE_LABEL: Record<string, string> = ar.enum.procedure as Record<string, string>;
 
 // المبالغ أرقام لاتينية بفاصل آلاف — نفس قاعدة العدّادات. التواريخ لوحدها عربية.
 const moneyFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
@@ -123,9 +90,9 @@ export function moneyOr(value?: string | number | null): string {
   return value == null || value === '' ? NO_ACCESS : money(value);
 }
 
-export const TASK_STATUS: Record<string, string> = { NEW: 'جديدة', IN_PROGRESS: 'قيد التنفيذ', COMPLETED: 'مكتملة', OVERDUE: 'متأخرة', CANCELLED: 'ملغاة' };
-export const TASK_PRIORITY: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
-export const PAY_METHOD: Record<string, string> = { CASH: 'نقدي', BANK: 'بنك', TRANSFER: 'تحويل', CHEQUE: 'شيك' };
-export const KIND_LABEL: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصروف' };
+export const TASK_STATUS: Record<string, string> = ar.status.task as Record<string, string>;
+export const TASK_PRIORITY: Record<string, string> = ar.enum.priority as Record<string, string>;
+export const PAY_METHOD: Record<string, string> = ar.enum.paymentMethod as Record<string, string>;
+export const KIND_LABEL: Record<string, string> = ar.enum.feeKind as Record<string, string>;
 // صفة الخصم في القضية: الخادم بيرجّع CLIENT/OPPONENT، والشاشة بتكتبها عربي.
-export const PARTY_ROLE: Record<string, string> = { CLIENT: 'موكل', OPPONENT: 'خصم' };
+export const PARTY_ROLE: Record<string, string> = ar.enum.partyRole as Record<string, string>;

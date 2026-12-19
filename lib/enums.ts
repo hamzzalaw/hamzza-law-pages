@@ -5,6 +5,8 @@
 // وكل قاموس هنا لازم يغطي القيم اللي الخادم بيرجّعها فعلًا؛ اللي ناقص بيتحط
 // في التقرير للمنفّذ مش بيتساب للصدفة.
 
+import { ar } from '@/i18n/ar';
+
 export const UNKNOWN = 'غير معروف';
 
 /** يقرأ القاموس ويرجّع كلمة عربية، أو «غير معروف» لو القيمة مش معروفة. */
@@ -14,30 +16,17 @@ export function label(map: Record<string, string>, value: string | null | undefi
 }
 
 export const CASE_STATUS: Record<string, string> = {
-  NEW: 'جديدة',
-  IN_PROGRESS: 'قيد النظر',
-  ADJOURNED: 'مؤجلة',
-  AT_EXPERTS: 'عند الخبراء',
-  RESERVED_FOR_JUDGMENT: 'محجوزة للحكم',
-  SUSPENDED: 'موقوفة',
-  STRUCK_OFF: 'شطب',
-  JUDGMENT_ISSUED: 'صدر الحكم',
-  APPEAL: 'استئناف',
-  CASSATION: 'نقض',
-  EXECUTION: 'تنفيذ',
-  COMPLETED: 'منتهية',
-  ARCHIVED: 'مؤرشفة',
+  ...(ar.status.case as Record<string, string>),
+  // قيم بيرجّعها الخادم ولسه مش في حزمة النصوص (متسجلة في التقرير كنقص).
   JUDGED: 'محكومة',
   APPEALED: 'مستأنفة',
   CLOSED: 'مقفولة',
 };
 
 export const SESSION_STATUS: Record<string, string> = {
-  SCHEDULED: 'مجدولة',
-  COMPLETED: 'تم تسجيلها',
-  MISSED: 'لم تُعقد',
-  CANCELLED: 'ملغاة',
-  ADJOURNED: 'مؤجلة',
+  ...(ar.status.session as Record<string, string>),
+  // الخادم بيستخدم ADJOURNED لنفس معنى POSTPONED في الحزمة.
+  ADJOURNED: ar.status.session.POSTPONED,
 };
 
 export const EVENT_STATUS: Record<string, string> = {
@@ -50,13 +39,7 @@ export const EVENT_STATUS: Record<string, string> = {
 
 /** نوع القرار اللي بيتسجل على الجلسة، ومعاه «لم تُعقد» لأن الخادم بيستخدمه كقرار تصحيح. */
 export const DECISION_TYPE: Record<string, string> = {
-  ADJOURNED: 'تأجيل',
-  RESERVED_FOR_JUDGMENT: 'حجز للحكم',
-  REFERRED_TO_EXPERT: 'إحالة للخبراء',
-  SUSPENDED: 'وقف',
-  STRUCK_OFF: 'شطب',
-  JUDGMENT: 'صدور حكم',
-  OTHER: 'قرار آخر',
+  ...(ar.enum.decision as Record<string, string>),
   MISSED: 'لم تُعقد',
 };
 
@@ -74,20 +57,9 @@ export const REVIEW_STATUS: Record<string, string> = {
   ESTIMATED: 'تقديري',
 };
 
-export const PRIORITY: Record<string, string> = {
-  LOW: 'منخفضة',
-  NORMAL: 'عادية',
-  HIGH: 'عالية',
-  URGENT: 'عاجلة',
-};
+export const PRIORITY: Record<string, string> = ar.enum.priority as Record<string, string>;
 
-export const TASK_STATUS: Record<string, string> = {
-  NEW: 'جديدة',
-  IN_PROGRESS: 'قيد التنفيذ',
-  COMPLETED: 'مكتملة',
-  OVERDUE: 'متأخرة',
-  CANCELLED: 'ملغاة',
-};
+export const TASK_STATUS: Record<string, string> = ar.status.task as Record<string, string>;
 
 /** قناة الإرسال: اللي بتتبعت بيها الرسالة من المكتب. */
 export const CHANNEL: Record<string, string> = {

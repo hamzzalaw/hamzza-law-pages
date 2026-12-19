@@ -147,7 +147,7 @@ export default function AdminDevicesPage() {
     <div className="space-y-5">
       <header>
         <div className="kicker">الإدارة</div>
-        <h1 className="display mt-2 text-[28px] sm:text-[34px]">الجلسات</h1>
+        <h1 className="display mt-2 text-[28px] sm:text-[34px]">جلسات الدخول</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {confirmAll ? (
             <>

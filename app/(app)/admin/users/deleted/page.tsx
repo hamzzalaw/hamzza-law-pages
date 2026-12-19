@@ -7,6 +7,7 @@ import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
+import { ar } from '@/i18n/ar';
 
 // A removed user keeps their rows in the office history, so they are listed
 // here with their roles and removal date, and restored rather than re-created.
@@ -26,7 +27,7 @@ type Removed = {
 
 type RestoreRes = { user?: Removed; username: string; requestedUsername?: string; usernameAssigned?: boolean; mustChangePassword?: boolean };
 
-const ROLE_LABEL: Record<string, string> = { ADMIN: 'مدير المكتب', LAWYER: 'محامي', SECRETARY: 'موظف إداري', ACCOUNTANT: 'محاسب' };
+const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
 // The office hands this password over in person, so it must be something a
 // person can read off a screen and type: no look-alike characters.

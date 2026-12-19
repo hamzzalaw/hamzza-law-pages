@@ -1,0 +1,148 @@
+{
+  "courts": [
+    {
+      "id": "crt-01",
+      "name": "محكمة المنصورة الابتدائية",
+      "city": "المنصورة"
+    },
+    {
+      "id": "crt-02",
+      "name": "محكمة طلخا الجزئية",
+      "city": "طلخا"
+    },
+    {
+      "id": "crt-03",
+      "name": "محكمة استئناف المنصورة",
+      "city": "المنصورة"
+    },
+    {
+      "id": "crt-04",
+      "name": "محكمة القضاء الإداري بالمنصورة",
+      "city": "المنصورة"
+    },
+    {
+      "id": "crt-05",
+      "name": "محكمة الأسرة بالمنصورة",
+      "city": "المنصورة"
+    },
+    {
+      "id": "crt-06",
+      "name": "محكمة جنح المنصورة",
+      "city": "المنصورة"
+    },
+    {
+      "id": "crt-07",
+      "name": "محكمة المحلة الكبرى الابتدائية",
+      "city": "المحلة الكبرى"
+    },
+    {
+      "id": "crt-08",
+      "name": "محكمة النقض",
+      "city": "القاهرة"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-01",
+      "nameAr": "مدني"
+    },
+    {
+      "id": "cat-02",
+      "nameAr": "تجاري"
+    },
+    {
+      "id": "cat-03",
+      "nameAr": "جنح"
+    },
+    {
+      "id": "cat-04",
+      "nameAr": "أسرة"
+    },
+    {
+      "id": "cat-05",
+      "nameAr": "إداري"
+    },
+    {
+      "id": "cat-06",
+      "nameAr": "عمالي"
+    },
+    {
+      "id": "cat-07",
+      "nameAr": "عقاري"
+    },
+    {
+      "id": "cat-08",
+      "nameAr": "تنفيذ"
+    }
+  ],
+  "caseStatuses": [
+    {
+      "key": "NEW",
+      "label": "جديدة"
+    },
+    {
+      "key": "IN_PROGRESS",
+      "label": "قيد النظر"
+    },
+    {
+      "key": "ADJOURNED",
+      "label": "مؤجلة"
+    },
+    {
+      "key": "AT_EXPERTS",
+      "label": "عند الخبراء"
+    },
+    {
+      "key": "RESERVED_FOR_JUDGMENT",
+      "label": "محجوزة للحكم"
+    },
+    {
+      "key": "SUSPENDED",
+      "label": "موقوفة"
+    },
+    {
+      "key": "STRUCK_OFF",
+      "label": "مشطوبة"
+    },
+    {
+      "key": "JUDGMENT_ISSUED",
+      "label": "صدر الحكم"
+    },
+    {
+      "key": "APPEAL",
+      "label": "استئناف"
+    },
+    {
+      "key": "CASSATION",
+      "label": "نقض"
+    },
+    {
+      "key": "EXECUTION",
+      "label": "تنفيذ"
+    },
+    {
+      "key": "COMPLETED",
+      "label": "منتهية"
+    },
+    {
+      "key": "ARCHIVED",
+      "label": "مؤرشفة"
+    }
+  ],
+  "degrees": [
+    "أول درجة",
+    "استئناف",
+    "نقض",
+    "تنفيذ"
+  ],
+  "clientTypes": [
+    {
+      "key": "INDIVIDUAL",
+      "label": "فرد"
+    },
+    {
+      "key": "COMPANY",
+      "label": "شركة"
+    }
+  ]
+}

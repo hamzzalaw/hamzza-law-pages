@@ -111,11 +111,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // الاختيار المحفوظ وحده بيغيّر الافتراضي؛ إعداد النظام مابيتدخلش.
+  // الافتراضي غامق دايمًا، حتى لو نظام التشغيل فاتح.
   useEffect(() => {
     const stored = window.localStorage.getItem('hl_theme');
-    const saved = (stored === 'dark' || stored === 'light'
-      ? stored
-      : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) as 'light' | 'dark';
+    const saved: 'light' | 'dark' = stored === 'light' ? 'light' : 'dark';
     setThemeState(saved);
     applyTheme(saved);
   }, []);
