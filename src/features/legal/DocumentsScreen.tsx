@@ -119,14 +119,7 @@ export function DocumentsScreen() {
         }
       />
 
-      <input
-        ref={input}
-        type="file"
-        multiple
-        accept={ACCEPT}
-        className="hidden"
-        onChange={(e) => accept(e.target.files)}
-      />
+      <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => accept(e.target.files)} />
 
       <Card>
         <CardHeader title="رفع دفعة" subtitle="PDF · JPG · PNG · DOC · DOCX — ٨ ميجا للملف، ١٢ ميجا للدفعة، ٢٠ ملف" />
@@ -165,7 +158,10 @@ export function DocumentsScreen() {
             label="القضية"
             value={caseId}
             onChange={(e) => setCaseId(e.target.value)}
-            options={[{ value: '', label: 'بدون قضية' }, ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}${c.clientName ? ` — ${c.clientName}` : ''}` }))]}
+            options={[
+              { value: '', label: 'بدون قضية' },
+              ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}${c.clientName ? ` — ${c.clientName}` : ''}` })),
+            ]}
           />
           <Button variant="primary" onClick={upload} disabled={queue.length === 0} loading={uploading}>
             {uploading ? 'جارٍ الرفع…' : `ارفع ${queue.length || ''}`.trim()}
@@ -183,7 +179,11 @@ export function DocumentsScreen() {
         {queue.length > 0 ? (
           <ul className="mt-4 flex list-none flex-col gap-2 p-0">
             {queue.map((item, i) => (
-              <li key={`${item.file.name}-${i}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: 'var(--soft)' }}>
+              <li
+                key={`${item.file.name}-${i}`}
+                className="flex items-center justify-between gap-3 rounded-xl px-3 py-2"
+                style={{ background: 'var(--soft)' }}
+              >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
@@ -199,8 +199,17 @@ export function DocumentsScreen() {
                     {size(item.file.size)}
                   </span>
                 </span>
-                <span className="shrink-0 text-[11.5px] font-semibold" style={{ color: item.state === 'failed' ? '#b03a34' : 'var(--muted)' }}>
-                  {item.state === 'waiting' ? 'مستني' : item.state === 'sending' ? 'بيترفع' : item.state === 'done' ? 'تم' : (item.message ?? 'فشل')}
+                <span
+                  className="shrink-0 text-[11.5px] font-semibold"
+                  style={{ color: item.state === 'failed' ? '#b03a34' : 'var(--muted)' }}
+                >
+                  {item.state === 'waiting'
+                    ? 'مستني'
+                    : item.state === 'sending'
+                      ? 'بيترفع'
+                      : item.state === 'done'
+                        ? 'تم'
+                        : (item.message ?? 'فشل')}
                 </span>
               </li>
             ))}
@@ -229,7 +238,10 @@ export function DocumentsScreen() {
             <Select
               value={caseId}
               onChange={(e) => setCaseId(e.target.value)}
-              options={[{ value: '', label: 'كل القضايا' }, ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}` }))]}
+              options={[
+                { value: '', label: 'كل القضايا' },
+                ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}` })),
+              ]}
             />
           </div>
         </div>
@@ -244,8 +256,14 @@ export function DocumentsScreen() {
         ) : rows.length === 0 ? (
           <EmptyState
             title={docs.length === 0 ? 'مفيش مستندات مرفوعة' : 'مفيش مستند مطابق'}
-            hint={docs.length === 0 ? 'أول ملف ترفعه بيظهر هنا بنسخته وتاريخه، ومقدر تفتح نسخه القديمة.' : 'جرّب بحث أوسع أو امسح فلتر القضية.'}
-            action={<Button variant="gold" onClick={() => input.current?.click()}>ارفع أول مستند</Button>}
+            hint={
+              docs.length === 0 ? 'أول ملف ترفعه بيظهر هنا بنسخته وتاريخه، ومقدر تفتح نسخه القديمة.' : 'جرّب بحث أوسع أو امسح فلتر القضية.'
+            }
+            action={
+              <Button variant="gold" onClick={() => input.current?.click()}>
+                ارفع أول مستند
+              </Button>
+            }
           />
         ) : (
           <>

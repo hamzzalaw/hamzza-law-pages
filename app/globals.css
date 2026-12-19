@@ -1509,8 +1509,8 @@ table.data th {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(70% 50% at 80% -10%, rgba(212, 175, 55, 0.10) 0%, rgba(212, 175, 55, 0) 60%),
-    radial-gradient(60% 45% at 10% 110%, rgba(80, 120, 200, 0.10) 0%, rgba(80, 120, 200, 0) 65%),
+    radial-gradient(70% 50% at 80% -10%, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0) 60%),
+    radial-gradient(60% 45% at 10% 110%, rgba(80, 120, 200, 0.1) 0%, rgba(80, 120, 200, 0) 65%),
     linear-gradient(180deg, var(--bg-app) 0%, var(--bg-subtle) 55%, var(--bg-app) 100%);
 }
 .hl-ambient-particle {

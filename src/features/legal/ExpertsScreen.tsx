@@ -52,8 +52,12 @@ export function ExpertsScreen() {
 
       {loading ? (
         <div className="grid gap-3 md:grid-cols-2">
-          <Card><Skeleton h={80} /></Card>
-          <Card><Skeleton h={80} /></Card>
+          <Card>
+            <Skeleton h={80} />
+          </Card>
+          <Card>
+            <Skeleton h={80} />
+          </Card>
         </div>
       ) : offices.length === 0 ? (
         <Card>
@@ -66,10 +70,16 @@ export function ExpertsScreen() {
         <div className="grid gap-3 md:grid-cols-2">
           {offices.map((office) => (
             <Card key={office.id}>
-              <CardHeader title={office.name} subtitle={office.address ?? undefined} action={<Badge tone="gold">{num(office.experts.length)} خبير</Badge>} />
+              <CardHeader
+                title={office.name}
+                subtitle={office.address ?? undefined}
+                action={<Badge tone="gold">{num(office.experts.length)} خبير</Badge>}
+              />
               <div className="mt-2 flex flex-col gap-1.5">
                 {office.experts.length === 0 ? (
-                  <span className="text-[12px]" style={{ color: 'var(--muted)' }}>مفيش خبراء مسجلين على المكتب ده.</span>
+                  <span className="text-[12px]" style={{ color: 'var(--muted)' }}>
+                    مفيش خبراء مسجلين على المكتب ده.
+                  </span>
                 ) : (
                   office.experts.map((expert) => (
                     <div key={expert.id} className="flex items-center justify-between gap-2 text-[12.5px]">

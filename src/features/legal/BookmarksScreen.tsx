@@ -45,11 +45,7 @@ export function BookmarksScreen() {
                   <span className="text-[13px] font-bold" style={{ color: 'var(--ink)' }}>
                     {item.label}
                   </span>
-                  {loading ? (
-                    <Skeleton h={22} w={38} />
-                  ) : (
-                    <Badge tone={value ? 'gold' : 'neutral'}>{num(value ?? 0)}</Badge>
-                  )}
+                  {loading ? <Skeleton h={22} w={38} /> : <Badge tone={value ? 'gold' : 'neutral'}>{num(value ?? 0)}</Badge>}
                 </div>
                 <p className="mt-1 text-[11.5px] leading-6" style={{ color: 'var(--muted)' }}>
                   {item.hint}

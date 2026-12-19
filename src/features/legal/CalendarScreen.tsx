@@ -90,7 +90,10 @@ export function CalendarScreen() {
 
       {data?.anomalies?.length ? (
         <Alert tone="warning" title="محتاج مراجعة">
-          {data.anomalies.slice(0, 3).map((a) => a.title ?? a.kind ?? a.id).join(' · ')}
+          {data.anomalies
+            .slice(0, 3)
+            .map((a) => a.title ?? a.kind ?? a.id)
+            .join(' · ')}
         </Alert>
       ) : null}
 
@@ -107,14 +110,21 @@ export function CalendarScreen() {
           <EmptyState
             title={`مفيش حركة في ${range} يوم`}
             hint="المدى ده فاضي من الجلسات والمواعيد والمهام. جرّب مدى أطول."
-            action={<Button variant="ghost" onClick={() => setRange('90')}>شوف ٩٠ يوم</Button>}
+            action={
+              <Button variant="ghost" onClick={() => setRange('90')}>
+                شوف ٩٠ يوم
+              </Button>
+            }
           />
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
           {days.map(([day, list]) => (
             <Card key={day} pad={false}>
-              <div className="flex items-center justify-between px-4 py-2.5" style={{ background: 'var(--soft)', borderBottom: '1px solid var(--line)' }}>
+              <div
+                className="flex items-center justify-between px-4 py-2.5"
+                style={{ background: 'var(--soft)', borderBottom: '1px solid var(--line)' }}
+              >
                 <span className="text-[12px] font-bold" style={{ color: 'var(--muted)' }}>
                   {longDate(list[0].at)}
                 </span>
@@ -124,7 +134,11 @@ export function CalendarScreen() {
               </div>
               <ul className="m-0 flex list-none flex-col p-0">
                 {list.map((row) => (
-                  <li key={`${row.type}-${row.id}`} className="flex flex-wrap items-start gap-3 px-4 py-3" style={{ borderTop: '1px solid var(--line)' }}>
+                  <li
+                    key={`${row.type}-${row.id}`}
+                    className="flex flex-wrap items-start gap-3 px-4 py-3"
+                    style={{ borderTop: '1px solid var(--line)' }}
+                  >
                     <span className="min-w-[62px] text-[12px] font-bold" style={{ color: 'var(--gold-ink)' }}>
                       {timeHM(row.at)}
                     </span>
@@ -135,7 +149,11 @@ export function CalendarScreen() {
                       </div>
                       <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
                         {row.caseNumber ? (
-                          <Link href={`/cases/view?id=${row.caseId}`} className="no-underline" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>
+                          <Link
+                            href={`/cases/view?id=${row.caseId}`}
+                            className="no-underline"
+                            style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
+                          >
                             قضية {row.caseNumber}
                           </Link>
                         ) : null}
