@@ -99,15 +99,27 @@ export function AppealsScreen() {
                         <span className="text-[14.5px] font-bold">{row.subject ?? `طعن ${row.caseNumber ?? ''}`}</span>
                         {row.relationLabel ? <Badge tone="gold">{row.relationLabel}</Badge> : null}
                         {row.statusLabel ? <Badge tone="neutral">{row.statusLabel}</Badge> : null}
-                        {endDate ? <Badge tone={tone.tone} dot>{tone.label}</Badge> : null}
+                        {endDate ? (
+                          <Badge tone={tone.tone} dot>
+                            {tone.label}
+                          </Badge>
+                        ) : null}
                         {deadline?.reviewStatus ? (
                           <Badge tone="info">{REVIEW_STATUS[deadline.reviewStatus] ?? deadline.reviewStatus}</Badge>
                         ) : null}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                        {row.caseNumber ? <span className="font-semibold">طعن {row.caseNumber} / {row.caseYear ?? ''}</span> : null}
+                        {row.caseNumber ? (
+                          <span className="font-semibold">
+                            طعن {row.caseNumber} / {row.caseYear ?? ''}
+                          </span>
+                        ) : null}
                         {row.parentCaseNumber ? (
-                          <Link href={`/cases/view?id=${row.parentCaseId}`} className="no-underline" style={{ color: 'var(--accent-ink)', fontWeight: 700 }}>
+                          <Link
+                            href={`/cases/view?id=${row.parentCaseId}`}
+                            className="no-underline"
+                            style={{ color: 'var(--accent-ink)', fontWeight: 700 }}
+                          >
                             أصل النزاع {row.parentCaseNumber}
                           </Link>
                         ) : null}

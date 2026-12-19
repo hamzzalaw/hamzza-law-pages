@@ -118,7 +118,11 @@ export function DeadlinesScreen() {
           <EmptyState
             title="مفيش مواعيد في التصنيف ده"
             hint="المواعيد بتتولد لما جلسة تتسجل أو إجراء يتفتح على القضية، وبتحتاج اعتماد المكتب."
-            action={<Button variant="ghost" onClick={() => setFilter('all')}>شوف كل المواعيد</Button>}
+            action={
+              <Button variant="ghost" onClick={() => setFilter('all')}>
+                شوف كل المواعيد
+              </Button>
+            }
           />
         </Card>
       ) : (
@@ -139,7 +143,11 @@ export function DeadlinesScreen() {
                       {d.holidayAdjusted ? <Badge tone="info">اتظبط بالعطلات</Badge> : null}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                      <Link href={`/cases/view?id=${d.caseId}`} className="no-underline" style={{ color: 'var(--accent-ink)', fontWeight: 700 }}>
+                      <Link
+                        href={`/cases/view?id=${d.caseId}`}
+                        className="no-underline"
+                        style={{ color: 'var(--accent-ink)', fontWeight: 700 }}
+                      >
                         قضية {d.caseNumber} / {d.caseYear}
                       </Link>
                       <span>· بدأ {dateYMD(d.startDate)}</span>
@@ -155,7 +163,9 @@ export function DeadlinesScreen() {
                       <div>{d.dateFinalityLabel ?? d.dateFinality ?? 'حساب المكتب'}</div>
                       {d.ruleName ? <div>القاعدة: {d.ruleName}</div> : null}
                       {d.dateFinalityReason ? <div>{d.dateFinalityReason}</div> : null}
-                      {d.holidayAdjustment?.nearEstimatedHoliday ? <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div> : null}
+                      {d.holidayAdjustment?.nearEstimatedHoliday ? (
+                        <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div>
+                      ) : null}
                       {d.legalNotes ? <div>{d.legalNotes}</div> : null}
                     </div>
                   </details>

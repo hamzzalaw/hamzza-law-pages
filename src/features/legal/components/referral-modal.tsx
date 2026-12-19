@@ -6,7 +6,13 @@ import { api, ApiError, errorText } from '@/lib/api';
 import { Alert, Button, Input, Modal, Select } from '@/components';
 import { DateField } from '@/features/ui/date-field';
 
-type CaseHit = { id: string; caseNumber?: string | number | null; caseYear?: number | null; subject?: string | null; clientName?: string | null };
+type CaseHit = {
+  id: string;
+  caseNumber?: string | number | null;
+  caseYear?: number | null;
+  subject?: string | null;
+  clientName?: string | null;
+};
 type Office = { id: string; name: string; experts: Array<{ id: string; name: string }> };
 
 // Referring a case to an expert: the case comes from the server's own search, the
@@ -165,7 +171,13 @@ export function ReferralModal({
         />
         <div className="flex items-start gap-2">
           <div className="flex-1">
-            <DateField id="referral-date" label="تاريخ التكليف" value={appointmentAt} onChange={(iso) => setAppointmentAt(iso ?? '')} hint="اختياري" />
+            <DateField
+              id="referral-date"
+              label="تاريخ التكليف"
+              value={appointmentAt}
+              onChange={(iso) => setAppointmentAt(iso ?? '')}
+              hint="اختياري"
+            />
           </div>
           <div className="w-[132px]">
             <Input

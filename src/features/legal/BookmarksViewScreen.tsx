@@ -188,7 +188,11 @@ const COLUMNS: Record<string, Column[]> = {
         </span>
       ),
     },
-    { key: 'appointmentAt', label: 'المأمورية', render: (row) => <span>{s(row, 'appointmentAt') ? when(s(row, 'appointmentAt')) : 'لسه متحددش'}</span> },
+    {
+      key: 'appointmentAt',
+      label: 'المأمورية',
+      render: (row) => <span>{s(row, 'appointmentAt') ? when(s(row, 'appointmentAt')) : 'لسه متحددش'}</span>,
+    },
     {
       key: 'deposit',
       label: 'الأمانة',
@@ -237,7 +241,11 @@ const COLUMNS: Record<string, Column[]> = {
     { key: 'client', label: 'الموكل' },
     { key: 'status', label: 'الحالة', render: (row) => <Badge>{label(CASE_STATUS, s(row, 'status'))}</Badge> },
     { key: 'lawyer', label: 'المحامي', render: (row) => <span>{s(row, 'lawyer') || '—'}</span> },
-    { key: 'lastUpdatedAt', label: 'آخر تحديث', render: (row) => <span>{s(row, 'lastUpdatedAt') ? d(s(row, 'lastUpdatedAt')) : '—'}</span> },
+    {
+      key: 'lastUpdatedAt',
+      label: 'آخر تحديث',
+      render: (row) => <span>{s(row, 'lastUpdatedAt') ? d(s(row, 'lastUpdatedAt')) : '—'}</span>,
+    },
   ],
   archive: [
     { key: 'case', label: 'القضية', render: (row) => <CaseCell row={row} /> },
@@ -258,7 +266,11 @@ const COLUMNS: Record<string, Column[]> = {
         return <span>{[SUSPENSION[type] ?? type, reason].filter(Boolean).join(' — ')}</span>;
       },
     },
-    { key: 'suspensionDate', label: 'تاريخ الوقف', render: (row) => <span>{s(row, 'suspensionDate') ? d(s(row, 'suspensionDate')) : '—'}</span> },
+    {
+      key: 'suspensionDate',
+      label: 'تاريخ الوقف',
+      render: (row) => <span>{s(row, 'suspensionDate') ? d(s(row, 'suspensionDate')) : '—'}</span>,
+    },
     { key: 'reviewDate', label: 'مراجعة التعجيل', render: (row) => <span>{s(row, 'reviewDate') ? d(s(row, 'reviewDate')) : '—'}</span> },
     { key: 'requiredProcedure', label: 'الإجراء المطلوب', render: (row) => <span>{s(row, 'requiredProcedure') || '—'}</span> },
   ],
@@ -333,11 +345,7 @@ export function BookmarksViewScreen() {
   const columns = COLUMNS[kind] ?? COLUMNS['needs-action'];
   const title = data?.title || LABELS[kind] || 'علامة مرجعية';
   const remaining = data ? Math.max(data.count - rows.length, 0) : 0;
-  const subtitle = data
-    ? data.count === data.caseCount
-      ? `${data.count} قضية`
-      : `${data.count} بند · ${data.caseCount} قضية`
-    : undefined;
+  const subtitle = data ? (data.count === data.caseCount ? `${data.count} قضية` : `${data.count} بند · ${data.caseCount} قضية`) : undefined;
 
   return (
     <div className="flex flex-col gap-5">
@@ -413,20 +421,20 @@ export function BookmarksViewScreen() {
           </div>
 
           <div className="hidden lg:block">
-          <Table
-            columns={columns.map((c) => ({ key: c.key, label: c.label }))}
-            empty="مفيش حاجة هنا دلوقتي"
-          >
-            {rows.map((row, index) => (
-              <tr key={`${s(row, 'caseId')}-${s(row, 'deadlineId')}-${s(row, 'sessionId')}-${index}`} className="border-t border-[var(--border)]">
-                {columns.map((column) => (
-                  <td key={column.key} className="px-3 py-2.5 align-top">
-                    {column.render ? column.render(row) : s(row, column.key) || <span style={MUTED}>—</span>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </Table>
+            <Table columns={columns.map((c) => ({ key: c.key, label: c.label }))} empty="مفيش حاجة هنا دلوقتي">
+              {rows.map((row, index) => (
+                <tr
+                  key={`${s(row, 'caseId')}-${s(row, 'deadlineId')}-${s(row, 'sessionId')}-${index}`}
+                  className="border-t border-[var(--border)]"
+                >
+                  {columns.map((column) => (
+                    <td key={column.key} className="px-3 py-2.5 align-top">
+                      {column.render ? column.render(row) : s(row, column.key) || <span style={MUTED}>—</span>}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </Table>
           </div>
 
           {remaining > 0 ? (
