@@ -13,6 +13,7 @@ import { AdminTabs } from '@/components/AdminTabs';
 type Access = {
   sessionIdleMinutes?: number;
   requireTwoFactorForAdmin?: boolean;
+  requireTwoFactorAll?: boolean;
   loginUsername?: boolean;
   loginEmail?: boolean;
   loginPhoneOtp?: boolean;
@@ -23,7 +24,8 @@ type Access = {
 };
 
 const MIN_IDLE = 5;
-const MAX_IDLE = 1440;
+// الخادم بيقبل لحد ٤٣٢٠٠ دقيقة (٣٠ يوم). الشاشة كانت بترفض فوق ١٤٤٠ وهي ساكتة.
+const MAX_IDLE = 43200;
 
 export default function AdminAccessPage() {
   const [data, setData] = useState<Access | null>(null);
@@ -31,6 +33,7 @@ export default function AdminAccessPage() {
   const [ok, setOk] = useState<string | null>(null);
   const [idle, setIdle] = useState('');
   const [twoFa, setTwoFa] = useState(false);
+  const [twoFaAll, setTwoFaAll] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -40,6 +43,7 @@ export default function AdminAccessPage() {
       setData(res ?? null);
       setIdle(String(res?.sessionIdleMinutes ?? ''));
       setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
+      setTwoFaAll(Boolean(res?.requireTwoFactorAll));
     } catch (e) {
       setError(errorText(e));
       setData(null);
@@ -62,12 +66,14 @@ export default function AdminAccessPage() {
       const body: Record<string, unknown> = {};
       if (n !== data?.sessionIdleMinutes) body.sessionIdleMinutes = n;
       if (twoFa !== Boolean(data?.requireTwoFactorForAdmin)) body.requireTwoFactorForAdmin = twoFa;
+      if (twoFaAll !== Boolean(data?.requireTwoFactorAll)) body.requireTwoFactorAll = twoFaAll;
       if (Object.keys(body).length === 0) throw new Error('مفيش تغيير بيحفظ.');
       const res = await api<Access>('/settings/access', { method: 'PATCH', body });
       // الرد هو الحكم: بنعرض القيم اللي رجعت منه، مش اللي كتبناها.
       setData(res ?? null);
       setIdle(String(res?.sessionIdleMinutes ?? n));
       setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
+      setTwoFaAll(Boolean(res?.requireTwoFactorAll));
       setOk(`اتحفظ. الخادم رجّع مدة الخمول ${arNum(Number(res?.sessionIdleMinutes ?? n))} دقيقة${res?.requireTwoFactorForAdmin ? '، والتحقق بخطوتين إجباري للمديرين' : '، والتحقق بخطوتين اختياري للمديرين'}.`);
     } catch (e) {
       setError(errorText(e));
@@ -109,6 +115,14 @@ export default function AdminAccessPage() {
               <span className="muted mt-1 block text-xs">
                 {data.capabilities?.loginPhoneOtp ? 'الخادم بيدعم التحقق بالهاتف كمان.' : 'الخادم مش مفعّل عليه التحقق بالهاتف على الحساب ده.'}
               </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-1" checked={twoFaAll} onChange={(e) => setTwoFaAll(e.target.checked)} />
+            <span className="text-sm">
+              التحقق بخطوتين إجباري على كل المستخدمين
+              <span className="muted mt-1 block text-xs">بيطبّق على كل الحسابات في المكتب، مش المديرين بس.</span>
             </span>
           </label>
 

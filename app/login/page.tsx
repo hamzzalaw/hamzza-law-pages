@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { errorText } from '@/lib/api';
@@ -22,6 +22,10 @@ export default function LoginPage() {
   const [webauthn, setWebauthn] = useState<{ challengeId: string; options: any } | null>(null);
   // التبديل لخانة الرمز الاحتياطي — نفس الحقل، والفرق في الشرح.
   const [useRecovery, setUseRecovery] = useState(false);
+  // الفورم ميتفعّلش قبل ما الجافاسكريبت يشتغل: submit افتراضي بيحط الباسورد
+  // في عنوان الصفحة (?password=...) وده بيتسجل في تاريخ المتصفح وفي لوجات الوسيط.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -116,7 +120,7 @@ export default function LoginPage() {
             </button>
           </div>
         ) : challenge ? (
-          <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={onCode} className="card card-pad space-y-4">
+          <form method="post" onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={onCode} className="card card-pad space-y-4">
             <div className="text-sm font-semibold">خطوة التحقق</div>
             <p className="muted text-xs">
               الحساب ده عليه تحقق بخطوتين. اكتب الكود اللي في تطبيق المصادقة، أو كود استعادة لو مش معاك التطبيق. الصلاحية خمس دقايق.
@@ -134,7 +138,7 @@ export default function LoginPage() {
               />
             </div>
             <Flash error={error} />
-            <button className="btn-gold w-full" type="submit" disabled={busy || code.trim().length === 0}>
+            <button className="btn-gold w-full" type="submit" disabled={!mounted || busy || code.trim().length === 0}>
               {busy ? 'جارٍ التحقق…' : 'تحقق وادخل'}
             </button>
             <button
@@ -158,7 +162,7 @@ export default function LoginPage() {
             </button>
           </form>
         ) : (
-        <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={onSubmit} className="card card-pad space-y-4">
+        <form method="post" onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={onSubmit} className="card card-pad space-y-4">
           <div>
             <label className="label">اسم المستخدم</label>
             <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} name="identifier" type="text" required className="input" placeholder="اسم المستخدم" autoComplete="username" />
@@ -170,7 +174,7 @@ export default function LoginPage() {
           {/* سبب الرجوع لشاشة الدخول لما الدخول المفتوح يفشل — مش شاشة بيضا. */}
           {openAccessError && !error ? <Flash error={openAccessError} /> : null}
           <Flash error={error} />
-          <button className="btn-gold w-full" type="submit" disabled={busy}>{busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'}</button>
+          <button className="btn-gold w-full" type="submit" disabled={!mounted || busy}>{busy ? 'جارٍ الدخول…' : mounted ? 'تسجيل الدخول' : 'جارٍ التجهيز…'}</button>
         </form>
         )}
         <p className="mt-4 text-center text-xs text-white/40">الاتصال مشفّر، وكل عملية تُسجَّل في سجل التدقيق.</p>

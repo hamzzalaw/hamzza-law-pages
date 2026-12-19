@@ -19,6 +19,15 @@ function clean(raw: string | undefined | null): string {
   return (raw ?? '').trim().replace(/\/$/, '');
 }
 
+// عنوان الـAPI لازم يكون مطلق. لو رجع فاضي أو نسبي، أي طلب بيروح على موقع
+// الصفحات نفسه (ورد 405 من GitHub Pages) — فبنوقف قبل ما نبعت حاجة غلط.
+function assertAbsolute(url: string): string {
+  if (!/^https?:\/\//i.test(url)) {
+    throw new Error('إعدادات الخادم مش متاحة دلوقتي — أعد تحميل الصفحة وجرّب تاني.');
+  }
+  return url;
+}
+
 async function resolveApiUrl(): Promise<string> {
   if (typeof window === 'undefined') return clean(process.env.NEXT_PUBLIC_API_URL);
   if (configPromise) return configPromise;
@@ -74,7 +83,7 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
   }
   if (token) headers.authorization = `Bearer ${token}`;
 
-  const base = await resolveApiUrl();
+  const base = assertAbsolute(await resolveApiUrl());
   const res = await fetch(`${base}${path}`, {
     method: init?.method ?? (body ? 'POST' : 'GET'),
     headers,
@@ -122,7 +131,7 @@ export async function apiSafe<T = any>(path: string, init?: ApiInit): Promise<T 
 
 export async function apiBlob(path: string): Promise<Blob> {
   const token = getToken();
-  const base = await resolveApiUrl();
+  const base = assertAbsolute(await resolveApiUrl());
   const res = await fetch(`${base}${path}`, {
     headers: token ? { authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
@@ -141,7 +150,12 @@ export async function apiBlob(path: string): Promise<Blob> {
 export function errorText(e: unknown): string {
   if (e instanceof ApiError) {
     const b = e.body;
-    if (typeof b === 'string') return b;
+    // رد السيرفر الخام (HTML من بوابة أو صفحة خطأ) مش رسالة للمستخدم.
+    if (typeof b === 'string') {
+      const looksLikeMarkup = /<[a-z!/]/i.test(b);
+      if (!looksLikeMarkup && b.trim().length > 0 && b.trim().length < 300) return b.trim();
+      return `تعذّر تنفيذ الطلب (${e.status}). جرّب تاني أو كلّم مدير المكتب.`;
+    }
     if (b?.message) return Array.isArray(b.message) ? b.message.join('، ') : String(b.message);
     return `خطأ ${e.status}`;
   }

@@ -19,6 +19,9 @@ export default function TwoFactorLoginPage() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // نفس حماية شاشة الدخول: مفيش submit افتراضي قبل ما الصفحة تجهز.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     try { setChallenge(window.sessionStorage.getItem('hl_2fa_challenge')); } catch {}
@@ -53,7 +56,7 @@ export default function TwoFactorLoginPage() {
           <h1 className="text-xl font-bold">خطوة التحقق</h1>
           <p className="mt-1 text-sm text-white/60">اكتب الكود اللي في تطبيق المصادقة، أو كود استعادة لو مش معاك التطبيق.</p>
         </div>
-        <form onSubmit={onSubmit} className="card card-pad space-y-3">
+        <form method="post" onSubmit={onSubmit} className="card card-pad space-y-3">
           <Flash error={error} />
           {challenge ? (
             <>
@@ -61,7 +64,7 @@ export default function TwoFactorLoginPage() {
                 كود التحقق
                 <input value={code} onChange={(e) => setCode(e.target.value)} className="input mt-1" inputMode="text" autoComplete="one-time-code" dir="ltr" required />
               </label>
-              <button type="submit" className="btn-gold w-full" disabled={busy || code.trim().length === 0}>
+              <button type="submit" className="btn-gold w-full" disabled={!mounted || busy || code.trim().length === 0}>
                 {busy ? 'جارٍ التحقق…' : 'تحقق وادخل'}
               </button>
             </>

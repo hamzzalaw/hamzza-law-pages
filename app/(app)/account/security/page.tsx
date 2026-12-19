@@ -18,6 +18,18 @@ export default function AccountSecurityPage() {
         </div>
       </header>
 
+      {/* الحماية بتقف فين — مكتوبة صريح مش مخفية. */}
+      <section className="card card-pad text-sm" style={{ borderColor: 'var(--border)' }}>
+        <h2 className="h-title mb-2">الكود بيتطلب فين؟</h2>
+        <p className="muted">
+          الكود بيتطلب على أي جهاز جديد. الجهاز اللي دخلت عليه قبل كده بيدخل بكلمة المرور لوحدها لمدة ٣٠ يوم —
+          وتقدر تلغي كل الأجهزة من شاشة الجلسات.
+        </p>
+        <div className="mt-2">
+          <Link href="/admin/devices" className="btn-ghost">شاشة الجلسات والأجهزة</Link>
+        </div>
+      </section>
+
       <WebAuthnKeys />
       <TwoFactor />
     </div>

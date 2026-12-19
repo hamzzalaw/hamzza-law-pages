@@ -50,6 +50,9 @@ export function TwoFactor() {
   const [disPassword, setDisPassword] = useState('');
   const [disCode, setDisCode] = useState('');
 
+  // الحالة الحقيقية للتحقق بخطوتين — مصدر واحد للشارة والنص.
+  const twoFaOn = status?.enabled === true;
+
   const load = useCallback(async () => {
     try {
       const res = await api<Status>('/auth/2fa/status');
@@ -109,6 +112,9 @@ export function TwoFactor() {
       setSetup(null);
       setCode('');
       setNotice('التحقق بخطوتين اتفعّل. احفظ أكواد الاستعادة دلوقتي — مش هتظهر تاني.');
+      // الشارة والنص لازم يقروا نفس الحالة: بعد التفعيل الناجح بنعلّمها مفعّلة
+      // فورًا، وبعدها بنقرا من الخادم اللي هو الحكم النهائي.
+      setStatus((prev) => ({ ...(prev ?? { pending: false, recoveryCodesRemaining: 0 }), enabled: true, pending: false }));
       await load();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setError(errorText(e));
@@ -193,17 +199,19 @@ export function TwoFactor() {
       <section className="card card-pad space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="h-title">الحالة</h2>
-          {status?.enabled ? (
-            <span className="badge bg-emerald-50 text-ok">مفعّل</span>
-          ) : status?.pending ? (
-            <span className="badge bg-amber-50 text-warn">اتبدأ ومش متأكد</span>
-          ) : (
-            <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">مقفول</span>
-          )}
+          {/* شارة واحدة، ونص واحد، من نفس القيمة: مفيش حالتين متعارضتين على الشاشة. */}
+          <span className="badge" data-2fa-state={twoFaOn ? 'on' : status?.pending ? 'pending' : 'off'}
+            style={twoFaOn
+              ? { background: 'var(--success-bg)', color: 'var(--success)', border: '1px solid var(--success-border)' }
+              : status?.pending
+                ? { background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid var(--warning-border)' }
+                : { background: 'var(--surface-sunken)', color: 'var(--text-muted)' }}>
+            {twoFaOn ? 'مفعّل' : status?.pending ? 'اتبدأ ومش متأكد' : 'مقفول'}
+          </span>
         </div>
         <p className="muted text-sm">
-          {status?.enabled
-            ? `مفعّل — باقي ${status.recoveryCodesRemaining} كود استعادة.`
+          {twoFaOn
+            ? `مفعّل — باقي ${status?.recoveryCodesRemaining ?? 0} كود استعادة.`
             : status?.pending
               ? 'فيه إعداد بدأ ومحتاج كود التأكيد. لو مش انت اللي بدأته، ابدأ من جديد بمحاولة تانية — ده بيلغي السر القديم.'
               : 'مقفول. الحساب محمي بكلمة المرور بس.'}
