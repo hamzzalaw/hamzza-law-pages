@@ -2,7 +2,7 @@ import type { Config } from 'tailwindcss';
 
 // كل لون هنا مربوط بتوكن CSS، فالوضع الليلي بيتغيّر من مكان واحد.
 const config: Config = {
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {

@@ -1,0 +1,180 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { api } from '@/lib/api';
+import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
+import { ScreenHeader, countdownTone } from './components/screen-header';
+import { useResource } from '@/features/ui/use-resource';
+import { dateYMD } from '@/features/ui/format';
+
+type Deadline = {
+  id: string;
+  caseId: string;
+  caseNumber: string;
+  caseYear: number;
+  procedureKey: string;
+  procedureNameAr?: string | null;
+  startDate: string;
+  endDate?: string | null;
+  reviewStatus: string;
+  daysLeft: number | null;
+  daysLeftProvisional?: number | null;
+  holidayAdjusted: boolean;
+  ruleName?: string | null;
+  legalNotes?: string | null;
+  holidayAdjustment?: { adjusted?: boolean; nearEstimatedHoliday?: boolean; note?: string | null } | null;
+  actionTakenAt: string | null;
+  dateFinality?: string | null;
+  dateFinalityLabel?: string | null;
+  dateFinalityReason?: string | null;
+  lawNotice?: string | null;
+  nearEstimatedHolidayName?: string | null;
+};
+type Response = {
+  total: number;
+  items: Deadline[];
+  counters: { overdue: number; dueToday: number; dueSoon: number; awaitingReview: number };
+  today: string;
+};
+
+const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'info' | 'neutral' }> = {
+  PENDING: { label: 'محتاج مراجعة', tone: 'warning' },
+  REVIEWED: { label: 'اتراجع', tone: 'info' },
+  APPROVED: { label: 'معتمد', tone: 'success' },
+  ESTIMATED: { label: 'تقديري', tone: 'neutral' },
+};
+
+type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review';
+
+export function DeadlinesScreen() {
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const load = useCallback(async () => {
+    const params = new URLSearchParams();
+    // The server filters by reviewStatus in `status`, and by an explicit flag
+    // for overdue. `page` is refused outright, so nothing here paginates.
+    if (filter === 'overdue') params.set('overdue', '1');
+    else if (filter === 'all') params.set('open', '1');
+    if (filter === 'review') params.set('status', 'PENDING');
+    const qs = params.toString();
+    return api<Response>(`/deadlines${qs ? `?${qs}` : ''}`);
+  }, [filter]);
+
+  const { data, error, loading, reload } = useResource(load, [filter]);
+  const rows = data?.items ?? [];
+  const counters = data?.counters;
+
+  const chips: Array<{ key: Filter; label: string; count?: number }> = useMemo(
+    () => [
+      { key: 'all', label: 'الكل', count: data?.total },
+      { key: 'overdue', label: 'فات ميعادها', count: counters?.overdue },
+      { key: 'today', label: 'النهاردة', count: counters?.dueToday },
+      { key: 'soon', label: 'قريب', count: counters?.dueSoon },
+      { key: 'review', label: 'محتاج مراجعة', count: counters?.awaitingReview },
+    ],
+    [data?.total, counters],
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      <ScreenHeader
+        eyebrow="المواعيد القانونية"
+        title="المواعيد المحسوبة"
+        hint="كل ميعاد محسوب من قواعد المكتب ومن العطلات الرسمية. الميعاد اللي لسه ما اتراجعش بيظهر كتقديري لحد ما المكتب يعتمده."
+        primary={
+          <Button variant="gold" onClick={() => reload()} loading={loading}>
+            حدّث المواعيد
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {chips.map((c) => (
+          <Button key={c.key} variant={filter === c.key ? 'primary' : 'ghost'} size="sm" onClick={() => setFilter(c.key)}>
+            {c.label}
+            {c.count !== undefined ? <span className="opacity-70">{c.count}</span> : null}
+          </Button>
+        ))}
+      </div>
+
+      {error ? <ErrorState hint={error} onRetry={reload} /> : null}
+
+      {loading ? (
+        <Card>
+          <div className="flex flex-col gap-2">
+            <Skeleton h={46} />
+            <Skeleton h={46} />
+            <Skeleton h={46} />
+          </div>
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card>
+          <EmptyState
+            title="مفيش مواعيد في التصنيف ده"
+            hint="المواعيد بتتولد لما جلسة تتسجل أو إجراء يتفتح على القضية، وبتحتاج اعتماد المكتب."
+            action={
+              <Button variant="ghost" onClick={() => setFilter('all')}>
+                شوف كل المواعيد
+              </Button>
+            }
+          />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {rows.map((d) => {
+            const tone = countdownTone(d.daysLeft);
+            const review = REVIEW[d.reviewStatus] ?? { label: d.reviewStatus, tone: 'neutral' as const };
+            return (
+              <Card key={d.id}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[14.5px] font-bold">{d.procedureNameAr ?? d.procedureKey}</span>
+                      <Badge tone={tone.tone} dot>
+                        {tone.label}
+                      </Badge>
+                      <Badge tone={review.tone}>{review.label}</Badge>
+                      {d.holidayAdjusted ? <Badge tone="info">اتظبط بالعطلات</Badge> : null}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                      <Link
+                        href={`/cases/view?id=${d.caseId}`}
+                        className="no-underline"
+                        style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
+                      >
+                        قضية {d.caseNumber} / {d.caseYear}
+                      </Link>
+                      <span>· بدأ {dateYMD(d.startDate)}</span>
+                      {d.endDate ? <span>· ينتهي {dateYMD(d.endDate)}</span> : null}
+                      {d.actionTakenAt ? <span>· اتنفّذ {dateYMD(d.actionTakenAt)}</span> : null}
+                    </div>
+                  </div>
+                  <details className="max-w-[46ch]">
+                    <summary className="cursor-pointer text-[11.5px] font-bold" style={{ color: 'var(--gold-ink)' }}>
+                      المصدر القانوني
+                    </summary>
+                    <div className="mt-1 text-[11.5px] leading-6" style={{ color: 'var(--muted)' }}>
+                      <div>{d.dateFinalityLabel ?? d.dateFinality ?? 'حساب المكتب'}</div>
+                      {d.ruleName ? <div>القاعدة: {d.ruleName}</div> : null}
+                      {d.dateFinalityReason ? <div>{d.dateFinalityReason}</div> : null}
+                      {d.holidayAdjustment?.nearEstimatedHoliday ? (
+                        <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div>
+                      ) : null}
+                      {d.legalNotes ? <div>{d.legalNotes}</div> : null}
+                    </div>
+                  </details>
+                </div>
+                {d.lawNotice ? (
+                  <div className="mt-3">
+                    <Alert tone="warning">{d.lawNotice}</Alert>
+                  </div>
+                ) : null}
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

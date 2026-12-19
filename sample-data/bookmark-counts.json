@@ -1,0 +1,12 @@
+{
+  "today": 0,
+  "tomorrow": 2,
+  "missed": 3,
+  "experts": 1,
+  "reserved": 2,
+  "suspended": 0,
+  "appeal": 4,
+  "needs-action": 5,
+  "stale": 6,
+  "archive": 12
+}

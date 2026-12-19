@@ -1,0 +1,174 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { api } from '@/lib/api';
+import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton, Tabs } from '@/components';
+import { ScreenHeader } from './components/screen-header';
+import { useResource } from '@/features/ui/use-resource';
+import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
+
+type AgendaRow = {
+  id: string;
+  type: string;
+  typeLabel?: string | null;
+  at: string;
+  title?: string | null;
+  courtName?: string | null;
+  expertName?: string | null;
+  procedureNameAr?: string | null;
+  assigneeName?: string | null;
+  caseId?: string | null;
+  caseNumber?: string | null;
+};
+type Anomaly = { kind?: string | null; id: string; title?: string | null; note?: string | null };
+type Agenda = { from?: string; to?: string; count?: number; items?: AgendaRow[]; anomalies?: Anomaly[] };
+
+const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutral'> = {
+  SESSION: 'gold',
+  DEADLINE: 'danger',
+  EXPERT: 'info',
+  FILING: 'neutral',
+  TASK: 'warning',
+};
+
+function isoDaysAhead(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function CalendarScreen() {
+  const [range, setRange] = useState('30');
+
+  const load = useCallback(async () => {
+    const from = new Date().toISOString().slice(0, 10);
+    const to = isoDaysAhead(Number(range));
+    return api<Agenda>(`/agenda?from=${from}&to=${to}`);
+  }, [range]);
+
+  const { data, error, loading, reload } = useResource(load, [range]);
+  const rows = data?.items ?? [];
+
+  const days = useMemo(() => {
+    const map = new Map<string, AgendaRow[]>();
+    for (const row of rows) {
+      const key = dateYMD(row.at);
+      const bucket = map.get(key) ?? [];
+      bucket.push(row);
+      map.set(key, bucket);
+    }
+    return Array.from(map.entries());
+  }, [rows]);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <ScreenHeader
+        eyebrow="التقويم"
+        title="أجندة المكتب"
+        hint="جلسات ومواعيد قانونية ومأموريات خبراء ومهام في تايم لاين واحد، من نفس المصدر اللي بيغذّي التنبيهات."
+        primary={
+          <Button variant="gold" onClick={() => reload()} loading={loading}>
+            حدّث الأجندة
+          </Button>
+        }
+      />
+
+      <div className="max-w-[420px]">
+        <Tabs
+          tabs={[
+            { id: '30', label: '٣٠ يوم' },
+            { id: '60', label: '٦٠ يوم' },
+            { id: '90', label: '٩٠ يوم' },
+          ]}
+          value={range}
+          onChange={setRange}
+        />
+      </div>
+
+      {error ? <ErrorState hint={error} onRetry={reload} /> : null}
+
+      {data?.anomalies?.length ? (
+        <Alert tone="warning" title="محتاج مراجعة">
+          {data.anomalies
+            .slice(0, 3)
+            .map((a) => a.title ?? a.kind ?? a.id)
+            .join(' · ')}
+        </Alert>
+      ) : null}
+
+      {loading ? (
+        <Card>
+          <div className="flex flex-col gap-2">
+            <Skeleton h={40} />
+            <Skeleton h={40} />
+            <Skeleton h={40} />
+          </div>
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card>
+          <EmptyState
+            title={`مفيش حركة في ${range} يوم`}
+            hint="المدى ده فاضي من الجلسات والمواعيد والمهام. جرّب مدى أطول."
+            action={
+              <Button variant="ghost" onClick={() => setRange('90')}>
+                شوف ٩٠ يوم
+              </Button>
+            }
+          />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {days.map(([day, list]) => (
+            <Card key={day} pad={false}>
+              <div
+                className="flex items-center justify-between px-4 py-2.5"
+                style={{ background: 'var(--soft)', borderBottom: '1px solid var(--line)' }}
+              >
+                <span className="text-[12px] font-bold" style={{ color: 'var(--muted)' }}>
+                  {longDate(list[0].at)}
+                </span>
+                <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                  {num(list.length)} حركة
+                </span>
+              </div>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {list.map((row) => (
+                  <li
+                    key={`${row.type}-${row.id}`}
+                    className="flex flex-wrap items-start gap-3 px-4 py-3"
+                    style={{ borderTop: '1px solid var(--line)' }}
+                  >
+                    <span className="min-w-[62px] text-[12px] font-bold" style={{ color: 'var(--gold-ink)' }}>
+                      {timeHM(row.at)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{row.typeLabel ?? row.type}</Badge>
+                        <span className="text-[13.5px] font-semibold">{row.title ?? row.procedureNameAr ?? 'حركة'}</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                        {row.caseNumber ? (
+                          <Link
+                            href={`/cases/view?id=${row.caseId}`}
+                            className="no-underline"
+                            style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
+                          >
+                            قضية {row.caseNumber}
+                          </Link>
+                        ) : null}
+                        {row.courtName ? <span>· {row.courtName}</span> : null}
+                        {row.expertName ? <span>· خبير {row.expertName}</span> : null}
+                        {row.assigneeName ? <span>· {row.assigneeName}</span> : null}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

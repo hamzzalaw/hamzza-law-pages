@@ -1,0 +1,48 @@
+{
+  "from": "2026-12-19",
+  "to": "2027-01-18",
+  "count": 4,
+  "items": [
+    {
+      "id": "s1",
+      "type": "SESSION",
+      "typeLabel": "جلسة",
+      "at": "2026-12-21T10:00:00Z",
+      "title": "جلسة مرافعة",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "courtName": "المحكمة الاقتصادية"
+    },
+    {
+      "id": "dl1",
+      "type": "DEADLINE",
+      "typeLabel": "ميعاد قانوني",
+      "at": "2026-12-21T00:00:00Z",
+      "title": "ميعاد استئناف",
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "procedureNameAr": "استئناف — ٤٠ يوم"
+    },
+    {
+      "id": "e1",
+      "type": "EXPERT",
+      "typeLabel": "مأمورية خبير",
+      "at": "2026-12-24T09:00:00Z",
+      "title": "مأمورية خبرة",
+      "caseId": "c3",
+      "caseNumber": "1188",
+      "expertName": "خبير هندسي أول"
+    },
+    {
+      "id": "t1",
+      "type": "TASK",
+      "typeLabel": "مهمة",
+      "at": "2026-12-26T12:00:00Z",
+      "title": "تجهيز مذكرة",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "assigneeName": "محامي أول"
+    }
+  ],
+  "anomalies": []
+}

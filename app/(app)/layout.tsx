@@ -14,6 +14,7 @@ import { arNum } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
 import { IconButton } from '@/components/ds';
 import { CommandPalette } from '@/components/CommandPalette';
+import { Ambient } from '@/components/Ambient';
 import { Toaster } from '@/components/Toast';
 import { ar } from '../../src/i18n/ar.ts';
 
@@ -150,7 +151,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         ) : null}
-        <main className="flex-1 p-3 md:p-6">
+        <Ambient />
+        <main className="relative z-[1] flex-1 p-3 md:p-6">
           {/* تحذير القفل قبل الخروج: بيظهر بس لما الباقي من الجلسة أقل من ١٠ دقايق.
               الجلسة الطويلة (٣٠ يوم) مش المفروض ترعب صاحبها بتحذير كل شوية. */}
           {idleLeft !== null && idleLeft < 10 ? (

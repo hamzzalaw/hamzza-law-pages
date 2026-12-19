@@ -1,90 +1,35 @@
-[
-  {
-    "id": "exp-01",
-    "name": "المهندس عادل شكري",
-    "specialty": "هندسة مساحة",
-    "office": "مكتب خبرة المنصورة",
-    "phone": "01000000060",
-    "email": "expert1@example.invalid",
-    "appointmentsCount": 3,
-    "lastAppointmentAt": "2026-12-10T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-02",
-    "name": "الدكتور سمير عبد اللطيف",
-    "specialty": "محاسبة قانونية",
-    "office": "خبير حسابات معتمد",
-    "phone": "01000000061",
-    "email": "expert2@example.invalid",
-    "appointmentsCount": 2,
-    "lastAppointmentAt": "2026-12-05T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-03",
-    "name": "الدكتور جمال الدين فوزي",
-    "specialty": "طب شرعي",
-    "office": "مصلحة الطب الشرعي",
-    "phone": "01000000062",
-    "email": "expert3@example.invalid",
-    "appointmentsCount": 1,
-    "lastAppointmentAt": "2026-11-28T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-04",
-    "name": "المهندسة ريهام القاضي",
-    "specialty": "تقييم عقاري",
-    "office": "مكتب تقييم معتمد",
-    "phone": "01000000063",
-    "email": "expert4@example.invalid",
-    "appointmentsCount": 1,
-    "lastAppointmentAt": "2026-12-16T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-05",
-    "name": "الأستاذ فاروق عبد العال",
-    "specialty": "أرشفة ومستندات",
-    "office": "خبير مستندات",
-    "phone": "01000000064",
-    "email": "expert5@example.invalid",
-    "appointmentsCount": 1,
-    "lastAppointmentAt": "2026-10-30T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-06",
-    "name": "المهندس طارق شلبي",
-    "specialty": "هندسة إنشائية",
-    "office": "مكتب خبرة القاهرة",
-    "phone": "01000000065",
-    "email": "expert6@example.invalid",
-    "appointmentsCount": 2,
-    "lastAppointmentAt": "2026-12-02T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-07",
-    "name": "الأستاذة سلوى منير",
-    "specialty": "مراجعة عقود",
-    "office": "خبير تعاقدي",
-    "phone": "01000000066",
-    "email": "expert7@example.invalid",
-    "appointmentsCount": 1,
-    "lastAppointmentAt": "2026-11-14T10:00:00+02:00",
-    "notes": null
-  },
-  {
-    "id": "exp-08",
-    "name": "الدكتور حسام الدين راضي",
-    "specialty": "خبير أوراق مالية",
-    "office": "مكتب خبرة الجيزة",
-    "phone": "01000000067",
-    "email": "expert8@example.invalid",
-    "appointmentsCount": 0,
-    "lastAppointmentAt": null,
-    "notes": "لم يُكلَّف بأي قضية بعد."
-  }
-]
+{
+  "items": [
+    {
+      "id": "o1",
+      "name": "مكتب الخبراء الهندسي — المنصورة",
+      "address": "شارع الجيش، المنصورة",
+      "phone": "050 000 0009",
+      "experts": [
+        {
+          "id": "e1",
+          "name": "خبير هندسي أول",
+          "phone": "0100 000 0009"
+        },
+        {
+          "id": "e2",
+          "name": "خبير مساعد",
+          "phone": null
+        }
+      ]
+    },
+    {
+      "id": "o2",
+      "name": "مكتب خبراء الحسابات",
+      "address": "وسط البلد، القاهرة",
+      "phone": null,
+      "experts": [
+        {
+          "id": "e3",
+          "name": "خبير حسابات",
+          "phone": "0100 000 0010"
+        }
+      ]
+    }
+  ]
+}
