@@ -8,7 +8,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 400;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/1bb63954e0.woff2) format('woff2');
   unicode-range:
     U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74,
@@ -22,7 +22,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 400;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/b2c3044b79.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
@@ -33,7 +33,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 400;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/67f373742d.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
@@ -44,7 +44,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 700;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/5c784647e4.woff2) format('woff2');
   unicode-range:
     U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74,
@@ -58,7 +58,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 700;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/2130cd5d21.woff2) format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
@@ -69,7 +69,7 @@
   font-family: 'Amiri';
   font-style: normal;
   font-weight: 700;
-  font-display: block;
+  font-display: swap;
   src: url(/fonts/d1c56a6060.woff2) format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
@@ -324,9 +324,13 @@
 
   /* حالات */
   --success: #16845b;
+  /* نص على --success-bg: كان 4.14:1، بقى 5.75:1 */
+  --success-ink: #136b4b;
   --success-bg: #e7f4ee;
   --success-border: #b9e0cd;
   --warning: #d69b32;
+  /* نص على --warning-bg: كان 2.20:1، بقى 4.72:1 */
+  --warning-ink: #946200;
   --warning-bg: #fbf2e1;
   --warning-border: #eed9ae;
   --danger: #c44747;
@@ -408,9 +412,11 @@ html[data-theme='dark'] {
   --danger-solid: #a8323a;
 
   --success: #2fbf8a;
+  --success-ink: #2fbf8a;
   --success-bg: #0b2a22;
   --success-border: #1e4a3a;
   --warning: #e8a93b;
+  --warning-ink: #e8a93b;
   --warning-bg: #2a2213;
   --warning-border: #4a3a1c;
   --danger: #e5584f;
@@ -664,7 +670,7 @@ table.data tr:hover td {
   background: var(--danger-bg);
 }
 .pill-green {
-  color: var(--success);
+  color: var(--success-ink);
   border-color: var(--success-border, var(--border));
   background: var(--success-bg);
 }
@@ -1079,7 +1085,7 @@ html[data-theme='dark'] .bg-emerald-50 {
 }
 html[data-theme='dark'] .text-amber-900,
 html[data-theme='dark'] .text-amber-800 {
-  color: var(--warning);
+  color: var(--warning-ink);
 }
 html[data-theme='dark'] .text-navy {
   color: var(--text);
@@ -1255,7 +1261,7 @@ textarea:focus-visible,
 .btn-ok {
   @apply btn;
   background: var(--success-bg);
-  color: var(--success);
+  color: var(--success-ink);
   border: 1px solid var(--success-border);
 }
 .btn-err {
@@ -1266,7 +1272,7 @@ textarea:focus-visible,
 }
 .hl-btn-ok {
   background: var(--success-bg) !important;
-  color: var(--success) !important;
+  color: var(--success-ink) !important;
   border: 1px solid var(--success-border) !important;
 }
 .hl-btn-err {

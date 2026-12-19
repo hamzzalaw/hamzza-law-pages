@@ -246,8 +246,8 @@ export type Tone = 'neutral' | 'gold' | 'success' | 'warning' | 'danger' | 'info
 const TONE: Record<Tone, { bg: string; fg: string; bd: string }> = {
   neutral: { bg: 'var(--bg-subtle)', fg: 'var(--text-muted)', bd: 'var(--border)' },
   gold: { bg: 'var(--accent-soft)', fg: 'var(--accent-ink)', bd: 'var(--border-accent)' },
-  success: { bg: 'var(--success-bg)', fg: 'var(--success)', bd: 'var(--success-border)' },
-  warning: { bg: 'var(--warning-bg)', fg: 'var(--warning)', bd: 'var(--warning-border)' },
+  success: { bg: 'var(--success-bg)', fg: 'var(--success-ink)', bd: 'var(--success-border)' },
+  warning: { bg: 'var(--warning-bg)', fg: 'var(--warning-ink)', bd: 'var(--warning-border)' },
   danger: { bg: 'var(--danger-bg)', fg: 'var(--danger)', bd: 'var(--danger-border)' },
   info: { bg: 'var(--info-bg)', fg: 'var(--info)', bd: 'var(--info-border)' },
 };
@@ -453,8 +453,8 @@ export function Pagination({ page, pages, onChange, total }: { page: number; pag
 export function Alert({ tone = 'info', title, children, onClose }: { tone?: Tone; title?: string; children: React.ReactNode; onClose?: () => void }) {
   const map: Record<string, { bg: string; bd: string; fg: string; Icon: React.ElementType }> = {
     info: { bg: 'var(--info-bg)', bd: 'var(--info-border)', fg: 'var(--info)', Icon: Info },
-    success: { bg: 'var(--success-bg)', bd: 'var(--success-border)', fg: 'var(--success)', Icon: CheckCircle2 },
-    warning: { bg: 'var(--warning-bg)', bd: 'var(--warning-border)', fg: 'var(--warning)', Icon: AlertTriangle },
+    success: { bg: 'var(--success-bg)', bd: 'var(--success-border)', fg: 'var(--success-ink)', Icon: CheckCircle2 },
+    warning: { bg: 'var(--warning-bg)', bd: 'var(--warning-border)', fg: 'var(--warning-ink)', Icon: AlertTriangle },
     danger: { bg: 'var(--danger-bg)', bd: 'var(--danger-border)', fg: 'var(--danger)', Icon: AlertCircle },
     gold: { bg: 'var(--accent-soft)', bd: 'var(--border-accent)', fg: 'var(--accent-ink)', Icon: Info },
     neutral: { bg: 'var(--bg-subtle)', bd: 'var(--border)', fg: 'var(--text-muted)', Icon: Info },
