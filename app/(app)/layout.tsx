@@ -7,29 +7,9 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { asset } from '@/lib/base';
 import { Spinner } from '@/components/ui';
 import { useEffect } from 'react';
-
-const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'مدير المكتب',
-  LAWYER: 'محامي',
-  SECRETARY: 'موظف إداري',
-  ACCOUNTANT: 'محاسب',
-};
-
-// Only the screens this static build serves. The rest of the system is still
-// on the server app, so they are not linked from here until they land.
-const NAV = [
-  { href: '/', label: 'الرئيسية', icon: '⌂' },
-  { href: '/calendar', label: 'الأجندة المركزية', icon: '▤' },
-  { href: '/cases', label: 'جميع القضايا', icon: '§' },
-  { href: '/clients', label: 'الموكلون', icon: '☰' },
-  { href: '/documents', label: 'المستندات', icon: '▤' },
-  { href: '/notifications', label: 'التنبيهات', icon: '◔' },
-  { href: '/tasks', label: 'المهام', icon: '✓' },
-  { href: '/finance', label: 'المالية', icon: '₪' },
-  { href: '/reports', label: 'التقارير', icon: '▦' },
-  { href: '/import', label: 'الاستيراد', icon: '⇪' },
-  { href: '/admin/users', label: 'الإدارة', icon: '⚙', adminOnly: true },
-];
+import { NAV_ITEMS } from '@/lib/nav';
+import { roleLabel } from '@/lib/roles';
+import { SITE } from '@/lib/site';
 
 function NavLinks() {
   const pathname = usePathname();
@@ -37,7 +17,7 @@ function NavLinks() {
   const isAdmin = (me?.roles ?? []).includes('ADMIN');
   return (
     <>
-      {NAV.filter((item) => !item.adminOnly || isAdmin).map((item) => {
+      {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
         const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
         return (
           <Link
@@ -77,10 +57,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen md:flex">
       <aside className="w-full shrink-0 bg-navy text-white md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto">
         <div className="flex items-center gap-3 px-4 py-4">
-          <img src={asset('/mark.png')} alt="HAMZZA LAW" width={42} height={42} className="shrink-0 rounded-full" />
+          <img src={asset('/mark.png')} alt={SITE.name} width={42} height={42} className="shrink-0 rounded-full" />
           <div>
-            <div className="font-bold leading-tight">HAMZZA LAW</div>
-            <div className="text-xs text-white/50">{me.firm}</div>
+            <div className="font-bold leading-tight">{SITE.name}</div>
+            <div className="text-xs text-white/50">{me.firm || SITE.firmFallback}</div>
           </div>
         </div>
         <nav className="hidden px-2 pb-4 md:block">
@@ -93,7 +73,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="mt-2 border-t border-white/10 px-2 pt-2 text-xs text-white/60">
               <ThemeToggle />
               <div className="font-semibold text-white">{me.name}</div>
-              <div className="mt-0.5">{me.roles.map((r) => ROLE_LABEL[r] ?? r).join(' · ')}</div>
+              <div className="mt-0.5">{me.roles.map(roleLabel).join(' · ')}</div>
               <button onClick={logout} className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20">تسجيل الخروج</button>
             </div>
           </div>
@@ -101,7 +81,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="hidden border-t border-white/10 px-4 py-4 text-xs text-white/60 md:block">
           <ThemeToggle />
           <div className="font-semibold text-white">{me.name}</div>
-          <div className="mt-0.5">{me.roles.map((r) => ROLE_LABEL[r] ?? r).join(' · ')}</div>
+          <div className="mt-0.5">{me.roles.map(roleLabel).join(' · ')}</div>
           <button onClick={logout} className="mt-3 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20">تسجيل الخروج</button>
         </div>
       </aside>

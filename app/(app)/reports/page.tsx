@@ -5,6 +5,7 @@ import { api, errorText } from '@/lib/api';
 import { money, STATUS_LABEL, STATUS_STYLE } from '@/lib/format';
 import { Spinner } from '@/components/ui';
 import { ExportButton } from '@/components/ExportButton';
+import { GOLD_GRADIENT_CSS } from '@/lib/theme';
 
 type Summary = {
   casesByStatus: Array<{ status: string; n: number; label: string }>;
@@ -85,7 +86,7 @@ export default function ReportsPage() {
                       <span className="font-semibold">{row.n} <span className="muted">({pct}%)</span></span>
                     </div>
                     <div className="mt-1 h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--soft)' }}>
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#D7B368,#B98F3C)' }} />
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: GOLD_GRADIENT_CSS }} />
                     </div>
                   </div>
                 );

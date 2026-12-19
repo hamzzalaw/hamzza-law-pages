@@ -11,6 +11,7 @@ import { DecisionForm } from '@/components/DecisionForm';
 import { StatusForm } from '@/components/StatusForm';
 import { UploadForm } from '@/components/UploadForm';
 import { CaseArchive } from '@/components/CaseArchive';
+import { CASE_ROLE_LABEL } from '@/lib/roles';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 type Session = {
@@ -64,8 +65,6 @@ type CaseDetail = {
   lawyers: Array<{ role: string; name: string }>;
 };
 
-const ROLE_LABEL: Record<string, string> = { RESPONSIBLE: 'المحامي المسؤول', LEAD: 'المحامي المسؤول', ASSISTANT: 'محامٍ مساعد' };
-
 function CaseInner() {
   const sp = useSearchParams();
   const id = sp.get('id') ?? '';
@@ -94,7 +93,7 @@ function CaseInner() {
     load();
   }, [load]);
 
-  const sessions = data?.sessions ?? [];
+  const sessions = useMemo(() => data?.sessions ?? [], [data]);
   const scheduled = useMemo(
     () => sessions.filter((s) => s.status === 'SCHEDULED').sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt)),
     [sessions],
@@ -218,7 +217,7 @@ function CaseInner() {
                 {data.lawyers.map((l, i) => (
                   <li key={`${l.name}-${i}`} className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{l.name}</span>
-                    <span className="text-xs text-slate-400">{ROLE_LABEL[l.role] ?? l.role}</span>
+                    <span className="text-xs text-slate-400">{CASE_ROLE_LABEL[l.role] ?? l.role}</span>
                   </li>
                 ))}
               </ul>
