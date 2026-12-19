@@ -24,6 +24,14 @@ type AgendaRow = {
 type Anomaly = { kind?: string | null; id: string; title?: string | null; note?: string | null };
 type Agenda = { from?: string; to?: string; count?: number; items?: AgendaRow[]; anomalies?: Anomaly[] };
 
+const TYPE_FILTERS = [
+  { id: 'SESSION', label: 'الجلسات' },
+  { id: 'EXPERT', label: 'الخبراء' },
+  { id: 'DEADLINE', label: 'المواعيد' },
+  { id: 'FILING', label: 'الإيداعات' },
+  { id: 'TASK', label: 'المهام' },
+];
+
 const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutral'> = {
   SESSION: 'gold',
   DEADLINE: 'danger',
@@ -40,14 +48,17 @@ function isoDaysAhead(days: number): string {
 
 export function CalendarScreen() {
   const [range, setRange] = useState('30');
+  const [types, setTypes] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     const from = new Date().toISOString().slice(0, 10);
     const to = isoDaysAhead(Number(range));
-    return api<Agenda>(`/agenda?from=${from}&to=${to}`);
-  }, [range]);
+    const qs = new URLSearchParams({ from, to });
+    if (types.length > 0) qs.set('types', types.join(','));
+    return api<Agenda>(`/agenda?${qs.toString()}`);
+  }, [range, types]);
 
-  const { data, error, loading, reload } = useResource(load, [range]);
+  const { data, error, loading, reload } = useResource(load, [range, types]);
   const rows = data?.items ?? [];
 
   const days = useMemo(() => {
@@ -68,11 +79,35 @@ export function CalendarScreen() {
         title="أجندة المكتب"
         hint="جلسات ومواعيد قانونية ومأموريات خبراء ومهام في تايم لاين واحد، من نفس المصدر اللي بيغذّي التنبيهات."
         primary={
-          <Button variant="gold" onClick={() => reload()} loading={loading}>
-            حدّث الأجندة
+          <Button variant="ghost" onClick={() => reload()} loading={loading}>
+            تحديث
           </Button>
         }
       />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11.5px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+          نوع البند
+        </span>
+        {TYPE_FILTERS.map((t) => {
+          const on = types.includes(t.id);
+          return (
+            <Button
+              key={t.id}
+              variant={on ? 'gold' : 'secondary'}
+              size="sm"
+              onClick={() => setTypes((prev) => (prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]))}
+            >
+              {t.label}
+            </Button>
+          );
+        })}
+        {types.length > 0 ? (
+          <Button variant="ghost" size="sm" onClick={() => setTypes([])}>
+            كل الأنواع
+          </Button>
+        ) : null}
+      </div>
 
       <div className="max-w-[420px]">
         <Tabs
@@ -90,10 +125,7 @@ export function CalendarScreen() {
 
       {data?.anomalies?.length ? (
         <Alert tone="warning" title="محتاج مراجعة">
-          {data.anomalies
-            .slice(0, 3)
-            .map((a) => a.title ?? a.kind ?? a.id)
-            .join(' · ')}
+          {data.anomalies.slice(0, 3).map((a) => a.title ?? a.kind ?? a.id).join(' · ')}
         </Alert>
       ) : null}
 
@@ -110,36 +142,25 @@ export function CalendarScreen() {
           <EmptyState
             title={`مفيش حركة في ${range} يوم`}
             hint="المدى ده فاضي من الجلسات والمواعيد والمهام. جرّب مدى أطول."
-            action={
-              <Button variant="ghost" onClick={() => setRange('90')}>
-                شوف ٩٠ يوم
-              </Button>
-            }
+            action={<Button variant="ghost" onClick={() => setRange('90')}>شوف ٩٠ يوم</Button>}
           />
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
           {days.map(([day, list]) => (
             <Card key={day} pad={false}>
-              <div
-                className="flex items-center justify-between px-4 py-2.5"
-                style={{ background: 'var(--soft)', borderBottom: '1px solid var(--line)' }}
-              >
-                <span className="text-[12px] font-bold" style={{ color: 'var(--muted)' }}>
+              <div className="flex items-center justify-between px-4 py-2.5" style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>
+                <span className="text-[12px] font-bold" style={{ color: 'var(--text-muted)' }}>
                   {longDate(list[0].at)}
                 </span>
-                <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                   {num(list.length)} حركة
                 </span>
               </div>
               <ul className="m-0 flex list-none flex-col p-0">
                 {list.map((row) => (
-                  <li
-                    key={`${row.type}-${row.id}`}
-                    className="flex flex-wrap items-start gap-3 px-4 py-3"
-                    style={{ borderTop: '1px solid var(--line)' }}
-                  >
-                    <span className="min-w-[62px] text-[12px] font-bold" style={{ color: 'var(--gold-ink)' }}>
+                  <li key={`${row.type}-${row.id}`} className="flex flex-wrap items-start gap-3 px-4 py-3" style={{ borderTop: '1px solid var(--border)' }}>
+                    <span className="min-w-[62px] text-[12px] font-bold" style={{ color: 'var(--accent-ink)' }}>
                       {timeHM(row.at)}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -147,13 +168,9 @@ export function CalendarScreen() {
                         <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{row.typeLabel ?? row.type}</Badge>
                         <span className="text-[13.5px] font-semibold">{row.title ?? row.procedureNameAr ?? 'حركة'}</span>
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                      <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                         {row.caseNumber ? (
-                          <Link
-                            href={`/cases/view?id=${row.caseId}`}
-                            className="no-underline"
-                            style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
-                          >
+                          <Link href={`/cases/view?id=${row.caseId}`} className="no-underline" style={{ color: 'var(--accent-ink)', fontWeight: 700 }}>
                             قضية {row.caseNumber}
                           </Link>
                         ) : null}

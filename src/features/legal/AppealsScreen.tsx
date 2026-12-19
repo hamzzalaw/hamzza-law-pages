@@ -41,17 +41,20 @@ export function AppealsScreen() {
         title="الطعون والاستئنافات"
         hint="كل طعن مربوط بقضيته الأصلية، وميعاده بيظهر من الميعاد المعتمد — واللي لسه ما اتراجعش بيظهر كتقديري."
         primary={
-          <Button variant="gold" onClick={() => reload()} loading={loading}>
-            حدّث القايمة
+          <Button variant="ghost" onClick={() => reload()} loading={loading}>
+            تحديث
           </Button>
         }
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11.5px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+          نوع الطعن
+        </span>
         {RELATIONS.map((r) => (
           <Button
             key={r.key || 'all'}
-            variant={relation === r.key ? 'primary' : 'ghost'}
+            variant={relation === r.key ? 'gold' : 'secondary'}
             size="sm"
             onClick={() => {
               setRelation(r.key);
@@ -96,27 +99,15 @@ export function AppealsScreen() {
                         <span className="text-[14.5px] font-bold">{row.subject ?? `طعن ${row.caseNumber ?? ''}`}</span>
                         {row.relationLabel ? <Badge tone="gold">{row.relationLabel}</Badge> : null}
                         {row.statusLabel ? <Badge tone="neutral">{row.statusLabel}</Badge> : null}
-                        {endDate ? (
-                          <Badge tone={tone.tone} dot>
-                            {tone.label}
-                          </Badge>
-                        ) : null}
+                        {endDate ? <Badge tone={tone.tone} dot>{tone.label}</Badge> : null}
                         {deadline?.reviewStatus ? (
                           <Badge tone="info">{REVIEW_STATUS[deadline.reviewStatus] ?? deadline.reviewStatus}</Badge>
                         ) : null}
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
-                        {row.caseNumber ? (
-                          <span className="font-semibold">
-                            طعن {row.caseNumber} / {row.caseYear ?? ''}
-                          </span>
-                        ) : null}
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        {row.caseNumber ? <span className="font-semibold">طعن {row.caseNumber} / {row.caseYear ?? ''}</span> : null}
                         {row.parentCaseNumber ? (
-                          <Link
-                            href={`/cases/view?id=${row.parentCaseId}`}
-                            className="no-underline"
-                            style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
-                          >
+                          <Link href={`/cases/view?id=${row.parentCaseId}`} className="no-underline" style={{ color: 'var(--accent-ink)', fontWeight: 700 }}>
                             أصل النزاع {row.parentCaseNumber}
                           </Link>
                         ) : null}
@@ -126,7 +117,7 @@ export function AppealsScreen() {
                         {row.nextSessionAt ? <span>· جلسة {dateYMD(row.nextSessionAt)}</span> : null}
                       </div>
                     </div>
-                    <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                    <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                       {row.registeredAt ? `مسجل ${dateYMD(row.registeredAt)}` : ''}
                     </span>
                   </div>
@@ -136,7 +127,7 @@ export function AppealsScreen() {
           </div>
           {pages > 1 ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+              <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                 صفحة {num(page)} من {num(pages)} — {num(data?.total ?? 0)} طعن
               </span>
               <div className="flex gap-2">

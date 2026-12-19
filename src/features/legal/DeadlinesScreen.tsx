@@ -83,8 +83,13 @@ export function DeadlinesScreen() {
         title="المواعيد المحسوبة"
         hint="كل ميعاد محسوب من قواعد المكتب ومن العطلات الرسمية. الميعاد اللي لسه ما اتراجعش بيظهر كتقديري لحد ما المكتب يعتمده."
         primary={
-          <Button variant="gold" onClick={() => reload()} loading={loading}>
-            حدّث المواعيد
+          <Button variant="gold" onClick={() => setFilter('review')}>
+            راجع المواعيد المستنية
+          </Button>
+        }
+        secondary={
+          <Button variant="ghost" onClick={() => reload()} loading={loading}>
+            تحديث
           </Button>
         }
       />
@@ -113,11 +118,7 @@ export function DeadlinesScreen() {
           <EmptyState
             title="مفيش مواعيد في التصنيف ده"
             hint="المواعيد بتتولد لما جلسة تتسجل أو إجراء يتفتح على القضية، وبتحتاج اعتماد المكتب."
-            action={
-              <Button variant="ghost" onClick={() => setFilter('all')}>
-                شوف كل المواعيد
-              </Button>
-            }
+            action={<Button variant="ghost" onClick={() => setFilter('all')}>شوف كل المواعيد</Button>}
           />
         </Card>
       ) : (
@@ -137,12 +138,8 @@ export function DeadlinesScreen() {
                       <Badge tone={review.tone}>{review.label}</Badge>
                       {d.holidayAdjusted ? <Badge tone="info">اتظبط بالعطلات</Badge> : null}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
-                      <Link
-                        href={`/cases/view?id=${d.caseId}`}
-                        className="no-underline"
-                        style={{ color: 'var(--gold-ink)', fontWeight: 700 }}
-                      >
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                      <Link href={`/cases/view?id=${d.caseId}`} className="no-underline" style={{ color: 'var(--accent-ink)', fontWeight: 700 }}>
                         قضية {d.caseNumber} / {d.caseYear}
                       </Link>
                       <span>· بدأ {dateYMD(d.startDate)}</span>
@@ -151,16 +148,14 @@ export function DeadlinesScreen() {
                     </div>
                   </div>
                   <details className="max-w-[46ch]">
-                    <summary className="cursor-pointer text-[11.5px] font-bold" style={{ color: 'var(--gold-ink)' }}>
+                    <summary className="cursor-pointer text-[11.5px] font-bold" style={{ color: 'var(--accent-ink)' }}>
                       المصدر القانوني
                     </summary>
-                    <div className="mt-1 text-[11.5px] leading-6" style={{ color: 'var(--muted)' }}>
+                    <div className="mt-1 text-[11.5px] leading-6" style={{ color: 'var(--text-muted)' }}>
                       <div>{d.dateFinalityLabel ?? d.dateFinality ?? 'حساب المكتب'}</div>
                       {d.ruleName ? <div>القاعدة: {d.ruleName}</div> : null}
                       {d.dateFinalityReason ? <div>{d.dateFinalityReason}</div> : null}
-                      {d.holidayAdjustment?.nearEstimatedHoliday ? (
-                        <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div>
-                      ) : null}
+                      {d.holidayAdjustment?.nearEstimatedHoliday ? <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div> : null}
                       {d.legalNotes ? <div>{d.legalNotes}</div> : null}
                     </div>
                   </details>

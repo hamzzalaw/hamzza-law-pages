@@ -44,6 +44,13 @@ const IDLE_PRESETS = [
   { value: 43200, label: '30 يوم' },
 ];
 
+// A refusal that names the phrase it wants ("اكتب «...»") is the source of truth for that
+// phrase; the screen keeps working when the wording changes server-side.
+function quotedPhrase(text: string): string | null {
+  const m = text.match(/[«"“'`]([^»"”'`]{4,60})[»"”'`]/);
+  return m ? m[1].trim() : null;
+}
+
 export function AccessScreen() {
   const loadAccess = useCallback(async () => {
     const res = await api<Access>('/settings/access');
@@ -65,6 +72,9 @@ export function AccessScreen() {
   const [openSheet, setOpenSheet] = useState(false);
   const [openRole, setOpenRole] = useState('ADMIN');
   const [logoutSheet, setLogoutSheet] = useState(false);
+  // The phrase that opens the door lives on the server. This is the wording it asks for today;
+  // if it ever answers "type X instead", X replaces it and the sheet follows the server.
+  const [openPhrase, setOpenPhrase] = useState('أتحمل مسؤولية فتح الوصول');
 
   const data = access.data ?? {};
   const rows = sessions.data ?? [];
@@ -79,7 +89,10 @@ export function AccessScreen() {
         setOk(message);
         await access.reload();
       } catch (e) {
-        setError(errorText(e));
+        const text = errorText(e);
+        setError(text);
+        const named = quotedPhrase(text);
+        if (named) setOpenPhrase(named);
       } finally {
         setSaving(null);
       }
@@ -441,7 +454,7 @@ export function AccessScreen() {
         onConfirm={async () => {
           const turningOn = !data.openAccess;
           await save(
-            turningOn ? { openAccess: true, openAccessRole: openRole, openAccessConfirm: 'فتح الباب' } : { openAccess: false },
+            turningOn ? { openAccess: true, openAccessRole: openRole, openAccessConfirm: openPhrase } : { openAccess: false },
             turningOn ? `الباب اتفتح بدور ${ROLES[openRole] ?? openRole}.` : 'الباب اتقفل.',
             'open',
           );
@@ -453,7 +466,7 @@ export function AccessScreen() {
             ? 'الباب هيتقفل، وكل جلسة دخلت منه هتخرج فورًا.'
             : 'أي حد عنده لينك المكتب هيدخل من غير باسورد بالدور اللي تختاره. اقفله أول ما تخلص.'
         }
-        confirmWord={data.openAccess ? 'قفل الباب' : 'فتح الباب'}
+        confirmWord={data.openAccess ? 'قفل الباب' : openPhrase}
         confirmLabel={data.openAccess ? 'اقفل الباب' : 'افتح الباب'}
         busy={saving === 'open'}
         error={error}
