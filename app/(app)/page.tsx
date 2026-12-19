@@ -3,7 +3,7 @@
 // لوحة اليوم: كل رقم هنا جاي من الخادم. اللي مش جاي بيتعرض «—» أو حالة خطأ،
 // ومفيش رقم مخترع ولا عدّاد بيتحرك لوحده.
 import { useEffect, useMemo, useState } from 'react';
-import { PRIORITY, TASK_STATUS, label } from '@/lib/enums';
+import { CASE_STATUS, PRIORITY, TASK_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import {
   AlarmClock, ArrowLeft, Briefcase, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
@@ -32,6 +32,13 @@ type Dashboard = {
   unreadNotifications: number;
   casesWithoutResponsibleLawyer: number;
   expiringPowers: number;
+  activeCases: number;
+  totalClients: number;
+  // المالية: لو financialAccess=false الخادم بيرجّعهم null عمدًا — مش صفر.
+  feesRemaining: string | null;
+  collectedThisMonth: string | null;
+  financialAccess: boolean;
+  casesByStatus: { status: string; n: number }[];
 };
 type Task = { id: string; title: string; priority: string; status: string; dueDate?: string | null; caseId?: string | null; caseNumber?: string | null; assigneeName?: string | null };
 // اسم واحد للرقم الواحد: remainingTotal. (unpaidTotal اتشال من الخادم.)
@@ -41,7 +48,6 @@ type Finance = {
   financialAccess?: boolean;
   recentPayments: { id: string; amount: string; paidAt: string; clientName?: string | null; caseNumber?: string | null }[];
 };
-type Reports = { casesByStatus: { status: string; n: number; label: string }[]; thisMonth?: { openTasks?: number; collectedThisMonth?: string; sessionsThisMonth?: number } };
 
 const PLACEHOLDER_NAMES = new Set(['مستخدم', 'مستخدم النظام', 'مستخدم جديد', 'مستخدم تجربة', 'user', 'admin', 'administrator']);
 
@@ -130,6 +136,45 @@ function kpiText(v: number | undefined, failed?: boolean): string {
   return failed ? 'تعذّر التحميل' : '—';
 }
 
+// الأرقام المالية: ممنوع تتحول لصفر لما الصلاحية مقفولة.
+function moneyKpi(v: string | null | undefined, access: boolean | undefined, failed?: boolean): string {
+  if (access === false) return 'مش من حقك تشوف';
+  if (typeof v === 'string' || typeof v === 'number') return moneyText(v as any);
+  return failed ? 'تعذّر التحميل' : '—';
+}
+
+// دونات SVG حقيقي: كل قطاع stroke-dasharray على محيط الدايرة.
+function Donut({ data, total }: { data: { status: string; n: number }[]; total: number }) {
+  const R = 42;
+  const C = 2 * Math.PI * R;
+  let offset = 0;
+  return (
+    <svg viewBox="0 0 110 110" width={132} height={132} role="img" aria-label={`توزيع ${arNum(total)} قضية على الحالات`} className="shrink-0">
+      <circle cx="55" cy="55" r={R} fill="none" stroke="var(--bg-subtle)" strokeWidth="12" />
+      {data.slice(0, 6).map((s, i) => {
+        const len = total > 0 ? (s.n / total) * C : 0;
+        const dash = `${Math.max(len - 2, 0)} ${C}`;
+        const el = (
+          <circle
+            key={s.status}
+            cx="55" cy="55" r={R} fill="none"
+            stroke={`var(--chart-${(i % 6) + 1})`}
+            strokeWidth="12"
+            strokeDasharray={dash}
+            strokeDashoffset={-offset}
+            strokeLinecap="butt"
+            transform="rotate(-90 55 55)"
+          />
+        );
+        offset += len;
+        return el;
+      })}
+      <text x="55" y="52" textAnchor="middle" fontSize="19" fontWeight="800" fill="var(--text)" className="num">{arNum(total)}</text>
+      <text x="55" y="68" textAnchor="middle" fontSize="9" fill="var(--text-muted)">قضية</text>
+    </svg>
+  );
+}
+
 function ForbiddenState() {
   return (
     <div className="rounded-[var(--radius)] border px-3 py-4 text-center text-[12px]"
@@ -149,10 +194,8 @@ export default function DashboardPage() {
   const [fin, setFin] = useState<Finance | null>(null);
   // ٤٠٣ معناها «مش من حقك»؛ أي فشل تاني معناه «مش متاح دلوقتي». الاتنين مش حاجة واحدة.
   const [finForbidden, setFinForbidden] = useState(false);
-  const [rep, setRep] = useState<Reports | null>(null);
   const [dash, setDash] = useState<Dashboard | null>(null);
   // نفس التفرقة للمالية: ٤٠٣ على /reports/summary معناها «مش من حقك»، مش عطل.
-  const [repForbidden, setRepForbidden] = useState(false);
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -169,30 +212,20 @@ export default function DashboardPage() {
           return { data: null, forbidden: e?.status === 403 };
         }
       })();
-      const repPromise = (async (): Promise<{ data: Reports | null; forbidden: boolean }> => {
-        try {
-          return { data: await api<Reports>('/reports/summary'), forbidden: false };
-        } catch (e: any) {
-          return { data: null, forbidden: e?.status === 403 };
-        }
-      })();
-      const [b, a, tk, fr, rp, db] = await Promise.all([
+      const [b, a, tk, fr, db] = await Promise.all([
         apiSafe<Bootstrap>('/reference/bootstrap'),
         apiSafe<{ items: AgendaRow[] }>(`/agenda?from=${today}&to=${addDays(today, 14)}`),
         apiSafe<{ items: Task[] }>('/tasks'),
         finPromise,
-        repPromise,
         apiSafe<Dashboard>('/dashboard'),
       ]);
       if (!alive) return;
       const f = fr.data;
-      const r = rp.data;
-      setBoot(b); setAgenda(a?.items ?? (a ? [] : null)); setTasks(tk?.items ?? (tk ? [] : null)); setFin(f); setRep(r);
+      setBoot(b); setAgenda(a?.items ?? (a ? [] : null)); setTasks(tk?.items ?? (tk ? [] : null)); setFin(f);
       setDash(db ?? null);
       setFinForbidden(fr.forbidden);
-      setRepForbidden(rp.forbidden);
       // الرفض بالصلاحية مش فشل: الكارت بيتعرض بحالة «خارج صلاحياتك» مش كخطأ نظام.
-      setFailed({ boot: !b, agenda: !a, tasks: !tk, fin: !f && !fr.forbidden, rep: !r && !rp.forbidden, dash: !db });
+      setFailed({ boot: !b, agenda: !a, tasks: !tk, fin: !f && !fr.forbidden, dash: !db });
     })();
     return () => { alive = false; };
   }, [reloadKey]);
@@ -211,7 +244,8 @@ export default function DashboardPage() {
   const openTasks = useMemo(() => (tasks ?? []).filter((x) => x.status !== 'COMPLETED' && x.status !== 'CANCELLED').sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')).slice(0, 5), [tasks]);
   const c = boot?.counts ?? {};
   const allDown = failed.boot && failed.agenda && failed.fin;
-  const distribution = (rep?.casesByStatus ?? []).filter((s) => s.n > 0);
+  // توزيع القضايا من نفس نداء اللوحة (/dashboard.casesByStatus).
+  const distribution = (dash?.casesByStatus ?? []).filter((s) => s.n > 0);
   const distTotal = distribution.reduce((sum, s) => sum + s.n, 0);
 
   return (
@@ -239,7 +273,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {failed.boot || failed.fin || failed.rep ? (
+      {failed.boot || failed.fin || failed.dash ? (
         <Alert tone="warning" title="بعض الأرقام مش ظاهرة">
           الخادم ما ردّش على كل الطلبات. الأرقام الناقصة معروضة «—» بدل ما تظهر غلط.
           <button type="button" className="ms-2 underline" onClick={() => setReloadKey((v) => v + 1)}>إعادة المحاولة</button>
@@ -255,7 +289,10 @@ export default function DashboardPage() {
       {/* المؤشرات */}
       {/* المؤشرات: نداء واحد (/dashboard) بيرجّع السبعة كلهم.
           صفر بيتكتب «0»، والفشل بيتكتب «تعذّر التحميل» — «—» وقت التحميل بس. */}
-      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+      {/* المؤشرات: كلها من نداء واحد (/dashboard).
+          صفر بيتكتب «0»، والفشل «تعذّر التحميل»، والقيمة المالية بلا صلاحية «مش من حقك تشوف». */}
+      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-4 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+        <Kpi label="قضايا نشطة" value={kpiText(dash?.activeCases, failed.dash)} hint="المفتوحة فقط" href="/cases" icon={Briefcase} />
         <Kpi label="جلسات اليوم" value={kpiText(dash?.sessionsToday, failed.dash)} hint="محجوزة اليوم" href="/calendar" icon={CalendarDays} tone="gold" />
         <Kpi label="جلسات بدون نتيجة" value={kpiText(dash?.sessionsNeedingResult, failed.dash)} hint="عدّت ومفيش قرار" href="/sessions/worklist" icon={ClipboardList} tone={dash?.sessionsNeedingResult ? 'danger' : 'neutral'} />
         <Kpi label="مواعيد فاتت" value={kpiText(dash?.deadlinesOverdue, failed.dash)} hint="تجاوزت آخر ميعاد" href="/deadlines" icon={AlarmClock} tone={dash?.deadlinesOverdue ? 'danger' : 'neutral'} />
@@ -263,6 +300,9 @@ export default function DashboardPage() {
         <Kpi label="تنبيهات غير مقروءة" value={kpiText(dash?.unreadNotifications, failed.dash)} hint="لسه ماتقريتش" href="/notifications" icon={Bell} />
         <Kpi label="قضايا بلا محامٍ مسؤول" value={kpiText(dash?.casesWithoutResponsibleLawyer, failed.dash)} hint="محتاجة تعيين" href="/cases" icon={Briefcase} tone={dash?.casesWithoutResponsibleLawyer ? 'warning' : 'neutral'} />
         <Kpi label="توكيلات قاربت الانتهاء" value={kpiText(dash?.expiringPowers, failed.dash)} hint="تحتاج تجديد" href="/clients" icon={Users} tone={dash?.expiringPowers ? 'warning' : 'neutral'} />
+        <Kpi label="عملاء" value={kpiText(dash?.totalClients, failed.dash)} hint="إجمالي الموكلين" href="/clients" icon={Users} />
+        <Kpi label="أتعاب مستحقة" value={moneyKpi(dash?.feesRemaining, dash?.financialAccess, failed.dash)} hint="لسه ماتحصّلتش" href="/finance" icon={CircleDollarSign} tone="warning" />
+        <Kpi label="محصّل هذا الشهر" value={moneyKpi(dash?.collectedThisMonth, dash?.financialAccess, failed.dash)} hint="من أول الشهر" href="/finance" icon={Wallet} tone="success" />
       </section>
 
       <div className="grid items-start gap-3.5 xl:grid-cols-[1.5fr_1fr]">
@@ -391,31 +431,32 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        {/* توزيع القضايا */}
+        {/* توزيع القضايا: دونات حقيقي من /dashboard.casesByStatus */}
         <Card>
           <CardHeader title="توزيع القضايا" subtitle="حسب الحالة" icon={PieChart}
             action={<Link href="/reports" className="text-[12px] font-semibold text-[var(--accent-ink)]">التقارير ←</Link>} />
-          {rep === null ? (
-            repForbidden ? <ForbiddenState /> : failed.rep ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={10} /><Skeleton h={10} /><Skeleton h={10} w="60%" /></div>
+          {dash === null ? (
+            failed.dash ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={10} /><Skeleton h={10} /><Skeleton h={10} w="60%" /></div>
           ) : distribution.length === 0 ? (
-            <EmptyState title="لا توجد قضايا بعد" icon={Scale} />
+            <EmptyState title="لا توجد قضايا بعد" hint="أول قضية تتسجل هتظهر هنا موزعة على الحالات." icon={Scale} />
           ) : (
-            <ul className="space-y-2">
-              {distribution.slice(0, 6).map((s, i) => {
-                const pct = distTotal ? Math.round((s.n / distTotal) * 100) : 0;
-                return (
-                  <li key={s.status}>
-                    <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px]">
-                      <span className="truncate text-[var(--text)]">{s.label}</span>
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+              <Donut data={distribution} total={distTotal} />
+              <ul className="w-full flex-1 space-y-2">
+                {distribution.slice(0, 6).map((s, i) => {
+                  const pct = distTotal ? Math.round((s.n / distTotal) * 100) : 0;
+                  return (
+                    <li key={s.status} className="flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--chart-${(i % 6) + 1})` }} />
+                        <span className="truncate text-[var(--text)]">{label(CASE_STATUS, s.status)}</span>
+                      </span>
                       <span className="num shrink-0 text-[var(--text-muted)]">{arNum(s.n)} · {arNum(pct)}٪</span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                      <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, background: `var(--chart-${(i % 6) + 1})` }} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           )}
         </Card>
       </div>

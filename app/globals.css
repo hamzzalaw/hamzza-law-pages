@@ -1381,3 +1381,66 @@ table.data th {
 }
 
 @import './tokens.css';
+
+/* ── ختم المكتب (BrandMark): الحلقة بتترسم وتلف مرة واحدة وتستقر ───────── */
+.hl-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.hl-mark-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+.hl-mark-ring {
+  position: absolute;
+  inset: -7%;
+  width: 114%;
+  height: 114%;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  animation: hlRingSpin 1.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.hl-mark-arc {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 999;
+  animation: hlRingDraw 1.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes hlRingDraw {
+  0% {
+    stroke-dasharray: 0 999;
+    opacity: 0.2;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 289 999;
+    opacity: 1;
+  }
+}
+@keyframes hlRingSpin {
+  0% {
+    transform: rotate(-150deg) scale(0.92);
+    opacity: 0.4;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-mark-ring,
+  .hl-mark-arc {
+    animation: none !important;
+  }
+  .hl-mark-arc {
+    stroke-dasharray: 289 999;
+  }
+}

@@ -2,6 +2,7 @@
 
 // القائمة الجانبية: مجموعات واضحة، حالة نشاط ظاهرة، وقابلة للطي مع تلميحات.
 // الأيقونات كلها Lucide. مفيش قسم هنا مش موجود فعلًا كشاشة في التطبيق.
+import { BrandMark } from './BrandMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +12,7 @@ import {
   PanelRightClose, PanelRightOpen, LogOut, ShieldCheck, ChevronDown, DatabaseBackup, Mail,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth';
-import { asset } from '@/lib/base';
+
 import { arNum } from '@/lib/ar';
 import { ar } from '../src/i18n/ar.ts';
 
@@ -121,7 +122,7 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
   return (
     <div className="flex h-full flex-col bg-[var(--brand-navy)] text-white" style={{ width: collapsed ? 76 : 268 }}>
       <div className={`flex items-center gap-3 px-3 py-4 ${collapsed ? 'justify-center' : ''}`}>
-        <img src={asset('/mark.png')} alt="HAMZZA LAW" width={collapsed ? 40 : 46} height={collapsed ? 40 : 46} className="shrink-0 rounded-full" />
+        <BrandMark size={collapsed ? 40 : 46} />
         {!collapsed ? (
           <div className="min-w-0">
             <div className="truncate text-[14px] font-bold leading-tight">HAMZZA LAW</div>
