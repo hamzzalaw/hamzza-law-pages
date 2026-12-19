@@ -93,7 +93,7 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
             const reverses = p.reversesPaymentId ? byId.get(p.reversesPaymentId) : null;
             const negative = Number(p.amount) < 0;
             return (
-              <li key={p.id} className="rounded-[var(--radius-md)] border p-2.5" style={{ borderColor: 'var(--border)' }}>
+              <li key={p.id} className="rounded-[var(--radius)] border p-2.5" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`num text-[13px] font-bold ${negative ? 'text-danger' : 'text-[var(--text)]'}`}>{money(p.amount)}</span>
                   <span className={`pill ${st.cls}`}>{st.label}</span>

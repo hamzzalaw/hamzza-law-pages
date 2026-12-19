@@ -169,7 +169,7 @@ export function useLeaveGuard(dirty: boolean) {
 
   const dialog = pending ? (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="تغييرات غير محفوظة">
-      <div className="w-full max-w-sm rounded-[var(--radius-lg)] border bg-[var(--surface)] p-4 shadow-[var(--shadow-md)]" style={{ borderColor: 'var(--border)' }}>
+      <div className="w-full max-w-sm rounded-[var(--radius-lg)] border bg-[var(--surface)] p-4 shadow-[var(--shadow)]" style={{ borderColor: 'var(--border)' }}>
         <h2 className="text-[15px] font-bold text-[var(--text)]">فيه تعديلات مش محفوظة</h2>
         <p className="mt-1 text-[12.5px] leading-6 text-[var(--text-muted)]">
           المسودة محفوظة في المتصفح، لكن اللي كتبته لسه ما اتحفظش في المكتب. تسيب الصفحة؟

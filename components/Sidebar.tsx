@@ -78,7 +78,12 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
   const [userGroups, setUserGroups] = useState<Record<string, boolean> | null>(null);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem('hl_nav_collapsed') === '1'); } catch {}
+    // على الشاشات الواسعة القائمة تفضل مفتوحة دايمًا: قائمة 76px بلا ليبلز
+    // بتتقري كأنها ناقصة. الطي بيبدأ من 1024 وتحت بس.
+    try {
+      const stored = localStorage.getItem('hl_nav_collapsed') === '1';
+      setCollapsed(stored && window.innerWidth < 1024);
+    } catch {}
     try {
       const raw = localStorage.getItem('hl_nav_groups_v2');
       if (raw) setUserGroups(JSON.parse(raw) as Record<string, boolean>);
@@ -140,7 +145,7 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
             <div key={g.title} className="mb-2">
               {!collapsed ? (
                 <button type="button" onClick={() => toggleGroup(g.title)} aria-expanded={!isClosed}
-                  className={`mb-1 flex min-h-10 w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`}>
+                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 44 }}>
                   <span>{g.title}</span>
                   <span className="flex items-center gap-1.5">
                     {isClosed ? <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/60">{arNum(items.length)} عناصر</span> : null}
@@ -157,7 +162,8 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'h-11 justify-center' : 'min-h-11 gap-2.5 px-2.5 py-2'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
+                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'justify-center' : 'gap-2.5 px-2.5'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
+                    style={{ minHeight: 44 }}
                   >
                     {active ? <span className="absolute inset-y-1.5 rounded-full bg-[var(--brand-gold)]" style={{ insetInlineStart: 0, width: 3 }} aria-hidden /> : null}
                     <item.icon size={17} className={active ? 'text-[var(--brand-champagne)]' : 'text-white/55 group-hover:text-white/80'} aria-hidden />
@@ -189,15 +195,15 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
         ) : null}
         <div className={`flex items-center ${collapsed ? 'flex-col gap-1' : 'gap-1.5'}`}>
           <Link href="/account/security" title="التحقق بخطوتين" aria-label="التحقق بخطوتين"
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
             <ShieldCheck size={17} aria-hidden />
           </Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
+            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white">
             {collapsed ? <PanelRightOpen size={17} aria-hidden /> : <PanelRightClose size={17} aria-hidden />}
           </button>
           <button type="button" onClick={logout} aria-label="تسجيل الخروج" title="تسجيل الخروج"
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white ${collapsed ? 'w-9' : 'px-2.5 text-[12px]'}`}>
+            className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-white/60 hover:bg-white/10 hover:text-white ${collapsed ? 'w-11' : 'px-2.5 text-[12px]'}`}>
             <LogOut size={16} aria-hidden />
             {!collapsed ? 'خروج' : null}
           </button>

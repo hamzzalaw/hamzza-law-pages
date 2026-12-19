@@ -79,7 +79,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       {/* سطح المكتب */}
-      <aside className="hidden shrink-0 md:sticky md:top-0 md:block md:h-screen">
+      <aside className="relative z-[2] hidden shrink-0 md:sticky md:top-0 md:block md:h-screen">
         <Sidebar unread={unread} />
       </aside>
 
@@ -103,7 +103,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] px-3 py-2.5 backdrop-blur md:px-6">
           <div className="flex items-center gap-2.5">
             <button type="button" onClick={() => setMobileNav(true)} aria-label="القائمة"
-              className="touch flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] md:h-9 md:w-9">
+              className="touch flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)]">
               <Menu size={17} aria-hidden />
             </button>
 
@@ -115,7 +115,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="mx-auto w-full min-w-0 max-w-xl flex-1"><GlobalSearch /></div>
 
             <div className="flex items-center gap-1.5">
-              <Link href="/notifications" aria-label="التنبيهات" className="touch relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] md:h-9 md:w-9">
+              <Link href="/notifications" aria-label="التنبيهات" className="touch relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
                 <Bell size={17} aria-hidden />
                 {unread ? (
                   <span className="absolute -top-1.5 rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-bold text-white" style={{ insetInlineEnd: -4 }}>
@@ -133,7 +133,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {openAccessOn ? (
           <div
             className="w-full border-b px-4 py-3 md:px-6"
-            style={{ borderColor: 'var(--danger)', background: 'var(--danger-bg)', color: 'var(--danger)' }}
+            style={{
+              borderColor: 'var(--danger)',
+              borderInlineStart: '3px solid var(--accent)',
+              background: '#3a1518',
+              color: '#ffeceb',
+            }}
           >
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[13px] font-bold leading-relaxed">
@@ -142,7 +147,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </p>
               <button
                 type="button"
-                className="btn-danger shrink-0 text-[13px]"
+                className="btn shrink-0 text-[13px]"
+                style={{ background: '#f0dcae', color: '#2a1a06' }}
                 disabled={stopping}
                 onClick={stopOpenAccess}
               >
@@ -152,7 +158,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         ) : null}
         <Ambient />
-        <main className="relative z-[1] flex-1 p-3 md:p-6">
+        <main className="relative z-[1] flex-1 p-3 pb-[96px] md:p-6 md:pb-6">
           {/* تحذير القفل قبل الخروج: بيظهر بس لما الباقي من الجلسة أقل من ١٠ دقايق.
               الجلسة الطويلة (٣٠ يوم) مش المفروض ترعب صاحبها بتحذير كل شوية. */}
           {idleLeft !== null && idleLeft < 10 ? (

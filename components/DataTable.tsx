@@ -201,7 +201,7 @@ export function DataTable<T>({
 
   const bar = bulkActions.length > 0 && selected.length > 0 ? (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center gap-2 border-t bg-[var(--surface)] px-3 py-2 shadow-[var(--shadow-md)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center gap-2 border-t bg-[var(--surface)] px-3 py-2 shadow-[var(--shadow)] md:hidden"
       style={{ borderColor: 'var(--border)', paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
       role="region"
       aria-label="إجراءات الصفوف المحددة"
@@ -227,7 +227,7 @@ export function DataTable<T>({
           </button>
           {panel === 'cols' ? (
             <div
-              className="absolute z-30 mt-1 w-56 rounded-[var(--radius-md)] border bg-[var(--surface)] p-2 shadow-[var(--shadow-md)]"
+              className="absolute z-30 mt-1 w-56 rounded-[var(--radius)] border bg-[var(--surface)] p-2 shadow-[var(--shadow)]"
               style={{ borderColor: 'var(--border)' }}
               role="group"
               aria-label="اختيار الأعمدة"
@@ -248,7 +248,7 @@ export function DataTable<T>({
           </button>
           {panel === 'views' ? (
             <div
-              className="absolute z-30 mt-1 w-64 rounded-[var(--radius-md)] border bg-[var(--surface)] p-2 shadow-[var(--shadow-md)]"
+              className="absolute z-30 mt-1 w-64 rounded-[var(--radius)] border bg-[var(--surface)] p-2 shadow-[var(--shadow)]"
               style={{ borderColor: 'var(--border)' }}
             >
               {views.length === 0 ? <p className="px-2 py-1 text-[12px] text-[var(--text-subtle)]">لا يوجد عرض محفوظ بعد.</p> : null}

@@ -178,7 +178,7 @@ function Donut({ data, total }: { data: { status: string; n: number }[]; total: 
 function MinorStat({ label: text, value, href, danger, warn }: { label: string; value: number; href: string; danger?: boolean; warn?: boolean }) {
   const color = danger ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--text)';
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5">
+    <Link href={href} className="inline-flex items-center gap-1.5" style={{ minHeight: 44 }}>
       <span className="text-[var(--text-muted)]">{text}</span>
       <span className="num font-extrabold" style={{ color }}>{countText(value)}</span>
     </Link>
@@ -355,7 +355,7 @@ export default function DashboardPage() {
         {/* جلسات اليوم */}
         <Card pad={false}>
           <div className="px-4 pt-4"><CardHeader title="جلسات اليوم" subtitle="بالترتيب الزمني" icon={CalendarDays}
-            action={<Link href="/calendar" className="text-[12px] font-semibold text-[var(--accent-ink)]">الأجندة ←</Link>} /></div>
+            action={<Link href="/calendar" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>الأجندة ←</Link>} /></div>
           {agenda === null ? (
             failed.agenda ? <div className="px-4 pb-4"><ErrorState onRetry={() => setReloadKey((v) => v + 1)} /></div> : <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="80%" /></div>
           ) : todayRows.length === 0 ? (
@@ -390,7 +390,7 @@ export default function DashboardPage() {
         {/* الجلسات القادمة */}
         <Card pad={false}>
           <div className="px-4 pt-4"><CardHeader title="الجلسات القادمة" subtitle="أقرب ١٤ يومًا" icon={CalendarClock}
-            action={<Link href="/calendar" className="text-[12px] font-semibold text-[var(--accent-ink)]">الكل ←</Link>} /></div>
+            action={<Link href="/calendar" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>الكل ←</Link>} /></div>
           {agenda === null ? (
             <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="70%" /></div>
           ) : upcoming.length === 0 ? (
@@ -415,7 +415,7 @@ export default function DashboardPage() {
         {/* المهام */}
         <Card>
           <CardHeader title="مهام تحتاج انتباه" subtitle="المتأخرة أولًا" icon={ListChecks}
-            action={<Link href="/tasks" className="text-[12px] font-semibold text-[var(--accent-ink)]">الكل ←</Link>} />
+            action={<Link href="/tasks" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>الكل ←</Link>} />
           {tasks === null ? (
             failed.tasks ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={12} /><Skeleton h={12} w="80%" /></div>
           ) : openTasks.length === 0 ? (
@@ -448,7 +448,7 @@ export default function DashboardPage() {
         {/* المالية */}
         <Card>
           <CardHeader title="نظرة مالية" subtitle="من ملخص المالية" icon={Wallet}
-            action={<Link href="/finance" className="text-[12px] font-semibold text-[var(--accent-ink)]">التفاصيل ←</Link>} />
+            action={<Link href="/finance" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>التفاصيل ←</Link>} />
           {fin === null ? (
             finForbidden ? <ForbiddenState /> : failed.fin ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={12} /><Skeleton h={12} w="70%" /></div>
           ) : (
@@ -480,7 +480,7 @@ export default function DashboardPage() {
         {/* توزيع القضايا: دونات حقيقي من /dashboard.casesByStatus */}
         <Card>
           <CardHeader title="توزيع القضايا" subtitle="حسب الحالة" icon={PieChart}
-            action={<Link href="/reports" className="text-[12px] font-semibold text-[var(--accent-ink)]">التقارير ←</Link>} />
+            action={<Link href="/reports" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>التقارير ←</Link>} />
           {dash === null ? (
             failed.dash ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={10} /><Skeleton h={10} /><Skeleton h={10} w="60%" /></div>
           ) : distribution.length === 0 ? (

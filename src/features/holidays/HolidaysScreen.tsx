@@ -179,7 +179,7 @@ export function HolidaysScreen() {
                 <div
                   style={{
                     padding: '10px 18px',
-                    background: 'var(--soft)',
+                    background: 'var(--surface-sunken)',
                     borderTop: '1px solid var(--line)',
                     borderBottom: '1px solid var(--line)',
                     fontSize: 12,

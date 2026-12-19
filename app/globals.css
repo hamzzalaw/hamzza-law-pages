@@ -432,21 +432,32 @@ html[data-theme='dark'] {
 /* ══════════════════════════════════════════════════════════
    الأساس
    ══════════════════════════════════════════════════════════ */
-html,
-body {
+html {
+  /* مرجع الـrem لازم يفضل 16px: أي تصغير هنا بيصغّر كل أدوات Tailwind
+     (h-11 بقى 38.5px بدل 44px) وده كان سبب أهداف اللمس الصغيرة. */
+  font-size: 16px;
   background-color: var(--bg-app);
   background-image: var(--bg-image);
   background-attachment: fixed;
+  color: var(--text);
+  font-family: 'Cairo', 'Tajawal', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  /* Tooltips and other hover popovers sit outside their trigger; clip the page
+     instead of letting a hidden popover add a 1px horizontal scrollbar. */
+  overflow-x: clip;
+}
+
+body {
+  /* الخلفية على html بس — كده طبقة الخلفية المحيطة (z-index:-1) بتبان تحتها
+     بدل ما تغطي البانرات والسايدبار. */
+  background: transparent;
   color: var(--text);
   font-family: 'Cairo', 'Tajawal', 'Inter', 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.75; /* سطر أوسع للعربية */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Tooltips and other hover popovers sit outside their trigger; clip the page
-     instead of letting a hidden popover add a 1px horizontal scrollbar. */
-  overflow-x: clip;
 }
+
 /* العربية بخط القاهرة، والإنجليزي إنتر — الفصل بيحصل بالحرف نفسه */
 html[lang='ar'] body {
   font-feature-settings:
@@ -582,6 +593,7 @@ html[lang='ar'] body {
 
 .input {
   @apply w-full rounded-lg px-3 py-2 text-sm outline-none;
+  min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
@@ -1088,11 +1100,13 @@ html[data-theme='dark'] header.sticky {
 /* ══════════════════════════════════════════════════════════
    الموبايل: أهداف لمس ٤٤×٤٤، والجدول بيتشال لأن الكروت هي العرض
    ══════════════════════════════════════════════════════════ */
+/* أهداف اللمس على كل المقاسات — مش على الموبايل بس. */
+.touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 @media (max-width: 767px) {
-  .touch {
-    min-height: 44px;
-    min-width: 44px;
-  }
   nav a {
     min-height: 44px;
   }
@@ -1150,7 +1164,13 @@ html[data-theme='dark'] header.sticky {
 .btn-ghost,
 .btn-primary,
 .btn-err,
-.btn-ok {
+.btn-ok,
+.btn-danger {
+  /* أقل ارتفاع لمس مسموح: 44px */
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius);
   box-shadow: none;
   transition:
@@ -1428,6 +1448,8 @@ table.data th {
   border-radius: 999px;
 }
 .hl-mark-ring {
+  /* كان ناقص stroke فالحلقة ما كانتش بتترسم أصلاً (stroke-width/dasharray بس) */
+  stroke: var(--accent);
   position: absolute;
   inset: -7%;
   width: 114%;
@@ -1506,7 +1528,7 @@ table.data th {
 .hl-ambient {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
   background:
@@ -1545,4 +1567,11 @@ table.data th {
     animation: none !important;
     opacity: 0.18;
   }
+}
+
+/* checkbox: حجم لمس أوضح + لون البراند (الـlabel الحاوي أصلاً 44px) */
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
 }

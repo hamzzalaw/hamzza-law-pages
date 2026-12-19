@@ -215,7 +215,7 @@ export function AuditScreen() {
                 <div
                   style={{
                     padding: '10px 18px',
-                    background: 'var(--soft)',
+                    background: 'var(--surface-sunken)',
                     borderTop: '1px solid var(--line)',
                     borderBottom: '1px solid var(--line)',
                     fontSize: 12,
@@ -259,7 +259,7 @@ export function AuditScreen() {
                           </div>
                           {hasDetail ? (
                             <details style={{ marginTop: 6 }}>
-                              <summary style={{ cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: 'var(--gold-ink)' }}>
+                              <summary style={{ cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: 'var(--accent-ink)' }}>
                                 تفاصيل التغيير
                               </summary>
                               <pre
@@ -268,7 +268,7 @@ export function AuditScreen() {
                                   margin: '6px 0 0',
                                   padding: 10,
                                   borderRadius: 10,
-                                  background: 'var(--soft)',
+                                  background: 'var(--surface-sunken)',
                                   fontSize: 10.5,
                                   lineHeight: 1.6,
                                   overflowX: 'auto',

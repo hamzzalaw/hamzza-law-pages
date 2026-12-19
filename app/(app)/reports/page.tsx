@@ -138,7 +138,7 @@ export default function ReportsPage() {
                       </span>
                       <span className="font-semibold">{arNum(row.n)} <span className="muted">({arNum(pct)}٪)</span></span>
                     </div>
-                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--soft)' }}>
+                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-sunken)' }}>
                       <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#D7B368,#B98F3C)' }} />
                     </div>
                   </div>
@@ -178,7 +178,7 @@ export default function ReportsPage() {
                           {arNum(row.n)} <span className="muted">({arNum(Math.round(row.share))}٪)</span>
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--soft)' }}>
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full" style={{ background: 'var(--surface-sunken)' }}>
                         <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, row.share))}%`, background: 'linear-gradient(90deg,#D7B368,#B98F3C)' }} />
                       </div>
                     </div>

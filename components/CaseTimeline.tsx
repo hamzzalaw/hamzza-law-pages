@@ -52,7 +52,7 @@ export function CaseTimeline({
 }) {
   const events = useMemo<Event[]>(() => {
     const out: Event[] = [];
-    if (createdAt) out.push({ key: 'case', date: createdAt, kind: 'قضية', title: 'فتح ملف القضية', tone: 'bg-[var(--navy)]' });
+    if (createdAt) out.push({ key: 'case', date: createdAt, kind: 'قضية', title: 'فتح ملف القضية', tone: 'bg-[var(--brand-navy)]' });
     // أحداث الحجز والوقف: التاريخ بيعيش هنا حتى لو حقول الحالة اتفضّت بعد كده،
     // لأن سؤال المحامي «القضية دي اتوقفت قبل كده؟» إجابته في السجل مش في الحالة.
     if (reservedForJudgmentAt) out.push({ key: 'res', date: reservedForJudgmentAt, kind: 'حجز', title: 'حجز القضية للحكم', tone: 'bg-purple-700' });
@@ -76,7 +76,7 @@ export function CaseTimeline({
         kind: 'جلسة',
         title: SESSION_STATUS[s.status] ?? 'جلسة',
         detail: [s.decisionType ? `قرار: ${label(DECISION_TYPE, s.decisionType)}` : null, s.courtName].filter(Boolean).join(' · ') || null,
-        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--gold)]' : 'bg-emerald-600',
+        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--accent)]' : 'bg-emerald-600',
       });
     }
     for (const dl of deadlines) {

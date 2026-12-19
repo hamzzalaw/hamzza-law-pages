@@ -153,7 +153,7 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
       {error ? <div className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>{error}</div> : null}
 
       {active ? (
-        <div className="mt-2 rounded border px-2 py-1.5 text-[12px]" style={{ borderColor: 'var(--ok-border, #A7D8B4)', background: 'var(--ok-bg, #EAF7EE)' }}>
+        <div className="mt-2 rounded border px-2 py-1.5 text-[12px]" style={{ borderColor: 'var(--success-border)', background: 'var(--success-bg)' }}>
           <div className="font-semibold">الإعلان الساري: {d(active.notifiedAt)} — {methodLabel(active.method)}</div>
           <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
             {[active.referenceNo ? `مرجع ${active.referenceNo}` : null, active.authority, active.createdByName ? `سجّله ${active.createdByName}` : null].filter(Boolean).join(' · ') || '—'}
