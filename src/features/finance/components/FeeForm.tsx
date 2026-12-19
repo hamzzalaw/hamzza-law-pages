@@ -50,7 +50,7 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div className={s.formGrid}>
+      <div className={s.formGrid6}>
         <Field label="نوع البند" id="fee-kind">
           <select id="fee-kind" className={s.select} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
             <option value="FEE">أتعاب</option>

@@ -223,7 +223,11 @@ export function NotificationsScreen() {
                       {n.caseId && n.caseNumber ? (
                         <>
                           <span aria-hidden="true">·</span>
-                          <Link href={`/cases/view?id=${n.caseId}`} className={s.link} style={{ fontSize: 11.5 }}>
+                          <Link
+                            href={`/cases/view?id=${n.caseId}`}
+                            className={s.link}
+                            style={{ fontSize: 11.5, display: 'inline-flex', alignItems: 'center', minHeight: 32, padding: '6px 2px' }}
+                          >
                             قضية {n.caseNumber}
                           </Link>
                         </>

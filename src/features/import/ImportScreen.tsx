@@ -177,6 +177,7 @@ export function ImportScreen() {
       ) : null}
 
       {step === 0 ? (
+        <div style={{ maxWidth: 820 }}>
         <Card title="1. الملف والنوع">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className={s.chips} role="group" aria-label="نوع الاستيراد">
@@ -232,6 +233,7 @@ export function ImportScreen() {
             </p>
           </div>
         </Card>
+        </div>
       ) : null}
 
       {step === 1 && preview ? (

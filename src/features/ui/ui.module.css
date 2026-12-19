@@ -432,6 +432,18 @@
   }
 }
 
+.formGrid6 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .formGrid6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .span2 {
   grid-column: span 1;
 }
@@ -1152,7 +1164,7 @@
 }
 
 .rowMain {
-  flex: 1 1 220px;
+  flex: 1 1 140px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1342,6 +1354,12 @@
 .scrollX {
   overflow-x: auto;
   scrollbar-width: thin;
+}
+
+/* The strip continues past the edge; the fade says so instead of a hard cut. */
+.navFade {
+  mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
 
 .link {
