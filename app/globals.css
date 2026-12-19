@@ -438,7 +438,7 @@ body {
   background-image: var(--bg-image);
   background-attachment: fixed;
   color: var(--text);
-  font-family: 'Inter', 'Cairo', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Cairo', 'Tajawal', 'Inter', 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.75; /* سطر أوسع للعربية */
   -webkit-font-smoothing: antialiased;
@@ -882,8 +882,9 @@ html[data-theme='dark'] .ds-skel {
   transform: translateX(50%);
   bottom: calc(100% + 8px);
   white-space: nowrap;
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
+  /* في الغامق كان الخلفية والنص نفس اللون (1:1). عكس صريح دلوقتي. */
+  background: var(--text);
+  color: var(--bg-app);
   font-size: 11px;
   padding: 4px 8px;
   border-radius: 6px;
