@@ -27,6 +27,7 @@ export function ReferralModal({
   const [chosen, setChosen] = useState<CaseHit | null>(null);
   const [expertId, setExpertId] = useState('');
   const [appointmentAt, setAppointmentAt] = useState('');
+  const [appointmentTime, setAppointmentTime] = useState('');
   const [deposit, setDeposit] = useState('');
   const [depositStatus, setDepositStatus] = useState('');
   const [notes, setNotes] = useState('');
@@ -73,8 +74,9 @@ export function ReferralModal({
       const body: Record<string, unknown> = { referredAt: new Date().toISOString().slice(0, 10) };
       if (picked[0] === 'expert') body.expertId = picked[1];
       else body.officeId = picked[1];
-      // The office writes an assignment date; the API wants a full instant.
-      if (appointmentAt) body.appointmentAt = `${appointmentAt}T00:00:00Z`;
+      // The office writes an assignment date, and a time when the expert named one; the API
+      // wants a full instant. With no time the day starts at 00:00Z.
+      if (appointmentAt) body.appointmentAt = `${appointmentAt}T${appointmentTime || '00:00'}:00Z`;
       if (deposit.trim()) {
         body.depositAmount = Number(deposit);
         body.depositStatus = depositStatus;
@@ -161,7 +163,21 @@ export function ReferralModal({
           onChange={(e) => setExpertId(e.target.value)}
           options={[{ value: '', label: 'اختار الخبير' }, ...experts]}
         />
-        <DateField id="referral-date" label="تاريخ التكليف" value={appointmentAt} onChange={(iso) => setAppointmentAt(iso ?? '')} hint="اختياري" />
+        <div className="flex items-start gap-2">
+          <div className="flex-1">
+            <DateField id="referral-date" label="تاريخ التكليف" value={appointmentAt} onChange={(iso) => setAppointmentAt(iso ?? '')} hint="اختياري" />
+          </div>
+          <div className="w-[132px]">
+            <Input
+              label="الوقت"
+              type="time"
+              dir="ltr"
+              value={appointmentTime}
+              onChange={(e) => setAppointmentTime(e.target.value)}
+              hint="اختياري"
+            />
+          </div>
+        </div>
         <Input
           label="التأمين المطلوب"
           value={deposit}
