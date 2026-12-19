@@ -977,8 +977,9 @@ html[data-theme='dark'] .ds-skel {
 .ds-tab {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);

@@ -112,23 +112,23 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     {p.status === 'PENDING' ? (
                       <>
-                        <button type="button" className="btn-ghost h-7 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => act(p.id, 'approve')}>
+                        <button type="button" className="btn-ghost h-11 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => act(p.id, 'approve')}>
                           اعتماد
                         </button>
-                        <button type="button" className="btn-err h-7 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => { setReasonFor({ id: p.id, kind: 'reject' }); setReason(''); }}>
+                        <button type="button" className="btn-err h-11 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => { setReasonFor({ id: p.id, kind: 'reject' }); setReason(''); }}>
                           رفض
                         </button>
                       </>
                     ) : null}
                     {p.status === 'APPROVED' && !p.reversedByPaymentId ? (
-                      <button type="button" className="btn-ghost h-7 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => { setReasonFor({ id: p.id, kind: 'reverse' }); setReason(''); }}>
+                      <button type="button" className="btn-ghost h-11 px-2 text-[11.5px]" disabled={busyId === p.id} onClick={() => { setReasonFor({ id: p.id, kind: 'reverse' }); setReason(''); }}>
                         قيد عكسي
                       </button>
                     ) : null}
                     {reasonFor?.id === p.id ? (
                       <span className="flex w-full items-center gap-1.5">
                         <input
-                          className="input h-8 text-[12px]"
+                          className="input h-11 text-[12px]"
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
                           placeholder={reasonFor.kind === 'reject' ? 'سبب الرفض (إلزامي)' : 'سبب القيد العكسي (إلزامي)'}
@@ -136,13 +136,13 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
                         />
                         <button
                           type="button"
-                          className="btn-primary h-8 px-2 text-[11.5px]"
+                          className="btn-primary h-11 px-2 text-[11.5px]"
                           disabled={!reason.trim() || busyId === p.id}
                           onClick={() => act(p.id, reasonFor.kind, reason.trim())}
                         >
                           تأكيد
                         </button>
-                        <button type="button" className="btn-ghost h-8 px-2 text-[11.5px]" onClick={() => setReasonFor(null)}>
+                        <button type="button" className="btn-ghost h-11 px-2 text-[11.5px]" onClick={() => setReasonFor(null)}>
                           إلغاء
                         </button>
                       </span>

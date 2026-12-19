@@ -208,7 +208,7 @@ export function DataTable<T>({
     >
       <span className="text-[12px] font-semibold text-[var(--text)]">محدد: {arNum(selected.length)}</span>
       {bulkActions.map((a) => (
-        <button key={a.label} type="button" className="btn-ghost h-8 px-2 text-[12px]" onClick={() => a.run(selectedRows)}>
+        <button key={a.label} type="button" className="btn-ghost h-11 px-2 text-[12px]" onClick={() => a.run(selectedRows)}>
           {a.label}
         </button>
       ))}
@@ -263,8 +263,8 @@ export function DataTable<T>({
                 </div>
               ))}
               <div className="mt-1 flex gap-1 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
-                <input className="input h-8 text-xs" value={viewName} onChange={(e) => setViewName(e.target.value)} placeholder="اسم العرض" aria-label="اسم العرض" />
-                <button type="button" className="btn-primary h-8 px-2 text-xs" onClick={saveView} disabled={!viewName.trim()}>
+                <input className="input h-11 text-xs" value={viewName} onChange={(e) => setViewName(e.target.value)} placeholder="اسم العرض" aria-label="اسم العرض" />
+                <button type="button" className="btn-primary h-11 px-2 text-xs" onClick={saveView} disabled={!viewName.trim()}>
                   حفظ
                 </button>
               </div>
@@ -284,7 +284,7 @@ export function DataTable<T>({
           <div className="hidden flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-2 py-1 md:flex">
             <span className="text-[11.5px] font-semibold text-[var(--text)]">محدد: {arNum(selected.length)}</span>
             {bulkActions.map((a) => (
-              <button key={a.label} type="button" className="btn-ghost h-7 px-2 text-[11.5px]" onClick={() => a.run(selectedRows)}>
+              <button key={a.label} type="button" className="btn-ghost h-11 px-2 text-[11.5px]" onClick={() => a.run(selectedRows)}>
                 {a.label}
               </button>
             ))}
