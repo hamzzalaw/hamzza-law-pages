@@ -6,6 +6,7 @@ import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, styles as s } from '@/features/ui/kit';
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { DateField } from '@/features/ui/date-field';
 
 type AuditRow = {
   id: string;
@@ -162,18 +163,8 @@ export function AuditScreen() {
             ))}
           </div>
           <div className={s.formGrid}>
-            <div className={s.field}>
-              <label className={s.label} htmlFor="audit-from">
-                من تاريخ
-              </label>
-              <input id="audit-from" className={s.input} type="date" dir="ltr" value={from} onChange={(e) => setFrom(e.target.value)} />
-            </div>
-            <div className={s.field}>
-              <label className={s.label} htmlFor="audit-to">
-                إلى تاريخ
-              </label>
-              <input id="audit-to" className={s.input} type="date" dir="ltr" value={to} onChange={(e) => setTo(e.target.value)} />
-            </div>
+            <DateField id="audit-from" label="من تاريخ" value={from} onChange={(iso) => setFrom(iso ?? '')} hint="اختياري" />
+            <DateField id="audit-to" label="إلى تاريخ" value={to} onChange={(iso) => setTo(iso ?? '')} hint="اختياري" />
             <div className={s.field}>
               <label className={s.label} htmlFor="audit-q">
                 بحث

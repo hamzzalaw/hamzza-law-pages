@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, apiSafe, errorText } from '@/lib/api';
 import { Field, Notice, styles as s } from '@/features/ui/kit';
+import { DateField } from '@/features/ui/date-field';
 
 type CaseOption = { id: string; caseNumber: string; caseYear: number; subject?: string | null };
 
@@ -81,16 +82,13 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
             placeholder="0"
           />
         </Field>
-        <Field label="تاريخ الاستحقاق" id="fee-due" hint="اختياري">
-          <input
-            id="fee-due"
-            className={s.input}
-            type="date"
-            dir="ltr"
-            value={draft.dueDate}
-            onChange={(e) => setDraft({ ...draft, dueDate: e.target.value })}
-          />
-        </Field>
+        <DateField
+          id="fee-due"
+          label="تاريخ الاستحقاق"
+          value={draft.dueDate}
+          onChange={(iso) => setDraft({ ...draft, dueDate: iso ?? '' })}
+          hint="اختياري — سنة/شهر/يوم"
+        />
         <Field label="القضية" id="fee-case" hint="سيبه فاضي لو البند على المكتب">
           <select id="fee-case" className={s.select} value={draft.caseId} onChange={(e) => setDraft({ ...draft, caseId: e.target.value })}>
             <option value="">بدون قضية</option>
