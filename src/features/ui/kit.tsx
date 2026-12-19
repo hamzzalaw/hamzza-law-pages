@@ -200,11 +200,9 @@ export function ChipBar<T extends string>({
     const el = activeRef.current;
     if (!bar || !el) return;
     if (bar.scrollWidth <= bar.clientWidth) return;
-    const target = el.offsetLeft - bar.clientWidth / 2 + el.offsetWidth / 2;
-    // في RTL الـscrollLeft بيبدأ من 0 وبيبقى سالب لما تتحرك؛ scrollTo بالموجب
-    // مش بيعمل حاجة، فالقرص المختار كان بيفضل برّه الكادر.
-    const rtl = getComputedStyle(bar).direction === 'rtl';
-    bar.scrollTo({ left: rtl ? -target : target, behavior: 'auto' });
+    // scrollIntoView بيتعامل مع RTL صح؛ حسابات offsetLeft/scrollLeft في RTL
+    // كانت بتطلع صفر فمفيش حاجة بتتحرك. block:'nearest' يمنع أي قفزة رأسية.
+    el.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [value, options.length]);
 
   return (
