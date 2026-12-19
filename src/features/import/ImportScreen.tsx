@@ -178,85 +178,85 @@ export function ImportScreen() {
 
       {step === 0 ? (
         <div style={{ maxWidth: 820 }}>
-        <Card title="1. الملف والنوع">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className={s.chips} role="group" aria-label="نوع الاستيراد">
-              <button
-                type="button"
-                className={kind === 'clients' ? s.chipOn : s.chip}
-                aria-pressed={kind === 'clients'}
-                onClick={() => {
-                  setKind('clients');
-                  setPreview(null);
-                }}
-              >
-                موكلون
-              </button>
-              <button
-                type="button"
-                className={kind === 'cases' ? s.chipOn : s.chip}
-                aria-pressed={kind === 'cases'}
-                onClick={() => {
-                  setKind('cases');
-                  setPreview(null);
-                }}
-              >
-                قضايا
-              </button>
-            </div>
-
-            <div className={s.row} style={{ gap: 8 }}>
-              <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>نزّل القالب واملا الأعمدة زي ما هي:</span>
-              <button
-                type="button"
-                className={s.btnGhost}
-                style={{ padding: '0 12px', fontSize: 12.5 }}
-                onClick={() => downloadTemplate('csv')}
-              >
-                قالب CSV
-              </button>
-              <button
-                type="button"
-                className={s.btnGhost}
-                style={{ padding: '0 12px', fontSize: 12.5 }}
-                onClick={() => downloadTemplate('xlsx')}
-              >
-                قالب Excel
-              </button>
-            </div>
-
-            <div className={s.field}>
-              <span className={s.label}>الملف (CSV أو Excel)</span>
-              {/* The native file control renders in English inside an Arabic
-                  page, so it stays hidden and the button below drives it. */}
-              <input
-                id="import-file"
-                ref={fileRef}
-                type="file"
-                accept=".csv,text/csv,.xlsx,.xls"
-                className={`${s.srOnly} ${s.fileInput}`}
-                onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-              />
-              <div className={s.row}>
-                <label htmlFor="import-file" className={s.btnGhost} style={{ cursor: 'pointer' }}>
-                  اختار ملف
-                </label>
-                <span style={{ fontSize: 12.5, color: fileName ? 'var(--ink)' : 'var(--muted)' }}>
-                  {fileName ? `${fileName}${csv ? ` — ${num(csv.split('\n').filter(Boolean).length)} سطر` : ''}` : 'مفيش ملف مختار'}
-                </span>
+          <Card title="1. الملف والنوع">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className={s.chips} role="group" aria-label="نوع الاستيراد">
+                <button
+                  type="button"
+                  className={kind === 'clients' ? s.chipOn : s.chip}
+                  aria-pressed={kind === 'clients'}
+                  onClick={() => {
+                    setKind('clients');
+                    setPreview(null);
+                  }}
+                >
+                  موكلون
+                </button>
+                <button
+                  type="button"
+                  className={kind === 'cases' ? s.chipOn : s.chip}
+                  aria-pressed={kind === 'cases'}
+                  onClick={() => {
+                    setKind('cases');
+                    setPreview(null);
+                  }}
+                >
+                  قضايا
+                </button>
               </div>
-            </div>
 
-            <div className={s.row} style={{ justifyContent: 'flex-end' }}>
-              <button type="button" className={s.btnGold} onClick={runPreview} disabled={!csv || busy}>
-                {busy ? 'جارٍ المعاينة…' : 'معاينة قبل التنفيذ'}
-              </button>
+              <div className={s.row} style={{ gap: 8 }}>
+                <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>نزّل القالب واملا الأعمدة زي ما هي:</span>
+                <button
+                  type="button"
+                  className={s.btnGhost}
+                  style={{ padding: '0 12px', fontSize: 12.5 }}
+                  onClick={() => downloadTemplate('csv')}
+                >
+                  قالب CSV
+                </button>
+                <button
+                  type="button"
+                  className={s.btnGhost}
+                  style={{ padding: '0 12px', fontSize: 12.5 }}
+                  onClick={() => downloadTemplate('xlsx')}
+                >
+                  قالب Excel
+                </button>
+              </div>
+
+              <div className={s.field}>
+                <span className={s.label}>الملف (CSV أو Excel)</span>
+                {/* The native file control renders in English inside an Arabic
+                  page, so it stays hidden and the button below drives it. */}
+                <input
+                  id="import-file"
+                  ref={fileRef}
+                  type="file"
+                  accept=".csv,text/csv,.xlsx,.xls"
+                  className={`${s.srOnly} ${s.fileInput}`}
+                  onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+                />
+                <div className={s.row}>
+                  <label htmlFor="import-file" className={s.btnGhost} style={{ cursor: 'pointer' }}>
+                    اختار ملف
+                  </label>
+                  <span style={{ fontSize: 12.5, color: fileName ? 'var(--ink)' : 'var(--muted)' }}>
+                    {fileName ? `${fileName}${csv ? ` — ${num(csv.split('\n').filter(Boolean).length)} سطر` : ''}` : 'مفيش ملف مختار'}
+                  </span>
+                </div>
+              </div>
+
+              <div className={s.row} style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className={s.btnGold} onClick={runPreview} disabled={!csv || busy}>
+                  {busy ? 'جارٍ المعاينة…' : 'معاينة قبل التنفيذ'}
+                </button>
+              </div>
+              <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
+                لو رفعت Excel، بيتحوّل في المتصفح لنفس أعمدة القالب. الخادم بياخد CSV بس.
+              </p>
             </div>
-            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
-              لو رفعت Excel، بيتحوّل في المتصفح لنفس أعمدة القالب. الخادم بياخد CSV بس.
-            </p>
-          </div>
-        </Card>
+          </Card>
         </div>
       ) : null}
 

@@ -170,12 +170,14 @@ export function BackupScreen() {
 
       {health?.stale ? (
         <Notice tone="warn">
-          مفيش نسخة ناجحة من {num(health.staleAfterDays ?? 8)} أيام. النسخة الاحتياطية اللي مش بتتنفذ بتبان ناجحة في السجل وهي مش موجودة — اطلب نسخة دلوقتي.
+          مفيش نسخة ناجحة من {num(health.staleAfterDays ?? 8)} أيام. النسخة الاحتياطية اللي مش بتتنفذ بتبان ناجحة في السجل وهي مش موجودة —
+          اطلب نسخة دلوقتي.
         </Notice>
       ) : null}
       {health?.runnerLate ? (
         <Notice tone="error">
-          المنفّذ مش بيرد من أكتر من {num(health.runnerLateAfterMinutes ?? 45)} دقيقة. الطلبات بتفضل مستنية — كلّم مدير النظام عشان يشوف جهاز المكتب.
+          المنفّذ مش بيرد من أكتر من {num(health.runnerLateAfterMinutes ?? 45)} دقيقة. الطلبات بتفضل مستنية — كلّم مدير النظام عشان يشوف جهاز
+          المكتب.
         </Notice>
       ) : null}
 

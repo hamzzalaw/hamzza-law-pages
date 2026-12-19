@@ -75,7 +75,7 @@ export function DateField({
         onBlur={() => setBad(text.length > 0 && toIso(text) === null)}
       />
       <span style={{ fontSize: 11.5, color: bad ? '#a8372f' : 'var(--muted)' }}>
-        {bad ? 'التاريخ مش صحيح — الصيغة سنة/شهر/يوم، مثال 2026/12/19' : hint ?? 'سنة/شهر/يوم'}
+        {bad ? 'التاريخ مش صحيح — الصيغة سنة/شهر/يوم، مثال 2026/12/19' : (hint ?? 'سنة/شهر/يوم')}
       </span>
     </div>
   );
