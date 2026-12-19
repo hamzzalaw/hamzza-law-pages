@@ -42,7 +42,7 @@ export function AdminNav() {
               ref={on ? active : undefined}
               aria-current={on ? 'page' : undefined}
               className={on ? s.chipOn : s.chip}
-              style={{ textDecoration: 'none' }}
+              style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
             >
               {t.label}
             </Link>
