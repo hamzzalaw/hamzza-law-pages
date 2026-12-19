@@ -211,7 +211,7 @@ export function NotificationsScreen() {
                             padding: '0 4px',
                             font: 'inherit',
                             fontWeight: 700,
-                            color: 'var(--gold-ink)',
+                            color: 'var(--accent-ink)',
                             cursor: 'pointer',
                           }}
                         >

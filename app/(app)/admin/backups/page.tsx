@@ -44,7 +44,7 @@ type Response = {
 
 // الحالة هي اللي بتحكم اللون والنص، مش وجود اسم ملف.
 function tone(status: string): { border: string; bg: string; color: string } {
-  if (status === 'SUCCEEDED') return { border: 'var(--ok-border, #A7D8B4)', bg: 'var(--ok-bg, #EAF7EE)', color: 'var(--ok, #1D6B36)' };
+  if (status === 'SUCCEEDED') return { border: 'var(--success-border)', bg: 'var(--success-bg)', color: 'var(--success)' };
   if (status === 'FAILED') return { border: 'var(--danger-border)', bg: 'var(--danger-bg)', color: 'var(--danger)' };
   return { border: 'var(--border)', bg: 'var(--bg-subtle)', color: 'var(--text-muted)' };
 }

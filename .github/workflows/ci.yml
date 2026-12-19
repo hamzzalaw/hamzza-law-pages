@@ -41,6 +41,9 @@ jobs:
       - name: Scan for secrets
         run: npm run check:secrets
 
+      - name: Check design tokens (no undefined var(--x))
+        run: npm run check:tokens
+
       - name: Lint (ESLint)
         run: npm run lint
 
@@ -75,6 +78,7 @@ jobs:
             echo "| Check | Command |"
             echo "| --- | --- |"
             echo "| Secrets | \`npm run check:secrets\` |"
+            echo "| Tokens | \`npm run check:tokens\` |"
             echo "| Lint | \`npm run lint\` |"
             echo "| Format | \`npm run format:check\` |"
             echo "| Types | \`npm run typecheck\` |"
