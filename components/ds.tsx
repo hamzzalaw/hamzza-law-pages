@@ -459,7 +459,7 @@ export function Alert({ tone = 'info', title, children, onClose }: { tone?: Tone
   };
   const s = map[tone] ?? map.info;
   return (
-    <div className="ds-alert" style={{ background: s.bg, borderColor: s.bd, color: s.fg }} role="status">
+    <div className="ds-alert" data-tone={tone} style={{ background: s.bg, borderColor: s.bd, color: s.fg }} role="status">
       <s.Icon size={16} className="mt-0.5 shrink-0" aria-hidden />
       <div className="flex-1 text-[var(--text)]">
         {title ? <div className="mb-0.5 text-[12.5px] font-bold" style={{ color: s.fg }}>{title}</div> : null}
