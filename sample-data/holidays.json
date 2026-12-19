@@ -1,0 +1,57 @@
+{
+  "year": 2027,
+  "total": 4,
+  "proposed": 1,
+  "confirmed": 3,
+  "byConfidence": {
+    "DECREE": 3,
+    "COMPUTED": 0,
+    "ESTIMATED": 1,
+    "NOT_ANNOUNCED": 0
+  },
+  "days": [
+    {
+      "id": "h1",
+      "date": "2027-01-07",
+      "nameAr": "عيد الميلاد المجيد",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الخميس — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h2",
+      "date": "2027-01-25",
+      "nameAr": "عيد الشرطة",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الاثنين — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h3",
+      "date": "2027-04-25",
+      "nameAr": "عيد تحرير سيناء",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الأحد — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h4",
+      "date": "2027-03-09",
+      "nameAr": "وقفة عيد الفطر (تقديري)",
+      "recurring": false,
+      "confidence": "ESTIMATED",
+      "status": "PROPOSED",
+      "noteAr": "الثلاثاء — تقديري (رؤية الهلال)",
+      "confirmedAt": null
+    }
+  ]
+}

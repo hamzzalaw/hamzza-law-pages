@@ -1,26 +1,40 @@
 import type { Config } from 'tailwindcss';
-import { COLORS } from './lib/theme';
 
-// Colours live in lib/theme.ts. Add a Tailwind alias here only when a class name
-// is needed for an existing token, so the palette stays single-sourced.
+// كل لون هنا مربوط بتوكن CSS، فالوضع الليلي بيتغيّر من مكان واحد.
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        navy: COLORS.navy,
-        navy2: COLORS.navy2,
-        gold: COLORS.gold,
-        gold2: COLORS.gold2,
-        paper: COLORS.paper,
-        ink: COLORS.ink,
-        ok: COLORS.ok,
-        warn: COLORS.warn,
-        danger: COLORS.danger,
+        navy: 'var(--brand-navy)',
+        navy2: 'var(--brand-blue)',
+        navyDeep: 'var(--brand-navy-deep)',
+        gold: 'var(--brand-gold)',
+        gold2: 'var(--brand-champagne)',
+        paper: 'var(--bg-app)',
+        ink: 'var(--text)',
+        muted: 'var(--text-muted)',
+        ok: 'var(--success)',
+        warn: 'var(--warning)',
+        danger: 'var(--danger)',
+        surface: 'var(--surface)',
+        line: 'var(--border)',
       },
       fontFamily: {
-        sans: ['Cairo', 'Tajawal', 'Segoe UI', 'system-ui', 'sans-serif'],
-        display: ['Amiri', 'serif'],
+        sans: ['Inter', 'Cairo', 'Tajawal', 'Segoe UI', 'system-ui', 'sans-serif'],
+        display: ['Amiri', 'Cairo', 'serif'],
+        num: ['Inter', 'Cairo', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        DEFAULT: 'var(--radius)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow)',
+        lg: 'var(--shadow-lg)',
       },
     },
   },

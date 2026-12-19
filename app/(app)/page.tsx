@@ -1,180 +1,423 @@
 'use client';
 
+// لوحة اليوم: كل رقم هنا جاي من الخادم. اللي مش جاي بيتعرض «—» أو حالة خطأ،
+// ومفيش رقم مخترع ولا عدّاد بيتحرك لوحده.
 import { useEffect, useMemo, useState } from 'react';
+import { PRIORITY, TASK_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
-import { apiSafe } from '@/lib/api';
+import {
+  AlarmClock, ArrowLeft, Briefcase, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
+  ListChecks, Plus, UserPlus, Users, Wallet, PieChart, Activity, Scale, Lock,
+} from 'lucide-react';
+import { api, apiSafe } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
-import { Empty, Spinner } from '@/components/ui';
+import { arNum, CASE_FORMS, counted, SESSION_FORMS } from '@/lib/ar';
+import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Skeleton } from '@/components/ds';
 
-type Session = {
-  id: string;
-  status: string;
-  whatHappened?: string | null;
-  startsAt: string;
-  title?: string | null;
-  caseId: string;
-  caseNumber: string;
-  caseYear: number;
-  subject?: string | null;
-  courtName?: string | null;
-  lawyerName?: string | null;
-  clientName?: string | null;
+type AgendaRow = {
+  id: string; type: string; at: string; startsAt?: string | null;
+  caseId?: string | null; caseNumber?: string | null; caseYear?: number | null;
+  subject?: string | null; courtName?: string | null; lawyerName?: string | null;
+  clientName?: string | null; sessionStatus?: string | null; title?: string | null;
 };
+type Bootstrap = { counts?: { cases?: number; active?: number; upcoming?: number; clients?: number } };
+type Task = { id: string; title: string; priority: string; status: string; dueDate?: string | null; caseId?: string | null; caseNumber?: string | null; assigneeName?: string | null };
+// اسم واحد للرقم الواحد: remainingTotal. (unpaidTotal اتشال من الخادم.)
+type Finance = {
+  totals: { feesTotal?: string; paidTotal?: string; pendingCount?: number; unpaidFees?: number; remainingTotal?: string | number | null };
+  // الخادم بيقول بنفسه هل المالية مسموحة — مش بنستنتجها من غياب حقل.
+  financialAccess?: boolean;
+  recentPayments: { id: string; amount: string; paidAt: string; clientName?: string | null; caseNumber?: string | null }[];
+};
+type Reports = { casesByStatus: { status: string; n: number; label: string }[]; thisMonth?: { openTasks?: number; collectedThisMonth?: string; sessionsThisMonth?: number } };
 
-type Bootstrap = {
-  counts?: { cases?: number; active?: number; upcoming?: number; clients?: number };
-};
+const PLACEHOLDER_NAMES = new Set(['مستخدم', 'مستخدم النظام', 'مستخدم جديد', 'مستخدم تجربة', 'user', 'admin', 'administrator']);
 
 function greeting(): string {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Africa/Cairo' }).format(new Date()));
   return hour < 12 ? 'صباح الخير' : 'مساء الخير';
 }
-
 function todayKey(): string {
   const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) {
-    p[part.type] = part.value;
-  }
+  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[part.type] = part.value;
   return `${p.year}-${p.month}-${p.day}`;
 }
+function addDays(key: string, days: number): string {
+  const [y, m, dd] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, dd + days)).toISOString().slice(0, 10);
+}
+function phrase(n: number, forms: { one: string; two: string; few: string; many: string }, tail: string, zero: string): string {
+  if (n === 0) return zero;
+  if (n === 1) return `${forms.one} واحدة ${tail}`;
+  if (n === 2) return `${forms.two} ${tail}`;
+  return `${counted(n, forms)} ${tail}`;
+}
+// A session turns red only once its time has passed; one still ahead today is
+// marked in gold. Red on this screen means «فات موعدها», nothing else.
+function started(row: AgendaRow): boolean {
+  const at = row.startsAt ?? row.at;
+  const ms = new Date(at).getTime();
+  return Number.isFinite(ms) && ms < Date.now();
+}
 
-function dayKey(value: string): string {
-  const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value))) {
-    p[part.type] = part.value;
-  }
-  return `${p.year}-${p.month}-${p.day}`;
+// الحقل الغايب مش صفر: بيتعرض «—» في خانة الرقم (مش صفر ومش نص طويل)،
+// والسبب في السطر الصغير تحت: «مش من حقك تشوف».
+// أرقام الكروت بأرقام لاتينية وفاصل آلاف «,»: الصفر العربي-الهندي نقطة (٠)،
+// فـ«٥٬٠٠٠» بتتقرا «٠,٠٠٠» من نظرة — وده اللي حصل فعلًا. الرقم اللي بيتقرا
+// غلط أخطر من رقم مش عربي. باقي الشاشات (تواريخ، مبالغ في الجداول) زي ما هي.
+const KPI_NUM = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+function moneyText(v?: string | number | null): string {
+  if (v === undefined || v === null || v === '') return '—';
+  const n = typeof v === 'string' ? Number(v) : v;
+  if (!Number.isFinite(n)) return '—';
+  return KPI_NUM.format(n);
+}
+
+// العدّادات بنفس الشكل، عشان صف الكروت يبقى كلّه بنفس العين.
+function countText(v?: number | null): string {
+  return typeof v === 'number' && Number.isFinite(v) ? KPI_NUM.format(v) : '—';
+}
+
+function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
+  label: string; value: string; hint?: string; href: string; icon: React.ElementType; tone?: 'neutral' | 'gold' | 'success' | 'danger' | 'warning';
+}) {
+  const ring: Record<string, string> = {
+    neutral: 'var(--border)', gold: 'var(--border-accent)', success: 'var(--success-border)', danger: 'var(--danger-border)', warning: 'var(--warning-border)',
+  };
+  const ink: Record<string, string> = {
+    neutral: 'var(--text)', gold: 'var(--accent-ink)', success: 'var(--success)', danger: 'var(--danger)', warning: 'var(--warning)',
+  };
+  // A zero means «nothing here», so the whole card steps back: the Arabic zero is a
+  // single dot and would read as a stray mark next to ٣ and ٦ at this size.
+  const empty = value === '٠';
+  return (
+    <Link href={href}
+      className="group min-h-[104px] rounded-[var(--radius-lg)] border p-3.5 shadow-[var(--shadow-sm)] transition hover:shadow-[var(--shadow)]"
+      style={{ borderColor: empty ? 'var(--border)' : ring[tone], background: empty ? 'var(--surface-sunken)' : 'var(--surface)' }}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11.5px] font-semibold text-[var(--text-muted)]">{label}</span>
+        <Icon size={16} style={{ color: empty ? 'var(--text-subtle)' : ink[tone] }} aria-hidden />
+      </div>
+      {/* A real zero is written ٠ and shown at full strength; «—» only ever means the number could not be read. */}
+      {/* نفس الحجم والوزن لكل كروت اللوحة: الرقم هو اللي بيتقرا من نظرة واحدة،
+          والفرق بين كارت وكارت في اللون بس — مش في الحجم. */}
+      <div className="num mt-2 text-[30px] font-extrabold leading-none tracking-tight"
+        style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
+        title={value === '—' ? 'الرقم غير متاح الآن' : undefined}>{value}</div>
+      {hint ? <div className="mt-1.5 text-[10.5px] leading-4 text-[var(--text-subtle)]">{hint}</div> : null}
+    </Link>
+  );
+}
+
+// «خارج صلاحياتك» ≠ عطل. الحالة دي محايدة: مفيش أحمر ومفيش «إعادة المحاولة»،
+// لأن مفيش حاجة هتنجح لما الحساب مش مسموح له بالوحدة.
+function ForbiddenState() {
+  return (
+    <div className="rounded-[var(--radius)] border px-3 py-4 text-center text-[12px]"
+      style={{ borderColor: 'var(--border)', background: 'var(--surface-sunken)', color: 'var(--text-muted)' }}>
+      <Lock size={16} aria-hidden className="mx-auto mb-1.5" />
+      خارج صلاحياتك
+      <div className="mt-1 text-[11px] text-[var(--text-subtle)]">مدير المكتب بيقدر يفتحهالك من صلاحيات المستخدم.</div>
+    </div>
+  );
 }
 
 export default function DashboardPage() {
   const { me } = useAuth();
   const [boot, setBoot] = useState<Bootstrap | null>(null);
-  const [sessions, setSessions] = useState<Session[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [agenda, setAgenda] = useState<AgendaRow[] | null>(null);
+  const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [fin, setFin] = useState<Finance | null>(null);
+  // ٤٠٣ معناها «مش من حقك»؛ أي فشل تاني معناه «مش متاح دلوقتي». الاتنين مش حاجة واحدة.
+  const [finForbidden, setFinForbidden] = useState(false);
+  const [rep, setRep] = useState<Reports | null>(null);
+  // نفس التفرقة للمالية: ٤٠٣ على /reports/summary معناها «مش من حقك»، مش عطل.
+  const [repForbidden, setRepForbidden] = useState(false);
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    const today = todayKey();
     (async () => {
-      const [b, s] = await Promise.all([apiSafe<Bootstrap>('/reference/bootstrap'), apiSafe<{ items: Session[] }>('/sessions?days=14')]);
+      // المالية لوحدها: محتاجين نعرف ٤٠٣ (مش من حقك) من أي فشل تاني،
+      // فبنسأل بـapi() ونقرا الحالة بدل apiSafe اللي بيبلع الفرق.
+      const finPromise = (async (): Promise<{ data: Finance | null; forbidden: boolean }> => {
+        try {
+          return { data: await api<Finance>('/finance/summary'), forbidden: false };
+        } catch (e: any) {
+          return { data: null, forbidden: e?.status === 403 };
+        }
+      })();
+      const repPromise = (async (): Promise<{ data: Reports | null; forbidden: boolean }> => {
+        try {
+          return { data: await api<Reports>('/reports/summary'), forbidden: false };
+        } catch (e: any) {
+          return { data: null, forbidden: e?.status === 403 };
+        }
+      })();
+      const [b, a, tk, fr, rp] = await Promise.all([
+        apiSafe<Bootstrap>('/reference/bootstrap'),
+        apiSafe<{ items: AgendaRow[] }>(`/agenda?from=${today}&to=${addDays(today, 14)}`),
+        apiSafe<{ items: Task[] }>('/tasks'),
+        finPromise,
+        repPromise,
+      ]);
       if (!alive) return;
-      setBoot(b);
-      setSessions(s?.items ?? []);
-      if (!b || !s) setError('تعذّر تحميل بيانات اللوحة من الخادم.');
+      const f = fr.data;
+      const r = rp.data;
+      setBoot(b); setAgenda(a?.items ?? (a ? [] : null)); setTasks(tk?.items ?? (tk ? [] : null)); setFin(f); setRep(r);
+      setFinForbidden(fr.forbidden);
+      setRepForbidden(rp.forbidden);
+      // الرفض بالصلاحية مش فشل: الكارت بيتعرض بحالة «خارج صلاحياتك» مش كخطأ نظام.
+      setFailed({ boot: !b, agenda: !a, tasks: !tk, fin: !f && !fr.forbidden, rep: !r && !rp.forbidden });
     })();
-    return () => {
-      alive = false;
-    };
-  }, []);
+    return () => { alive = false; };
+  }, [reloadKey]);
+
+  const firstName = useMemo(() => {
+    const raw = (me?.name ?? '').replace(/\(.*?\)/g, '').trim();
+    const first = raw.split(/\s+/)[0] ?? '';
+    if (!first || first.includes('.') || PLACEHOLDER_NAMES.has(first) || PLACEHOLDER_NAMES.has(raw)) return '';
+    return first;
+  }, [me?.name]);
 
   const today = todayKey();
-  const todayRows = useMemo(() => (sessions ?? []).filter((s) => dayKey(s.startsAt) === today), [sessions, today]);
-  const upcoming = useMemo(() => (sessions ?? []).filter((s) => dayKey(s.startsAt) > today).slice(0, 6), [sessions, today]);
+  const todayRows = useMemo(() => (agenda ?? []).filter((r) => r.type === 'SESSION' && (r.startsAt ?? r.at).slice(0, 10) === today), [agenda, today]);
+  const upcoming = useMemo(() => (agenda ?? []).filter((r) => r.type === 'SESSION' && (r.startsAt ?? r.at).slice(0, 10) > today).slice(0, 6), [agenda, today]);
+  const overdueTasks = useMemo(() => (tasks ?? []).filter((x) => x.dueDate && x.dueDate.slice(0, 10) < today && x.status !== 'COMPLETED' && x.status !== 'CANCELLED'), [tasks, today]);
+  const openTasks = useMemo(() => (tasks ?? []).filter((x) => x.status !== 'COMPLETED' && x.status !== 'CANCELLED').sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')).slice(0, 5), [tasks]);
   const c = boot?.counts ?? {};
-  const firstName = (me?.name ?? '').trim().split(/\s+/)[0];
+  const allDown = failed.boot && failed.agenda && failed.fin;
+  const distribution = (rep?.casesByStatus ?? []).filter((s) => s.n > 0);
+  const distTotal = distribution.reduce((sum, s) => sum + s.n, 0);
 
   return (
-    <div className="space-y-5">
-      <header>
-        <div className="kicker">لوحة اليوم · {fullDate(new Date())}</div>
-        <h1 className="display mt-2 text-[30px] leading-tight sm:text-[38px]">
-          {greeting()}
-          {firstName ? `، أستاذ ${firstName}` : ''}
-        </h1>
-        <p className="muted mt-1.5">
-          {todayRows.length} جلسات النهاردة · {c.active ?? 0} قضية شغالة · {c.upcoming ?? 0} جلسة قادمة
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/cases/new" className="btn-gold">+ قضية جديدة</Link>
-          <Link href="/clients/new" className="btn-ghost">+ موكل جديد</Link>
-          <Link href="/cases" className="btn-primary">§ جميع القضايا</Link>
-          <Link href="/calendar" className="btn-ghost">الأجندة الكاملة</Link>
+    <div className="mx-auto max-w-[1500px] space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="kicker">لوحة اليوم · {fullDate(new Date())}</div>
+          <h1 className="display mt-1.5 text-[26px] leading-tight text-[var(--text)] sm:text-[32px]">
+            {greeting()}{firstName ? `، أستاذ ${firstName}` : ''}
+          </h1>
+          <p className="mt-1 text-[12.5px] text-[var(--text-muted)]">
+            {allDown
+              ? 'تعذّر تحميل أرقام اليوم.'
+              : [
+                  agenda ? phrase(todayRows.length, SESSION_FORMS, 'اليوم', 'لا توجد جلسات اليوم') : null,
+                  typeof c.active === 'number' ? phrase(c.active, CASE_FORMS, 'مفتوحة', 'لا توجد قضايا مفتوحة') : null,
+                  typeof c.upcoming === 'number' ? phrase(c.upcoming, SESSION_FORMS, 'قادمة', 'لا توجد جلسات قادمة') : null,
+                ].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/cases/new"><Button variant="gold" icon={Plus}>قضية جديدة</Button></Link>
+          <Link href="/clients/new"><Button variant="secondary" icon={UserPlus}>موكل جديد</Button></Link>
+          <Link href="/calendar"><Button variant="ghost" icon={CalendarDays}>الأجندة</Button></Link>
         </div>
       </header>
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {failed.boot || failed.fin || failed.rep ? (
+        <Alert tone="warning" title="بعض الأرقام مش ظاهرة">
+          الخادم ما ردّش على كل الطلبات. الأرقام الناقصة معروضة «—» بدل ما تظهر غلط.
+          <button type="button" className="ms-2 underline" onClick={() => setReloadKey((v) => v + 1)}>إعادة المحاولة</button>
+        </Alert>
+      ) : null}
 
-      <div className="card strip">
-        {[
-          { label: 'قضية شغالة', value: c.active ?? '—', href: '/cases' },
-          { label: 'جلسات النهاردة', value: sessions ? todayRows.length : '—', href: '/calendar' },
-          { label: 'جلسات قادمة', value: c.upcoming ?? '—', href: '/calendar' },
-          { label: 'إجمالي القضايا', value: c.cases ?? '—', href: '/cases' },
-        ].map((s) => (
-          <Link key={s.label} href={s.href} className="stat transition hover:bg-[var(--soft)]">
-            <b>{s.value}</b>
-            <span>{s.label}</span>
-          </Link>
-        ))}
-      </div>
+      {me?.twoFactorSetupRequired ? (
+        <Alert tone="gold" title="المكتب يطلب التحقق بخطوتين على هذا الحساب">
+          الحساب يعمل الآن، والتشغيل يحتاج دقيقة واحدة. <Link href="/account/security" className="underline">تشغيل التحقق</Link>
+        </Alert>
+      ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-        <section className="card overflow-hidden">
-          <div className="flex items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: 'var(--line)' }}>
-            <div>
-              <h2 className="h-title">خط النهار</h2>
-              <p className="muted mt-0.5">جلسات اليوم بالترتيب الزمني.</p>
-            </div>
-            <Link href="/calendar" className="text-sm font-semibold text-gold">الأجندة ←</Link>
-          </div>
-          {sessions === null ? (
-            <Spinner />
+      {/* المؤشرات */}
+      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+        <Kpi label="قضايا نشطة" value={countText(c.active)} hint="المفتوحة فقط" href="/cases" icon={Briefcase} tone="neutral" />
+        <Kpi label="جلسات اليوم" value={agenda ? countText(todayRows.length) : '—'} hint="من الأجندة" href="/calendar" icon={CalendarDays} tone="gold" />
+        <Kpi label="جلسات قادمة" value={countText(c.upcoming)} hint="بعد اليوم" href="/calendar" icon={CalendarClock} />
+        <Kpi label="مهام متأخرة" value={tasks ? countText(overdueTasks.length) : '—'} hint="فات موعدها" href="/tasks" icon={AlarmClock} tone={overdueTasks.length ? 'danger' : 'neutral'} />
+        <Kpi label="عملاء" value={countText(c.clients)} hint="إجمالي الموكلين" href="/clients" icon={Users} />
+        <Kpi label="أتعاب مستحقة" value={fin ? moneyText(fin.totals.remainingTotal) : '—'} hint={typeof fin?.totals?.pendingCount === 'number' ? `${arNum(fin.totals.pendingCount)} بند غير مسدد` : typeof fin?.totals?.unpaidFees === 'number' ? `${arNum(fin.totals.unpaidFees)} بند غير مسدد` : finForbidden || fin?.financialAccess === false ? 'مش من حقك تشوف' : 'مش متاح دلوقتي'} href="/finance" icon={CircleDollarSign} tone="warning" />
+        <Kpi label="محصّل" value={fin ? moneyText(fin.totals.paidTotal) : '—'} hint="إجمالي المدفوع" href="/finance" icon={Wallet} tone="success" />
+      </section>
+
+      <div className="grid items-start gap-3.5 xl:grid-cols-[1.5fr_1fr]">
+        {/* جلسات اليوم */}
+        <Card pad={false}>
+          <div className="px-4 pt-4"><CardHeader title="جلسات اليوم" subtitle="بالترتيب الزمني" icon={CalendarDays}
+            action={<Link href="/calendar" className="text-[12px] font-semibold text-[var(--accent-ink)]">الأجندة ←</Link>} /></div>
+          {agenda === null ? (
+            failed.agenda ? <div className="px-4 pb-4"><ErrorState onRetry={() => setReloadKey((v) => v + 1)} /></div> : <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="80%" /></div>
           ) : todayRows.length === 0 ? (
-            <Empty>مفيش جلسات النهارده.</Empty>
+            <div className="px-4 pb-4"><EmptyState title="لا توجد جلسات اليوم" hint="الجلسات القادمة في الأجندة." icon={CheckCircle2} /></div>
           ) : (
-            <div className="tl">
+            <ul className="divide-y divide-[var(--border)]">
               {todayRows.map((s, i) => (
-                <div key={s.id} className={`tl-row ${i === 0 ? 'next' : ''}`}>
-                  <div className="tl-time">
-                    {t(s.startsAt)}
-                    <div className="mt-1 text-[10px] font-semibold" style={{ color: 'var(--muted)' }}>
-                      {i === 0 ? 'الجاية' : `#${i + 1}`}
+                <li key={s.id} className="flex gap-3 px-4 py-3"
+                  style={started(s) ? { boxShadow: 'inset 3px 0 0 var(--danger)', background: 'var(--danger-bg)' }
+                    : i === 0 ? { boxShadow: 'inset 3px 0 0 var(--brand-gold)' } : undefined}>
+                  <div className="w-[58px] shrink-0 text-center">
+                    <div className="num text-[12.5px] font-extrabold text-[var(--accent-ink)]">{t(s.startsAt ?? s.at)}</div>
+                    <div className="mt-0.5 text-[10px] text-[var(--text-subtle)]">{i === 0 ? 'التالية' : arNum(i + 1)}</div>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13px] font-semibold text-[var(--text)]">
+                      قضية <span className="num">{s.caseNumber}/{s.caseYear}</span>{s.subject ? <span className="font-normal text-[var(--text-muted)]"> — {s.subject}</span> : null}
+                    </div>
+                    <div className="truncate text-[11.5px] text-[var(--text-muted)]">
+                      {[s.clientName, s.courtName, s.lawyerName].filter(Boolean).join(' · ') || '—'}
                     </div>
                   </div>
-                  <div className="tl-body">
-                    <div className="font-semibold">
-                      قضية {s.caseNumber} / {s.caseYear}
-                      {s.subject ? <span className="muted"> — {s.subject}</span> : null}
-                    </div>
-                    <div className="muted mt-0.5">
-                      {s.clientName ?? '—'}
-                      {s.courtName ? ` · ${s.courtName}` : ''}
-                      {s.lawyerName ? ` · ${s.lawyerName}` : ''}
-                    </div>
-                    <Link href={`/cases/view?id=${s.caseId}`} className="mt-1 inline-block text-xs font-semibold text-gold">
-                      فتح القضية ←
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="card overflow-hidden">
-          <div className="flex items-start justify-between gap-3 border-b px-5 py-4" style={{ borderColor: 'var(--line)' }}>
-            <h2 className="h-title">الجلسات الجاية</h2>
-            <Link href="/calendar" className="text-sm font-semibold text-gold">الكل ←</Link>
-          </div>
-          {sessions === null ? (
-            <Spinner />
-          ) : upcoming.length === 0 ? (
-            <Empty>مفيش جلسات قادمة مسجلة.</Empty>
-          ) : (
-            <ul className="divide-y" style={{ borderColor: 'var(--line)' }}>
-              {upcoming.map((s) => (
-                <li key={s.id} className="flex items-start justify-between gap-3 px-5 py-3">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold">قضية {s.caseNumber} / {s.caseYear}</div>
-                    <div className="muted truncate">{s.clientName ?? '—'}{s.courtName ? ` · ${s.courtName}` : ''}</div>
-                  </div>
-                  <div className="shrink-0 text-xs font-semibold" style={{ color: 'var(--gold-ink)' }}>{d(s.startsAt)}</div>
+                  {s.caseId ? (
+                    <Link href={`/cases/view?id=${s.caseId}`} className="self-center text-[11.5px] font-semibold text-[var(--accent-ink)]">فتح <ArrowLeft size={12} className="inline" aria-hidden /></Link>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
+
+        {/* الجلسات القادمة */}
+        <Card pad={false}>
+          <div className="px-4 pt-4"><CardHeader title="الجلسات القادمة" subtitle="أقرب ١٤ يومًا" icon={CalendarClock}
+            action={<Link href="/calendar" className="text-[12px] font-semibold text-[var(--accent-ink)]">الكل ←</Link>} /></div>
+          {agenda === null ? (
+            <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="70%" /></div>
+          ) : upcoming.length === 0 ? (
+            <div className="px-4 pb-4"><EmptyState title="لا توجد جلسات قادمة" icon={CalendarClock} /></div>
+          ) : (
+            <ul className="divide-y divide-[var(--border)]">
+              {upcoming.map((s) => (
+                <li key={s.id} className="flex items-start justify-between gap-2 px-4 py-2.5">
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-semibold text-[var(--text)]">قضية <span className="num">{s.caseNumber}/{s.caseYear}</span></div>
+                    <div className="truncate text-[11px] text-[var(--text-muted)]">{s.clientName ?? '—'}{s.courtName ? ` · ${s.courtName}` : ''}</div>
+                  </div>
+                  <div className="num shrink-0 text-[11px] font-semibold text-[var(--accent-ink)]">{d(s.startsAt ?? s.at)}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </div>
+
+      <div className="grid gap-3.5 lg:grid-cols-3">
+        {/* المهام */}
+        <Card>
+          <CardHeader title="مهام تحتاج انتباه" subtitle="المتأخرة أولًا" icon={ListChecks}
+            action={<Link href="/tasks" className="text-[12px] font-semibold text-[var(--accent-ink)]">الكل ←</Link>} />
+          {tasks === null ? (
+            failed.tasks ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={12} /><Skeleton h={12} w="80%" /></div>
+          ) : openTasks.length === 0 ? (
+            <EmptyState title="لا توجد مهام مفتوحة" icon={CheckCircle2} />
+          ) : (
+            <ul className="space-y-2">
+              {openTasks.map((x) => {
+                const late = x.dueDate && x.dueDate.slice(0, 10) < today;
+                return (
+                  <li key={x.id} className="flex items-start justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] px-2.5 py-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-[12.5px] font-semibold text-[var(--text)]">{x.title}</div>
+                      <div className="truncate text-[10.5px] text-[var(--text-muted)]">
+                        {x.caseNumber ? `قضية ${x.caseNumber}` : 'بدون قضية'}{x.assigneeName ? ` · ${x.assigneeName}` : ''}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-end">
+                      <Badge tone={late ? 'danger' : x.priority === 'URGENT' ? 'warning' : 'neutral'}>
+                        {late ? 'متأخرة' : x.priority ? label(PRIORITY, x.priority) : label(TASK_STATUS, x.status)}
+                      </Badge>
+                      {x.dueDate ? <div className="num mt-1 text-[10px] text-[var(--text-subtle)]">{d(x.dueDate)}</div> : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        {/* المالية */}
+        <Card>
+          <CardHeader title="نظرة مالية" subtitle="من ملخص المالية" icon={Wallet}
+            action={<Link href="/finance" className="text-[12px] font-semibold text-[var(--accent-ink)]">التفاصيل ←</Link>} />
+          {fin === null ? (
+            finForbidden ? <ForbiddenState /> : failed.fin ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={12} /><Skeleton h={12} w="70%" /></div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-[var(--radius)] border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-2">
+                  <div className="text-[10.5px] font-semibold text-[var(--warning)]">غير مسدد</div>
+                  <div className="num mt-0.5 text-[18px] font-extrabold text-[var(--warning)]">{moneyText(fin.totals.remainingTotal)}</div>
+                </div>
+                <div className="rounded-[var(--radius)] border border-[var(--success-border)] bg-[var(--success-bg)] px-2.5 py-2">
+                  <div className="text-[10.5px] font-semibold text-[var(--success)]">محصّل</div>
+                  <div className="num mt-0.5 text-[18px] font-extrabold text-[var(--success)]">{moneyText(fin.totals.paidTotal)}</div>
+                </div>
+              </div>
+              {fin.recentPayments?.length ? (
+                <ul className="mt-2.5 space-y-1.5">
+                  {fin.recentPayments.slice(0, 4).map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="truncate text-[var(--text-muted)]">{p.clientName ?? '—'}{p.caseNumber ? ` · ${p.caseNumber}` : ''}</span>
+                      <span className="num shrink-0 font-semibold text-[var(--text)]">{moneyText(p.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <div className="mt-2 text-[11.5px] text-[var(--text-subtle)]">لا توجد مدفوعات مسجلة.</div>}
+            </>
+          )}
+        </Card>
+
+        {/* توزيع القضايا */}
+        <Card>
+          <CardHeader title="توزيع القضايا" subtitle="حسب الحالة" icon={PieChart}
+            action={<Link href="/reports" className="text-[12px] font-semibold text-[var(--accent-ink)]">التقارير ←</Link>} />
+          {rep === null ? (
+            repForbidden ? <ForbiddenState /> : failed.rep ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={10} /><Skeleton h={10} /><Skeleton h={10} w="60%" /></div>
+          ) : distribution.length === 0 ? (
+            <EmptyState title="لا توجد قضايا بعد" icon={Scale} />
+          ) : (
+            <ul className="space-y-2">
+              {distribution.slice(0, 6).map((s, i) => {
+                const pct = distTotal ? Math.round((s.n / distTotal) * 100) : 0;
+                return (
+                  <li key={s.status}>
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="truncate text-[var(--text)]">{s.label}</span>
+                      <span className="num shrink-0 text-[var(--text-muted)]">{arNum(s.n)} · {arNum(pct)}٪</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                      <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 2)}%`, background: `var(--chart-${(i % 6) + 1})` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      {/* إجراءات سريعة */}
+      <Card>
+        <CardHeader title="إجراءات سريعة" subtitle="أكثر ما يُستخدم كل يوم" icon={Activity} />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { href: '/cases/new', label: 'قضية جديدة', icon: Plus },
+            { href: '/clients/new', label: 'موكل جديد', icon: UserPlus },
+            { href: '/tasks', label: 'مهمة', icon: ListChecks },
+            { href: '/documents', label: 'مستند', icon: Briefcase },
+            { href: '/finance', label: 'تسجيل دفعة', icon: CircleDollarSign },
+            { href: '/calendar', label: 'الأجندة', icon: CalendarDays },
+          ].map((a) => (
+            <Link key={a.href} href={a.href}
+              className="flex flex-col items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-sunken)] px-2 py-3 text-[11.5px] font-semibold text-[var(--text)] transition hover:border-[var(--border-accent)] hover:bg-[var(--accent-soft)]">
+              <a.icon size={17} className="text-[var(--accent-ink)]" aria-hidden />
+              {a.label}
+            </Link>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

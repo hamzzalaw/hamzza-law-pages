@@ -1,6 +1,7 @@
 'use client';
 
 import { BASE_PATH } from './base';
+import { ar, fill } from '../src/i18n/ar.ts';
 
 // The static site talks to the Cloudflare Worker API from the browser.
 // Nothing here runs on a server: there is no server at build or run time.
@@ -17,6 +18,15 @@ let configPromise: Promise<string> | null = null;
 
 function clean(raw: string | undefined | null): string {
   return (raw ?? '').trim().replace(/\/$/, '');
+}
+
+// عنوان الـAPI لازم يكون مطلق. لو رجع فاضي أو نسبي، أي طلب بيروح على موقع
+// الصفحات نفسه (ورد 405 من GitHub Pages) — فبنوقف قبل ما نبعت حاجة غلط.
+function assertAbsolute(url: string): string {
+  if (!/^https?:\/\//i.test(url)) {
+    throw new Error('إعدادات الخادم مش متاحة دلوقتي — أعد تحميل الصفحة وجرّب تاني.');
+  }
+  return url;
 }
 
 async function resolveApiUrl(): Promise<string> {
@@ -74,7 +84,7 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
   }
   if (token) headers.authorization = `Bearer ${token}`;
 
-  const base = await resolveApiUrl();
+  const base = assertAbsolute(await resolveApiUrl());
   const res = await fetch(`${base}${path}`, {
     method: init?.method ?? (body ? 'POST' : 'GET'),
     headers,
@@ -103,6 +113,13 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
     if (res.status === 403 && parsed?.code === 'PASSWORD_CHANGE_REQUIRED') {
       window.dispatchEvent(new Event('hl:password-change-required'));
     }
+    // A refused list is a permission answer, not a broken screen: say so.
+    if (res.status === 403 && !(parsed && parsed.code === 'PASSWORD_CHANGE_REQUIRED')) {
+      throw new ApiError(403, {
+        ...(parsed && typeof parsed === 'object' ? parsed : {}),
+        message: parsed?.message ?? 'مالكش صلاحية على الشاشة دي.',
+      });
+    }
     throw new ApiError(res.status, parsed);
   }
   return parsed as T;
@@ -118,22 +135,72 @@ export async function apiSafe<T = any>(path: string, init?: ApiInit): Promise<T 
 
 export async function apiBlob(path: string): Promise<Blob> {
   const token = getToken();
-  const base = await resolveApiUrl();
+  const base = assertAbsolute(await resolveApiUrl());
   const res = await fetch(`${base}${path}`, {
     headers: token ? { authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
   });
-  if (!res.ok) throw new ApiError(res.status, null);
+  if (!res.ok) {
+    // A refused download says why in the body (too many documents, missing file);
+    // dropping it would leave the screen with a bare status code.
+    const raw = await res.text().catch(() => '');
+    let body: any = null;
+    try {
+      body = raw ? JSON.parse(raw) : null;
+    } catch {
+      body = raw || null;
+    }
+    throw new ApiError(res.status, body);
+  }
   return res.blob();
 }
 
+/** الرد الخام للسيرفر بيتسجل في الـconsole بس — مايظهرش لمستخدم أبدًا. */
+function logRaw(e: unknown) {
+  try {
+    console.warn('[api]', e instanceof ApiError ? { status: e.status, body: e.body } : e);
+  } catch {}
+}
+
+/**
+ * نص الخطأ اللي المستخدم بيقراه. الترتيب: كود معروف (byCode) → صلاحية (byPermission)
+ * → حالة HTTP (byStatus) → رسالة عامة. الرقم والكود الخام مايوصلوش للشاشة.
+ */
 export function errorText(e: unknown): string {
+  const E = ar.errors as any;
   if (e instanceof ApiError) {
-    const b = e.body;
-    if (typeof b === 'string') return b;
-    if (b?.message) return Array.isArray(b.message) ? b.message.join('، ') : String(b.message);
-    return `خطأ ${e.status}`;
+    logRaw(e);
+    const b: any = e.body;
+    const code: string | null =
+      (typeof b?.code === 'string' && b.code) ||
+      (typeof b?.error?.code === 'string' && b.error.code) ||
+      (typeof b?.errorCode === 'string' && b.errorCode) ||
+      null;
+    const params: Record<string, string | number> = { status: e.status };
+    if (b && typeof b === 'object' && !Array.isArray(b)) {
+      for (const [k, v] of Object.entries(b)) {
+        if (typeof v === 'string' || typeof v === 'number') params[k] = v as string | number;
+      }
+      if (b.retryAfterMinutes != null) params.minutes = b.retryAfterMinutes;
+      if (b.retryAfterSeconds != null && b.retryAfterMinutes == null) {
+        params.minutes = Math.max(1, Math.ceil(Number(b.retryAfterSeconds) / 60));
+      }
+    }
+    const byCode = (E.byCode ?? {}) as Record<string, string>;
+    if (code && byCode[code]) return fill(byCode[code], params);
+    const byPermission = (E.byPermission ?? {}) as Record<string, string>;
+    if (e.status === 403) return fill(byPermission[code ?? 'default'] ?? byPermission.default ?? E.genericCode, params);
+    const byStatus = (E.byStatus ?? {}) as Record<string, string>;
+    const statusText = byStatus[String(e.status)];
+    if (statusText) return fill(statusText, params);
+    return fill(E.genericCode ?? E.unexpected, params);
   }
-  if (e instanceof TypeError) return 'تعذّر الاتصال بالخادم';
-  return e instanceof Error ? e.message : 'خطأ غير متوقع';
+  if (e instanceof TypeError) return ar.errors.network;
+  if (e instanceof Error) {
+    try {
+      console.warn('[api]', e);
+    } catch {}
+    return ar.errors.unexpected;
+  }
+  return ar.errors.unexpected;
 }

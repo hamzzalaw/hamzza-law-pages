@@ -1,17 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, apiSafe, errorText } from '@/lib/api';
+import { toast } from '@/components/Toast';
 import { TASK_PRIORITY } from '@/lib/format';
+import { DateField } from '@/components/DateField';
+import { DraftNote, rules, useLeaveGuard, useSmartForm } from '@/components/smartForm';
 
 type CaseOption = { id: string; caseNumber: string; caseYear: number; subject?: string | null };
 
 export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState('NORMAL');
-  const [dueDate, setDueDate] = useState('');
-  const [caseId, setCaseId] = useState('');
+  const initial = useMemo(() => ({ title: '', description: '', priority: 'NORMAL', dueDate: '', caseId: '' }), []);
+  const f = useSmartForm('task-new', initial, {
+    title: [rules.required('عنوان المهمة'), rules.minLen('عنوان المهمة', 3)],
+  });
+  const { dialog } = useLeaveGuard(f.dirty);
+
   const [cases, setCases] = useState<CaseOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,21 +26,25 @@ export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    f.setSubmitted(true);
+    if (!f.valid) {
+      setError('عنوان المهمة مطلوب.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       await api('/tasks', {
         body: {
-          title: title.trim(),
-          description: description || null,
-          priority,
-          dueDate: dueDate || null,
-          caseId: caseId || null,
+          title: f.values.title.trim(),
+          description: f.values.description || null,
+          priority: f.values.priority,
+          dueDate: f.values.dueDate || null,
+          caseId: f.values.caseId || null,
         },
       });
-      setTitle('');
-      setDescription('');
-      setDueDate('');
+      f.clearDraft();
+      toast('اتضافت المهمة.');
       onDone?.();
     } catch (err) {
       setError(errorText(err));
@@ -46,24 +54,48 @@ export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-2 md:grid-cols-5">
-      <input value={title} onChange={(e) => setTitle(e.target.value)} required className="input md:col-span-2" placeholder="عنوان المهمة" />
-      <select value={caseId} onChange={(e) => setCaseId(e.target.value)} className="input">
-        <option value="">بدون قضية</option>
-        {cases.map((c) => (
-          <option key={c.id} value={c.id}>{c.caseNumber} / {c.caseYear} — {c.subject?.slice(0, 30)}</option>
-        ))}
-      </select>
-      <select value={priority} onChange={(e) => setPriority(e.target.value)} className="input">
-        {Object.entries(TASK_PRIORITY).map(([k, v]) => (
-          <option key={k} value={k}>{v}</option>
-        ))}
-      </select>
-      <input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" className="input" dir="ltr" />
-      <input value={description} onChange={(e) => setDescription(e.target.value)} className="input md:col-span-4" placeholder="وصف مختصر (اختياري)" />
-      <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'إضافة مهمة'}</button>
-      {error ? <div className="md:col-span-5 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-    </form>
+    <>
+      <form onSubmit={submit} noValidate className="grid gap-2 md:grid-cols-5">
+        <label className="block text-xs font-semibold text-[var(--text-muted)] md:col-span-2">
+          عنوان المهمة *
+          <input {...f.bind('title')} className="input mt-1" placeholder="ما المطلوب عمله؟" />
+          {f.errorFor('title') ? (
+            <span id="err-title" className="mt-1 block text-[11.5px] font-semibold text-danger">{f.errorFor('title')}</span>
+          ) : null}
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-muted)]">
+          القضية
+          <select {...f.bind('caseId')} className="input mt-1">
+            <option value="">بدون قضية</option>
+            {cases.map((c) => (
+              <option key={c.id} value={c.id}>{c.caseNumber}/{c.caseYear} — {c.subject?.slice(0, 30)}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-muted)]">
+          الأولوية
+          <select {...f.bind('priority')} className="input mt-1">
+            {Object.entries(TASK_PRIORITY).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-muted)]">
+          تاريخ الاستحقاق
+          <div className="mt-1"><DateField value={f.values.dueDate} onChange={(v) => f.setValues({ ...f.values, dueDate: v })} placeholder="اختر التاريخ" /></div>
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-muted)] md:col-span-4">
+          وصف مختصر (اختياري)
+          <input {...f.bind('description')} className="input mt-1" placeholder="تفاصيل إضافية" />
+        </label>
+        <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'إضافة مهمة'}</button>
+        {error ? <div className="md:col-span-5 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        <div className="md:col-span-5">
+          <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
+        </div>
+      </form>
+      {dialog}
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
-import { AdminTabs } from '@/components/AdminTabs';
+import { AdminNav } from '@/features/ui/admin-nav';
 
 type Device = {
   id: string;
@@ -77,7 +77,7 @@ export default function AdminDevicesPage() {
         </p>
       </header>
 
-      <AdminTabs />
+      <AdminNav />
 
       <Flash ok={ok} error={error} />
 

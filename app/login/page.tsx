@@ -1,27 +1,132 @@
 'use client';
 
-import { useState } from 'react';
+// شاشة الدخول — الشكل اللي صلاح بعته: كحلي غامق بتدرّج، إطار دهبي رفيع،
+// اللوجو الدهبي في النص، حقول بحواف دهبية، وزرار «دخول» دهبي متدرّج.
+// المنطق زي ما هو: دخول عادي، بصمة، ثم كود 2FA جوّه نفس الصفحة.
+
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { errorText } from '@/lib/api';
 import { asset } from '@/lib/base';
-import { SITE } from '@/lib/site';
-import { Flash } from '@/components/ui';
+
+const GOLD = '#D9B766';
+const _GOLD_SOFT = 'rgba(217,183,102,0.55)';
+const GOLD_LINE = 'rgba(217,183,102,0.35)';
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  height: 58,
+  background: 'linear-gradient(180deg, rgba(8,13,24,0.92) 0%, rgba(6,10,19,0.96) 100%)',
+  border: '1px solid rgba(217,183,102,0.42)',
+  borderRadius: 12,
+  padding: '24px 46px 8px 16px',
+  color: '#F5EFE2',
+  fontSize: 15.5,
+  outline: 'none',
+  textAlign: 'right',
+  boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset, 0 6px 18px rgba(0,0,0,0.35)',
+};
+
+const goldButton: React.CSSProperties = {
+  width: '100%',
+  height: 54,
+  background: 'linear-gradient(180deg,#F7E1AB 0%,#E7C87F 30%,#D2AC5A 62%,#B78F41 100%)',
+  color: '#1E1608',
+  border: '1px solid rgba(246,222,160,0.75)',
+  borderRadius: 12,
+  fontWeight: 800,
+  fontSize: 17,
+  letterSpacing: 0.6,
+  boxShadow: '0 10px 26px rgba(217,183,102,0.22), 0 1px 0 rgba(255,255,255,0.45) inset',
+  cursor: 'pointer',
+};
+
+function Ornament({ tone = 'rgba(217,183,102,0.55)' }: { tone?: string }) {
+  return (
+    <div aria-hidden style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+      <span style={{ display: 'block', width: 54, height: 1, background: `linear-gradient(90deg, rgba(217,183,102,0) 0%, ${tone} 100%)` }} />
+      <span style={{ display: 'block', width: 6, height: 6, transform: 'rotate(45deg)', border: `1px solid ${tone}` }} />
+      <span style={{ display: 'block', width: 54, height: 1, background: `linear-gradient(270deg, rgba(217,183,102,0) 0%, ${tone} 100%)` }} />
+    </div>
+  );
+}
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, completeTwoFactor, completeWebAuthn, openAccessError } = useAuth();
   const router = useRouter();
+  const logoSrc = asset('/logo-gold.png');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [webauthn, setWebauthn] = useState<{ challengeId: string; options: any } | null>(null);
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [caps, setCaps] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [ok, setOk] = useState(false);
+  // الفورم ميتفعّلش قبل ما الجافاسكريبت يشتغل: submit افتراضي بيحط الباسورد
+  // في عنوان الصفحة (?password=...) وده بيتسجل في تاريخ المتصفح وفي لوجات الوسيط.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!identifier.trim() && !password) { setError('اكتب اسم المستخدم وكلمة المرور.'); return; }
+    if (!identifier.trim()) { setError('اكتب اسم المستخدم.'); return; }
+    if (!password) { setError('اكتب كلمة المرور.'); return; }
     setBusy(true);
     setError(null);
     try {
-      await login(identifier.trim(), password);
+      const res = await login(identifier.trim(), password);
+      if (res?.webauthnRequired && res.webauthnOptions) {
+        setWebauthn({ challengeId: res.webauthnChallengeId ?? '', options: res.webauthnOptions });
+        setChallenge(res.challenge ?? null);
+        return;
+      }
+      if (res?.webauthnRequired && !res.webauthnOptions) {
+        setError('الخادم طلب البصمة من غير إعدادات مفتاح — ادخل بكلمة المرور تاني أو كلّم مدير المكتب.');
+        return;
+      }
+      if (res?.twoFactorRequired) {
+        try { window.sessionStorage.setItem('hl_2fa_challenge', String(res.challenge ?? '')); } catch {}
+        setChallenge(res.challenge ?? '');
+        return;
+      }
+      setOk(true);
+      window.setTimeout(() => router.replace('/'), 700);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (!challenge) return;
+    if (!code.trim()) { setError('اكتب كود التحقق.'); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      await completeTwoFactor(challenge, code.trim());
+      setOk(true);
+      window.setTimeout(() => router.replace('/'), 700);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onWebauthn() {
+    if (!webauthn) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await completeWebAuthn(webauthn.challengeId, webauthn.options);
       router.replace('/');
     } catch (err) {
       setError(errorText(err));
@@ -30,27 +135,202 @@ export default function LoginPage() {
     }
   }
 
+  const errBox = error ? (
+    <div className="hl-err" style={{ border: '1px solid rgba(220,110,110,0.45)', background: 'rgba(120,30,30,0.35)', color: '#F3B8B8', borderRadius: 8, padding: '9px 12px', fontSize: 13 }}>
+      {error}
+    </div>
+  ) : null;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-navy px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-6 text-center text-white">
-          <img src={asset('/mark.png')} alt={SITE.name} width={112} height={112} className="mx-auto mb-3 block rounded-full shadow-lg ring-1 ring-white/20" />
-          <h1 className="text-2xl font-bold">{SITE.name}</h1>
-          <p className="mt-1 text-sm text-white/60">{SITE.tagline}</p>
+    <main dir="rtl" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', overflow: 'hidden', background: 'radial-gradient(105% 62% at 50% 4%, #1A2338 0%, #101728 38%, #0A0E1A 66%, #05070D 100%)' }}>
+      <style>{`
+        main input::placeholder { color: rgba(240,232,214,0.62); }
+        main input { caret-color: #E4C983; transition: border-color .25s ease, box-shadow .25s ease; }
+        main input:focus { border-color: rgba(217,183,102,0.85) !important; box-shadow: 0 0 0 3px rgba(217,183,102,0.12) !important; }
+
+        @keyframes hlRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes hlSweep { 0% { background-position: 190% 0; } 55%, 100% { background-position: -90% 0; } }
+        @keyframes hlGlow { 0%, 100% { box-shadow: 0 10px 26px rgba(217,183,102,0.20), 0 1px 0 rgba(255,255,255,0.45) inset; } 50% { box-shadow: 0 12px 32px rgba(217,183,102,0.34), 0 1px 0 rgba(255,255,255,0.45) inset; } }
+        @keyframes hlBreath { 0% { opacity: .75; transform: translateY(0); } 100% { opacity: 1; transform: translateY(-1.5%); } }
+        @keyframes hlErr { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+        @keyframes hlShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(3px); } 40% { transform: translateX(-3px); } 60% { transform: translateX(2px); } 80% { transform: translateX(-2px); } }
+
+        .hl-card { animation: hlRise .58s cubic-bezier(.2,.7,.2,1) both; }
+        .hl-logo { animation: hlRise .5s cubic-bezier(.2,.7,.2,1) both; }
+        .hl-form { animation: hlRise .5s cubic-bezier(.2,.7,.2,1) .14s both; }
+        .hl-foot { animation: hlRise .5s cubic-bezier(.2,.7,.2,1) .26s both; }
+        .hl-err { animation: hlErr .26s ease both; }
+        .hl-shake { animation: hlShake .34s ease both; }
+        .hl-glow { animation: hlGlow 4.2s ease-in-out infinite; transition: transform .12s ease, box-shadow .25s ease; }
+        .hl-glow:hover { box-shadow: 0 14px 34px rgba(217,183,102,0.42), 0 1px 0 rgba(255,255,255,0.45) inset; }
+        .hl-glow:active { transform: scale(0.985); }
+        .hl-shimmer {
+          position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: 0 auto; width: 62%; max-width: 260px;
+          background-image: linear-gradient(115deg, rgba(255,246,214,0) 40%, rgba(255,246,214,0.65) 50%, rgba(255,246,214,0) 60%);
+          background-size: 260% 100%; background-repeat: no-repeat;
+          mask-size: contain; mask-repeat: no-repeat; mask-position: center;
+          -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
+          mix-blend-mode: screen; pointer-events: none;
+          animation: hlSweep 7s ease-in-out infinite;
+        }
+        .hl-breathe { animation: hlBreath 26s ease-in-out infinite alternate; }
+
+        .hl-field { position: relative; }
+        .hl-field input { height: 58px; padding: 24px 46px 8px 16px; }
+        .hl-label { position: absolute; right: 46px; top: 50%; transform: translateY(-50%); color: rgba(237,230,211,0.55); font-size: 14.5px; pointer-events: none; transition: top .18s ease, font-size .18s ease, color .18s ease, transform .18s ease; }
+        .hl-field input:focus + .hl-label,
+        .hl-field input:not(:placeholder-shown) + .hl-label { top: 8px; transform: none; font-size: 11.5px; color: #E4C983; }
+        .hl-field.hl-filled .hl-label { top: 8px; transform: none; font-size: 11.5px; color: #E4C983; }
+        .hl-ico { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: rgba(217,183,102,0.75); display: flex; pointer-events: none; }
+        .hl-eye { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 8px; color: rgba(217,183,102,0.8); cursor: pointer; line-height: 0; border-radius: 8px; }
+        .hl-eye:hover { color: #F5D98A; background: rgba(217,183,102,0.10); }
+        .hl-caps { color: #F0C9A0; font-size: 12px; margin: -4px 2px 0; }
+        .hl-spin { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(30,22,8,0.35); border-top-color: #1E1608; border-radius: 50%; animation: hlSpin .7s linear infinite; }
+        @keyframes hlSpin { to { transform: rotate(360deg); } }
+        .hl-pulse { animation: hlPulse 2.6s ease-in-out infinite; }
+        @keyframes hlPulse { 0%, 100% { box-shadow: 0 10px 26px rgba(217,183,102,0.20), 0 1px 0 rgba(255,255,255,0.45) inset; } 50% { box-shadow: 0 12px 34px rgba(217,183,102,0.40), 0 1px 0 rgba(255,255,255,0.45) inset; } }
+        .hl-ok { background: linear-gradient(180deg,#BFE7B0 0%,#8FD07C 100%) !important; color: #10250B !important; border-color: rgba(160,220,140,0.8) !important; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hl-card, .hl-logo, .hl-form, .hl-foot, .hl-err, .hl-shake, .hl-glow, .hl-shimmer, .hl-breathe { animation: none !important; }
+          .hl-glow:active { transform: none; }
+        }
+      `}</style>
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'repeating-linear-gradient(90deg, rgba(217,183,102,0.055) 0px, rgba(217,183,102,0.055) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 74px)', maskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)', WebkitMaskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)' }} />
+      <div aria-hidden className="hl-breathe" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(60% 40% at 50% 0%, rgba(217,183,102,0.10) 0%, rgba(217,183,102,0) 70%), radial-gradient(80% 60% at 50% 110%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 60%)' }} />
+      <div style={{ position: 'relative', width: '100%', maxWidth: 430 }}>
+        <div className="hl-card" style={{ border: '1px solid rgba(217,183,102,0.48)', borderRadius: 26, padding: '32px 24px 26px', background: 'linear-gradient(180deg, rgba(17,23,38,0.94) 0%, rgba(11,15,26,0.96) 55%, rgba(7,10,19,0.98) 100%)', boxShadow: '0 0 0 1px rgba(217,183,102,0.06), 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(217,183,102,0.07) inset, 0 0 24px rgba(217,183,102,0.10)' }}>
+          <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoSrc} alt="HAMZZA LAW FIRM" width={212} height={212} style={{ display: 'block', width: '62%', maxWidth: 260, height: 'auto', filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }} />
+            <span aria-hidden className="hl-shimmer" style={{ WebkitMaskImage: `url(${logoSrc})`, maskImage: `url(${logoSrc})` }} />
+          </div>
+
+          <p style={{ textAlign: 'center', color: '#E4C983', fontSize: 15.5, letterSpacing: 0.3, margin: '18px 0 10px' }}>
+            نظام متكامل لإدارة مكاتب المحاماة
+          </p>
+          <div style={{ marginBottom: 20 }}>
+            <Ornament />
+          </div>
+
+          {webauthn ? (
+            <form method="post" onSubmit={(e) => { e.preventDefault(); void onWebauthn(); }} className="hl-form" style={{ display: 'grid', gap: 12 }}>
+              <div style={{ color: '#EAE2D2', fontSize: 14, fontWeight: 700 }}>الدخول بالبصمة</div>
+              <p style={{ color: 'rgba(234,226,210,0.65)', fontSize: 12.5, margin: 0 }}>الحساب ده عليه مفتاح دخول. أكّد ببصمتك أو بوجهك من الجهاز ده.</p>
+              {errBox}
+              <button type="submit" style={goldButton} disabled={!mounted || busy}>{busy ? 'جارٍ التحقق…' : 'ادخل بالبصمة'}</button>
+              <button type="button" onClick={() => { setWebauthn(null); if (!challenge) setError('البصمة اتلغت. ادخل بكلمة المرور تاني.'); else setError(null); }}
+                style={{ background: 'none', border: 0, color: 'rgba(234,226,210,0.6)', fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer' }}>
+                مش شغالة؟ اكتب كود التحقق
+              </button>
+            </form>
+          ) : challenge ? (
+            <form method="post" noValidate onSubmit={onCode} className="hl-form" style={{ display: 'grid', gap: 12 }}>
+              <div style={{ color: '#EAE2D2', fontSize: 14, fontWeight: 700 }}>خطوة التحقق</div>
+              <p style={{ color: 'rgba(234,226,210,0.65)', fontSize: 12.5, margin: 0 }}>
+                الحساب ده عليه تحقق بخطوتين. اكتب الكود اللي في تطبيق المصادقة، أو كود استعادة لو مش معاك التطبيق. الصلاحية خمس دقايق.
+              </p>
+              <label style={{ display: 'grid', gap: 6 }}>
+                <span style={{ color: GOLD, fontSize: 12 }}>{useRecovery ? 'رمز احتياطي' : 'كود التحقق'}</span>
+                <input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  style={{ ...inputStyle, direction: 'ltr', textAlign: 'left' }}
+                  inputMode="text"
+                  autoComplete="one-time-code"
+                  autoFocus
+                />
+              </label>
+              {errBox}
+              <button type="submit" style={goldButton} disabled={!mounted || busy || code.trim().length === 0}>
+                {busy ? 'جارٍ التحقق…' : 'تحقق وادخل'}
+              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <button type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(null); }}
+                  style={{ background: 'none', border: 0, color: 'rgba(234,226,210,0.6)', fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer' }}>
+                  {useRecovery ? 'استخدم كود التطبيق' : 'استخدم رمز احتياطي'}
+                </button>
+                <button type="button" onClick={() => { setChallenge(null); setCode(''); setError(null); setPassword(''); }}
+                  style={{ background: 'none', border: 0, color: 'rgba(234,226,210,0.45)', fontSize: 12, cursor: 'pointer' }}>
+                  رجوع لشاشة الدخول
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form method="post" noValidate onSubmit={onSubmit} className="hl-form" style={{ display: 'grid', gap: 14 }}>
+              <div key={String(error)} className={error ? 'hl-shake' : undefined} style={{ display: 'grid', gap: 14 }}>
+              <div className={identifier ? 'hl-field hl-filled' : 'hl-field'}>
+                <input
+                  id="hl-user"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  name="identifier"
+                  type="text"
+                  placeholder=" "
+                  inputMode="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  aria-label="اسم المستخدم"
+                  style={inputStyle}
+                />
+                <label className="hl-label" htmlFor="hl-user">اسم المستخدم</label>
+                <span className="hl-ico" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="8" r="3.4" /><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" /></svg>
+                </span>
+              </div>
+              <div className={password ? 'hl-field hl-filled' : 'hl-field'}>
+                <input
+                  id="hl-pass"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyUp={(e) => setCaps(e.getModifierState && e.getModifierState('CapsLock'))}
+                  onKeyDown={(e) => setCaps(e.getModifierState && e.getModifierState('CapsLock'))}
+                  onBlur={() => setCaps(false)}
+                  name="password"
+                  type={showPw ? 'text' : 'password'}
+                  placeholder=" "
+                  autoComplete="current-password"
+                  aria-label="كلمة المرور"
+                  style={inputStyle}
+                />
+                <label className="hl-label" htmlFor="hl-pass">كلمة المرور</label>
+                <span className="hl-ico" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+                </span>
+                <button type="button" className="hl-eye" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed={showPw}>
+                  {showPw
+                    ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.6" /><path d="M4 20 20 4" /></svg>
+                    : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.6" /></svg>}
+                </button>
+              </div>
+              {caps ? <div className="hl-caps">تحذير: مفتاح الحروف الكبيرة (Caps Lock) شغّال.</div> : null}
+              </div>
+              {openAccessError && !error ? (
+                <div style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.08)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}>{openAccessError}</div>
+              ) : null}
+              {errBox}
+              <button type="submit" className={ok ? 'hl-glow hl-ok' : (identifier.trim() && password ? 'hl-glow hl-pulse' : 'hl-glow')} style={{ ...goldButton, opacity: !mounted ? 0.7 : 1 }} disabled={!mounted || busy || ok}>
+                {ok ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10250B" strokeWidth="2.4" strokeLinecap="round"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
+                ) : busy ? (
+                  <span className="hl-spin" role="status" aria-label="جارٍ الدخول" />
+                ) : mounted ? 'دخول' : 'جارٍ التجهيز…'}
+              </button>
+            </form>
+          )}
         </div>
-        <form onSubmit={onSubmit} className="card card-pad space-y-4">
-          <div>
-            <label className="label">اسم المستخدم</label>
-            <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} name="identifier" type="text" required className="input" placeholder="اسم المستخدم" autoComplete="username" />
+
+        <div className="hl-foot" style={{ marginTop: 26 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+            <span style={{ display: 'block', width: 70, height: 1, background: 'linear-gradient(90deg, rgba(217,183,102,0) 0%, rgba(217,183,102,0.45) 100%)' }} />
+            <span style={{ color: 'rgba(217,183,102,0.62)', letterSpacing: 3.5, fontSize: 11.5, direction: 'ltr' }}>WWW.HAMZZA.COM.EG</span>
+            <span style={{ display: 'block', width: 70, height: 1, background: 'linear-gradient(270deg, rgba(217,183,102,0) 0%, rgba(217,183,102,0.45) 100%)' }} />
           </div>
-          <div>
-            <label className="label">كلمة المرور</label>
-            <input value={password} onChange={(e) => setPassword(e.target.value)} name="password" type="password" required className="input" autoComplete="current-password" />
+          <div style={{ marginTop: 12 }}>
+            <Ornament tone="rgba(217,183,102,0.4)" />
           </div>
-          <Flash error={error} />
-          <button className="btn-gold w-full" type="submit" disabled={busy}>{busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'}</button>
-        </form>
-        <p className="mt-4 text-center text-xs text-white/40">الاتصال مشفّر، وكل عملية تُسجَّل في سجل التدقيق.</p>
+        </div>
       </div>
     </main>
   );

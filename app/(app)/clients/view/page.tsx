@@ -2,10 +2,14 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
-import { d, dt } from '@/lib/format';
+import { d, dt, PARTY_ROLE } from '@/lib/format';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
+import { Modal } from '@/components/ds';
+import { ClientPowers } from '@/components/ClientPowers';
+import { useAuth } from '@/components/auth';
+import { Trash2 } from 'lucide-react';
 
 type ClientDetail = {
   client: {
@@ -29,9 +33,30 @@ type ClientDetail = {
 
 function ClientInner() {
   const sp = useSearchParams();
+  const router = useRouter();
   const id = sp.get('id') ?? '';
   const [data, setData] = useState<ClientDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // حذف الموكل للمدير بس (الخادم بيرفض لغير المدير برضه — الإخفاء راحة مش حماية).
+  const { me } = useAuth();
+  const canDelete = (me?.roles ?? []).includes('ADMIN');
+  const [askDelete, setAskDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function doDelete() {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api(`/clients/${id}`, { method: 'DELETE' });
+      router.push('/clients?deleted=1');
+    } catch (e) {
+      setDeleteError(errorText(e));
+      setDeleting(false);
+      setAskDelete(false);
+    }
+  }
 
   useEffect(() => {
     if (!id) {
@@ -68,13 +93,45 @@ function ClientInner() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-navy">{c.fullName}</h1>
+            <h1 className="text-2xl font-bold text-[var(--text)]">{c.fullName}</h1>
             {c.clientTypeLabel || c.clientType ? <span className="pill pill-gold">{c.clientTypeLabel ?? c.clientType}</span> : null}
           </div>
           <p className="muted mt-1">رقم الملف: {c.fileNumber ?? '—'} · مسجل من {d(c.createdAt)}</p>
         </div>
-        <Link href="/clients" className="btn-ghost">كل الموكلين</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {canDelete ? (
+            <button type="button" className="btn-ghost" onClick={() => { setDeleteError(null); setAskDelete(true); }}>
+              <Trash2 size={15} className="inline-block" aria-hidden /> حذف الموكل
+            </button>
+          ) : null}
+          <Link href="/clients" className="btn-ghost">كل الموكلين</Link>
+        </div>
       </div>
+
+      {deleteError ? (
+        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger" role="alert">
+          {deleteError}
+        </div>
+      ) : null}
+
+      <Modal
+        open={askDelete}
+        onClose={() => setAskDelete(false)}
+        title="حذف الموكل"
+        footer={
+          <>
+            <button type="button" className="btn-ghost" onClick={() => setAskDelete(false)}>إلغاء</button>
+            <button type="button" className="btn-primary" disabled={deleting} onClick={doDelete}>
+              {deleting ? 'بيتحذف…' : 'احذف'}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-[var(--text)]">
+          هيتحذف «{c.fullName}» من دفتر الموكلين. الحذف مبيرجعش.
+        </p>
+        <p className="muted mt-2 text-xs">الموكل اللي عليه قضايا الخادم بيرفض حذفه، والرفض بيظهر هنا بنصه.</p>
+      </Modal>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card card-pad lg:col-span-2">
@@ -89,22 +146,22 @@ function ClientInner() {
               ['العنوان', c.address ?? '—'],
             ].map(([k, v]) => (
               <div key={k as string}>
-                <dt className="text-xs text-slate-400">{k}</dt>
+                <dt className="text-xs text-[var(--text-subtle)]">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
-          {c.notes ? <div className="mt-4 text-sm text-slate-600"><span className="text-xs text-slate-400">ملاحظات: </span>{c.notes}</div> : null}
+          {c.notes ? <div className="mt-4 text-sm text-[var(--text-muted)]"><span className="text-xs text-[var(--text-subtle)]">ملاحظات: </span>{c.notes}</div> : null}
         </div>
 
         <div className="card card-pad">
           <h2 className="h-title mb-2">ملاحظات المكتب</h2>
-          {data.notes.length === 0 ? <div className="muted">مفيش ملاحظات.</div> : (
+          {data.notes.length === 0 ? <div className="muted">لا توجد ملاحظات.</div> : (
             <ul className="space-y-2 text-sm">
               {data.notes.map((n) => (
                 <li key={n.id} className="border-r-2 border-gold/50 pr-2">
                   <div>{n.body}</div>
-                  <div className="text-[11px] text-slate-400">{dt(n.createdAt)}</div>
+                  <div className="text-[11px] text-[var(--text-subtle)]">{dt(n.createdAt)}</div>
                 </li>
               ))}
             </ul>
@@ -112,8 +169,12 @@ function ClientInner() {
         </div>
       </div>
 
+      <Section title="التوكيلات" action={<span className="text-xs text-[var(--text-subtle)]">الصفة القانونية قبل أي جلسة</span>}>
+        <ClientPowers clientId={id} clientCases={data.cases} />
+      </Section>
+
       <Section title={`قضايا الموكل (${data.cases.length})`}>
-        {data.cases.length === 0 ? <Empty>مفيش قضايا مسجلة للموكل.</Empty> : (
+        {data.cases.length === 0 ? <Empty>لا توجد قضايا مسجلة لهذا الموكل.</Empty> : (
           <div className="table-wrap">
             <table className="data">
               <thead>
@@ -123,10 +184,10 @@ function ClientInner() {
                 {data.cases.map((cs) => (
                   <tr key={cs.id}>
                     <td className="whitespace-nowrap font-semibold">
-                      <Link href={`/cases/view?id=${cs.id}`} className="text-navy hover:text-gold">{cs.caseNumber} / {cs.caseYear}</Link>
+                      <Link href={`/cases/view?id=${cs.id}`} className="text-[var(--text)] hover:text-gold">{cs.caseNumber}/{cs.caseYear}</Link>
                     </td>
                     <td className="max-w-[22rem] truncate">{cs.subject ?? '—'}</td>
-                    <td className="text-xs">{cs.legalCapacity ?? cs.role ?? '—'}{cs.isPrimary ? ' · أصيل' : ''}</td>
+                    <td className="text-xs">{[cs.legalCapacity ?? (cs.role ? PARTY_ROLE[cs.role] ?? cs.role : '—'), cs.isPrimary ? 'أصيل' : null].filter(Boolean).join(' · ')}</td>
                     <td><StatusBadge status={cs.status} /></td>
                   </tr>
                 ))}

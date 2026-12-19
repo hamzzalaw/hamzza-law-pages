@@ -1,0 +1,114 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { api, apiSafe, errorText } from '@/lib/api';
+import { Field, Notice, styles as s } from '@/features/ui/kit';
+import { DateField } from '@/features/ui/date-field';
+
+type CaseOption = { id: string; caseNumber: string; caseYear: number; subject?: string | null };
+
+const EMPTY = { kind: 'FEE', title: '', amount: '', dueDate: '', caseId: '' };
+
+export function FeeForm({ onDone }: { onDone: () => void }) {
+  const [draft, setDraft] = useState({ ...EMPTY });
+  const [cases, setCases] = useState<CaseOption[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiSafe<{ items: CaseOption[] }>('/cases?limit=200').then((res) => setCases(res?.items ?? []));
+  }, []);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const amount = Number(draft.amount);
+    if (!draft.title.trim()) return setError('اكتب بيان البند — كلمة واحدة تكفي.');
+    if (!Number.isFinite(amount) || amount <= 0) return setError('المبلغ لازم يكون رقم أكبر من صفر.');
+    setBusy(true);
+    setError(null);
+    setOk(null);
+    try {
+      await api('/fees', {
+        body: {
+          kind: draft.kind,
+          title: draft.title.trim(),
+          amount,
+          dueDate: draft.dueDate || null,
+          caseId: draft.caseId || null,
+        },
+      });
+      setDraft({ ...EMPTY });
+      setOk('تم إضافة البند.');
+      onDone();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className={s.formGrid6}>
+        <Field label="نوع البند" id="fee-kind">
+          <select id="fee-kind" className={s.select} value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
+            <option value="FEE">أتعاب</option>
+            <option value="EXPENSE">مصروف</option>
+          </select>
+        </Field>
+        <div className={s.span2}>
+          <Field label="البيان" id="fee-title" hint="مثال: أتعاب المرافعة — دفعة أولى">
+            <input
+              id="fee-title"
+              className={s.input}
+              value={draft.title}
+              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              placeholder="البيان"
+            />
+          </Field>
+        </div>
+        <Field label="المبلغ (جنيه)" id="fee-amount">
+          <input
+            id="fee-amount"
+            className={s.input}
+            type="number"
+            min={1}
+            step="0.01"
+            inputMode="decimal"
+            dir="ltr"
+            value={draft.amount}
+            onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
+            placeholder="0"
+          />
+        </Field>
+        <DateField
+          id="fee-due"
+          label="تاريخ الاستحقاق"
+          value={draft.dueDate}
+          onChange={(iso) => setDraft({ ...draft, dueDate: iso ?? '' })}
+          hint="اختياري — سنة/شهر/يوم"
+        />
+        <Field label="القضية" id="fee-case" hint="سيبه فاضي لو البند على المكتب">
+          <select id="fee-case" className={s.select} value={draft.caseId} onChange={(e) => setDraft({ ...draft, caseId: e.target.value })}>
+            <option value="">بدون قضية</option>
+            {cases.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.caseNumber} / {c.caseYear}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      {ok ? <Notice tone="ok">{ok}</Notice> : null}
+
+      <div className={s.row} style={{ justifyContent: 'flex-end' }}>
+        <button type="submit" className={s.btnGold} disabled={busy}>
+          {busy ? 'جارٍ الحفظ…' : 'إضافة البند'}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -17,7 +17,7 @@
     // to run them directly (`node --test`). Safe because this project never emits.
     "allowImportingTsExtensions": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./*"] }
+    "paths": { "@/*": ["./*", "./src/*"], "@/features/*": ["./src/features/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": ["node_modules"]

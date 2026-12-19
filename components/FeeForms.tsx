@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, apiSafe, errorText } from '@/lib/api';
 import { money, PAY_METHOD } from '@/lib/format';
+import { DateField } from '@/components/DateField';
 
 type CaseOption = { id: string; caseNumber: string; caseYear: number; subject?: string | null };
 
@@ -38,20 +39,35 @@ export function FeeCreateForm({ onDone }: { onDone?: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-2 md:grid-cols-6">
-      <select value={kind} onChange={(e) => setKind(e.target.value)} className="input">
-        <option value="FEE">أتعاب</option>
-        <option value="EXPENSE">مصروف</option>
-      </select>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} required className="input md:col-span-2" placeholder="البيان" />
-      <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="1" step="0.01" required className="input" placeholder="المبلغ" dir="ltr" />
-      <input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" className="input" dir="ltr" />
-      <select value={caseId} onChange={(e) => setCaseId(e.target.value)} className="input">
+    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="grid gap-2 md:grid-cols-6">
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        النوع
+        <select value={kind} onChange={(e) => setKind(e.target.value)} className="input mt-1">
+          <option value="FEE">أتعاب</option>
+          <option value="EXPENSE">مصروف</option>
+        </select>
+      </label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)] md:col-span-2">
+        البيان
+        <input className="input mt-1" value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="وصف البند" />
+      </label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        المبلغ
+        <input className="input mt-1" value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="1" step="0.01" required placeholder="0" dir="ltr" />
+      </label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        تاريخ الاستحقاق
+        <div className="mt-1"><DateField value={dueDate} onChange={setDueDate} placeholder="اختر التاريخ" /></div>
+      </label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        القضية
+        <select value={caseId} onChange={(e) => setCaseId(e.target.value)} className="input mt-1">
         <option value="">بدون قضية</option>
         {cases.map((c) => (
-          <option key={c.id} value={c.id}>{c.caseNumber} / {c.caseYear}</option>
+          <option key={c.id} value={c.id}>{c.caseNumber}/{c.caseYear}</option>
         ))}
       </select>
+      </label>
       <button className="btn-primary md:col-span-2" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'إضافة بند'}</button>
       {error ? <div className="md:col-span-6 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
     </form>
@@ -98,23 +114,29 @@ export function PaymentForm({ feeId, remaining, onDone }: { feeId: string; remai
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
-      <input
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-        type="number"
-        min="1"
-        step="0.01"
-        required
-        placeholder={remaining ? `حتى ${money(remaining)}` : 'المبلغ'}
-        className="input !w-28"
-        dir="ltr"
-      />
-      <select value={method} onChange={(e) => setMethod(e.target.value)} className="input !w-24">
-        {Object.entries(PAY_METHOD).map(([k, v]) => (
-          <option key={k} value={k}>{v}</option>
-        ))}
-      </select>
+    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        المبلغ
+        <input
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          type="number"
+          min="1"
+          step="0.01"
+          required
+          placeholder={remaining ? `حتى ${money(remaining)}` : 'المبلغ'}
+          className="input mt-1 !w-28"
+          dir="ltr"
+        />
+      </label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">
+        طريقة الدفع
+        <select value={method} onChange={(e) => setMethod(e.target.value)} className="input mt-1 !w-24">
+          {Object.entries(PAY_METHOD).map(([k, v]) => (
+            <option key={k} value={k}>{v}</option>
+          ))}
+        </select>
+      </label>
       <button className="btn-primary !px-3 !py-1 text-xs" type="submit" disabled={busy}>{busy ? '…' : 'حفظ'}</button>
       {error ? <span className="text-xs text-danger">{error}</span> : null}
     </form>

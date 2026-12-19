@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import { DOC_ACCEPT_ATTR, DOC_ALLOWED_LABEL } from '@/lib/upload';
 
 const MAX_BYTES = 20 * 1024 * 1024;
-const ACCEPT = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
 
 export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -12,6 +12,7 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -23,7 +24,7 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError('أقصى حجم للملف 20 ميجابايت');
+      setError('أقصى حجم للملف ٢٠ ميجابايت');
       return;
     }
     setBusy(true);
@@ -36,6 +37,7 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
       setOk('تم رفع المستند');
       setTitle('');
       if (inputRef.current) inputRef.current.value = '';
+      setFileName(null);
       onDone?.();
     } catch (err) {
       setError(errorText(err));
@@ -45,8 +47,21 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
   }
 
   return (
-    <form onSubmit={submit} className="mb-4 grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-4">
-      <input ref={inputRef} type="file" accept={ACCEPT} className="input md:col-span-2 file:me-2 file:rounded file:border-0 file:bg-navy file:px-2 file:py-1 file:text-white" />
+    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="mb-4 grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-sunken)] p-3 md:grid-cols-4">
+      <div className="md:col-span-2">
+        <label htmlFor="doc-file" className="btn-ghost w-full cursor-pointer justify-center">
+          اختار ملف ({DOC_ALLOWED_LABEL})
+        </label>
+        <input
+          ref={inputRef}
+          id="doc-file"
+          type="file"
+          accept={DOC_ACCEPT_ATTR}
+          className="hidden"
+          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+        />
+        <div className="muted mt-1 truncate text-xs">{fileName ?? 'لم يُختر ملف'}</div>
+      </div>
       <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder="عنوان المستند (اختياري)" />
       <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'جارٍ الرفع…' : 'رفع'}</button>
       {error ? <div className="md:col-span-4 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-xs text-danger">{error}</div> : null}

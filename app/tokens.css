@@ -1,0 +1,73 @@
+/* ── أسماء توكنز البريف — كلها aliases على متغيرات globals.css ──
+   مفيش قيمة لون مكرّرة هنا: المصدر الوحيد هو :root و html[data-theme='dark']. */
+:root {
+  /* الأسطح */
+  --bg-0: var(--bg-app);
+  --bg-1: var(--bg-subtle);
+  --surface-glass: var(--surface);
+  --surface-2: var(--surface-raised);
+  --blur-surface: 18px;
+
+  /* الذهبي */
+  --gold-100: var(--brand-champagne);
+  --gold-300: var(--brand-gold);
+  --gold-600: var(--accent-strong);
+  --gold-grad: linear-gradient(135deg, var(--brand-champagne) 0%, var(--brand-gold) 52%, var(--accent-strong) 100%);
+  --gold-glow: 0 0 24px rgba(212, 175, 55, 0.28);
+  --gold-glow-strong: 0 0 34px rgba(212, 175, 55, 0.42);
+
+  /* النصوص */
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --line: var(--border);
+
+  /* الحالات */
+  --ok: var(--success);
+  --warn: var(--warning);
+  --bad: var(--danger);
+  --inf: var(--info);
+
+  /* الاستدارة والمسافات */
+  --r-card: 24px;
+  --r-control: 16px;
+  --r-chip: 999px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  /* الحركة */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-micro: 120ms;
+  --d-ui: 220ms;
+  --d-page: 380ms;
+  --d-hero: 900ms;
+
+  /* الخطوط */
+  --font-ui: 'Cairo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
+  --font-latin: 'Cinzel', serif;
+}
+
+/* الأرقام غربية دائمًا ومحاذاة جدولية */
+body,
+input,
+button,
+select,
+textarea,
+table {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-micro: 1ms;
+    --d-ui: 1ms;
+    --d-page: 1ms;
+    --d-hero: 1ms;
+  }
+}

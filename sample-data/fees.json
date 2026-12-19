@@ -1,0 +1,103 @@
+{
+  "items": [
+    {
+      "id": "f1",
+      "kind": "FEE",
+      "title": "أتعاب المرافعة — دفعة أولى",
+      "amount": "120000",
+      "dueDate": "2026-11-30T00:00:00Z",
+      "status": "PAID",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "clientName": "شركة الأفق للتجارة"
+    },
+    {
+      "id": "f2",
+      "kind": "FEE",
+      "title": "أتعاب المرافعة — دفعة تانية",
+      "amount": "75000",
+      "dueDate": "2026-12-18T00:00:00Z",
+      "status": "PAID",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "clientName": "شركة الأفق للتجارة"
+    },
+    {
+      "id": "f3",
+      "kind": "FEE",
+      "title": "أتعاب استئناف",
+      "amount": "90000",
+      "dueDate": "2026-12-05T00:00:00Z",
+      "status": "PARTIALLY_PAID",
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "clientName": "شركة دلتا"
+    },
+    {
+      "id": "f4",
+      "kind": "FEE",
+      "title": "أتعاب مرافعة — قضية إيجار",
+      "amount": "65000",
+      "dueDate": "2026-11-20T00:00:00Z",
+      "status": "UNPAID",
+      "caseId": "c3",
+      "caseNumber": "1188",
+      "clientName": "مؤسسة النور"
+    },
+    {
+      "id": "f5",
+      "kind": "EXPENSE",
+      "title": "رسوم قضائية",
+      "amount": "4500",
+      "dueDate": "2026-12-22T00:00:00Z",
+      "status": "UNPAID",
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "clientName": "شركة دلتا"
+    },
+    {
+      "id": "f6",
+      "kind": "EXPENSE",
+      "title": "مصاريف خبرة — تقرير هندسي",
+      "amount": "12500",
+      "dueDate": "2026-12-14T00:00:00Z",
+      "status": "PAID",
+      "caseId": "c3",
+      "caseNumber": "1188",
+      "clientName": "مؤسسة النور"
+    },
+    {
+      "id": "f7",
+      "kind": "FEE",
+      "title": "أتعاب استشارة شهرية",
+      "amount": "30000",
+      "dueDate": "2026-12-28T00:00:00Z",
+      "status": "UNPAID",
+      "caseId": null,
+      "caseNumber": null,
+      "clientName": "شركة الأفق للتجارة"
+    },
+    {
+      "id": "f8",
+      "kind": "FEE",
+      "title": "أتعاب تنفيذ",
+      "amount": "55000",
+      "dueDate": "2026-12-10T00:00:00Z",
+      "status": "UNPAID",
+      "caseId": "c4",
+      "caseNumber": "1276",
+      "clientName": "شركة دلتا"
+    },
+    {
+      "id": "f9",
+      "kind": "EXPENSE",
+      "title": "انتقالات ومصاريف إدارية",
+      "amount": "4800",
+      "dueDate": null,
+      "status": "UNPAID",
+      "caseId": null,
+      "caseNumber": null,
+      "clientName": null
+    }
+  ]
+}

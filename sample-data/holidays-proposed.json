@@ -1,0 +1,36 @@
+{
+  "year": 2027,
+  "count": 3,
+  "items": [
+    {
+      "id": "p1",
+      "date": "2027-03-09",
+      "nameAr": "وقفة عيد الفطر (تقديري)",
+      "recurring": false,
+      "confidence": "ESTIMATED",
+      "status": "PROPOSED",
+      "noteAr": "الثلاثاء — عطلة رسمية — تقديري (رؤية الهلال)",
+      "proposedAt": "2026-12-17T19:15:00"
+    },
+    {
+      "id": "p2",
+      "date": "2027-05-17",
+      "nameAr": "عيد الأضحى (تقديري)",
+      "recurring": false,
+      "confidence": "ESTIMATED",
+      "status": "PROPOSED",
+      "noteAr": "الاثنين — تقديري (رؤية الهلال)",
+      "proposedAt": "2026-12-17T19:15:00"
+    },
+    {
+      "id": "p3",
+      "date": "2027-06-30",
+      "nameAr": "عيد الثورة",
+      "recurring": true,
+      "confidence": "NOT_ANNOUNCED",
+      "status": "PROPOSED",
+      "noteAr": "الأربعاء — لسه مش معلن",
+      "proposedAt": "2026-12-17T19:15:00"
+    }
+  ]
+}

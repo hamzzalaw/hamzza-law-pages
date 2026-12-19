@@ -1,0 +1,271 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { api, errorText } from '@/lib/api';
+import { Card, ChipBar, Field, Notice, Pill, Sheet, styles as s } from '@/features/ui/kit';
+import { dateYMD, egp, isOverdue, num } from '@/features/ui/format';
+
+export type Fee = {
+  id: string;
+  kind: string;
+  title: string;
+  amount: string;
+  dueDate?: string | null;
+  status: string;
+  caseId?: string | null;
+  caseNumber?: string | null;
+  clientName?: string | null;
+};
+
+const KIND: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصروف' };
+const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'muted' }> = {
+  PAID: { label: 'مدفوع', tone: 'ok' },
+  PARTIALLY_PAID: { label: 'مدفوع جزئيًا', tone: 'warn' },
+  UNPAID: { label: 'مستحق', tone: 'red' },
+  CANCELLED: { label: 'ملغي', tone: 'muted' },
+};
+
+type Filter = 'open' | 'overdue' | 'paid' | 'all';
+
+export function FeeTable({ fees, loading, onPaid }: { fees: Fee[]; loading: boolean; onPaid: () => void }) {
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<Filter>('open');
+  const [paying, setPaying] = useState<Fee | null>(null);
+
+  const counts = useMemo(() => {
+    const open = fees.filter((f) => f.status !== 'PAID' && f.status !== 'CANCELLED');
+    return {
+      open: open.length,
+      overdue: open.filter((f) => isOverdue(f.dueDate)).length,
+      paid: fees.filter((f) => f.status === 'PAID').length,
+      all: fees.length,
+    };
+  }, [fees]);
+
+  const rows = useMemo(() => {
+    const needle = q.trim();
+    return fees
+      .filter((f) => {
+        if (filter === 'open') return f.status !== 'PAID' && f.status !== 'CANCELLED';
+        if (filter === 'paid') return f.status === 'PAID';
+        if (filter === 'overdue') return f.status !== 'PAID' && isOverdue(f.dueDate);
+        return true;
+      })
+      .filter((f) => (needle ? [f.title, f.caseNumber, f.clientName].filter(Boolean).some((v) => String(v).includes(needle)) : true))
+      .slice()
+      .sort((a, b) => {
+        const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const db = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+  }, [fees, q, filter]);
+
+  return (
+    <Card
+      title="بنود الأتعاب والمصاريف"
+      aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} من ${num(fees.length)} بند`}</span>}
+      bodyless
+    >
+      <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <ChipBar<Filter>
+          label="تصفية البنود"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'open', label: 'لسه متحصّلش', count: counts.open },
+            { value: 'overdue', label: 'متأخر', count: counts.overdue },
+            { value: 'paid', label: 'مدفوع', count: counts.paid },
+            { value: 'all', label: 'الكل', count: counts.all },
+          ]}
+        />
+        <input
+          className={s.input}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="ابحث بالبيان أو رقم القضية أو اسم الموكل"
+          aria-label="بحث في البنود"
+        />
+      </div>
+
+      {loading ? (
+        <div style={{ padding: 18 }}>
+          <div className={s.skel} style={{ width: '70%' }} />
+        </div>
+      ) : rows.length === 0 ? (
+        <div style={{ padding: '8px 18px 18px' }}>
+          <Notice tone="info">
+            {fees.length === 0 ? 'مفيش بنود مسجلة لسه. أضف أول بند من الفورم اللي فوق.' : 'مفيش بنود مطابقة للتصفية دي.'}
+          </Notice>
+        </div>
+      ) : (
+        <div className={s.tableWrap}>
+          <table className={`${s.table} ${s.cardsOnPhone}`}>
+            <thead>
+              <tr>
+                <th>البيان</th>
+                <th>القضية / الموكل</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+                <th>الاستحقاق</th>
+                <th aria-label="إجراء" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((f) => {
+                const st = STATUS[f.status] ?? { label: f.status, tone: 'muted' as const };
+                const late = f.status !== 'PAID' && isOverdue(f.dueDate);
+                return (
+                  <tr key={f.id}>
+                    <td data-label="البيان">
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span style={{ fontWeight: 700 }}>{f.title}</span>
+                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{KIND[f.kind] ?? f.kind}</span>
+                      </div>
+                    </td>
+                    <td data-label="القضية / الموكل">
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span className={s.num}>{f.caseNumber ?? '—'}</span>
+                        {f.clientName ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{f.clientName}</span> : null}
+                      </div>
+                    </td>
+                    <td data-label="المبلغ" className={s.num} style={{ fontWeight: 700 }}>
+                      {egp(f.amount)}
+                    </td>
+                    <td data-label="الحالة">
+                      <div className={s.row} style={{ gap: 6 }}>
+                        <Pill tone={st.tone}>{st.label}</Pill>
+                        {late ? (
+                          <Pill tone="red" dot>
+                            متأخر
+                          </Pill>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td data-label="الاستحقاق" data-late={late ? 'true' : undefined} className={late ? `${s.num} ${s.dangerText}` : s.num}>
+                      {f.dueDate ? dateYMD(f.dueDate) : '—'}
+                    </td>
+                    <td data-label="إجراء">
+                      {f.status === 'PAID' || f.status === 'CANCELLED' ? (
+                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className={s.btnGhost}
+                          style={{ padding: '0 12px', fontSize: 12.5 }}
+                          onClick={() => setPaying(f)}
+                        >
+                          تسجيل دفعة
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {paying ? (
+        <PaymentSheet
+          fee={paying}
+          onClose={() => setPaying(null)}
+          onDone={() => {
+            setPaying(null);
+            onPaid();
+          }}
+        />
+      ) : null}
+    </Card>
+  );
+}
+
+function PaymentSheet({ fee, onClose, onDone }: { fee: Fee; onClose: () => void; onDone: () => void }) {
+  const [amount, setAmount] = useState(String(Number(fee.amount) || ''));
+  const [method, setMethod] = useState('CASH');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<string | null>(null);
+
+  async function submit() {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) {
+      setError('اكتب مبلغ أكبر من صفر.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api<{ receiptNo?: string }>(`/fees/${fee.id}/payments`, { body: { amount: value, method } });
+      setReceipt(res?.receiptNo ?? '');
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SheetShell title="تسجيل دفعة" description={`${fee.title} — ${egp(fee.amount)}`} onClose={onClose}>
+      {receipt !== null ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Notice tone="ok">تم تسجيل الدفعة{receipt ? ` — إيصال رقم ${receipt}` : ''}.</Notice>
+          <button type="button" className={s.btnGold} onClick={onDone}>
+            تمام
+          </button>
+        </div>
+      ) : (
+        <>
+          <Field label="المبلغ المدفوع" id="pay-amount">
+            <input
+              id="pay-amount"
+              className={s.input}
+              type="number"
+              min={1}
+              step="0.01"
+              inputMode="decimal"
+              dir="ltr"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </Field>
+          <Field label="طريقة الدفع" id="pay-method">
+            <select id="pay-method" className={s.select} value={method} onChange={(e) => setMethod(e.target.value)}>
+              <option value="CASH">نقدي</option>
+              <option value="BANK">بنك</option>
+              <option value="TRANSFER">تحويل</option>
+              <option value="CHEQUE">شيك</option>
+            </select>
+          </Field>
+          {error ? <Notice tone="error">{error}</Notice> : null}
+          <div className={s.row} style={{ justifyContent: 'flex-end' }}>
+            <button type="button" className={s.btnGhost} onClick={onClose} disabled={busy}>
+              إلغاء
+            </button>
+            <button type="button" className={s.btnGold} onClick={submit} disabled={busy}>
+              {busy ? 'جارٍ التسجيل…' : 'حفظ الدفعة'}
+            </button>
+          </div>
+        </>
+      )}
+    </SheetShell>
+  );
+}
+
+function SheetShell({
+  title,
+  description,
+  onClose,
+  children,
+}: {
+  title: string;
+  description?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Sheet open onClose={onClose} title={title} description={description}>
+      {children}
+    </Sheet>
+  );
+}

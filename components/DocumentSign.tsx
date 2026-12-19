@@ -139,8 +139,10 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
         setConfirmed(false);
         setRecord(null);
         setAppendix(null);
-        setError('نسخة المستند اتغيّرت أثناء التوقيع. اتعرضت النسخة الجديدة، ارسم توقيعك تاني وأكّد من جديد.');
+        // Refresh first: loadPreview clears the error, and the server's own Arabic
+        // reason has to survive the refresh or the pad just blanks with no explanation.
         await loadPreview();
+        setError(e.message || 'نسخة المستند اتغيّرت أثناء التوقيع. اتعرضت النسخة الجديدة، ارسم توقيعك تاني وأكّد من جديد.');
       } else if (e instanceof ApiError && e.status === 422) {
         setError('حجم المستند أكبر من حد التوقيع (8 ميجابايت).');
       } else if (e instanceof ApiError && e.status === 503) {
@@ -232,7 +234,7 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
         {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
         {notice ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
 
-        <div className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
+        <div className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">
           <div className="muted">بصمة النسخة المعروضة (SHA-256)</div>
           <div dir="ltr" className="break-all font-mono">
             {previewing ? 'جارٍ حساب البصمة…' : preview ? preview.checksum : '—'}
@@ -252,7 +254,7 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
             onPointerMove={move}
             onPointerUp={end}
             onPointerLeave={end}
-            className="w-full touch-none rounded-lg border border-slate-300 bg-white"
+            className="w-full touch-none rounded-lg border border-slate-300 "
             style={{ maxWidth: 600, height: 200 }}
           />
           <button type="button" className="btn-ghost mt-2 text-xs" onClick={resetPad}>
@@ -301,7 +303,7 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
           {appendix ? (
             <div>
               <div className="muted mb-1 text-xs">الملحق اللي هيتضاف على آخر المستند</div>
-              <img src={appendix} alt="ملحق التوقيع الإلكتروني" className="w-full max-w-md rounded-lg border border-slate-200" />
+              <img src={appendix} alt="ملحق التوقيع الإلكتروني" className="w-full max-w-md rounded-lg border border-[var(--border)]" />
             </div>
           ) : null}
 

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bmk-001",
+    "userId": "usr-02",
+    "userName": "سارة السيد حسن",
+    "entityType": "Case",
+    "entityId": "cas-001",
+    "label": "قضية تحتاج مراجعة قبل الجلسة",
+    "createdAt": "2026-12-04T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-002",
+    "userId": "usr-02",
+    "userName": "سارة السيد حسن",
+    "entityType": "Document",
+    "entityId": "doc-005",
+    "label": "تقرير الخبير — قراءة كاملة",
+    "createdAt": "2026-12-05T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-003",
+    "userId": "usr-01",
+    "userName": "محمد حمزة مهدي",
+    "entityType": "Case",
+    "entityId": "cas-007",
+    "label": "متابعة التنفيذ",
+    "createdAt": "2026-12-06T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-004",
+    "userId": "usr-03",
+    "userName": "أحمد إبراهيم عبد الله",
+    "entityType": "Case",
+    "entityId": "cas-005",
+    "label": "عرض صلح على المدعي",
+    "createdAt": "2026-12-07T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-005",
+    "userId": "usr-03",
+    "userName": "أحمد إبراهيم عبد الله",
+    "entityType": "Client",
+    "entityId": "cli-007",
+    "label": "موكل يحتاج توكيلًا جديدًا",
+    "createdAt": "2026-12-08T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-006",
+    "userId": "usr-04",
+    "userName": "نورهان محمود سليم",
+    "entityType": "Case",
+    "entityId": "cas-003",
+    "label": "متابعة الإعلان",
+    "createdAt": "2026-12-09T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-007",
+    "userId": "usr-05",
+    "userName": "كريم مصطفى فؤاد",
+    "entityType": "Case",
+    "entityId": "cas-004",
+    "label": "دفاع الجهة الإدارية",
+    "createdAt": "2026-12-10T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-008",
+    "userId": "usr-06",
+    "userName": "هبة فتحي عبد الرحمن",
+    "entityType": "Document",
+    "entityId": "doc-011",
+    "label": "فاتورة مستلزمات — للتحصيل",
+    "createdAt": "2026-12-11T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-009",
+    "userId": "usr-08",
+    "userName": "رامي عادل شاكر",
+    "entityType": "Case",
+    "entityId": "cas-006",
+    "label": "بند أتعاب معلق",
+    "createdAt": "2026-12-12T09:45:00+02:00"
+  },
+  {
+    "id": "bmk-010",
+    "userId": "usr-09",
+    "userName": "ياسمين حسن عبد الغني",
+    "entityType": "Document",
+    "entityId": "doc-003",
+    "label": "توكيل — مراجعة الصيغة",
+    "createdAt": "2026-12-13T09:45:00+02:00"
+  }
+]

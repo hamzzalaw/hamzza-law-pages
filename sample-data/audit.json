@@ -1,0 +1,136 @@
+{
+  "count": 9,
+  "items": [
+    {
+      "id": "a1",
+      "action": "channel.revoked",
+      "entityType": "ChannelSetting",
+      "entityId": "EMAIL",
+      "actorName": "مدير المكتب",
+      "actorId": "u1",
+      "before": {
+        "channel": "EMAIL"
+      },
+      "after": {
+        "reason": "المزوّد اتغيّر"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-19T15:40:00Z"
+    },
+    {
+      "id": "a2",
+      "action": "payment.create",
+      "entityType": "Payment",
+      "entityId": "p1",
+      "actorName": "المحاسب",
+      "actorId": "u2",
+      "before": null,
+      "after": {
+        "amount": "75000"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-19T11:20:00Z"
+    },
+    {
+      "id": "a3",
+      "action": "case.status_change",
+      "entityType": "Case",
+      "entityId": "c2",
+      "actorName": "محامي",
+      "actorId": "u3",
+      "before": {
+        "status": "IN_PROGRESS"
+      },
+      "after": {
+        "status": "ADJOURNED"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-19T09:15:00Z"
+    },
+    {
+      "id": "a4",
+      "action": "holiday.confirmed",
+      "entityType": "OfficialHoliday",
+      "entityId": "h1",
+      "actorName": "مدير المكتب",
+      "actorId": "u1",
+      "before": null,
+      "after": {
+        "confirmed": ["2027-01-07"]
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "a5",
+      "action": "settings.open_access_enabled",
+      "entityType": "Firm",
+      "entityId": "firm1",
+      "actorName": "مدير المكتب",
+      "actorId": "u1",
+      "before": {
+        "openAccess": false
+      },
+      "after": {
+        "openAccess": true,
+        "role": "LAWYER"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-18T13:00:00Z"
+    },
+    {
+      "id": "a6",
+      "action": "USER_DEACTIVATE",
+      "entityType": "User",
+      "entityId": "u4",
+      "actorName": "مدير المكتب",
+      "actorId": "u1",
+      "before": null,
+      "after": {
+        "isActive": false
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-17T10:30:00Z"
+    },
+    {
+      "id": "a7",
+      "action": "document.upload",
+      "entityType": "Document",
+      "entityId": "doc1",
+      "actorName": "موظف إداري",
+      "actorId": "u5",
+      "before": null,
+      "after": {
+        "name": "توكيل.pdf"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-17T09:12:00Z"
+    },
+    {
+      "id": "a8",
+      "action": "auth.login",
+      "entityType": "User",
+      "entityId": "u2",
+      "actorName": "المحاسب",
+      "actorId": "u2",
+      "before": null,
+      "after": null,
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-16T08:02:00Z"
+    },
+    {
+      "id": "a9",
+      "action": "case.create",
+      "entityType": "Case",
+      "entityId": "c4",
+      "actorName": "محامي",
+      "actorId": "u3",
+      "before": null,
+      "after": {
+        "caseNumber": "1276"
+      },
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-16T07:45:00Z"
+    }
+  ]
+}

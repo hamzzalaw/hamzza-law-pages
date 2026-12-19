@@ -1,91 +1,170 @@
 'use client';
 
+// هيكل التطبيق: قائمة جانبية (مجموعات + طي)، وشريط علوي فيه البحث والتنبيهات
+// والحساب والوضع الليلي. الشاشات نفسها بتتحمّل جوّه من غير أي تغيير في عناوينها.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Bell, Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '@/components/auth';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { asset } from '@/lib/base';
+import { Sidebar } from '@/components/Sidebar';
+import { GlobalSearch } from '@/components/GlobalSearch';
+import { api, apiSafe, errorText, getToken } from '@/lib/api';
+import { arNum } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
-import { useEffect } from 'react';
-import { NAV_ITEMS } from '@/lib/nav';
-import { roleLabel } from '@/lib/roles';
-import { SITE } from '@/lib/site';
+import { IconButton } from '@/components/ds';
+import { CommandPalette } from '@/components/CommandPalette';
+import { Toaster } from '@/components/Toast';
+import { ar } from '../../src/i18n/ar.ts';
 
-function NavLinks() {
-  const pathname = usePathname();
-  const { me } = useAuth();
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
-  return (
-    <>
-      {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
-        const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition hover:bg-white/10 hover:text-white ${active ? 'bg-white/15 text-white' : 'text-white/80'}`}
-          >
-            <span className="flex items-center gap-2">
-              <span className="w-4 text-center text-white/50">{item.icon}</span>
-              {item.label}
-            </span>
-          </Link>
-        );
-      })}
-    </>
-  );
+const _ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
+
+function todayLine(): string {
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }).format(new Date());
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { me, loading, logout } = useAuth();
+  const { me, loading, theme, setTheme, refresh } = useAuth();
+  const [stopping, setStopping] = useState(false);
+
+  // إيقاف الوصول المفتوح: أخطر إجراء في النظام، فبيتأكد قبل التنفيذ وبيقول إيه اللي هيحصل.
+  async function stopOpenAccess() {
+    const go = window.confirm(
+      'هيتقفل الوصول المفتوح حالًا. أي حد عنده اللينك مش هيقدر يدخل من غير اسم مستخدم وكلمة مرور، وكل جهاز داخل بالطريقة دي هيتطرد في أول طلب. تكمل؟',
+    );
+    if (!go) return;
+    setStopping(true);
+    try {
+      await api('/settings/access', { method: 'PATCH', body: { openAccess: false } });
+      await refresh();
+    } catch (e) {
+      window.alert(errorText(e));
+    } finally {
+      setStopping(false);
+    }
+  }
+  // الوقت الباقي قبل قفل الجلسة، من /auth/me.session.idleMinutesRemaining.
+  const idleLeft = typeof me?.session?.idleMinutesRemaining === 'number' ? me.session.idleMinutesRemaining : null;
+  // الباب المفتوح: بانر ثابت فوق كل الشاشات طول ما هو مفتوح، وبيختفي أول ما يتقفل.
+  const openAccess = me?.session?.openAccess ?? null;
+  const openAccessOn = openAccess?.enabled === true;
+  const openAccessRole = openAccess?.role === 'LAWYER' ? 'محامي' : 'أدمن';
   const router = useRouter();
+  const pathname = usePathname();
+  const [unread, setUnread] = useState<number | null>(null);
+  const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
     if (!loading && !me) router.replace('/login');
   }, [loading, me, router]);
 
+  useEffect(() => {
+    let alive = true;
+    apiSafe<{ unread?: number }>('/notifications').then((res) => {
+      if (alive && typeof res?.unread === 'number') setUnread(res.unread);
+    });
+    return () => { alive = false; };
+  }, [pathname]);
+
+  useEffect(() => { setMobileNav(false); }, [pathname]);
+
+  // مفيش رسم للشل قبل ما الحارس يحسم: تحميل → شاشة انتظار، مش مكتب. ومن غير
+  // توكن مفيش مكتب أصلًا، حتى لو فيه مستخدم في الذاكرة.
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Spinner label="جارٍ التحقق من الجلسة…" />
-      </div>
-    );
+    return <div className="flex min-h-screen items-center justify-center"><Spinner label="جارٍ التحقق من الجلسة…" /></div>;
   }
-  if (!me) return null;
+  if (!me || !getToken()) return null;
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className="w-full shrink-0 bg-navy text-white md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto">
-        <div className="flex items-center gap-3 px-4 py-4">
-          <img src={asset('/mark.png')} alt={SITE.name} width={42} height={42} className="shrink-0 rounded-full" />
-          <div>
-            <div className="font-bold leading-tight">{SITE.name}</div>
-            <div className="text-xs text-white/50">{me.firm || SITE.firmFallback}</div>
+      {/* سطح المكتب */}
+      <aside className="hidden shrink-0 md:sticky md:top-0 md:block md:h-screen">
+        <Sidebar unread={unread} />
+      </aside>
+
+      {/* الموبايل */}
+      {mobileNav ? (
+        <div className="fixed inset-0 z-[90] md:hidden" role="presentation">
+          <div className="absolute inset-0 bg-[var(--surface-overlay)]" onClick={() => setMobileNav(false)} />
+          <div className="absolute inset-y-0" style={{ insetInlineStart: 0 }}>
+            <Sidebar unread={unread} onNavigate={() => setMobileNav(false)} />
           </div>
+          <button type="button" onClick={() => setMobileNav(false)} aria-label="إغلاق القائمة"
+            className="absolute top-3 rounded-full bg-white/10 p-2 text-white" style={{ insetInlineEnd: 12 }}>
+            <X size={18} aria-hidden />
+          </button>
         </div>
-        <nav className="hidden px-2 pb-4 md:block">
-          <NavLinks />
-        </nav>
-        <details className="mx-3 mb-3 rounded-lg bg-white/5 md:hidden">
-          <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-white">القائمة</summary>
-          <div className="px-1 pb-2">
-            <NavLinks />
-            <div className="mt-2 border-t border-white/10 px-2 pt-2 text-xs text-white/60">
-              <ThemeToggle />
-              <div className="font-semibold text-white">{me.name}</div>
-              <div className="mt-0.5">{me.roles.map(roleLabel).join(' · ')}</div>
-              <button onClick={logout} className="mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20">تسجيل الخروج</button>
+      ) : null}
+
+      <CommandPalette />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] px-3 py-2.5 backdrop-blur md:px-6">
+          <div className="flex items-center gap-2.5">
+            <button type="button" onClick={() => setMobileNav(true)} aria-label="القائمة"
+              className="touch flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] md:h-9 md:w-9">
+              <Menu size={17} aria-hidden />
+            </button>
+
+            <div className="hidden shrink-0 lg:block">
+              <div className="whitespace-nowrap text-[12px] font-semibold text-[var(--text)]">{me.firm || 'مكتب محمد حمزة مهدي'}</div>
+              <div className="whitespace-nowrap text-[10.5px] text-[var(--text-muted)]">{todayLine()}</div>
+            </div>
+
+            <div className="mx-auto w-full min-w-0 max-w-xl flex-1"><GlobalSearch /></div>
+
+            <div className="flex items-center gap-1.5">
+              <Link href="/notifications" aria-label="التنبيهات" className="touch relative flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] md:h-9 md:w-9">
+                <Bell size={17} aria-hidden />
+                {unread ? (
+                  <span className="absolute -top-1.5 rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-bold text-white" style={{ insetInlineEnd: -4 }}>
+                    {arNum(unread)}
+                  </span>
+                ) : null}
+              </Link>
+              <IconButton label={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'} icon={theme === 'dark' ? Sun : Moon}
+                variant="secondary" className="touch h-11 w-11 md:h-10 md:w-10" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
             </div>
           </div>
-        </details>
-        <div className="hidden border-t border-white/10 px-4 py-4 text-xs text-white/60 md:block">
-          <ThemeToggle />
-          <div className="font-semibold text-white">{me.name}</div>
-          <div className="mt-0.5">{me.roles.map(roleLabel).join(' · ')}</div>
-          <button onClick={logout} className="mt-3 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20">تسجيل الخروج</button>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+        </header>
+        {/* Every route change re-mounts this wrapper, so the screen fades in instead
+            of snapping. The reduced-motion guard turns it off for anyone who asked. */}
+        {openAccessOn ? (
+          <div
+            className="w-full border-b px-4 py-3 md:px-6"
+            style={{ borderColor: 'var(--danger)', background: 'var(--danger-bg)', color: 'var(--danger)' }}
+          >
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] font-bold leading-relaxed">
+                الوصول المفتوح مفتوح دلوقتي بدور «{openAccessRole}»: أي شخص على الإنترنت معاه اللينك بيدخل المكتب
+                من غير اسم مستخدم ولا كلمة مرور. اقفله حالًا إلا لو فيه سبب واضح لتركه.
+              </p>
+              <button
+                type="button"
+                className="btn-danger shrink-0 text-[13px]"
+                disabled={stopping}
+                onClick={stopOpenAccess}
+              >
+                {stopping ? 'جارٍ الإيقاف…' : 'أوقف الوصول المفتوح حالًا'}
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <main className="flex-1 p-3 md:p-6">
+          {/* تحذير القفل قبل الخروج: بيظهر بس لما الباقي من الجلسة أقل من ١٠ دقايق.
+              الجلسة الطويلة (٣٠ يوم) مش المفروض ترعب صاحبها بتحذير كل شوية. */}
+          {idleLeft !== null && idleLeft < 10 ? (
+            <div className="mb-3 rounded-[var(--radius)] border px-3 py-2 text-[12.5px]"
+              style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', color: 'var(--warning)' }}>
+              الجلسة هتقفل بعد {arNum(idleLeft)} دقيقة من غير نشاط. احفظ اللي بتعمله.
+            </div>
+          ) : null}
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
+        </main>
+        <Toaster />
+      </div>
     </div>
   );
 }

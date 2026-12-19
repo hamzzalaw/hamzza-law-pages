@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { Flash, Spinner } from '@/components/ui';
-import { AdminTabs } from '@/components/AdminTabs';
+import { AdminNav } from '@/features/ui/admin-nav';
 
 type Cell = {
   action: string;
@@ -84,7 +84,7 @@ export default function UserPermissionsPage() {
         </p>
       </header>
 
-      <AdminTabs />
+      <AdminNav />
       <Flash ok={ok} error={error} />
 
       <div className="flex flex-wrap gap-2 text-xs">
@@ -99,7 +99,7 @@ export default function UserPermissionsPage() {
       </div>
 
       {data?.isAdmin ? (
-        <div className="rounded-lg border border-amber/40 bg-amber-50 px-4 py-3 text-sm text-amber-900">مدير المكتب عنده كل الصلاحيات، ومش ممكن سحبها منه.</div>
+        <div className="rounded-lg border border-[var(--warning-border)] bg-amber-50 px-4 py-3 text-sm text-amber-900">مدير المكتب عنده كل الصلاحيات، ومش ممكن سحبها منه.</div>
       ) : null}
 
       {!data && !error ? <Spinner label="جارٍ تحميل المصفوفة…" /> : null}
@@ -109,7 +109,7 @@ export default function UserPermissionsPage() {
           <div className="card card-pad">
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="badge bg-emerald-50 text-ok">ممنوحة فعليًا {data.effectivePermissions.length}</span>
-              <span className="badge bg-slate-100 text-slate-600">من الدور {data.rolePermissions.length}</span>
+              <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">من الدور {data.rolePermissions.length}</span>
               <span className="badge bg-amber-50 text-warn">تعديلات شخصية {Object.keys(data.overrides ?? {}).length}</span>
               <span className="muted">الصلاحية الفعلية = الدور + المنح − السحب.</span>
             </div>
@@ -124,16 +124,16 @@ export default function UserPermissionsPage() {
               <div className="card-pad flex flex-wrap gap-2">
                 {m.cells.map((c) => {
                   const tone = !c.available
-                    ? 'bg-slate-50 text-slate-300 cursor-not-allowed'
+                    ? 'bg-[var(--surface-sunken)] text-[var(--text-subtle)] cursor-not-allowed'
                     : c.locked
-                      ? 'bg-navy/10 text-navy cursor-not-allowed'
+                      ? 'bg-navy/10 text-[var(--text)] cursor-not-allowed'
                       : c.override === true
                         ? 'bg-emerald-50 text-ok ring-1 ring-ok/30'
                         : c.override === false
                           ? 'bg-red-50 text-danger ring-1 ring-danger/20'
                           : c.effective
                             ? 'bg-navy text-white'
-                            : 'bg-white text-slate-500 ring-1 ring-slate-200';
+                            : 'bg-white text-[var(--text-muted)] ring-1 ring-slate-200';
                   const state = c.override === true ? 'ممنوحة' : c.override === false ? 'مسحوبة' : c.effective ? 'من الدور' : 'ممنوعة';
                   return (
                     <button
