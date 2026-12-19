@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import s from './ui.module.css';
@@ -21,17 +22,26 @@ export const ADMIN_TABS = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const active = useRef<HTMLAnchorElement | null>(null);
+
+  // The strip scrolls sideways on a phone and the active tab is often off
+  // screen: bring it into view so the visitor sees where they are.
+  useEffect(() => {
+    active.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [pathname]);
+
   return (
     <nav className={s.scrollX} aria-label="أقسام الإدارة">
       <div className={s.chips} style={{ flexWrap: 'nowrap', paddingBottom: 2 }}>
         {ADMIN_TABS.map((t) => {
-          const active = pathname === t.href || pathname.startsWith(`${t.href}/`);
+          const on = pathname === t.href || pathname.startsWith(`${t.href}/`);
           return (
             <Link
               key={t.href}
               href={t.href}
-              aria-current={active ? 'page' : undefined}
-              className={active ? s.chipOn : s.chip}
+              ref={on ? active : undefined}
+              aria-current={on ? 'page' : undefined}
+              className={on ? s.chipOn : s.chip}
               style={{ textDecoration: 'none' }}
             >
               {t.label}

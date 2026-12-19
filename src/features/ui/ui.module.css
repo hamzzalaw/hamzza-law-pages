@@ -1296,6 +1296,13 @@
   color: #55616f;
 }
 
+/* The file control is visually hidden, so its focus ring is drawn on the label
+   that opens it: otherwise keyboard focus lands on a 1px box. */
+.fileInput:focus-visible ~ div label {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 /* One variable override beats patching every class: everything inside a screen
    that reads var(--muted) — including inline styles — gets the darker value. */
 :global(html[data-theme='light']) .page {
