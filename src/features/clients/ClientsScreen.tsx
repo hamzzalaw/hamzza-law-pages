@@ -100,7 +100,7 @@ export function ClientsScreen() {
                 </button>
               ) : (
                 <span className="hidden md:inline-flex">
-                  <Link href="/clients/new" className="btn btn-gold">
+                  <Link href="/clients/new" className="btn btn-gold hidden md:inline-flex">
                     تسجيل أول موكل
                   </Link>
                 </span>

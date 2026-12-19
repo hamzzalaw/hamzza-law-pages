@@ -152,7 +152,7 @@ export function CasesScreen() {
                   مسح الفلاتر
                 </button>
               ) : (
-                <Link href="/cases/new" className="btn btn-gold">
+                <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
                   تسجيل أول قضية
                 </Link>
               )
