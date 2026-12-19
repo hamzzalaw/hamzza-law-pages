@@ -31,7 +31,7 @@ export function AdminNav() {
   }, [pathname]);
 
   return (
-    <nav className={s.scrollX} aria-label="أقسام الإدارة">
+    <nav className={`${s.scrollX} ${s.navFade}`} aria-label="أقسام الإدارة">
       <div className={s.chips} style={{ flexWrap: 'nowrap', paddingBottom: 2 }}>
         {ADMIN_TABS.map((t) => {
           const on = pathname === t.href || pathname.startsWith(`${t.href}/`);

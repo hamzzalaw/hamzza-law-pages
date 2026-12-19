@@ -228,7 +228,7 @@ export function RolesScreen() {
           <EmptyState title="مفيش أدوار" body="أضف دور جديد وحدد صلاحياته." />
         </Card>
       ) : (
-        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', alignItems: 'start' }}>
           {roles.map((role) => {
             const isAdminRole = role.key === 'ADMIN';
             const isEditing = editing === role.id;

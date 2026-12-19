@@ -19,6 +19,14 @@ type Run = {
   location?: string | null;
   note?: string | null;
   error?: string | null;
+  durationMs?: number | null;
+};
+
+type Health = {
+  stale?: boolean;
+  staleAfterDays?: number;
+  runnerLate?: boolean;
+  runnerLateAfterMinutes?: number;
 };
 
 const STATUS: Record<string, { label: string; tone: 'gold' | 'ok' | 'red' | 'muted' }> = {
@@ -33,15 +41,17 @@ const STALE_MINUTES = 60;
 export function BackupScreen() {
   const load = useCallback(async () => {
     const res = await api<unknown>('/admin/backups');
-    return listOf<Run>(res);
+    const envelope = (res ?? {}) as { health?: Health; backupHealth?: Health };
+    return { runs: listOf<Run>(res), health: envelope.health ?? envelope.backupHealth ?? null };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
+  const health = data?.health ?? null;
   const [requesting, setRequesting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
-  const runs = data ?? [];
+  const runs = data?.runs ?? [];
   const pending = runs.some((r) => r.status === 'REQUESTED' || r.status === 'RUNNING');
   const last = runs[0];
   const succeeded = runs.filter((r) => r.status === 'SUCCEEDED').length;
@@ -94,6 +104,7 @@ export function BackupScreen() {
                 <span>
                   خلصت{r.finishedAt ? ` في ${dateTime(r.finishedAt)}` : ''}
                   {r.sizeLabel ? ` — حجمها ${r.sizeLabel}` : ''}
+                  {r.durationMs ? ` — استغرقت ${num(Math.max(1, Math.round(r.durationMs / 60000)))} دقيقة` : ''}
                   {r.location ? ` — محفوظة في ${r.location}` : ''}.
                 </span>
               ) : null}
@@ -125,7 +136,7 @@ export function BackupScreen() {
         subtitle="نسخة كاملة من بيانات المكتب. الطلب بيتبعت من هنا، والتنفيذ بيتم على جهاز المكتب، والحالة بتتحدّث لوحدها."
         actions={
           <button type="button" className={s.btnGold} onClick={requestBackup} disabled={requesting || pending}>
-            {requesting ? 'جارٍ الطلب…' : pending ? 'في طلب شغّال…' : 'اعمل نسخة دلوقتي'}
+            {requesting ? 'جارٍ الطلب…' : pending ? 'في طلب شغّال…' : 'اطلب نسخة الآن — بتبدأ خلال ٣٠ دقيقة'}
           </button>
         }
       />
@@ -156,6 +167,17 @@ export function BackupScreen() {
         </Notice>
       ) : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
+
+      {health?.stale ? (
+        <Notice tone="warn">
+          مفيش نسخة ناجحة من {num(health.staleAfterDays ?? 8)} أيام. النسخة الاحتياطية اللي مش بتتنفذ بتبان ناجحة في السجل وهي مش موجودة — اطلب نسخة دلوقتي.
+        </Notice>
+      ) : null}
+      {health?.runnerLate ? (
+        <Notice tone="error">
+          المنفّذ مش بيرد من أكتر من {num(health.runnerLateAfterMinutes ?? 45)} دقيقة. الطلبات بتفضل مستنية — كلّم مدير النظام عشان يشوف جهاز المكتب.
+        </Notice>
+      ) : null}
 
       <div className={s.statGrid}>
         <StatCard

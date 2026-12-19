@@ -279,7 +279,7 @@ export function AccessScreen() {
                     dir="ltr"
                     value={idleDraft}
                     onChange={(e) => setIdleDraft(e.target.value)}
-                    placeholder={String(data.sessionIdleMinutes ?? 30)}
+                    placeholder="مثال: 120"
                   />
                 </Field>
                 <button
@@ -309,7 +309,7 @@ export function AccessScreen() {
                   dir="ltr"
                   value={poaDraft}
                   onChange={(e) => setPoaDraft(e.target.value)}
-                  placeholder={String(data.poaExpiryWarningDays ?? 30)}
+                  placeholder="مثال: 30"
                 />
               </Field>
               <button
