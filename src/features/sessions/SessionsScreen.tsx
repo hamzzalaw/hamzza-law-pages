@@ -77,6 +77,7 @@ export function SessionsScreen() {
   }, [data, onlyNeedsResult]);
 
   const limited = data?.limited === true;
+  const hasRows = rows.length > 0;
   const filtered = Boolean(q.trim()) || status !== 'all' || onlyNeedsResult;
 
   const counts = useMemo(() => {
@@ -150,11 +151,9 @@ export function SessionsScreen() {
                   مسح الفلاتر
                 </button>
               ) : (
-                <span className="hidden md:inline-block">
-                  <Link href="/cases" className="btn btn-gold">
-                    سجّل قضية الأول
-                  </Link>
-                </span>
+                <Link href="/cases" className="btn btn-gold">
+                  سجّل قضية الأول
+                </Link>
               )
             }
           />
@@ -258,12 +257,15 @@ export function SessionsScreen() {
         )}
       </Card>
 
-      {/* الموبايل: نفس المسار الأساسي ثابت تحت، مش سطر معلّق في النص. */}
-      <span className="sticky bottom-4 z-40 md:hidden self-start">
-        <Link href="/cases" className="btn btn-gold">
-          سجّل قضية الأول
-        </Link>
-      </span>
+      {/* الموبايل: الزرار الثابت بيظهر بس لما فيه صفوف. في الحالة الفارغة
+          الزرار جوه الكارت نفسه، عشان مايغطيش نص الحالة على ٣٦٠. */}
+      {hasRows ? (
+        <span className="sticky bottom-4 z-40 md:hidden self-start">
+          <Link href="/cases" className="btn btn-gold">
+            سجّل قضية الأول
+          </Link>
+        </span>
+      ) : null}
 
       {flash ? <Notice tone="ok">{flash}</Notice> : null}
 
