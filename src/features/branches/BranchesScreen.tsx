@@ -140,7 +140,7 @@ export function BranchesScreen() {
                   <button
                     type="button"
                     className={s.btnGhost}
-                    style={{ minHeight: 40, padding: '0 12px', fontSize: 12.5 }}
+                    style={{ padding: '0 12px', fontSize: 12.5 }}
                     onClick={() => {
                       setEditing(b);
                       setEditDraft({ nameAr: nameOf(b), address: b.address ?? '', phone: b.phone ?? '' });

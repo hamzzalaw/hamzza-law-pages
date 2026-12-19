@@ -139,28 +139,16 @@ export function RolesScreen() {
                 </Pill>
               </>
             }
-            summary={
-              <span
-                role="button"
-                tabIndex={0}
-                className={s.chip}
-                style={{ minHeight: 34, padding: '0 10px', fontSize: 11.5 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (!disabled) setGroup(selected, m.items, !allOn, apply);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.stopPropagation();
-                    if (!disabled) setGroup(selected, m.items, !allOn, apply);
-                  }
-                }}
-              >
-                {allOn ? 'إلغاء الكل' : 'تحديد الكل'}
-              </span>
-            }
           >
             <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div className={s.row} style={{ justifyContent: 'space-between', paddingBottom: 8 }}>
+                <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                  {num(onCount)} من {num(m.items.length)} مفتوحة
+                </span>
+                <button type="button" className={s.btnQuiet} disabled={disabled} onClick={() => setGroup(selected, m.items, !allOn, apply)}>
+                  {allOn ? 'إلغاء الكل' : 'تحديد الكل'}
+                </button>
+              </div>
               {m.items.map((entry) => (
                 <div
                   key={entry.key}

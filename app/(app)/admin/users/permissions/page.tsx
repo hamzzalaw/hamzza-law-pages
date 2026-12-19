@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { Flash, Spinner } from '@/components/ui';
-import { AdminTabs } from '@/components/AdminTabs';
+import { AdminNav } from '@/features/ui/admin-nav';
 
 type Cell = {
   action: string;
@@ -84,7 +84,7 @@ export default function UserPermissionsPage() {
         </p>
       </header>
 
-      <AdminTabs />
+      <AdminNav />
       <Flash ok={ok} error={error} />
 
       <div className="flex flex-wrap gap-2 text-xs">

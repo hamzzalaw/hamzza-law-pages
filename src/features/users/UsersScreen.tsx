@@ -253,7 +253,7 @@ export function UsersScreen() {
                   <button
                     type="button"
                     className={s.btnGhost}
-                    style={{ minHeight: 40, padding: '0 12px', fontSize: 12.5 }}
+                    style={{ padding: '0 12px', fontSize: 12.5 }}
                     onClick={() => {
                       setEditing(u);
                       setEditDraft({

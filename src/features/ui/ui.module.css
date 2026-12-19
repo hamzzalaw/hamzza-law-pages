@@ -1266,6 +1266,16 @@
   animation: fadeUp var(--m2) var(--e1) both;
 }
 
+/* Overdue text: #a8372f is 2.3:1 on the dark paper, so dark mode lifts it. */
+.dangerText {
+  color: #a8372f;
+  font-weight: 700;
+}
+
+:global(html[data-theme='dark']) .dangerText {
+  color: #f0a09a;
+}
+
 /* ── misc ────────────────────────────────────────────────────── */
 .srOnly {
   position: absolute;

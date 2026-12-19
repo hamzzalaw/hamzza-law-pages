@@ -190,10 +190,10 @@ export function ImportScreen() {
 
             <div className={s.row} style={{ gap: 8 }}>
               <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>نزّل القالب واملا الأعمدة زي ما هي:</span>
-              <button type="button" className={s.btnGhost} style={{ minHeight: 40, padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('csv')}>
+              <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('csv')}>
                 قالب CSV
               </button>
-              <button type="button" className={s.btnGhost} style={{ minHeight: 40, padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('xlsx')}>
+              <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('xlsx')}>
                 قالب Excel
               </button>
             </div>

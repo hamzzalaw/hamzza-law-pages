@@ -189,7 +189,7 @@ export function AuditScreen() {
         aside={
           <div className={s.row} style={{ gap: 8 }}>
             <span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(filtered.length)} حركة`}</span>
-            <select className={s.select} style={{ minHeight: 40, width: 120 }} value={limit} onChange={(e) => setLimit(Number(e.target.value))} aria-label="عدد الحركات">
+            <select className={s.select} style={{ width: 120 }} value={limit} onChange={(e) => setLimit(Number(e.target.value))} aria-label="عدد الحركات">
               <option value={50}>50</option>
               <option value={100}>100</option>
               <option value={200}>200</option>

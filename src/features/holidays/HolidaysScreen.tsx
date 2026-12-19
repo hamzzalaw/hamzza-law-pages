@@ -5,58 +5,63 @@ import { api, errorText } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, StatCard, styles as s } from '@/features/ui/kit';
 import { dateYMD, longDate, monthLabel, num } from '@/features/ui/format';
-import { listOf, useResource } from '@/features/ui/use-resource';
+import { errorMessage, useResource } from '@/features/ui/use-resource';
 
+// Two routes, two envelopes, on purpose: the calendar answers with `days` and the
+// proposal list with `items`. Both carry `nameAr` only.
 type Holiday = {
   id?: string;
   date: string;
   nameAr?: string | null;
-  name?: string | null;
-  title?: string | null;
-  status?: string | null;
+  recurring?: boolean;
   confidence?: string | null;
+  status?: string | null;
+  noteAr?: string | null;
+  sourceRef?: string | null;
+  proposedAt?: string | null;
+  confirmedAt?: string | null;
 };
 
+type Envelope = { days?: Holiday[]; items?: Holiday[] };
+
 const CONFIDENCE: Record<string, { label: string; tone: 'ok' | 'warn' | 'muted' }> = {
-  DECREE: { label: 'بمرسوم رسمي', tone: 'ok' },
+  DECREE: { label: 'بمرسوم', tone: 'ok' },
+  COMPUTED: { label: 'محسوب فلكيًا', tone: 'warn' },
   ESTIMATED: { label: 'تقديري', tone: 'warn' },
   NOT_ANNOUNCED: { label: 'لسه مش معلن', tone: 'muted' },
 };
 
-function holidayName(h: Holiday): string {
-  return h.nameAr ?? h.name ?? h.title ?? 'عطلة رسمية';
+// The server refuses more than five dates in one confirm request.
+const CONFIRM_CHUNK = 5;
+
+function unwrap(res: Envelope | Holiday[] | null): Holiday[] {
+  if (!res) return [];
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res.days)) return res.days;
+  if (Array.isArray(res.items)) return res.items;
+  return [];
 }
 
 export function HolidaysScreen() {
   const thisYear = new Date().getFullYear();
-  const [year, setYear] = useState(thisYear);
-  const [autoMoved, setAutoMoved] = useState(false);
+  const [year, setYear] = useState(thisYear + 1);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await api<unknown>(`/holidays?year=${year}`);
-    const rows = listOf<Holiday>(res);
-    if (rows.length > 0) return rows;
-    // The office calendar also exposes the days still waiting for a decision.
-    const proposed = await api<unknown>(`/holidays/proposed?year=${year}`).catch(() => null);
-    return listOf<Holiday>(proposed);
+    const [calendar, proposed] = await Promise.all([
+      api<Envelope>(`/holidays?year=${year}`).catch(() => null),
+      api<Envelope>(`/holidays/proposed?year=${year}`).catch(() => null),
+    ]);
+    const days = unwrap(calendar);
+    const items = unwrap(proposed);
+    const seen = new Set(days.map((d) => d.date));
+    return [...days, ...items.filter((i) => !seen.has(i.date))];
   }, [year]);
 
   const { data, error, loading, reload } = useResource(load, [year]);
   const rows = data ?? [];
-
-  // A fresh office has next year's list before this year's; if this year is
-  // empty, show the year that actually has data instead of an empty page.
-  useEffect(() => {
-    if (loading || autoMoved) return;
-    if (rows.length === 0) {
-      setAutoMoved(true);
-      setYear(thisYear + 1);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, rows.length]);
 
   const byMonth = useMemo(() => {
     const map = new Map<number, Holiday[]>();
@@ -73,22 +78,31 @@ export function HolidaysScreen() {
     () => ({
       confirmed: rows.filter((h) => h.status === 'CONFIRMED').length,
       proposed: rows.filter((h) => h.status !== 'CONFIRMED').length,
-      estimated: rows.filter((h) => h.confidence && h.confidence !== 'DECREE').length,
+      estimated: rows.filter((h) => h.confidence === 'ESTIMATED' || h.confidence === 'COMPUTED' || h.confidence === 'NOT_ANNOUNCED').length,
     }),
     [rows],
   );
 
-  async function confirmDay(h: Holiday) {
-    setBusy(h.date);
+  async function confirmDates(dates: string[], label: string) {
+    if (dates.length === 0) return;
+    setBusy(label);
     setActionError(null);
     setOk(null);
+    const confirmed: string[] = [];
+    const notFound: string[] = [];
     try {
-      const res = await api<{ confirmed?: string[]; notFound?: string[] }>('/holidays/confirm', {
-        method: 'POST',
-        body: { dates: [h.date] },
-      });
-      if (res?.confirmed?.length) setOk(`اتأكدت ${holidayName(h)} — ${dateYMD(h.date)}.`);
-      else setOk('الخادم مقبلش التأكيد. حدّث الصفحة وشوف الحالة.');
+      for (let i = 0; i < dates.length; i += CONFIRM_CHUNK) {
+        const chunk = dates.slice(i, i + CONFIRM_CHUNK);
+        const res = await api<{ confirmed?: string[]; notFound?: string[] }>('/holidays/confirm', {
+          method: 'POST',
+          body: { dates: chunk },
+        });
+        confirmed.push(...(res?.confirmed ?? []));
+        notFound.push(...(res?.notFound ?? []));
+      }
+      const parts = [`اتأكد ${num(confirmed.length)} يوم`];
+      if (notFound.length) parts.push(`${num(notFound.length)} يوم الخادم مردش عليه: ${notFound.map((d) => dateYMD(d)).join('، ')}`);
+      setOk(`${parts.join(' — ')}.`);
       await reload();
     } catch (e) {
       setActionError(errorText(e));
@@ -97,12 +111,26 @@ export function HolidaysScreen() {
     }
   }
 
+  const proposedDates = rows.filter((h) => h.status !== 'CONFIRMED').map((h) => h.date);
+
   return (
     <div className={s.page}>
       <PageHeader
         kicker="الإدارة"
         title="العطلات الرسمية"
         subtitle="الأيام اللي بتوقف حساب المواعيد القانونية. اليوم اللي لسه متأكدش مش بيأثر على أي ميعاد."
+        actions={
+          proposedDates.length > 0 ? (
+            <button
+              type="button"
+              className={s.btnGold}
+              disabled={busy !== null}
+              onClick={() => confirmDates(proposedDates, 'all')}
+            >
+              {busy === 'all' ? 'جارٍ التأكيد…' : `تأكيد كل المقترح (${num(proposedDates.length)})`}
+            </button>
+          ) : null
+        }
       />
       <AdminNav />
 
@@ -124,22 +152,32 @@ export function HolidaysScreen() {
       </div>
 
       <div className={s.statGrid}>
-        <StatCard label="أيام مسجلة" value={loading ? '…' : num(rows.length)} hint={`في سنة ${year}`} tone="navy" icon="▤" />
-        <StatCard label="مؤكدة" value={loading ? '…' : num(counts.confirmed)} hint="بتوقف المواعيد" tone="ok" icon="✓" />
-        <StatCard label="مقترحة" value={loading ? '…' : num(counts.proposed)} hint="مستنية تأكيد المكتب" tone="gold" icon="◔" />
-        <StatCard label="تقديرية" value={loading ? '…' : num(counts.estimated)} hint="مبنية على توقّع، مش مرسوم" tone="warn" icon="!" />
+        <StatCard label="أيام مسجلة" value={loading ? '…' : num(rows.length)} hint={`في سنة ${year}`} tone="navy" />
+        <StatCard label="مؤكدة" value={loading ? '…' : num(counts.confirmed)} hint="بتوقف المواعيد" tone="ok" />
+        <StatCard label="مقترحة" value={loading ? '…' : num(counts.proposed)} hint="مستنية تأكيد المكتب" tone="gold" />
+        <StatCard label="تقديرية أو محسوبة" value={loading ? '…' : num(counts.estimated)} hint="مش مرسوم — محتاجة تأكيد" tone="warn" />
       </div>
 
       <Card title={`عطلات ${year}`} bodyless aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} يوم`}</span>}>
         {loading ? (
           <LoadingRows rows={3} />
         ) : rows.length === 0 ? (
-          <EmptyState icon="▤" title={`مفيش عطلات مسجلة لسنة ${year}`} body="جرّب سنة تانية من فوق. العطلات بتيجي من قايمة رسمية معتمدة على المكتب." />
+          <EmptyState title={`مفيش عطلات مسجلة لسنة ${year}`} body="جرّب سنة تانية من فوق — القايمة بتتنزّل من المصدر الرسمي المعتمد على المكتب." />
         ) : (
           <div>
             {byMonth.map(([month, list]) => (
               <div key={month}>
-                <div style={{ padding: '10px 18px', background: 'var(--soft)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>
+                <div
+                  style={{
+                    padding: '10px 18px',
+                    background: 'var(--soft)',
+                    borderTop: '1px solid var(--line)',
+                    borderBottom: '1px solid var(--line)',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: 'var(--muted)',
+                  }}
+                >
                   {monthLabel(year, month)}
                 </div>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -147,11 +185,25 @@ export function HolidaysScreen() {
                     const conf = CONFIDENCE[h.confidence ?? ''] ?? null;
                     const confirmed = h.status === 'CONFIRMED';
                     return (
-                      <li key={h.id ?? h.date} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: '1px solid var(--line)' }}>
+                      <li
+                        key={h.id ?? h.date}
+                        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 12, padding: '12px 18px', borderBottom: '1px solid var(--line)' }}
+                      >
                         <span className={s.num} style={{ flex: '0 0 auto', fontSize: 13, fontWeight: 700, minWidth: 92 }}>
                           {dateYMD(h.date)}
                         </span>
-                        <span style={{ flex: 1, minWidth: 140, fontSize: 13.5, fontWeight: 600 }}>{holidayName(h)}</span>
+                        <div style={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                          <span style={{ fontSize: 13.5, fontWeight: 600 }}>{h.nameAr ?? 'عطلة رسمية'}</span>
+                          {h.noteAr ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{h.noteAr}</span> : null}
+                          <div className={s.row} style={{ gap: 6 }}>
+                            {h.sourceRef ? (
+                              <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>المصدر: {h.sourceRef}</span>
+                            ) : (
+                              <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>{longDate(h.date)}</span>
+                            )}
+                            {h.recurring ? <Pill tone="muted">بتتكرر سنويًا</Pill> : null}
+                          </div>
+                        </div>
                         <div className={s.row} style={{ gap: 6 }}>
                           <Pill tone={confirmed ? 'ok' : 'gold'} dot>
                             {confirmed ? 'مؤكد' : 'مقترح'}
@@ -159,9 +211,15 @@ export function HolidaysScreen() {
                           {conf ? <Pill tone={conf.tone}>{conf.label}</Pill> : null}
                         </div>
                         {confirmed ? (
-                          <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{longDate(h.date)}</span>
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)', minWidth: 60 }}>{h.confirmedAt ? dateYMD(h.confirmedAt) : ''}</span>
                         ) : (
-                          <button type="button" className={s.btnGhost} style={{ minHeight: 38, padding: '0 12px', fontSize: 12.5 }} disabled={busy === h.date} onClick={() => confirmDay(h)}>
+                          <button
+                            type="button"
+                            className={s.btnGhost}
+                            style={{ padding: '0 12px', fontSize: 12.5 }}
+                            disabled={busy !== null}
+                            onClick={() => confirmDates([h.date], h.date)}
+                          >
                             {busy === h.date ? '…' : 'تأكيد اليوم'}
                           </button>
                         )}
@@ -176,8 +234,9 @@ export function HolidaysScreen() {
       </Card>
 
       <Notice tone="info">
-        التأكيد يوم بيوم مقصود: القايمة فيها أيام تقديرية، والتأكيد الجماعي بيحوّل التقدير ليقين من غير مراجعة. اليوم المؤكد بس هو اللي بيأثر على حساب الميعاد.
+        التأكيد بيتم يوم بيوم، والخادم بيقبل 5 تواريخ في الطلب الواحد — لو أكدت أكتر، الشاشة بتقسّمهم لطلبات متتالية وبتقولك كام تاريخ اترفض.
       </Notice>
+      {error ? <span className={s.srOnly}>{errorMessage(error)}</span> : null}
     </div>
   );
 }

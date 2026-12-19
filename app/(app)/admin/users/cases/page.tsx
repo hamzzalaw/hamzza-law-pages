@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { Empty, Flash, Spinner } from '@/components/ui';
-import { AdminTabs } from '@/components/AdminTabs';
+import { AdminNav } from '@/features/ui/admin-nav';
 
 type Row = { caseId: string; caseNumber: string; caseYear: number; subject?: string | null; accessLevel: 'READ' | null };
 
@@ -65,7 +65,7 @@ export default function UserCaseAccessPage() {
         </p>
       </header>
 
-      <AdminTabs />
+      <AdminNav />
       <Flash ok={ok} error={error} />
 
       <div className="flex flex-wrap gap-2 text-xs">

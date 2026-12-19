@@ -147,14 +147,16 @@ export function FeeTable({
                         {late ? <Pill tone="red" dot>متأخر</Pill> : null}
                       </div>
                     </td>
-                    <td data-label="الاستحقاق" className={s.num} style={late ? { color: '#a8372f', fontWeight: 700 } : undefined}>
+                    <td data-label="الاستحقاق"
+                      data-late={late ? 'true' : undefined}
+                      className={late ? `${s.num} ${s.dangerText}` : s.num}>
                       {f.dueDate ? dateYMD(f.dueDate) : '—'}
                     </td>
                     <td data-label="إجراء">
                       {f.status === 'PAID' || f.status === 'CANCELLED' ? (
                         <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
                       ) : (
-                        <button type="button" className={s.btnGhost} style={{ minHeight: 38, padding: '0 12px', fontSize: 12.5 }} onClick={() => setPaying(f)}>
+                        <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => setPaying(f)}>
                           تسجيل دفعة
                         </button>
                       )}
