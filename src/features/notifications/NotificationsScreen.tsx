@@ -202,7 +202,10 @@ export function NotificationsScreen() {
                           style={{
                             border: 0,
                             background: 'transparent',
-                            padding: 0,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            minHeight: 44,
+                            padding: '0 4px',
                             font: 'inherit',
                             fontWeight: 700,
                             color: 'var(--gold-ink)',
