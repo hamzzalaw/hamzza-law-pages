@@ -1,0 +1,26 @@
+{
+  "configuredCount": 1,
+  "items": [
+    {
+      "channel": "EMAIL",
+      "configured": true,
+      "endpointHost": "mail.provider.example",
+      "updatedAt": "2026-12-15T09:00:00Z",
+      "updatedByName": "مدير المكتب"
+    },
+    {
+      "channel": "SMS",
+      "configured": false,
+      "endpointHost": null,
+      "updatedAt": null,
+      "updatedByName": null
+    },
+    {
+      "channel": "WHATSAPP",
+      "configured": false,
+      "endpointHost": null,
+      "updatedAt": null,
+      "updatedByName": null
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "u1",
+    "username": "manager",
+    "fullNameAr": "مدير المكتب",
+    "jobTitle": "إدارة المكتب",
+    "phone": "0100 000 0000",
+    "email": "manager@office.example",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-19T16:58:00Z",
+    "roles": [
+      "ADMIN"
+    ],
+    "roleNames": [
+      "مدير المكتب"
+    ],
+    "isAdmin": true
+  },
+  {
+    "id": "u2",
+    "username": "lawyer",
+    "fullNameAr": "محامي أول",
+    "jobTitle": "محامي",
+    "phone": "0100 000 0001",
+    "email": "lawyer@office.example",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-19T07:31:00Z",
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "isAdmin": false
+  },
+  {
+    "id": "u3",
+    "username": "clerk",
+    "fullNameAr": "موظف إداري",
+    "jobTitle": "سكرتارية",
+    "phone": "0100 000 0002",
+    "email": "clerk@office.example",
+    "isActive": true,
+    "mustChangePassword": true,
+    "lastLoginAt": "2026-12-18T15:22:00Z",
+    "roles": [
+      "SECRETARY"
+    ],
+    "roleNames": [
+      "موظف إداري"
+    ],
+    "isAdmin": false
+  },
+  {
+    "id": "u4",
+    "username": "accountant",
+    "fullNameAr": "محاسب المكتب",
+    "jobTitle": "محاسب",
+    "phone": "0100 000 0003",
+    "email": "acc@office.example",
+    "isActive": true,
+    "mustChangePassword": false,
+    "lastLoginAt": "2026-12-17T10:05:00Z",
+    "roles": [
+      "ACCOUNTANT"
+    ],
+    "roleNames": [
+      "محاسب"
+    ],
+    "isAdmin": false
+  },
+  {
+    "id": "u5",
+    "username": "researcher",
+    "fullNameAr": "باحث قانوني",
+    "jobTitle": "باحث",
+    "phone": null,
+    "email": null,
+    "isActive": false,
+    "mustChangePassword": false,
+    "lastLoginAt": null,
+    "roles": [
+      "LAWYER"
+    ],
+    "roleNames": [
+      "محامي"
+    ],
+    "isAdmin": false
+  }
+]

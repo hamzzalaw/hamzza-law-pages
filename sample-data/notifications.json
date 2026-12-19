@@ -1,0 +1,63 @@
+{
+  "unread": 3,
+  "items": [
+    {
+      "id": "n1",
+      "type": "SESSION_REMINDER",
+      "title": "جلسة بعد 3 أيام — 1245/2026",
+      "body": "المحكمة الاقتصادية — الدائرة السابعة. الميعاد 2026/12/22 الساعة 10:00 صباحًا.",
+      "createdAt": "2026-12-19T08:10:00Z",
+      "read": false,
+      "caseId": "c1",
+      "caseNumber": "1245"
+    },
+    {
+      "id": "n2",
+      "type": "DEADLINE_APPROACHING",
+      "title": "ميعاد قانوني باقي عليه يومين",
+      "body": "ميعاد الطعن في القضية 1102/2026. راجعه قبل 2026/12/21.",
+      "createdAt": "2026-12-19T06:30:00Z",
+      "read": false,
+      "caseId": "c2",
+      "caseNumber": "1102"
+    },
+    {
+      "id": "n3",
+      "type": "TASK_OVERDUE",
+      "title": "مهمة متأخرة: أصل الإعلان",
+      "body": "المهمة كانت مستحقة 2026/12/17 ومحدش قفلها.",
+      "createdAt": "2026-12-18T14:00:00Z",
+      "read": false,
+      "caseId": "c3",
+      "caseNumber": "1188"
+    },
+    {
+      "id": "n4",
+      "type": "SESSION_CHANGED",
+      "title": "تعديل موعد جلسة — 1188/2026",
+      "body": "الجلسة اتأجلت من 2026/12/18 لـ2026/12/25.",
+      "createdAt": "2026-12-17T12:20:00Z",
+      "read": true,
+      "caseId": "c3",
+      "caseNumber": "1188"
+    },
+    {
+      "id": "n5",
+      "type": "MISSED_SESSION",
+      "title": "جلسة بدون نتيجة — 1276/2026",
+      "body": "الجلسة عدّت من غير ما يتسجل قرارها.",
+      "createdAt": "2026-12-16T16:45:00Z",
+      "read": true,
+      "caseId": "c4",
+      "caseNumber": "1276"
+    },
+    {
+      "id": "n6",
+      "type": "GENERAL",
+      "title": "تم تفعيل قناة الإرسال",
+      "body": "البريد الإلكتروني بقى جاهز لإرسال التنبيهات.",
+      "createdAt": "2026-12-15T09:00:00Z",
+      "read": true
+    }
+  ]
+}

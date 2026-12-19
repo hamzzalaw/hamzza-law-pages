@@ -1,0 +1,68 @@
+{
+  "year": 2027,
+  "items": [
+    {
+      "id": "h1",
+      "date": "2027-01-07",
+      "nameAr": "عيد الميلاد المجيد",
+      "status": "CONFIRMED",
+      "confidence": "DECREE"
+    },
+    {
+      "id": "h2",
+      "date": "2027-01-25",
+      "nameAr": "عيد الشرطة",
+      "status": "CONFIRMED",
+      "confidence": "DECREE"
+    },
+    {
+      "id": "h3",
+      "date": "2027-01-26",
+      "nameAr": "عيد الثورة",
+      "status": "PROPOSED",
+      "confidence": "DECREE"
+    },
+    {
+      "id": "h4",
+      "date": "2027-03-11",
+      "nameAr": "عيد الفطر (تقديري)",
+      "status": "PROPOSED",
+      "confidence": "ESTIMATED"
+    },
+    {
+      "id": "h5",
+      "date": "2027-04-25",
+      "nameAr": "عيد تحرير سيناء",
+      "status": "CONFIRMED",
+      "confidence": "DECREE"
+    },
+    {
+      "id": "h6",
+      "date": "2027-05-01",
+      "nameAr": "عيد العمال",
+      "status": "PROPOSED",
+      "confidence": "DECREE"
+    },
+    {
+      "id": "h7",
+      "date": "2027-05-17",
+      "nameAr": "عيد الأضحى (تقديري)",
+      "status": "PROPOSED",
+      "confidence": "ESTIMATED"
+    },
+    {
+      "id": "h8",
+      "date": "2027-06-30",
+      "nameAr": "عيد الثورة (٣٠ يونيو)",
+      "status": "PROPOSED",
+      "confidence": "NOT_ANNOUNCED"
+    },
+    {
+      "id": "h9",
+      "date": "2027-10-06",
+      "nameAr": "عيد القوات المسلحة",
+      "status": "CONFIRMED",
+      "confidence": "DECREE"
+    }
+  ]
+}

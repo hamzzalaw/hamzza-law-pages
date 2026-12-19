@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "br1",
+      "nameAr": "الفرع الرئيسي — المنصورة",
+      "name": "الفرع الرئيسي — المنصورة",
+      "address": "شارع الجمهورية، المنصورة، الدقهلية",
+      "phone": "050 000 0000",
+      "isMain": true,
+      "isActive": true,
+      "usersCount": 6,
+      "casesCount": 38
+    },
+    {
+      "id": "br2",
+      "nameAr": "فرع القاهرة",
+      "name": "فرع القاهرة",
+      "address": "وسط البلد، القاهرة",
+      "phone": "02 0000 0000",
+      "isMain": false,
+      "isActive": true,
+      "usersCount": 2,
+      "casesCount": 9
+    }
+  ]
+}

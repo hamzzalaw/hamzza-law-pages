@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "id": "s1",
+      "device": "Chrome · Windows",
+      "ip": "197.0.0.1",
+      "createdAt": "2026-12-19T08:00:00Z",
+      "lastSeenAt": "2026-12-19T16:58:00Z",
+      "expiresAt": "2027-01-18T08:00:00Z",
+      "trusted": true,
+      "current": true,
+      "user": "مدير المكتب",
+      "username": "manager"
+    },
+    {
+      "id": "s2",
+      "device": "Safari · iPhone",
+      "ip": "197.0.0.2",
+      "createdAt": "2026-12-18T19:12:00Z",
+      "lastSeenAt": "2026-12-19T07:31:00Z",
+      "expiresAt": "2027-01-17T19:12:00Z",
+      "trusted": true,
+      "current": false,
+      "user": "محامي",
+      "username": "lawyer"
+    },
+    {
+      "id": "s3",
+      "device": "Chrome · Android",
+      "ip": "197.0.0.3",
+      "createdAt": "2026-12-17T10:00:00Z",
+      "lastSeenAt": "2026-12-18T15:22:00Z",
+      "expiresAt": "2027-01-16T10:00:00Z",
+      "trusted": false,
+      "current": false,
+      "user": "موظف إداري",
+      "username": "clerk"
+    }
+  ]
+}

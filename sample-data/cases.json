@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "c1",
+      "caseNumber": "1245",
+      "caseYear": 2026,
+      "subject": "نزاع تجاري"
+    },
+    {
+      "id": "c2",
+      "caseNumber": "1102",
+      "caseYear": 2026,
+      "subject": "استئناف"
+    },
+    {
+      "id": "c3",
+      "caseNumber": "1188",
+      "caseYear": 2026,
+      "subject": "إيجار"
+    },
+    {
+      "id": "c4",
+      "caseNumber": "1276",
+      "caseYear": 2026,
+      "subject": "تنفيذ"
+    }
+  ]
+}
