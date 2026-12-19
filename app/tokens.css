@@ -1,0 +1,54 @@
+/* ── HAMZZA LAW design tokens — المصدر الوحيد للألوان والمسافات والحركة ── */
+:root {
+  /* الأسطح */
+  --bg-0: #05070D;
+  --bg-1: #0B1020;
+  --surface: rgba(15, 22, 41, 0.72);
+  --surface-raised: #151D36;
+  --blur-surface: 18px;
+
+  /* الذهبي */
+  --gold-100: #F5D98A;
+  --gold-300: #D4AF37;
+  --gold-600: #8A6A1E;
+  --gold-grad: linear-gradient(135deg, #F5D98A 0%, #D4AF37 52%, #8A6A1E 100%);
+  --gold-glow: 0 0 24px rgba(212, 175, 55, 0.28);
+  --gold-glow-strong: 0 0 34px rgba(212, 175, 55, 0.42);
+
+  /* النصوص */
+  --ink: #EDE6D3;
+  --ink-muted: #A8A08A;
+  --line: rgba(212, 175, 55, 0.18);
+
+  /* الحالات */
+  --success: #2FBF8A;
+  --warning: #E8A93B;
+  --danger: #E5584F;
+  --info: #5B8DEF;
+
+  /* الاستدارة والمسافات */
+  --r-card: 24px;
+  --r-control: 16px;
+  --r-chip: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+
+  /* الحركة */
+  --ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --ease-emphasized: cubic-bezier(.16, 1, .3, 1);
+  --d-micro: 120ms;
+  --d-ui: 220ms;
+  --d-page: 380ms;
+  --d-hero: 900ms;
+
+  /* الخطوط */
+  --font-ui: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
+  --font-latin: 'Cinzel', serif;
+}
+
+/* الأرقام غربية دائمًا ومحاذاة جدولية */
+body, input, button, select, textarea, table { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-micro: 1ms; --d-ui: 1ms; --d-page: 1ms; --d-hero: 1ms; }
+}
