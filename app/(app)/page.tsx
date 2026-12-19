@@ -233,7 +233,7 @@ export default function DashboardPage() {
       ) : null}
 
       {/* المؤشرات */}
-      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7">
+      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
         <Kpi label="قضايا نشطة" value={countText(c.active)} hint="المفتوحة فقط" href="/cases" icon={Briefcase} tone="neutral" />
         <Kpi label="جلسات اليوم" value={agenda ? countText(todayRows.length) : '—'} hint="من الأجندة" href="/calendar" icon={CalendarDays} tone="gold" />
         <Kpi label="جلسات قادمة" value={countText(c.upcoming)} hint="بعد اليوم" href="/calendar" icon={CalendarClock} />

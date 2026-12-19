@@ -9,7 +9,7 @@ import { Bell, Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '@/components/auth';
 import { Sidebar } from '@/components/Sidebar';
 import { GlobalSearch } from '@/components/GlobalSearch';
-import { apiSafe, getToken } from '@/lib/api';
+import { api, apiSafe, errorText, getToken } from '@/lib/api';
 import { arNum } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
 import { IconButton } from '@/components/ds';
@@ -24,7 +24,25 @@ function todayLine(): string {
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { me, loading, theme, setTheme } = useAuth();
+  const { me, loading, theme, setTheme, refresh } = useAuth();
+  const [stopping, setStopping] = useState(false);
+
+  // إيقاف الوصول المفتوح: أخطر إجراء في النظام، فبيتأكد قبل التنفيذ وبيقول إيه اللي هيحصل.
+  async function stopOpenAccess() {
+    const go = window.confirm(
+      'هيتقفل الوصول المفتوح حالًا. أي حد عنده اللينك مش هيقدر يدخل من غير اسم مستخدم وكلمة مرور، وكل جهاز داخل بالطريقة دي هيتطرد في أول طلب. تكمل؟',
+    );
+    if (!go) return;
+    setStopping(true);
+    try {
+      await api('/settings/access', { method: 'PATCH', body: { openAccess: false } });
+      await refresh();
+    } catch (e) {
+      window.alert(errorText(e));
+    } finally {
+      setStopping(false);
+    }
+  }
   // الوقت الباقي قبل قفل الجلسة، من /auth/me.session.idleMinutesRemaining.
   const idleLeft = typeof me?.session?.idleMinutesRemaining === 'number' ? me.session.idleMinutesRemaining : null;
   // الباب المفتوح: بانر ثابت فوق كل الشاشات طول ما هو مفتوح، وبيختفي أول ما يتقفل.
@@ -112,9 +130,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Every route change re-mounts this wrapper, so the screen fades in instead
             of snapping. The reduced-motion guard turns it off for anyone who asked. */}
         {openAccessOn ? (
-          <div className="mx-3 mt-3 rounded-[var(--radius)] border px-3 py-2 text-[12.5px] font-semibold md:mx-6"
-            style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', color: 'var(--warning)' }}>
-            الباب مفتوح — أي حد معاه اللينك داخل كـ{openAccessRole} على المكتب. اقفله من إعدادات الوصول أول ما تخلص.
+          <div
+            className="w-full border-b px-4 py-3 md:px-6"
+            style={{ borderColor: 'var(--danger)', background: 'var(--danger-bg)', color: 'var(--danger)' }}
+          >
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] font-bold leading-relaxed">
+                الوصول المفتوح مفتوح دلوقتي بدور «{openAccessRole}»: أي شخص على الإنترنت معاه اللينك بيدخل المكتب
+                من غير اسم مستخدم ولا كلمة مرور. اقفله حالًا إلا لو فيه سبب واضح لتركه.
+              </p>
+              <button
+                type="button"
+                className="btn-danger shrink-0 text-[13px]"
+                disabled={stopping}
+                onClick={stopOpenAccess}
+              >
+                {stopping ? 'جارٍ الإيقاف…' : 'أوقف الوصول المفتوح حالًا'}
+              </button>
+            </div>
           </div>
         ) : null}
         <main className="flex-1 p-3 md:p-6">
