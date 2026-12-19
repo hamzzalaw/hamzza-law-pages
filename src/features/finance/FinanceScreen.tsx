@@ -11,7 +11,7 @@ import { PaymentsFeed, type Payment } from './components/PaymentsFeed';
 import { ExportButtons } from './components/ExportButtons';
 
 type Summary = {
-  totals?: { feesTotal?: string; paidTotal?: string; unpaidFees?: number; unpaidTotal?: string };
+  totals?: { feesTotal?: string; paidTotal?: string; pendingTotal?: string; pendingCount?: number; remainingTotal?: string };
   byKind?: Array<{ kind: string; total: string; n: number }>;
   recentPayments?: Payment[];
 };
@@ -32,7 +32,7 @@ export function FinanceScreen() {
   const byKind = summary?.byKind ?? [];
   const payments = summary?.recentPayments ?? [];
 
-  const outstanding = Number(totals?.unpaidTotal ?? 0);
+  const outstanding = Number(totals?.remainingTotal ?? 0);
   const collected = Number(totals?.paidTotal ?? 0);
   const total = Number(totals?.feesTotal ?? 0);
   const collectedPct = total > 0 ? Math.min(100, Math.round((collected / total) * 100)) : 0;
@@ -76,8 +76,8 @@ export function FinanceScreen() {
         />
         <StatCard
           label="المتبقي"
-          value={loading ? '…' : egp(totals?.unpaidTotal)}
-          hint={`${num(totals?.unpaidFees ?? 0)} بند لسه متحصّلش`}
+          value={loading ? '…' : egp(totals?.remainingTotal)}
+          hint={`${num(totals?.pendingCount ?? 0)} بند لسه متحصّلش`}
           tone="warn"
           icon="◔"
         />

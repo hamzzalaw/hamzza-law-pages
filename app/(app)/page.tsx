@@ -8,7 +8,7 @@ import Link from 'next/link';
 import {
   AlarmClock, ArrowLeft, Briefcase, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
   ListChecks, Plus, UserPlus, Users, Wallet, PieChart, Activity, Scale, Lock,
-} from 'lucide-react';
+ClipboardList, Bell } from 'lucide-react';
 import { api, apiSafe } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
@@ -22,6 +22,17 @@ type AgendaRow = {
   clientName?: string | null; sessionStatus?: string | null; title?: string | null;
 };
 type Bootstrap = { counts?: { cases?: number; active?: number; upcoming?: number; clients?: number } };
+// نداء واحد بكل أرقام اللوحة. الحقول دي هي عقد الخادم الحقيقي.
+type Dashboard = {
+  date: string;
+  sessionsToday: number;
+  sessionsNeedingResult: number;
+  deadlinesOverdue: number;
+  deadlinesDueThisWeek: number;
+  unreadNotifications: number;
+  casesWithoutResponsibleLawyer: number;
+  expiringPowers: number;
+};
 type Task = { id: string; title: string; priority: string; status: string; dueDate?: string | null; caseId?: string | null; caseNumber?: string | null; assigneeName?: string | null };
 // اسم واحد للرقم الواحد: remainingTotal. (unpaidTotal اتشال من الخادم.)
 type Finance = {
@@ -103,7 +114,7 @@ function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
       {/* A real zero is written ٠ and shown at full strength; «—» only ever means the number could not be read. */}
       {/* نفس الحجم والوزن لكل كروت اللوحة: الرقم هو اللي بيتقرا من نظرة واحدة،
           والفرق بين كارت وكارت في اللون بس — مش في الحجم. */}
-      <div className="num mt-2 text-[30px] font-extrabold leading-none tracking-tight"
+      <div className={`num mt-2 font-extrabold leading-none tracking-tight ${value.length > 4 ? 'text-[15px] leading-tight' : 'text-[30px]'}`}
         style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
         title={value === '—' ? 'الرقم غير متاح الآن' : undefined}>{value}</div>
       {hint ? <div className="mt-1.5 text-[10.5px] leading-4 text-[var(--text-subtle)]">{hint}</div> : null}
@@ -113,6 +124,12 @@ function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
 
 // «خارج صلاحياتك» ≠ عطل. الحالة دي محايدة: مفيش أحمر ومفيش «إعادة المحاولة»،
 // لأن مفيش حاجة هتنجح لما الحساب مش مسموح له بالوحدة.
+// قاعدة العرض: صفر = «0»، فشل = «تعذّر التحميل»، و«—» وقت التحميل فقط.
+function kpiText(v: number | undefined, failed?: boolean): string {
+  if (typeof v === 'number' && Number.isFinite(v)) return countText(v);
+  return failed ? 'تعذّر التحميل' : '—';
+}
+
 function ForbiddenState() {
   return (
     <div className="rounded-[var(--radius)] border px-3 py-4 text-center text-[12px]"
@@ -133,6 +150,7 @@ export default function DashboardPage() {
   // ٤٠٣ معناها «مش من حقك»؛ أي فشل تاني معناه «مش متاح دلوقتي». الاتنين مش حاجة واحدة.
   const [finForbidden, setFinForbidden] = useState(false);
   const [rep, setRep] = useState<Reports | null>(null);
+  const [dash, setDash] = useState<Dashboard | null>(null);
   // نفس التفرقة للمالية: ٤٠٣ على /reports/summary معناها «مش من حقك»، مش عطل.
   const [repForbidden, setRepForbidden] = useState(false);
   const [failed, setFailed] = useState<Record<string, boolean>>({});
@@ -158,21 +176,23 @@ export default function DashboardPage() {
           return { data: null, forbidden: e?.status === 403 };
         }
       })();
-      const [b, a, tk, fr, rp] = await Promise.all([
+      const [b, a, tk, fr, rp, db] = await Promise.all([
         apiSafe<Bootstrap>('/reference/bootstrap'),
         apiSafe<{ items: AgendaRow[] }>(`/agenda?from=${today}&to=${addDays(today, 14)}`),
         apiSafe<{ items: Task[] }>('/tasks'),
         finPromise,
         repPromise,
+        apiSafe<Dashboard>('/dashboard'),
       ]);
       if (!alive) return;
       const f = fr.data;
       const r = rp.data;
       setBoot(b); setAgenda(a?.items ?? (a ? [] : null)); setTasks(tk?.items ?? (tk ? [] : null)); setFin(f); setRep(r);
+      setDash(db ?? null);
       setFinForbidden(fr.forbidden);
       setRepForbidden(rp.forbidden);
       // الرفض بالصلاحية مش فشل: الكارت بيتعرض بحالة «خارج صلاحياتك» مش كخطأ نظام.
-      setFailed({ boot: !b, agenda: !a, tasks: !tk, fin: !f && !fr.forbidden, rep: !r && !rp.forbidden });
+      setFailed({ boot: !b, agenda: !a, tasks: !tk, fin: !f && !fr.forbidden, rep: !r && !rp.forbidden, dash: !db });
     })();
     return () => { alive = false; };
   }, [reloadKey]);
@@ -187,7 +207,7 @@ export default function DashboardPage() {
   const today = todayKey();
   const todayRows = useMemo(() => (agenda ?? []).filter((r) => r.type === 'SESSION' && (r.startsAt ?? r.at).slice(0, 10) === today), [agenda, today]);
   const upcoming = useMemo(() => (agenda ?? []).filter((r) => r.type === 'SESSION' && (r.startsAt ?? r.at).slice(0, 10) > today).slice(0, 6), [agenda, today]);
-  const overdueTasks = useMemo(() => (tasks ?? []).filter((x) => x.dueDate && x.dueDate.slice(0, 10) < today && x.status !== 'COMPLETED' && x.status !== 'CANCELLED'), [tasks, today]);
+  const _overdueTasks = useMemo(() => (tasks ?? []).filter((x) => x.dueDate && x.dueDate.slice(0, 10) < today && x.status !== 'COMPLETED' && x.status !== 'CANCELLED'), [tasks, today]);
   const openTasks = useMemo(() => (tasks ?? []).filter((x) => x.status !== 'COMPLETED' && x.status !== 'CANCELLED').sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')).slice(0, 5), [tasks]);
   const c = boot?.counts ?? {};
   const allDown = failed.boot && failed.agenda && failed.fin;
@@ -233,14 +253,16 @@ export default function DashboardPage() {
       ) : null}
 
       {/* المؤشرات */}
+      {/* المؤشرات: نداء واحد (/dashboard) بيرجّع السبعة كلهم.
+          صفر بيتكتب «0»، والفشل بيتكتب «تعذّر التحميل» — «—» وقت التحميل بس. */}
       <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
-        <Kpi label="قضايا نشطة" value={countText(c.active)} hint="المفتوحة فقط" href="/cases" icon={Briefcase} tone="neutral" />
-        <Kpi label="جلسات اليوم" value={agenda ? countText(todayRows.length) : '—'} hint="من الأجندة" href="/calendar" icon={CalendarDays} tone="gold" />
-        <Kpi label="جلسات قادمة" value={countText(c.upcoming)} hint="بعد اليوم" href="/calendar" icon={CalendarClock} />
-        <Kpi label="مهام متأخرة" value={tasks ? countText(overdueTasks.length) : '—'} hint="فات موعدها" href="/tasks" icon={AlarmClock} tone={overdueTasks.length ? 'danger' : 'neutral'} />
-        <Kpi label="عملاء" value={countText(c.clients)} hint="إجمالي الموكلين" href="/clients" icon={Users} />
-        <Kpi label="أتعاب مستحقة" value={fin ? moneyText(fin.totals.remainingTotal) : '—'} hint={typeof fin?.totals?.pendingCount === 'number' ? `${arNum(fin.totals.pendingCount)} بند غير مسدد` : typeof fin?.totals?.unpaidFees === 'number' ? `${arNum(fin.totals.unpaidFees)} بند غير مسدد` : finForbidden || fin?.financialAccess === false ? 'مش من حقك تشوف' : 'مش متاح دلوقتي'} href="/finance" icon={CircleDollarSign} tone="warning" />
-        <Kpi label="محصّل" value={fin ? moneyText(fin.totals.paidTotal) : '—'} hint="إجمالي المدفوع" href="/finance" icon={Wallet} tone="success" />
+        <Kpi label="جلسات اليوم" value={kpiText(dash?.sessionsToday, failed.dash)} hint="محجوزة اليوم" href="/calendar" icon={CalendarDays} tone="gold" />
+        <Kpi label="جلسات بدون نتيجة" value={kpiText(dash?.sessionsNeedingResult, failed.dash)} hint="عدّت ومفيش قرار" href="/sessions/worklist" icon={ClipboardList} tone={dash?.sessionsNeedingResult ? 'danger' : 'neutral'} />
+        <Kpi label="مواعيد فاتت" value={kpiText(dash?.deadlinesOverdue, failed.dash)} hint="تجاوزت آخر ميعاد" href="/deadlines" icon={AlarmClock} tone={dash?.deadlinesOverdue ? 'danger' : 'neutral'} />
+        <Kpi label="مواعيد هذا الأسبوع" value={kpiText(dash?.deadlinesDueThisWeek, failed.dash)} hint="خلال ٧ أيام" href="/deadlines" icon={CalendarClock} />
+        <Kpi label="تنبيهات غير مقروءة" value={kpiText(dash?.unreadNotifications, failed.dash)} hint="لسه ماتقريتش" href="/notifications" icon={Bell} />
+        <Kpi label="قضايا بلا محامٍ مسؤول" value={kpiText(dash?.casesWithoutResponsibleLawyer, failed.dash)} hint="محتاجة تعيين" href="/cases" icon={Briefcase} tone={dash?.casesWithoutResponsibleLawyer ? 'warning' : 'neutral'} />
+        <Kpi label="توكيلات قاربت الانتهاء" value={kpiText(dash?.expiringPowers, failed.dash)} hint="تحتاج تجديد" href="/clients" icon={Users} tone={dash?.expiringPowers ? 'warning' : 'neutral'} />
       </section>
 
       <div className="grid items-start gap-3.5 xl:grid-cols-[1.5fr_1fr]">

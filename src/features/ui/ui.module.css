@@ -1112,6 +1112,10 @@
   line-height: 1.7;
 }
 
+:global(html[data-theme='dark']) .skel {
+  background: linear-gradient(90deg, #16203a, #26324f, #16203a);
+}
+
 .skel {
   height: 12px;
   border-radius: 8px;
