@@ -501,6 +501,30 @@
   font-weight: 800;
 }
 
+/* موبايل: صف واحد بيتسحب أفقيًا مع scroll-snap، ومفيش scrollbar ظاهر.
+   الـwrap على ٣٦٠ كان بيطلّع «ملغاة» و«تحتاج نتيجة» كل واحد في سطر لوحده. */
+@media (max-width: 767px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip,
+  .chipOn {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+}
+
 @media (max-width: 640px) {
   .chip {
     min-height: 48px;

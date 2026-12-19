@@ -59,6 +59,8 @@ export function SessionsScreen() {
   const [deciding, setDeciding] = useState<SessionRow | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
+  // TODO(pagination): العقد بيقبل cursor بس مش بيفعّل pagination؛ بنستخدم limit بس.
+  //  لما الخادم ينشر pagination حقيقي، هنا مكان تحويله لزرار «التالي».
   const load = useCallback(async () => {
     const params = new URLSearchParams();
     params.set('limit', '50');
@@ -75,6 +77,7 @@ export function SessionsScreen() {
   }, [data, onlyNeedsResult]);
 
   const limited = data?.limited === true;
+  const hasRows = rows.length > 0;
   const filtered = Boolean(q.trim()) || status !== 'all' || onlyNeedsResult;
 
   const counts = useMemo(() => {
@@ -133,7 +136,7 @@ export function SessionsScreen() {
         ) : rows.length === 0 ? (
           <EmptyState
             title={filtered ? 'مفيش جلسات بالفلتر ده' : 'مفيش جلسات مسجلة بعد'}
-            body={filtered ? 'جرّب حالة تانية أو امسح الفلاتر.' : 'أول جلسة تتسجل على قضية هتظهر هنا بموعدها وحالتها.'}
+            body={filtered ? 'جرّب حالة تانية أو امسح الفلاتر.' : 'الجلسة بتتسجل على قضية. سجّل قضية الأول، وبعدها مواعيد الجلسات هتظهر هنا.'}
             action={
               filtered ? (
                 <button
@@ -147,7 +150,11 @@ export function SessionsScreen() {
                 >
                   مسح الفلاتر
                 </button>
-              ) : undefined
+              ) : (
+                <Link href="/cases" className="btn btn-gold">
+                  سجّل قضية الأول
+                </Link>
+              )
             }
           />
         ) : (
@@ -249,6 +256,16 @@ export function SessionsScreen() {
           </>
         )}
       </Card>
+
+      {/* الموبايل: الزرار الثابت بيظهر بس لما فيه صفوف. في الحالة الفارغة
+          الزرار جوه الكارت نفسه، عشان مايغطيش نص الحالة على ٣٦٠. */}
+      {hasRows ? (
+        <span className="sticky bottom-4 z-40 md:hidden self-start">
+          <Link href="/cases" className="btn btn-gold">
+            سجّل قضية الأول
+          </Link>
+        </span>
+      ) : null}
 
       {flash ? <Notice tone="ok">{flash}</Notice> : null}
 

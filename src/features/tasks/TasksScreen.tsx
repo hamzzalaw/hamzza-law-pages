@@ -58,6 +58,8 @@ export function TasksScreen() {
   const [mine, setMine] = useState(false);
   const [creating, setCreating] = useState(false);
 
+  // TODO(pagination): /tasks بيتجاهل limit/page/cursor وسقفه 200 صف.
+  //  الشاشة بتعرض اللي راجع كله؛ لو السقف بقى مشكلة، ده مكان pagination حقيقي.
   const load = useCallback(async () => {
     const params = new URLSearchParams();
     if (status !== 'all') params.set('status', status);
