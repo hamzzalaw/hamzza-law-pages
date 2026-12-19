@@ -546,6 +546,7 @@ export function ConfirmSheet({
   confirmLabel = 'تأكيد',
   busy,
   error,
+  confirmDisabled,
   children,
 }: {
   open: boolean;
@@ -557,6 +558,8 @@ export function ConfirmSheet({
   confirmLabel?: string;
   busy?: boolean;
   error?: string | null;
+  /** Another required field inside the sheet is still empty (e.g. a reason). */
+  confirmDisabled?: boolean;
   children?: React.ReactNode;
 }) {
   const [typed, setTyped] = useState('');
@@ -567,7 +570,7 @@ export function ConfirmSheet({
     if (!open) reset();
   }, [open, reset]);
 
-  const ready = typed.trim() === confirmWord;
+  const ready = typed.trim() === confirmWord && !confirmDisabled;
 
   return (
     <Sheet

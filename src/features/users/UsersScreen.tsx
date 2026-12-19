@@ -65,6 +65,9 @@ export function UsersScreen() {
   const [resetting, setResetting] = useState<User | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [confirming, setConfirming] = useState<{ user: User; kind: 'deactivate' | 'delete' } | null>(null);
+  // POST /users/:id/deactivate بقى بياخد { reason } إلزامي — بنبعته من هنا
+  // بدل ما الزرار يرجع 400 من غير ما حد يفهم ليه.
+  const [deactivateReason, setDeactivateReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -172,13 +175,16 @@ export function UsersScreen() {
     const { user, kind } = confirming;
     const done = await run(async () => {
       if (kind === 'deactivate') {
-        await api(`/users/${user.id}/deactivate`, { method: 'POST', body: {} });
+        await api(`/users/${user.id}/deactivate`, { method: 'POST', body: { reason: deactivateReason.trim() } });
         return `اتوقف ${user.fullNameAr} واتقفلت جلساته.`;
       }
       await api(`/users/${user.id}`, { method: 'DELETE' });
       return `اتحذف ${user.fullNameAr}.`;
     });
-    if (done) setConfirming(null);
+    if (done) {
+      setConfirming(null);
+      setDeactivateReason('');
+    }
   }
 
   async function reactivate(u: User) {
@@ -343,7 +349,10 @@ export function UsersScreen() {
                             label: 'تعليق الحساب',
                             danger: true,
                             disabled: !!u.isAdmin,
-                            onSelect: () => setConfirming({ user: u, kind: 'deactivate' }),
+                            onSelect: () => {
+                              setDeactivateReason('');
+                              setConfirming({ user: u, kind: 'deactivate' });
+                            },
                           }
                         : { key: 'activate', label: 'تنشيط الحساب', onSelect: () => reactivate(u) },
                       {
@@ -566,7 +575,20 @@ export function UsersScreen() {
         confirmLabel={confirming?.kind === 'delete' ? 'حذف الحساب' : 'تعليق الحساب'}
         busy={busy}
         error={actionError}
-      />
+        confirmDisabled={confirming?.kind === 'deactivate' && deactivateReason.trim().length < 3}
+      >
+        {confirming?.kind === 'deactivate' ? (
+          <Field label="سبب إيقاف الحساب" id="deact-reason" hint="٣ حروف على الأقل. بيتسجل مع الحساب.">
+            <input
+              id="deact-reason"
+              className={s.input}
+              value={deactivateReason}
+              onChange={(e) => setDeactivateReason(e.target.value)}
+              placeholder="مثال: انتهاء فترة العمل"
+            />
+          </Field>
+        ) : null}
+      </ConfirmSheet>
     </div>
   );
 }
