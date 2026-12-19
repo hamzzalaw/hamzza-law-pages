@@ -1,0 +1,144 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import Link from 'next/link';
+import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
+import { RELATION_LABEL, REVIEW_STATUS, fetchAppeals, type AppealList } from '@/lib/appeals';
+import { ScreenHeader, countdownTone } from './components/screen-header';
+import { useResource } from '@/features/ui/use-resource';
+import { dateYMD, num } from '@/features/ui/format';
+
+const RELATIONS = [
+  { key: '', label: 'كل الطعون' },
+  { key: 'APPEAL', label: RELATION_LABEL.APPEAL ?? 'استئناف' },
+  { key: 'CASSATION', label: RELATION_LABEL.CASSATION ?? 'نقض' },
+  { key: 'REVIEW', label: RELATION_LABEL.REVIEW ?? 'التماس إعادة نظر' },
+  { key: 'EXECUTION', label: RELATION_LABEL.EXECUTION ?? 'تنفيذ' },
+];
+
+export function AppealsScreen() {
+  const [relation, setRelation] = useState('');
+  const [page, setPage] = useState(1);
+
+  const load = useCallback(
+    async () =>
+      fetchAppeals({
+        relationKind: relation || undefined,
+        page,
+        perPage: 20,
+      }),
+    [relation, page],
+  );
+
+  const { data, error, loading, reload } = useResource<AppealList>(load, [relation, page]);
+  const rows = data?.items ?? [];
+  const pages = data ? Math.max(1, Math.ceil(data.total / (data.perPage || 20))) : 1;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <ScreenHeader
+        eyebrow="الطعون"
+        title="الطعون والاستئنافات"
+        hint="كل طعن مربوط بقضيته الأصلية، وميعاده بيظهر من الميعاد المعتمد — واللي لسه ما اتراجعش بيظهر كتقديري."
+        primary={
+          <Button variant="gold" onClick={() => reload()} loading={loading}>
+            حدّث القايمة
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {RELATIONS.map((r) => (
+          <Button
+            key={r.key || 'all'}
+            variant={relation === r.key ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => {
+              setRelation(r.key);
+              setPage(1);
+            }}
+          >
+            {r.label}
+          </Button>
+        ))}
+      </div>
+
+      {error ? <ErrorState hint={error} onRetry={reload} /> : null}
+
+      {loading ? (
+        <Card>
+          <div className="flex flex-col gap-2">
+            <Skeleton h={48} />
+            <Skeleton h={48} />
+            <Skeleton h={48} />
+          </div>
+        </Card>
+      ) : rows.length === 0 ? (
+        <Card>
+          <EmptyState
+            title="مفيش طعون في التصنيف ده"
+            hint="الطعن بيتسجل من صفحة القضية الأصلية، وبياخد ميعاده من القاعدة المطبقة على نوع الطعن."
+          />
+        </Card>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            {rows.map((row) => {
+              const deadline = row.appealDeadline;
+              const endDate = deadline?.approvedEndDate ?? deadline?.dueDate ?? null;
+              const daysLeft = endDate ? Math.ceil((new Date(endDate).getTime() - Date.now()) / 86400000) : null;
+              const tone = countdownTone(daysLeft);
+              return (
+                <Card key={row.id}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[14.5px] font-bold">{row.subject ?? `طعن ${row.caseNumber ?? ''}`}</span>
+                        {row.relationLabel ? <Badge tone="gold">{row.relationLabel}</Badge> : null}
+                        {row.statusLabel ? <Badge tone="neutral">{row.statusLabel}</Badge> : null}
+                        {endDate ? <Badge tone={tone.tone} dot>{tone.label}</Badge> : null}
+                        {deadline?.reviewStatus ? (
+                          <Badge tone="info">{REVIEW_STATUS[deadline.reviewStatus] ?? deadline.reviewStatus}</Badge>
+                        ) : null}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                        {row.caseNumber ? <span className="font-semibold">طعن {row.caseNumber} / {row.caseYear ?? ''}</span> : null}
+                        {row.parentCaseNumber ? (
+                          <Link href={`/cases/view?id=${row.parentCaseId}`} className="no-underline" style={{ color: 'var(--gold-ink)', fontWeight: 700 }}>
+                            أصل النزاع {row.parentCaseNumber}
+                          </Link>
+                        ) : null}
+                        {row.courtName ? <span>· {row.courtName}</span> : null}
+                        {row.clientName ? <span>· {row.clientName}</span> : null}
+                        {endDate ? <span>· الميعاد {dateYMD(endDate)}</span> : null}
+                        {row.nextSessionAt ? <span>· جلسة {dateYMD(row.nextSessionAt)}</span> : null}
+                      </div>
+                    </div>
+                    <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                      {row.registeredAt ? `مسجل ${dateYMD(row.registeredAt)}` : ''}
+                    </span>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+          {pages > 1 ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+                صفحة {num(page)} من {num(pages)} — {num(data?.total ?? 0)} طعن
+              </span>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                  السابق
+                </Button>
+                <Button variant="ghost" size="sm" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+                  التالي
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

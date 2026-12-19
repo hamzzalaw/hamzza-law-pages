@@ -1,132 +1,76 @@
-[
-  {
-    "id": "dl-001",
-    "title": "استئناف حكم أول درجة",
-    "caseId": "cas-007",
-    "caseNumber": "6630",
-    "caseYear": 2026,
-    "dueAt": "2026-12-24T16:00:00+02:00",
-    "status": "PENDING",
-    "ownerId": "usr-06",
-    "ownerName": "هبة فتحي عبد الرحمن",
-    "notes": "آخر ميعاد للطعن بالاستئناف",
-    "reviewedAt": null
+{
+  "total": 3,
+  "today": "2026-12-19",
+  "counters": {
+    "overdue": 1,
+    "dueToday": 0,
+    "dueSoon": 1,
+    "awaitingReview": 2
   },
-  {
-    "id": "dl-002",
-    "title": "الرد على تقرير الخبير",
-    "caseId": "cas-008",
-    "caseNumber": "8821",
-    "caseYear": 2026,
-    "dueAt": "2026-12-28T16:00:00+02:00",
-    "status": "PENDING",
-    "ownerId": "usr-04",
-    "ownerName": "نورهان محمود سليم",
-    "notes": "ميعاد إيداع ملاحظات على التقرير",
-    "reviewedAt": null
-  },
-  {
-    "id": "dl-003",
-    "title": "إيداع مذكرة دفاع",
-    "caseId": "cas-009",
-    "caseNumber": "3377",
-    "caseYear": 2026,
-    "dueAt": "2026-12-21T16:00:00+02:00",
-    "status": "APPROVED",
-    "ownerId": "usr-02",
-    "ownerName": "سارة السيد حسن",
-    "notes": "المذكرة جاهزة وبانتظار الإيداع",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-004",
-    "title": "تجديد دعوى مشطوبة",
-    "caseId": "cas-011",
-    "caseNumber": "9915",
-    "caseYear": 2025,
-    "dueAt": "2026-12-30T16:00:00+02:00",
-    "status": "APPROVED",
-    "ownerId": "usr-03",
-    "ownerName": "أحمد إبراهيم عبد الله",
-    "notes": "تجديد بعد الشطب خلال الميعاد",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-005",
-    "title": "نقض حكم استئناف",
-    "caseId": "cas-006",
-    "caseNumber": "1904",
-    "caseYear": 2026,
-    "dueAt": "2027-01-10T16:00:00+02:00",
-    "status": "PENDING",
-    "ownerId": "usr-02",
-    "ownerName": "سارة السيد حسن",
-    "notes": "دراسة أسباب الطعن بالنقض",
-    "reviewedAt": null
-  },
-  {
-    "id": "dl-006",
-    "title": "إعلان الحكم للخصم",
-    "caseId": "cas-007",
-    "caseNumber": "6630",
-    "caseYear": 2026,
-    "dueAt": "2026-12-20T16:00:00+02:00",
-    "status": "ACTION_TAKEN",
-    "ownerId": "usr-06",
-    "ownerName": "هبة فتحي عبد الرحمن",
-    "notes": "تم الإعلان وأُودع الأصل",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-007",
-    "title": "تنفيذ حكم النفقة",
-    "caseId": "cas-014",
-    "caseNumber": "3341",
-    "caseYear": 2025,
-    "dueAt": "2026-12-05T16:00:00+02:00",
-    "status": "ACTION_TAKEN",
-    "ownerId": "usr-04",
-    "ownerName": "نورهان محمود سليم",
-    "notes": "نُفذ الحكم وصُرف المستحق",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-008",
-    "title": "طعن إداري على قرار إداري",
-    "caseId": "cas-004",
-    "caseNumber": "2140",
-    "caseYear": 2026,
-    "dueAt": "2026-12-02T16:00:00+02:00",
-    "status": "MISSED",
-    "ownerId": "usr-05",
-    "ownerName": "كريم مصطفى فؤاد",
-    "notes": "فات الميعاد دون إيداع الطعن",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-009",
-    "title": "إيداع حافظة مستندات",
-    "caseId": "cas-001",
-    "caseNumber": "4521",
-    "caseYear": 2026,
-    "dueAt": "2026-12-18T16:00:00+02:00",
-    "status": "APPROVED",
-    "ownerId": "usr-02",
-    "ownerName": "سارة السيد حسن",
-    "notes": "تم الإيداع بالجلسة",
-    "reviewedAt": "2026-12-10T12:00:00+02:00"
-  },
-  {
-    "id": "dl-010",
-    "title": "مراجعة ميعاد سقوط الحق",
-    "caseId": "cas-013",
-    "caseNumber": "2250",
-    "caseYear": 2026,
-    "dueAt": "2027-01-15T16:00:00+02:00",
-    "status": "PENDING",
-    "ownerId": "usr-06",
-    "ownerName": "هبة فتحي عبد الرحمن",
-    "notes": "تحديد الميعاد بعد استخراج الجلسة",
-    "reviewedAt": null
-  }
-]
+  "items": [
+    {
+      "id": "dl1",
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "caseYear": 2026,
+      "procedureKey": "appeal-40",
+      "procedureNameAr": "ميعاد استئناف — ٤٠ يوم",
+      "startDate": "2026-11-12",
+      "endDate": "2026-12-21",
+      "reviewStatus": "PENDING",
+      "phase": "APPEAL",
+      "daysLeft": 2,
+      "holidayAdjusted": true,
+      "actionTakenAt": null,
+      "dateFinality": "PROVISIONAL",
+      "dateFinalityLabel": "تقديري لحد الاعتماد",
+      "dateFinalityReason": "القاعدة معتمدة والميعاد محسوب على العطلات الرسمية المؤكدة",
+      "ruleName": "قانون المرافعات ٤٠ يوم",
+      "lawNotice": "قانون ١٧٤/٢٠٢٥ بيمد الميعاد في حالات معينة — راجع القاعدة قبل الاعتماد.",
+      "holidayAdjustment": {
+        "adjusted": true,
+        "nearEstimatedHoliday": true,
+        "note": "قريب من عطلة تقديرية (وقفة عيد الفطر)"
+      }
+    },
+    {
+      "id": "dl2",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "caseYear": 2026,
+      "procedureKey": "cassation-60",
+      "procedureNameAr": "ميعاد نقض — ٦٠ يوم",
+      "startDate": "2026-10-01",
+      "endDate": "2026-12-05",
+      "reviewStatus": "PENDING",
+      "phase": "CASSATION",
+      "daysLeft": -14,
+      "holidayAdjusted": false,
+      "actionTakenAt": null,
+      "dateFinality": "FINAL",
+      "dateFinalityLabel": "نهائي",
+      "ruleApproval": {
+        "approvedAtCalculation": true,
+        "approvedNow": true,
+        "stale": false
+      }
+    },
+    {
+      "id": "dl3",
+      "caseId": "c3",
+      "caseNumber": "1188",
+      "caseYear": 2026,
+      "procedureKey": "objection-10",
+      "procedureNameAr": "اعتراض — ١٠ أيام",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-25",
+      "reviewStatus": "APPROVED",
+      "phase": "OBJECTION",
+      "daysLeft": 6,
+      "holidayAdjusted": false,
+      "actionTakenAt": null,
+      "dateFinality": "FINAL",
+      "dateFinalityLabel": "معتمد من المكتب"
+    }
+  ]
+}
