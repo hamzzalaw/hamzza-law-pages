@@ -19,8 +19,14 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = ROOTS.flatMap((r) => { try { return walk(r); } catch { return []; } });
-const used = new Map();   // token -> [file:line]
+const files = ROOTS.flatMap((r) => {
+  try {
+    return walk(r);
+  } catch {
+    return [];
+  }
+});
+const used = new Map(); // token -> [file:line]
 const defined = new Map(); // token -> [file:line]
 
 for (const f of files) {
@@ -40,9 +46,7 @@ for (const f of files) {
 }
 
 // توكن ديناميكي مثل var(--chart-${i}) يُختبر كبادئة
-const isDefined = (t) =>
-  defined.has(t) ||
-  (t.endsWith('-') && [...defined.keys()].some((d) => d.startsWith(t)));
+const isDefined = (t) => defined.has(t) || (t.endsWith('-') && [...defined.keys()].some((d) => d.startsWith(t)));
 const missing = [...used.keys()].filter((t) => !isDefined(t)).sort();
 const unused = [...defined.keys()].filter((t) => !used.has(t)).sort();
 

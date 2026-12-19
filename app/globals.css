@@ -1570,7 +1570,7 @@ table.data th {
 }
 
 /* checkbox: حجم لمس أوضح + لون البراند (الـlabel الحاوي أصلاً 44px) */
-input[type="checkbox"] {
+input[type='checkbox'] {
   width: 17px;
   height: 17px;
   accent-color: var(--accent);

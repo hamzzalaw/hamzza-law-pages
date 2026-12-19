@@ -90,11 +90,7 @@ export function SessionsScreen() {
 
   return (
     <div className={s.page}>
-      <PageHeader
-        kicker="المواعيد"
-        title="الجلسات"
-        subtitle="كل جلسات المكتب بمواعيدها وحالتها، والجلسات اللي لسه محتاجة نتيجة."
-      />
+      <PageHeader kicker="المواعيد" title="الجلسات" subtitle="كل جلسات المكتب بمواعيدها وحالتها، والجلسات اللي لسه محتاجة نتيجة." />
 
       <div className={s.toolbar}>
         <input
@@ -137,11 +133,7 @@ export function SessionsScreen() {
         ) : rows.length === 0 ? (
           <EmptyState
             title={filtered ? 'مفيش جلسات بالفلتر ده' : 'مفيش جلسات مسجلة بعد'}
-            body={
-              filtered
-                ? 'جرّب حالة تانية أو امسح الفلاتر.'
-                : 'أول جلسة تتسجل على قضية هتظهر هنا بموعدها وحالتها.'
-            }
+            body={filtered ? 'جرّب حالة تانية أو امسح الفلاتر.' : 'أول جلسة تتسجل على قضية هتظهر هنا بموعدها وحالتها.'}
             action={
               filtered ? (
                 <button
@@ -193,9 +185,7 @@ export function SessionsScreen() {
                       <td>{r.clientName ?? '—'}</td>
                       <td>{[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</td>
                       <td>
-                        <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>
-                          {r.statusLabel ?? '—'}
-                        </Pill>
+                        <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>{r.statusLabel ?? '—'}</Pill>
                       </td>
                       <td>
                         {r.needsResult ? (
@@ -238,13 +228,13 @@ export function SessionsScreen() {
                         محتاجة نتيجة
                       </Pill>
                     ) : (
-                      <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>
-                        {r.statusLabel ?? '—'}
-                      </Pill>
+                      <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>{r.statusLabel ?? '—'}</Pill>
                     )}
                   </div>
                   <div className={s.metaGrid}>
-                    <span>الموعد: {dateYMD(r.startsAt)} · {timeHM(r.startsAt)}</span>
+                    <span>
+                      الموعد: {dateYMD(r.startsAt)} · {timeHM(r.startsAt)}
+                    </span>
                     <span>الموكل: {r.clientName ?? '—'}</span>
                     <span>المحكمة: {[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</span>
                   </div>
