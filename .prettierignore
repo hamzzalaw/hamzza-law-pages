@@ -1,0 +1,16 @@
+# Generated and third-party output
+node_modules
+.next
+out
+package-lock.json
+tsconfig.tsbuildinfo
+public/fonts
+public/*.png
+public/*.ico
+
+# Screens are excluded until the in-flight redesign branch lands.
+# The redesign rewrites these files, so formatting them now would only create
+# merge conflicts. Delete the two lines below and run `npm run format` once the
+# redesign is merged into main (see docs/edit-guide.md).
+app/**/*.tsx
+components/**/*.tsx
