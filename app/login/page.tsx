@@ -8,7 +8,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
-import { errorText } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { asset } from '@/lib/base';
 
 const GOLD = '#D9B766';
@@ -67,6 +67,10 @@ export default function LoginPage() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [caps, setCaps] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  // إعادة التعيين بالايميل: الراوت موجود على الخادم بس مش متظبط في المكتب (بيرجّع 503)،
+  // فالرسالة بتيجي من رد الخادم نفسه — مفيش وعد بإيميل مش جاي.
+  const [resetNote, setResetNote] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
   const [ok, setOk] = useState(false);
   // الفورم ميتفعّلش قبل ما الجافاسكريبت يشتغل: submit افتراضي بيحط الباسورد
   // في عنوان الصفحة (?password=...) وده بيتسجل في تاريخ المتصفح وفي لوجات الوسيط.
@@ -102,6 +106,23 @@ export default function LoginPage() {
       setError(errorText(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function sendReset() {
+    setResetNote(null);
+    if (!identifier.trim()) {
+      setResetNote('اكتب اسم المستخدم الأول، وبعدها اطلب إعادة التعيين.');
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await api('/auth/forgot', { method: 'POST', body: { identifier: identifier.trim() } });
+      setResetNote('لو الحساب موجود، هيوصلك على إيميل المكتب رابط لإعادة التعيين.');
+    } catch (err) {
+      setResetNote(errorText(err));
+    } finally {
+      setResetBusy(false);
     }
   }
 
@@ -308,6 +329,43 @@ export default function LoginPage() {
               </div>
               {caps ? <div className="hl-caps">تحذير: مفتاح الحروف الكبيرة (Caps Lock) شغّال.</div> : null}
               </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-start', margin: '-4px 2px 0' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void sendReset();
+                  }}
+                  disabled={resetBusy}
+                  style={{
+                    background: 'none',
+                    border: 0,
+                    padding: 0,
+                    color: 'rgba(228,201,131,0.92)',
+                    fontSize: 12.5,
+                    textDecoration: 'underline',
+                    textUnderlineOffset: 3,
+                    cursor: resetBusy ? 'progress' : 'pointer',
+                  }}
+                >
+                  {resetBusy ? 'جارٍ الإرسال…' : 'نسيت كلمة المرور؟'}
+                </button>
+              </div>
+              {resetNote ? (
+                <div
+                  role="status"
+                  style={{
+                    border: `1px solid ${GOLD_LINE}`,
+                    background: 'rgba(217,183,102,0.08)',
+                    color: '#E7D7AE',
+                    borderRadius: 8,
+                    padding: '9px 12px',
+                    fontSize: 12.5,
+                    lineHeight: 1.7,
+                  }}
+                >
+                  {resetNote}
+                </div>
+              ) : null}
               {openAccessError && !error ? (
                 <div style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.08)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}>{openAccessError}</div>
               ) : null}
