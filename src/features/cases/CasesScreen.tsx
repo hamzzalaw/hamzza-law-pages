@@ -100,9 +100,11 @@ export function CasesScreen() {
         subtitle="كل قضية في المكتب برقمها ومحكمتها وموكلها، وحالتها الحالية."
         actions={
           hasRows ? (
-            <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
-              قضية جديدة
-            </Link>
+            <span className="hidden md:inline-block">
+              <Link href="/cases/new" className="btn btn-gold">
+                قضية جديدة
+              </Link>
+            </span>
           ) : null
         }
       />
@@ -152,9 +154,11 @@ export function CasesScreen() {
                   مسح الفلاتر
                 </button>
               ) : (
-                <Link href="/cases/new" className="btn btn-gold hidden md:inline-flex">
-                  تسجيل أول قضية
-                </Link>
+                <span className="hidden md:inline-block">
+                  <Link href="/cases/new" className="btn btn-gold">
+                    تسجيل أول قضية
+                  </Link>
+                </span>
               )
             }
           />
@@ -230,9 +234,11 @@ export function CasesScreen() {
       </Card>
 
       {/* الموبايل: فعل أساسي واحد ثابت تحت، مش سطر معلّق في النص. */}
-      <Link href="/cases/new" className="btn btn-gold sticky bottom-4 z-40 md:hidden self-start" style={{ insetInlineEnd: 16 }}>
-        قضية جديدة
-      </Link>
+      <span className="sticky bottom-4 z-40 md:hidden self-start">
+        <Link href="/cases/new" className="btn btn-gold">
+          قضية جديدة
+        </Link>
+      </span>
 
       <ConfirmSheet
         open={Boolean(confirmFor)}

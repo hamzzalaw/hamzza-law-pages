@@ -53,9 +53,11 @@ export function ClientsScreen() {
         subtitle="كل موكل بملفه وتليفونه وعدد قضاياه في المكتب."
         actions={
           hasRows ? (
-            <Link href="/clients/new" className="btn btn-gold hidden md:inline-flex">
-              موكل جديد
-            </Link>
+            <span className="hidden md:inline-block">
+              <Link href="/clients/new" className="btn btn-gold">
+                موكل جديد
+              </Link>
+            </span>
           ) : null
         }
       />
@@ -99,8 +101,8 @@ export function ClientsScreen() {
                   مسح البحث
                 </button>
               ) : (
-                <span className="hidden md:inline-flex">
-                  <Link href="/clients/new" className="btn btn-gold hidden md:inline-flex">
+                <span className="hidden md:inline-block">
+                  <Link href="/clients/new" className="btn btn-gold">
                     تسجيل أول موكل
                   </Link>
                 </span>
@@ -165,9 +167,11 @@ export function ClientsScreen() {
         )}
       </Card>
 
-      <Link href="/clients/new" className="btn btn-gold sticky bottom-4 z-40 md:hidden self-start" style={{ insetInlineEnd: 16 }}>
-        موكل جديد
-      </Link>
+      <span className="sticky bottom-4 z-40 md:hidden self-start">
+        <Link href="/clients/new" className="btn btn-gold">
+          موكل جديد
+        </Link>
+      </span>
     </div>
   );
 }
