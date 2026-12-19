@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { arNum } from '@/lib/ar';
 import { api, errorText } from '@/lib/api';
 import { Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
@@ -115,7 +116,7 @@ export default function AdminRolesPage() {
     <div className="space-y-3">
       {byModule.map((m) => (
         <div key={m.key}>
-          <div className="text-xs font-semibold text-slate-400">{MODULE_LABEL[m.key] ?? m.key}</div>
+          <div className="text-xs font-semibold text-[var(--text-subtle)]">{MODULE_LABEL[m.key] ?? m.key}</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {m.items.map((e) => {
               const on = selected.has(e.key);
@@ -127,7 +128,7 @@ export default function AdminRolesPage() {
                   onClick={() => onToggle(e.key)}
                   title={e.key}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    on ? 'bg-navy text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'
+                    on ? 'bg-navy text-white' : 'bg-white text-[var(--text-muted)] ring-1 ring-slate-200'
                   } ${!e.assignable ? 'cursor-not-allowed opacity-40' : ''}`}
                 >
                   {e.nameAr}
@@ -146,7 +147,7 @@ export default function AdminRolesPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">الأدوار والصلاحيات</h1>
         <p className="muted mt-1">
-          {rows ? `${rows.length} أدوار · ${catalog ? catalog.length : 0} صلاحية في الكاتالوج` : 'جارٍ التحميل…'} — كل دور يجمع صلاحيات، والمستخدم يأخذ دوره.
+          {rows ? `${arNum(rows.length)} أدوار · ${arNum(catalog ? catalog.length : 0)} صلاحية في الكاتالوج` : 'جارٍ التحميل…'} — كل دور يجمع صلاحيات، والمستخدم يأخذ دوره.
         </p>
       </header>
 
@@ -197,7 +198,7 @@ export default function AdminRolesPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="badge bg-navy/5 text-navy">{perms.length} صلاحية</span>
+                    <span className="badge bg-navy/5 text-[var(--text)]">{arNum(perms.length)} صلاحية</span>
                     {!isAdminRole ? (
                       <button
                         type="button"
@@ -232,10 +233,10 @@ export default function AdminRolesPage() {
                     <>
                       {grouped.map(({ m, items }) => (
                         <div key={m.key}>
-                          <div className="text-xs font-semibold text-slate-400">{MODULE_LABEL[m.key] ?? m.key}</div>
+                          <div className="text-xs font-semibold text-[var(--text-subtle)]">{MODULE_LABEL[m.key] ?? m.key}</div>
                           <div className="mt-1 flex flex-wrap gap-1">
                             {items.map((e) => (
-                              <span key={e.key} className="badge bg-slate-100 text-slate-600" title={e.key}>
+                              <span key={e.key} className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]" title={e.key}>
                                 {e.nameAr}
                               </span>
                             ))}
@@ -244,10 +245,10 @@ export default function AdminRolesPage() {
                       ))}
                       {unknown.length > 0 ? (
                         <div>
-                          <div className="text-xs font-semibold text-slate-400">صلاحيات مش في الكاتالوج</div>
+                          <div className="text-xs font-semibold text-[var(--text-subtle)]">صلاحيات مش في الكاتالوج</div>
                           <div className="mt-1 flex flex-wrap gap-1">
                             {unknown.map((p) => (
-                              <span key={p} className="badge bg-slate-50 text-slate-400" title={p}>
+                              <span key={p} className="badge bg-[var(--surface-sunken)] text-[var(--text-subtle)]" title={p}>
                                 {p}
                               </span>
                             ))}

@@ -1,0 +1,139 @@
+'use client';
+
+// إعدادات الوصول: GET/PATCH /settings/access. الشاشة بتعرض اللي الخادم بيرجّعه
+// وبتبعت اللي اتغيّر بس، وبعد الحفظ بتقرا الرد من الخادم وتقارن بيه — مفيش قيمة
+// بتتكتب على الشاشة من غير ما ترجع من الخادم.
+
+import { useCallback, useEffect, useState } from 'react';
+import { api, errorText } from '@/lib/api';
+import { arNum } from '@/lib/ar';
+import { Flash, Spinner } from '@/components/ui';
+import { AdminTabs } from '@/components/AdminTabs';
+
+type Access = {
+  sessionIdleMinutes?: number;
+  requireTwoFactorForAdmin?: boolean;
+  loginUsername?: boolean;
+  loginEmail?: boolean;
+  loginPhoneOtp?: boolean;
+  allowSelfRegistration?: boolean;
+  forcePasswordChange?: boolean;
+  poaExpiryWarningDays?: number;
+  capabilities?: Record<string, boolean>;
+};
+
+const MIN_IDLE = 5;
+const MAX_IDLE = 1440;
+
+export default function AdminAccessPage() {
+  const [data, setData] = useState<Access | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [idle, setIdle] = useState('');
+  const [twoFa, setTwoFa] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await api<Access>('/settings/access');
+      setData(res ?? null);
+      setIdle(String(res?.sessionIdleMinutes ?? ''));
+      setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
+    } catch (e) {
+      setError(errorText(e));
+      setData(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    setOk(null);
+    try {
+      const n = Number(idle);
+      if (!Number.isFinite(n) || n < MIN_IDLE || n > MAX_IDLE) {
+        throw new Error(`مدة الخمول لازم تكون بين ${arNum(MIN_IDLE)} و${arNum(MAX_IDLE)} دقيقة.`);
+      }
+      const body: Record<string, unknown> = {};
+      if (n !== data?.sessionIdleMinutes) body.sessionIdleMinutes = n;
+      if (twoFa !== Boolean(data?.requireTwoFactorForAdmin)) body.requireTwoFactorForAdmin = twoFa;
+      if (Object.keys(body).length === 0) throw new Error('مفيش تغيير بيحفظ.');
+      const res = await api<Access>('/settings/access', { method: 'PATCH', body });
+      // الرد هو الحكم: بنعرض القيم اللي رجعت منه، مش اللي كتبناها.
+      setData(res ?? null);
+      setIdle(String(res?.sessionIdleMinutes ?? n));
+      setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
+      setOk(`اتحفظ. الخادم رجّع مدة الخمول ${arNum(Number(res?.sessionIdleMinutes ?? n))} دقيقة${res?.requireTwoFactorForAdmin ? '، والتحقق بخطوتين إجباري للمديرين' : '، والتحقق بخطوتين اختياري للمديرين'}.`);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <header>
+        <div className="kicker">الإدارة</div>
+        <h1 className="display mt-2 text-[26px]">إعدادات الوصول</h1>
+        <p className="muted mt-1">مدة الخمول اللي بعدها الجلسة بتقفل، ومفتاح التحقق بخطوتين للمديرين.</p>
+      </header>
+
+      <AdminTabs />
+      <Flash ok={ok} error={error} />
+
+      {!data && !error ? <Spinner /> : null}
+
+      {data ? (
+        <section className="card card-pad space-y-4">
+          <label className="block">
+            <span className="text-sm font-semibold">مدة الخمول (بالدقايق) — من {arNum(MIN_IDLE)} لـ{arNum(MAX_IDLE)}</span>
+            <input
+              className="input mt-1 w-40"
+              inputMode="numeric"
+              value={idle}
+              onChange={(e) => setIdle(e.target.value.replace(/[^\d]/g, ''))}
+            />
+            <span className="muted mt-1 block text-xs">الجلسة بتقفل بعد المدة دي من غير نشاط. المحفوظ حاليًا: {arNum(Number(data.sessionIdleMinutes ?? 0))} دقيقة.</span>
+          </label>
+
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-1" checked={twoFa} onChange={(e) => setTwoFa(e.target.checked)} />
+            <span className="text-sm">
+              التحقق بخطوتين إجباري للمديرين
+              <span className="muted mt-1 block text-xs">
+                {data.capabilities?.loginPhoneOtp ? 'الخادم بيدعم التحقق بالهاتف كمان.' : 'الخادم مش مفعّل عليه التحقق بالهاتف على الحساب ده.'}
+              </span>
+            </span>
+          </label>
+
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-gold" disabled={busy} onClick={save}>
+              {busy ? '…' : 'حفظ'}
+            </button>
+            <button type="button" className="btn-ghost" disabled={busy} onClick={load}>
+              إعادة القراءة من الخادم
+            </button>
+          </div>
+
+          <div className="border-t pt-3 text-xs" style={{ borderColor: 'var(--line)' }}>
+            <div className="muted mb-1">باقي الإعدادات (من الخادم، للعرض):</div>
+            <ul className="space-y-1">
+              <li>الدخول باسم المستخدم: {data.loginUsername ? 'مفعّل' : 'مقفول'}</li>
+              <li>الدخول بالبريد: {data.loginEmail ? 'مفعّل' : 'مقفول'}</li>
+              <li>الدخول بكود الهاتف: {data.loginPhoneOtp ? 'مفعّل' : 'مقفول'}</li>
+              <li>تسجيل حساب بنفسه: {data.allowSelfRegistration ? 'مسموح' : 'ممنوع'}</li>
+              <li>إجبار تغيير كلمة السر: {data.forcePasswordChange ? 'مفعّل' : 'مقفول'}</li>
+              <li>تنبيه انتهاء التوكيل: قبل {arNum(Number(data.poaExpiryWarningDays ?? 0))} يوم</li>
+            </ul>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

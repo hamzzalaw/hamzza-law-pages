@@ -103,6 +103,10 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
     if (res.status === 403 && parsed?.code === 'PASSWORD_CHANGE_REQUIRED') {
       window.dispatchEvent(new Event('hl:password-change-required'));
     }
+    // A refused list is a permission answer, not a broken screen: say so.
+    if (res.status === 403 && !(parsed && parsed.code === 'PASSWORD_CHANGE_REQUIRED')) {
+      throw new ApiError(403, { ...(parsed && typeof parsed === 'object' ? parsed : {}), message: parsed?.message ?? 'مالكش صلاحية على الشاشة دي.' });
+    }
     throw new ApiError(res.status, parsed);
   }
   return parsed as T;
@@ -123,7 +127,14 @@ export async function apiBlob(path: string): Promise<Blob> {
     headers: token ? { authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
   });
-  if (!res.ok) throw new ApiError(res.status, null);
+  if (!res.ok) {
+    // A refused download says why in the body (too many documents, missing file);
+    // dropping it would leave the screen with a bare status code.
+    const raw = await res.text().catch(() => '');
+    let body: any = null;
+    try { body = raw ? JSON.parse(raw) : null; } catch { body = raw || null; }
+    throw new ApiError(res.status, body);
+  }
   return res.blob();
 }
 

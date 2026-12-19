@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { arNum } from '@/lib/ar';
 import { useAuth } from '@/components/auth';
 import { api, errorText } from '@/lib/api';
 import { Empty, Flash, Spinner } from '@/components/ui';
@@ -84,7 +85,7 @@ export default function AdminBranchesPage() {
       }
       if (editDraft.address !== undefined && (editDraft.address ?? '') !== (b.address ?? '')) body.address = String(editDraft.address ?? '').trim();
       if (editDraft.phone !== undefined && (editDraft.phone ?? '') !== (b.phone ?? '')) body.phone = String(editDraft.phone ?? '').trim();
-      if (Object.keys(body).length === 0) throw new Error('مفيش تغيير محفوظ.');
+      if (Object.keys(body).length === 0) throw new Error('لا يوجد تغيير محفوظ.');
       await api(`/branches/${b.id}`, { method: 'PATCH', body });
       setEditing(null);
       setEditDraft({});
@@ -104,7 +105,7 @@ export default function AdminBranchesPage() {
           <div className="kicker">الإدارة</div>
           <h1 className="display mt-2 text-[28px] sm:text-[34px]">الفروع</h1>
         </header>
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">الصفحة دي لمدير المكتب بس.</div>
+        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
       </div>
     );
   }
@@ -114,7 +115,7 @@ export default function AdminBranchesPage() {
       <header>
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">الفروع</h1>
-        <p className="muted mt-1">{rows ? `${rows.length} فرعًا` : 'جارٍ التحميل…'} — كل فرع له مستخدموه وقضاياه، والفرع الرئيسي واحد.</p>
+        <p className="muted mt-1">{rows ? `${arNum(rows.length)} فرعًا` : 'جارٍ التحميل…'} — كل فرع له مستخدموه وقضاياه، والفرع الرئيسي واحد.</p>
       </header>
 
       <AdminTabs />
@@ -169,7 +170,7 @@ export default function AdminBranchesPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-navy">{b.nameAr}</span>
+                      <span className="font-semibold text-[var(--text)]">{b.nameAr}</span>
                       {b.isMain ? <span className="badge bg-amber-50 text-warn">الفرع الرئيسي</span> : null}
                       {b.isActive === false ? <span className="badge bg-red-50 text-danger">موقوف</span> : null}
                     </div>

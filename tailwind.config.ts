@@ -1,23 +1,40 @@
 import type { Config } from 'tailwindcss';
 
+// كل لون هنا مربوط بتوكن CSS، فالوضع الليلي بيتغيّر من مكان واحد.
 const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        navy: '#0B1F3A',
-        navy2: '#14283F',
-        gold: '#C8A24A',
-        gold2: '#E2C583',
-        paper: '#F7F4EC',
-        ink: '#12233B',
-        ok: '#21865B',
-        warn: '#E5A52B',
-        danger: '#C74747',
+        navy: 'var(--brand-navy)',
+        navy2: 'var(--brand-blue)',
+        navyDeep: 'var(--brand-navy-deep)',
+        gold: 'var(--brand-gold)',
+        gold2: 'var(--brand-champagne)',
+        paper: 'var(--bg-app)',
+        ink: 'var(--text)',
+        muted: 'var(--text-muted)',
+        ok: 'var(--success)',
+        warn: 'var(--warning)',
+        danger: 'var(--danger)',
+        surface: 'var(--surface)',
+        line: 'var(--border)',
       },
       fontFamily: {
-        sans: ['Cairo', 'Tajawal', 'Segoe UI', 'system-ui', 'sans-serif'],
-        display: ['Amiri', 'serif'],
+        sans: ['Inter', 'Cairo', 'Tajawal', 'Segoe UI', 'system-ui', 'sans-serif'],
+        display: ['Amiri', 'Cairo', 'serif'],
+        num: ['Inter', 'Cairo', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        DEFAULT: 'var(--radius)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow)',
+        lg: 'var(--shadow-lg)',
       },
     },
   },

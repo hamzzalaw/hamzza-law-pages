@@ -109,14 +109,23 @@ export const PROCEDURE_LABEL: Record<string, string> = {
   'renewal-after-strike': 'تجديد بعد شطب',
 };
 
-const moneyFmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
+// المبالغ أرقام لاتينية بفاصل آلاف — نفس قاعدة العدّادات. التواريخ لوحدها عربية.
+const moneyFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 export function money(value?: string | number | null): string {
   const n = typeof value === 'string' ? Number(value) : value ?? 0;
   return moneyFmt.format(Number.isFinite(n as number) ? (n as number) : 0);
 }
 
+/** الحقل المالي اللي الخادم مش بيرجّعه أصلًا (السكرتير): مش صفر — الحقل غايب. */
+export const NO_ACCESS = 'مش من حقك تشوف';
+export function moneyOr(value?: string | number | null): string {
+  return value == null || value === '' ? NO_ACCESS : money(value);
+}
+
 export const TASK_STATUS: Record<string, string> = { NEW: 'جديدة', IN_PROGRESS: 'قيد التنفيذ', COMPLETED: 'مكتملة', OVERDUE: 'متأخرة', CANCELLED: 'ملغاة' };
 export const TASK_PRIORITY: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
 export const PAY_METHOD: Record<string, string> = { CASH: 'نقدي', BANK: 'بنك', TRANSFER: 'تحويل', CHEQUE: 'شيك' };
 export const KIND_LABEL: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصروف' };
+// صفة الخصم في القضية: الخادم بيرجّع CLIENT/OPPONENT، والشاشة بتكتبها عربي.
+export const PARTY_ROLE: Record<string, string> = { CLIENT: 'موكل', OPPONENT: 'خصم' };

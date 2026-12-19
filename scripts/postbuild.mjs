@@ -23,3 +23,54 @@ for (const name of await readdir(cssDir).catch(() => [])) {
   }
 }
 console.log(`postbuild: patched ${patched} css file(s) for base path ${base}`);
+
+// The CSS filename is a Next content hash of the ORIGINAL file, but this script
+// rewrites the file in place — so the name no longer matches the content, and
+// GitHub Pages' CDN keeps serving the old bytes for the same URL. Rename each
+// patched file to a hash of its new content and point every HTML/JS at it.
+import { createHash } from 'node:crypto';
+import { readdir as rd, rename, stat } from 'node:fs/promises';
+
+const cssNames = (await rd(cssDir).catch(() => [])).filter((n) => n.endsWith('.css'));
+const renames = new Map();
+for (const name of cssNames) {
+  const path = join(cssDir, name);
+  const body = await readFile(path);
+  const h = createHash('sha256').update(body).digest('hex').slice(0, 12);
+  const stem = name.replace(/-[0-9a-f]{12,16}\.css$/, '').replace(/\.css$/, '');
+  const next = `${stem}-${h}.css`;
+  if (next !== name) {
+    await rename(path, join(cssDir, next));
+    renames.set(name, next);
+  }
+}
+
+async function walk(dir) {
+  const out = [];
+  for (const entry of await rd(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(p)));
+    else if (/\.(html|js)$/.test(entry.name)) out.push(p);
+  }
+  return out;
+}
+
+if (renames.size) {
+  let touched = 0;
+  for (const file of await walk('out')) {
+    if (file.startsWith(cssDir)) continue;
+    let text = await readFile(file, 'utf8');
+    let changed = false;
+    for (const [from, to] of renames) {
+      if (text.includes(from)) {
+        text = text.replaceAll(from, to);
+        changed = true;
+      }
+    }
+    if (changed) {
+      await writeFile(file, text);
+      touched += 1;
+    }
+  }
+  console.log(`postbuild: renamed ${renames.size} css file(s) to content hashes, updated ${touched} file(s)`);
+}

@@ -4,42 +4,84 @@
 // each pushes the router to the record the endpoint returns. A duplicate case key
 // (number + year + court + category) comes back as a conflict carrying the clashing
 // case, so it renders as a card with a link to that case and an override + reason.
+//
+// الفورمين بيستخدموا useSmartForm: تحقق لحظي برسائل عربية بتسمّي الحقل،
+// مسودة محفوظة تلقائيًا، وتحذير قبل الخروج وفيه تعديلات.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api, ApiError, apiSafe, errorText } from '@/lib/api';
+import { DateField } from '@/components/DateField';
+import { DraftNote, rules, useLeaveGuard, useSmartForm } from '@/components/smartForm';
 
 type Ref = { courts: Array<{ id: string; name: string }>; categories: Array<{ id: string; nameAr: string }> };
 type ClientOption = { id: string; fullName: string; fileNumber?: string | null };
+type LawyerOption = { id: string; name: string };
 
 const DEGREES = ['أول درجة', 'استئناف', 'نقض', 'تنفيذ'];
 
+function Err({ id, msg }: { id: string; msg: string | null }) {
+  if (!msg) return null;
+  return (
+    <span id={id} className="mt-1 block text-[11.5px] font-semibold text-danger">
+      {msg}
+    </span>
+  );
+}
+
 export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) {
-  const [form, setForm] = useState({ fullName: '', clientType: 'INDIVIDUAL', primaryPhone: '', secondaryPhone: '', email: '', nationalId: '', governorate: '', address: '', notes: '' });
+  const initial = useMemo(
+    () => ({
+      fullName: '',
+      clientType: 'INDIVIDUAL',
+      primaryPhone: '',
+      secondaryPhone: '',
+      email: '',
+      nationalId: '',
+      governorate: '',
+      address: '',
+      notes: '',
+    }),
+    []
+  );
+
+  const f = useSmartForm('client-new', initial, {
+    fullName: [rules.required('الاسم بالكامل'), rules.minLen('الاسم بالكامل', 3)],
+    primaryPhone: [rules.phone('التليفون')],
+    secondaryPhone: [rules.phone('تليفون آخر')],
+    email: [rules.email('البريد')],
+    nationalId: [rules.digits('الرقم القومي', 14)],
+  });
+  const { dialog } = useLeaveGuard(f.dirty);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    f.setSubmitted(true);
+    if (!f.valid) {
+      setError('راجع الحقول المعلَّمة بالأحمر قبل الحفظ.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const res = await api<{ id: string }>('/clients', {
         body: {
-          fullName: form.fullName.trim(),
-          clientType: form.clientType,
-          primaryPhone: form.primaryPhone || null,
-          secondaryPhone: form.secondaryPhone || null,
-          email: form.email || null,
-          nationalId: form.nationalId || null,
-          governorate: form.governorate || null,
-          address: form.address || null,
-          notes: form.notes || null,
+          fullName: f.values.fullName.trim(),
+          clientType: f.values.clientType,
+          primaryPhone: f.values.primaryPhone || null,
+          secondaryPhone: f.values.secondaryPhone || null,
+          email: f.values.email || null,
+          nationalId: f.values.nationalId || null,
+          governorate: f.values.governorate || null,
+          address: f.values.address || null,
+          notes: f.values.notes || null,
         },
       });
+      f.clearDraft();
       onDone?.(res.id);
     } catch (err) {
       setError(errorText(err));
@@ -49,26 +91,62 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 md:grid-cols-3">
-      <label className="block md:col-span-2"><span className="label">الاسم بالكامل *</span>
-        <input value={form.fullName} onChange={set('fullName')} required className="input" />
-      </label>
-      <label className="block"><span className="label">النوع</span>
-        <select value={form.clientType} onChange={set('clientType')} className="input">
-          <option value="INDIVIDUAL">فرد</option>
-          <option value="COMPANY">شركة</option>
-        </select>
-      </label>
-      <label className="block"><span className="label">التليفون</span><input value={form.primaryPhone} onChange={set('primaryPhone')} className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">تليفون آخر</span><input value={form.secondaryPhone} onChange={set('secondaryPhone')} className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">البريد</span><input value={form.email} onChange={set('email')} className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">الرقم القومي</span><input value={form.nationalId} onChange={set('nationalId')} className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">المحافظة</span><input value={form.governorate} onChange={set('governorate')} className="input" /></label>
-      <label className="block"><span className="label">العنوان</span><input value={form.address} onChange={set('address')} className="input" /></label>
-      <label className="block md:col-span-3"><span className="label">ملاحظات</span><textarea value={form.notes} onChange={set('notes')} rows={2} className="input" /></label>
-      {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-      <button className="btn-primary md:col-span-3" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ الموكل'}</button>
-    </form>
+    <>
+      <form onSubmit={submit} noValidate className="grid gap-3 md:grid-cols-3">
+        <label className="block md:col-span-2">
+          <span className="label">الاسم بالكامل *</span>
+          <input {...f.bind('fullName')} className="input" />
+          <Err id="err-fullName" msg={f.errorFor('fullName')} />
+        </label>
+        <label className="block">
+          <span className="label">النوع</span>
+          <select {...f.bind('clientType')} className="input">
+            <option value="INDIVIDUAL">فرد</option>
+            <option value="COMPANY">شركة</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">التليفون</span>
+          <input {...f.bind('primaryPhone')} className="input" dir="ltr" inputMode="tel" />
+          <Err id="err-primaryPhone" msg={f.errorFor('primaryPhone')} />
+        </label>
+        <label className="block">
+          <span className="label">تليفون آخر</span>
+          <input {...f.bind('secondaryPhone')} className="input" dir="ltr" inputMode="tel" />
+          <Err id="err-secondaryPhone" msg={f.errorFor('secondaryPhone')} />
+        </label>
+        <label className="block">
+          <span className="label">البريد</span>
+          <input {...f.bind('email')} className="input" dir="ltr" inputMode="email" />
+          <Err id="err-email" msg={f.errorFor('email')} />
+        </label>
+        <label className="block">
+          <span className="label">الرقم القومي</span>
+          <input {...f.bind('nationalId')} className="input" dir="ltr" inputMode="numeric" />
+          <Err id="err-nationalId" msg={f.errorFor('nationalId')} />
+        </label>
+        <label className="block">
+          <span className="label">المحافظة</span>
+          <input {...f.bind('governorate')} className="input" />
+        </label>
+        <label className="block">
+          <span className="label">العنوان</span>
+          <input {...f.bind('address')} className="input" />
+        </label>
+        <label className="block md:col-span-3">
+          <span className="label">ملاحظات</span>
+          <textarea {...f.bind('notes')} rows={2} className="input" />
+        </label>
+        {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        <div className="md:col-span-3">
+          <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
+        </div>
+        <button className="btn-primary md:col-span-3" type="submit" disabled={busy}>
+          {busy ? 'جارٍ الحفظ…' : 'حفظ الموكل'}
+        </button>
+      </form>
+      {dialog}
+    </>
   );
 }
 
@@ -76,29 +154,82 @@ export function CaseCreateForm() {
   const router = useRouter();
   const [ref, setRef] = useState<Ref>({ courts: [], categories: [] });
   const [clients, setClients] = useState<ClientOption[]>([]);
+  // الخادم بيرفض أي قضية من غير محامي مسؤول (٤٠٠) ومش بيحط المنشئ تلقائيًا،
+  // فالقايمة دي شرط للحفظ مش تحسين. لو رجعت فاضية أو فشلت، الحفظ بيتقفل بسبب.
+  const [lawyers, setLawyers] = useState<LawyerOption[]>([]);
+  const [lawyersErr, setLawyersErr] = useState<string | null>(null);
+  // رسالة الخادم بتروح على الحقل نفسه، مش على البانر العام.
+  const [lawyerError, setLawyerError] = useState<string | null>(null);
   const [opponents, setOpponents] = useState<string[]>(['']);
-  const [form, setForm] = useState({ caseNumber: '', caseYear: String(new Date().getFullYear()), categoryId: '', degree: '', courtId: '', courtroom: '', subject: '', claims: '', claimAmount: '', registeredAt: '', nextRequiredAction: '', notes: '' });
-  const [clientId, setClientId] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState<{ message: string; caseId?: string; internalNumber?: string; clients?: string[] } | null>(null);
   const [override, setOverride] = useState(false);
   const [overrideReason, setOverrideReason] = useState('');
 
+  const initial = useMemo(
+    () => ({
+      caseNumber: '',
+      caseYear: String(new Date().getFullYear()),
+      categoryId: '',
+      degree: '',
+      courtId: '',
+      courtroom: '',
+      subject: '',
+      claims: '',
+      claimAmount: '',
+      registeredAt: '',
+      nextRequiredAction: '',
+      notes: '',
+      clientId: '',
+      responsibleLawyerId: '',
+    }),
+    []
+  );
+
+  const f = useSmartForm('case-new', initial, {
+    caseNumber: [rules.required('رقم القضية'), rules.digits('رقم القضية')],
+    caseYear: [rules.required('السنة'), rules.year('السنة')],
+    categoryId: [rules.required('التصنيف')],
+    clientId: [rules.required('الموكل')],
+    responsibleLawyerId: [rules.required('المحامي المسؤول')],
+    subject: [rules.required('الموضوع'), rules.minLen('الموضوع', 3)],
+    claimAmount: [rules.amount('قيمة المطالبة')],
+    registeredAt: [rules.required('تاريخ القيد')],
+  });
+  const { dialog } = useLeaveGuard(f.dirty);
+
   useEffect(() => {
     apiSafe<Ref>('/reference/bootstrap').then((r) => setRef({ courts: r?.courts ?? [], categories: r?.categories ?? [] }));
     apiSafe<{ items: ClientOption[] }>('/clients').then((r) => setClients(r?.items ?? []));
+    // نفس مصدر الأجندة: /users هو اللي فيه المحامون. الفلتر على الدور والنشاط،
+    // والقايمة الفاضية بتتقري كـ«مفيش محامي متاح» مش كـ«اختياري».
+    apiSafe<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500')
+      .then((list) => {
+        const rows = Array.isArray(list) ? list : [];
+        const active = rows.filter((u) => u.isActive !== false && (u.roles ?? []).some((r) => r === 'LAWYER' || r === 'ADMIN'));
+        setLawyers(active.map((u) => ({ id: u.id, name: u.fullNameAr ?? u.name ?? '' })));
+        setLawyersErr(active.length === 0 ? 'الخادم رجّع قايمة محامين فاضية — من غير محامي مسؤول القضية مش هتتسجّل.' : null);
+      })
+      .catch((e) => {
+        setLawyers([]);
+        setLawyersErr(errorText(e));
+      });
   }, []);
-
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    f.setSubmitted(true);
     setError(null);
-    const client = clients.find((c) => c.id === clientId);
+    setLawyerError(null);
+    if (!f.valid) {
+      setError('راجع الحقول المعلَّمة بالأحمر قبل التسجيل.');
+      return;
+    }
+    setBusy(true);
+    const client = clients.find((c) => c.id === f.values.clientId);
     if (!client) {
-      setError('لازم تختار موكل');
+      setError('الموكل المختار مش موجود في القائمة. اختره من جديد.');
       setBusy(false);
       return;
     }
@@ -107,24 +238,26 @@ export function CaseCreateForm() {
         body: {
           overrideDuplicate: override,
           overrideReason: override ? overrideReason : null,
-          caseNumber: form.caseNumber,
-          caseYear: Number(form.caseYear),
-          categoryId: form.categoryId,
-          degree: form.degree || null,
-          courtId: form.courtId || null,
-          courtroom: form.courtroom || null,
-          subject: form.subject,
-          claims: form.claims || null,
-          claimAmount: form.claimAmount || null,
-          registeredAt: form.registeredAt || null,
-          nextRequiredAction: form.nextRequiredAction || null,
-          notes: form.notes || null,
+          caseNumber: f.values.caseNumber,
+          caseYear: Number(f.values.caseYear),
+          categoryId: f.values.categoryId,
+          responsibleLawyerId: f.values.responsibleLawyerId,
+          degree: f.values.degree || null,
+          courtId: f.values.courtId || null,
+          courtroom: f.values.courtroom || null,
+          subject: f.values.subject,
+          claims: f.values.claims || null,
+          claimAmount: f.values.claimAmount || null,
+          registeredAt: f.values.registeredAt || null,
+          nextRequiredAction: f.values.nextRequiredAction || null,
+          notes: f.values.notes || null,
           parties: [
             { clientId: client.id, name: client.fullName, role: 'CLIENT', isPrimary: true },
             ...opponents.filter((n) => n.trim()).map((name) => ({ name, role: 'OPPONENT' })),
           ],
         },
       });
+      f.clearDraft();
       router.push(`/cases/view?id=${res.id}`);
     } catch (err) {
       // A duplicate case number is a decision, not an error: show the clashing
@@ -137,6 +270,9 @@ export function CaseCreateForm() {
           clients: err.body.duplicateClients ?? [],
         });
         setError(null);
+      } else if (err instanceof ApiError && err.status === 400 && /محامي|lawyer/i.test(String(err.body?.message ?? ''))) {
+        // الخادم بيرفض المحامي المسؤول: الرسالة بتاعته تحت الحقل، مش خطأ عام.
+        setLawyerError(String(err.body?.message ?? 'المحامي المسؤول غير صالح'));
       } else {
         setError(errorText(err));
       }
@@ -146,73 +282,145 @@ export function CaseCreateForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 md:grid-cols-3">
-      <label className="block"><span className="label">رقم القضية *</span><input value={form.caseNumber} onChange={set('caseNumber')} required className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">السنة *</span><input value={form.caseYear} onChange={set('caseYear')} required className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">التصنيف *</span>
-        <select value={form.categoryId} onChange={set('categoryId')} required className="input">
-          <option value="">اختر</option>
-          {ref.categories.map((c) => <option key={c.id} value={c.id}>{c.nameAr}</option>)}
-        </select>
-      </label>
-      <label className="block md:col-span-2"><span className="label">الموضوع *</span><input value={form.subject} onChange={set('subject')} required className="input" /></label>
-      <label className="block"><span className="label">درجة التقاضي</span>
-        <select value={form.degree} onChange={set('degree')} className="input">
-          <option value="">—</option>
-          {DEGREES.map((d) => <option key={d} value={d}>{d}</option>)}
-        </select>
-      </label>
-      <label className="block"><span className="label">الموكل *</span>
-        <select value={clientId} onChange={(e) => setClientId(e.target.value)} required className="input">
-          <option value="">اختر موكلًا</option>
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.fullName}</option>)}
-        </select>
-      </label>
-      <label className="block"><span className="label">المحكمة</span>
-        <select value={form.courtId} onChange={set('courtId')} className="input">
-          <option value="">—</option>
-          {ref.courts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-      </label>
-      <label className="block"><span className="label">قاعة الجلسة</span><input value={form.courtroom} onChange={set('courtroom')} className="input" /></label>
-      <label className="block"><span className="label">قيمة المطالبة</span><input value={form.claimAmount} onChange={set('claimAmount')} type="number" className="input" dir="ltr" /></label>
-      <label className="block"><span className="label">تاريخ القيد *</span><input value={form.registeredAt} onChange={set('registeredAt')} type="date" required className="input" dir="ltr" /></label>
-      <label className="block md:col-span-3"><span className="label">الطلبات</span><textarea value={form.claims} onChange={set('claims')} rows={2} className="input" /></label>
-      <div className="md:col-span-3">
-        <span className="label">الخصوم</span>
-        {opponents.map((name, i) => (
-          <div key={i} className="mb-2 flex gap-2">
-            <input value={name} onChange={(e) => setOpponents((o) => o.map((x, j) => (j === i ? e.target.value : x)))} className="input" placeholder="اسم الخصم" />
-            <button type="button" onClick={() => setOpponents((o) => o.filter((_, j) => j !== i))} className="btn-ghost">حذف</button>
-          </div>
-        ))}
-        <button type="button" onClick={() => setOpponents((o) => [...o, ''])} className="btn-ghost">+ خصم آخر</button>
-      </div>
-      <label className="block md:col-span-3"><span className="label">المطلوب قبل الجلسة</span><input value={form.nextRequiredAction} onChange={set('nextRequiredAction')} className="input" /></label>
-      <label className="block md:col-span-3"><span className="label">ملاحظات</span><textarea value={form.notes} onChange={set('notes')} rows={2} className="input" /></label>
-      {duplicate ? (
-        <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-          <div className="font-semibold text-amber-900">{duplicate.message}</div>
-          <div className="mt-1 text-xs text-amber-800">
-            {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} · </> : null}
-            {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
-          </div>
-          {duplicate.caseId ? (
-            <Link href={`/cases/view?id=${duplicate.caseId}`} className="mt-2 inline-block text-xs font-semibold text-gold">افتح القضية القائمة ←</Link>
+    <>
+      <form onSubmit={submit} noValidate className="grid gap-3 md:grid-cols-3">
+        <label className="block">
+          <span className="label">رقم القضية *</span>
+          <input {...f.bind('caseNumber')} className="input" dir="ltr" inputMode="numeric" />
+          <Err id="err-caseNumber" msg={f.errorFor('caseNumber')} />
+        </label>
+        <label className="block">
+          <span className="label">السنة *</span>
+          <input {...f.bind('caseYear')} className="input" dir="ltr" inputMode="numeric" />
+          <Err id="err-caseYear" msg={f.errorFor('caseYear')} />
+        </label>
+        <label className="block">
+          <span className="label">التصنيف *</span>
+          <select {...f.bind('categoryId')} className="input">
+            <option value="">اختر</option>
+            {ref.categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.nameAr}</option>
+            ))}
+          </select>
+          <Err id="err-categoryId" msg={f.errorFor('categoryId')} />
+        </label>
+        <label className="block md:col-span-2">
+          <span className="label">الموضوع *</span>
+          <input {...f.bind('subject')} className="input" />
+          <Err id="err-subject" msg={f.errorFor('subject')} />
+        </label>
+        <label className="block">
+          <span className="label">درجة التقاضي</span>
+          <select {...f.bind('degree')} className="input">
+            <option value="">—</option>
+            {DEGREES.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">الموكل *</span>
+          <select {...f.bind('clientId')} className="input">
+            <option value="">اختر موكلًا</option>
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>{c.fullName}</option>
+            ))}
+          </select>
+          <Err id="err-clientId" msg={f.errorFor('clientId')} />
+        </label>
+        <label className="block">
+          <span className="label">المحامي المسؤول *</span>
+          <select
+            {...f.bind('responsibleLawyerId')}
+            onChange={(e) => { setLawyerError(null); f.setValues({ ...f.values, responsibleLawyerId: e.target.value }); }}
+            className="input"
+          >
+            <option value="">اختر محاميًا</option>
+            {lawyers.map((u) => (
+              <option key={u.id} value={u.id}>{u.name || u.id}</option>
+            ))}
+          </select>
+          <Err id="err-responsibleLawyerId" msg={f.errorFor('responsibleLawyerId')} />
+          {lawyerError ? <span className="mt-1 block text-[11px] font-semibold text-danger">{lawyerError}</span> : null}
+          {!lawyerError && !f.values.responsibleLawyerId ? (
+            <span className="mt-1 block text-[11px] font-semibold text-danger">اختار المحامي المسؤول</span>
           ) : null}
-          <label className="mt-3 flex items-center gap-2 text-xs font-semibold">
-            <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
-            دي قضية مختلفة — أكّد الاستمرار
-          </label>
-          {override ? (
-            <input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} className="input mt-2" placeholder="سبب التسجيل رغم التكرار *" />
-          ) : null}
+          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">القضية من غير مسؤول = مفيش تذكيرات، فالخادم بيرفضها.</span>
+        </label>
+        <label className="block">
+          <span className="label">المحكمة</span>
+          <select {...f.bind('courtId')} className="input">
+            <option value="">—</option>
+            {ref.courts.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">قاعة الجلسة</span>
+          <input {...f.bind('courtroom')} className="input" />
+        </label>
+        <label className="block">
+          <span className="label">قيمة المطالبة</span>
+          <input {...f.bind('claimAmount')} type="number" className="input" dir="ltr" inputMode="decimal" />
+          <Err id="err-claimAmount" msg={f.errorFor('claimAmount')} />
+        </label>
+        <label className="block">
+          <span className="label">تاريخ القيد *</span>
+          <DateField value={f.values.registeredAt} onChange={(v) => f.setValues({ ...f.values, registeredAt: v })} label="تاريخ القيد" />
+          <Err id="err-registeredAt" msg={f.errorFor('registeredAt')} />
+        </label>
+        <label className="block md:col-span-3">
+          <span className="label">الطلبات</span>
+          <textarea {...f.bind('claims')} rows={2} className="input" />
+        </label>
+        <div className="md:col-span-3">
+          <span className="label">الخصوم</span>
+          {opponents.map((name, i) => (
+            <div key={i} className="mb-2 flex gap-2">
+              <input value={name} onChange={(e) => setOpponents((o) => o.map((x, j) => (j === i ? e.target.value : x)))} className="input" placeholder="اسم الخصم" />
+              <button type="button" onClick={() => setOpponents((o) => o.filter((_, j) => j !== i))} className="btn-ghost">حذف</button>
+            </div>
+          ))}
+          <button type="button" onClick={() => setOpponents((o) => [...o, ''])} className="btn-ghost">+ خصم آخر</button>
         </div>
-      ) : null}
-      {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-      <button className="btn-primary md:col-span-3" type="submit" disabled={busy || (!!duplicate && override && !overrideReason.trim())}>
-        {busy ? 'جارٍ الحفظ…' : duplicate && override ? 'تسجيل القضية رغم التكرار' : 'تسجيل القضية'}
-      </button>
-    </form>
+        <label className="block md:col-span-3">
+          <span className="label">المطلوب قبل الجلسة</span>
+          <input {...f.bind('nextRequiredAction')} className="input" />
+        </label>
+        <label className="block md:col-span-3">
+          <span className="label">ملاحظات</span>
+          <textarea {...f.bind('notes')} rows={2} className="input" />
+        </label>
+        {duplicate ? (
+          <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+            <div className="font-semibold text-amber-900">{duplicate.message}</div>
+            <div className="mt-1 text-xs text-amber-800">
+              {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} · </> : null}
+              {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
+            </div>
+            {duplicate.caseId ? (
+              <Link href={`/cases/view?id=${duplicate.caseId}`} className="mt-2 inline-block text-xs font-semibold text-gold">افتح القضية القائمة ←</Link>
+            ) : null}
+            <label className="mt-3 flex items-center gap-2 text-xs font-semibold">
+              <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />
+              دي قضية مختلفة — أكّد الاستمرار
+            </label>
+            {override ? (
+              <input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} className="input mt-2" placeholder="سبب التسجيل رغم التكرار *" />
+            ) : null}
+          </div>
+        ) : null}
+        {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{lawyersErr}</div> : null}
+        {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        <div className="md:col-span-3">
+          <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
+        </div>
+        <button className="btn-primary md:col-span-3" type="submit" disabled={busy || !f.values.responsibleLawyerId || (!!duplicate && override && !overrideReason.trim())}>
+          {busy ? 'جارٍ الحفظ…' : duplicate && override ? 'تسجيل القضية رغم التكرار' : 'تسجيل القضية'}
+        </button>
+      </form>
+      {dialog}
+    </>
   );
 }

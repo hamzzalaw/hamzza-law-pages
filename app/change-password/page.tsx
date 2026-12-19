@@ -19,7 +19,7 @@ export default function ChangePasswordPage() {
     e.preventDefault();
     setError(null);
     if (next.length < 10) return setError('كلمة المرور الجديدة لازم تكون 10 حروف على الأقل.');
-    if (next !== confirm) return setError('كلمة المرور الجديدة وتأكيدها مش متطابقين.');
+    if (next !== confirm) return setError('كلمة المرور الجديدة وتأكيدها غير متطابقين.');
     setBusy(true);
     try {
       await api('/auth/change-password', { body: { currentPassword: current, newPassword: next } });
@@ -40,11 +40,11 @@ export default function ChangePasswordPage() {
       <div className="mb-6 text-center">
         <h1 className="display text-2xl">تغيير كلمة المرور</h1>
         <p className="muted mt-1 text-sm">
-          {me?.mustChangePassword ? 'كلمة المرور اللي معاك مؤقتة. لازم تغيّرها قبل ما تفتح أي شاشة تانية.' : 'اختار كلمة مرور جديدة لحسابك.'}
+          {me?.mustChangePassword ? 'كلمة المرور الحالية مؤقتة. يجب تغييرها قبل فتح أي شاشة أخرى.' : 'اختار كلمة مرور جديدة لحسابك.'}
         </p>
       </div>
 
-      <form onSubmit={submit} className="card card-pad space-y-3">
+      <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="card card-pad space-y-3">
         {done ? (
           <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">تم تغيير كلمة المرور. سجّل الدخول من جديد.</div>
         ) : null}
@@ -68,7 +68,7 @@ export default function ChangePasswordPage() {
         </button>
         <button
           type="button"
-          className="w-full text-xs text-slate-500 underline"
+          className="w-full text-xs text-[var(--text-muted)] underline"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
           تبديل الوضع {theme === 'dark' ? 'النهاري' : 'الليلي'}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/auth';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
+import { arNum } from '@/lib/ar';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
 
@@ -19,6 +20,8 @@ type User = {
   isActive: boolean;
   mustChangePassword?: boolean;
   lastLoginAt?: string | null;
+  // الخادم بيرجّع عدد الجلسات المفتوحة لكل مستخدم في نفس الصف.
+  openSessions?: number;
   createdAt?: string | null;
   roles: string[];
   roleNames: string[];
@@ -45,10 +48,25 @@ export default function AdminUsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // Deactivating ends every session that person has, so it takes a second tap.
+  const [confirmStop, setConfirmStop] = useState<string | null>(null);
+  // إلغاء كل جلسات مستخدم بيسأل الأول، ومكتوب في الزرار إيه اللي هيحصل.
+  const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
+  // Deleting removes the account from sign-in and keeps the name in the audit
+  // log, so it takes a second tap and says what it does before it does it.
+  // Granting office manager widens what that person can see and change in the
+  // whole office, so it is a separate panel with its own confirm step.
+  const [rolePanel, setRolePanel] = useState<string | null>(null);
+  const [rolePick, setRolePick] = useState<string>('');
+  // إعادة تعيين التحقق بخطوتين: بتشيل السر وتقطع جلسات الحساب، فبتاخد سببًا
+  // مكتوب وتأكيدًا قبل التنفيذ.
+  const [twoFaPanel, setTwoFaPanel] = useState<string | null>(null);
+  const [twoFaReason, setTwoFaReason] = useState('');
 
   const [q, setQ] = useState('');
   const [role, setRole] = useState('');
-  const [state, setState] = useState('');
+  // المعطّل مخفي افتراضيًا: القايمة بتفتح على النشطين، والموقوفين بيتشافوا بفلتر.
+  const [state, setState] = useState('active');
 
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState({ ...EMPTY_NEW });
@@ -71,7 +89,7 @@ export default function AdminUsersPage() {
   useEffect(() => {
     load();
     api<Role[]>('/roles')
-      .then((r) => setRoles((Array.isArray(r) ? r : []).filter((x) => x.key !== 'ADMIN')))
+      .then((r) => setRoles(Array.isArray(r) ? r : []))
       .catch(() => setRoles([]));
   }, [load]);
 
@@ -124,8 +142,7 @@ export default function AdminUsersPage() {
         const v = (editDraft as any)[k];
         if (v !== undefined && v !== null && String(v) !== String((u as any)[k] ?? '')) body[k] = String(v).trim();
       });
-      if (editDraft.role && !(u.roles ?? []).includes(editDraft.role)) body.role = editDraft.role;
-      if (Object.keys(body).length === 0) throw new Error('مفيش تغيير محفوظ.');
+      if (Object.keys(body).length === 0) throw new Error('لا يوجد تغيير محفوظ.');
       await api(`/users/${u.id}`, { method: 'PATCH', body });
       setEditing(null);
       setEditDraft({});
@@ -136,6 +153,39 @@ export default function AdminUsersPage() {
     run(u.id, async () => {
       await api(`/users/${u.id}/${u.isActive ? 'deactivate' : 'activate'}`, { method: 'POST' });
       return u.isActive ? `تم إيقاف ${u.fullNameAr} وإنهاء جلساته.` : `تم تنشيط ${u.fullNameAr}.`;
+    });
+
+  // POST /users/:id/revoke-sessions — الخادم بيرجّع عدد الجلسات اللي اتلغت،
+  // والعدد بيتعرض زي ما رجع مش محسوب هنا.
+  const revokeAllSessions = (u: User) =>
+    run(`revoke-${u.id}`, async () => {
+      const res = await api<{ revoked?: number; sessionsRevoked?: number }>(`/users/${u.id}/revoke-sessions`, { method: 'POST' });
+      const n = Number(res?.revoked ?? res?.sessionsRevoked ?? 0);
+      setConfirmRevoke(null);
+      await load();
+      return `اتلغت ${arNum(n)} جلسة لـ${u.fullNameAr}.`;
+    });
+
+  const resetTwoFactor = (u: User) =>
+    run(`2fa-${u.id}`, async () => {
+      const reason = twoFaReason.trim();
+      if (reason.length < 3) throw new Error('اكتب سبب إعادة التعيين (٣ أحرف على الأقل) — بيتسجل في السجل.');
+      const res = await api<{ ok?: boolean; sessionsRevoked?: number }>(`/users/${u.id}/2fa-reset`, {
+        method: 'POST',
+        body: { reason },
+      });
+      setTwoFaPanel(null);
+      setTwoFaReason('');
+      return `اتفصلت ${arNum(Number(res?.sessionsRevoked ?? 0))} جلسة، والموظف يعيد الإعداد.`;
+    });
+
+  const changeRole = (u: User) =>
+    run(u.id, async () => {
+      const res = await api<User>(`/users/${u.id}`, { method: 'PATCH', body: { role: rolePick } });
+      setRolePanel(null);
+      setRolePick('');
+      const names = (res?.roleNames ?? []).join('، ');
+      return `أصبح دور ${u.fullNameAr}: ${names || ROLE_LABEL[rolePick] || rolePick}.`;
     });
 
   const resetPassword = (u: User) =>
@@ -154,7 +204,7 @@ export default function AdminUsersPage() {
           <div className="kicker">الإدارة</div>
           <h1 className="display mt-2 text-[28px] sm:text-[34px]">المستخدمون والصلاحيات</h1>
         </header>
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">الصفحة دي لمدير المكتب بس.</div>
+        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
       </div>
     );
   }
@@ -165,7 +215,7 @@ export default function AdminUsersPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">المستخدمون والصلاحيات</h1>
         <p className="muted mt-1">
-          {rows ? `${rows.length} مستخدمًا — ${active} نشط` : 'جارٍ التحميل…'} — المدير وحده يرى كل شيء، وهو الذي يمنح الباقي.
+          {rows ? `${arNum(rows.length)} مستخدمًا — ${arNum(active)} نشط` : 'جارٍ التحميل…'} — المدير وحده يرى كل شيء، وهو الذي يمنح الباقي.
         </p>
       </header>
 
@@ -193,6 +243,7 @@ export default function AdminUsersPage() {
             <label className="block text-sm">
               <span className="muted">الدور *</span>
               <select className="input mt-1" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
+                {roles.length === 0 ? <option value="SECRETARY">موظف إداري</option> : null}
                 {roles.map((r) => (
                   <option key={r.key} value={r.key}>
                     {r.nameAr}
@@ -220,26 +271,39 @@ export default function AdminUsersPage() {
           <button type="button" className="btn-gold" disabled={busy === 'create'} onClick={create}>
             {busy === 'create' ? 'جارٍ الإنشاء…' : 'إنشاء المستخدم'}
           </button>
-          <p className="muted text-xs">دور مدير المكتب مش بيتعيّن من هنا. المستخدم الجديد بيبدأ بكلمة مرور مؤقتة وبيتطلب منه يغيّرها أول دخول.</p>
+          <p className="muted text-xs">
+            {draft.role === 'ADMIN'
+              ? 'مدير المكتب يرى ويغيّر كل شيء في المكتب. اختره فقط عند الحاجة الفعلية.'
+              : 'المستخدم الجديد بيبدأ بكلمة مرور مؤقتة وبيتطلب منه يغيّرها أول دخول.'}
+          </p>
         </section>
       ) : null}
 
       <div className="card card-pad space-y-3">
         <div className="grid gap-2 sm:grid-cols-3">
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="ابحث بالاسم أو اسم الدخول…" />
-          <select value={role} onChange={(e) => setRole(e.target.value)} className="input">
+          <label className="block text-xs font-semibold text-[var(--text-muted)]">
+            بحث
+            <input className="input mt-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="الاسم أو اسم الدخول" />
+          </label>
+          <label className="block text-xs font-semibold text-[var(--text-muted)]">
+            الدور
+            <select value={role} onChange={(e) => setRole(e.target.value)} className="input mt-1">
             <option value="">كل الأدوار</option>
             {Object.entries(ROLE_LABEL).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>
             ))}
-          </select>
-          <select value={state} onChange={(e) => setState(e.target.value)} className="input">
-            <option value="">الكل</option>
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-[var(--text-muted)]">
+            الحالة
+            <select value={state} onChange={(e) => setState(e.target.value)} className="input mt-1">
             <option value="active">النشطون</option>
             <option value="inactive">الموقوفون</option>
-          </select>
+            <option value="">الكل</option>
+            </select>
+          </label>
         </div>
 
         {!rows && !error ? <Spinner label="جارٍ تحميل المستخدمين…" /> : null}
@@ -254,9 +318,9 @@ export default function AdminUsersPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-navy">{u.fullNameAr}</span>
+                        <span className="font-semibold text-[var(--text)]">{u.fullNameAr}</span>
                         {(u.roles ?? []).map((r) => (
-                          <span key={r} className="badge bg-slate-100 text-slate-600">
+                          <span key={r} className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">
                             {ROLE_LABEL[r] ?? r}
                           </span>
                         ))}
@@ -269,15 +333,48 @@ export default function AdminUsersPage() {
                         {u.phone ? ` · ${u.phone}` : ''}
                         {' · آخر دخول: '}
                         {u.lastLoginAt ? dt(u.lastLoginAt) : 'لم يدخل بعد'}
+                        {' · جلسات مفتوحة: '}
+                        {arNum(u.openSessions ?? 0)}
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs">
-                      <button type="button" className="btn-ghost" onClick={() => { setEditing(isEditing ? null : u.id); setEditDraft({ role: (u.roles ?? [])[0] }); }}>
+                      <button type="button" className="btn-ghost" onClick={() => { setEditing(isEditing ? null : u.id); setEditDraft({}); }}>
                         {isEditing ? 'إلغاء' : 'تعديل'}
                       </button>
-                      <button type="button" className="btn-ghost" disabled={busy === u.id} onClick={() => toggle(u)}>
-                        {u.isActive ? 'إيقاف' : 'تنشيط'}
-                      </button>
+                      {u.isActive ? (
+                        confirmStop === u.id ? (
+                          <span className="flex items-center gap-1">
+                            <button type="button" className="btn-err" disabled={busy === u.id} onClick={() => { setConfirmStop(null); toggle(u); }}>
+                              {busy === u.id ? '…' : 'تأكيد الإيقاف'}
+                            </button>
+                            <button type="button" className="btn-ghost" onClick={() => setConfirmStop(null)}>
+                              إلغاء
+                            </button>
+                          </span>
+                        ) : (
+                          <button type="button" className="btn-ghost" onClick={() => setConfirmStop(u.id)}>
+                            إيقاف
+                          </button>
+                        )
+                      ) : (
+                        <button type="button" className="btn-ghost" disabled={busy === u.id} onClick={() => toggle(u)}>
+                          تنشيط
+                        </button>
+                      )}
+                      {confirmRevoke === u.id ? (
+                        <span className="flex items-center gap-1">
+                          <button type="button" className="btn-err" disabled={busy === `revoke-${u.id}`} onClick={() => revokeAllSessions(u)}>
+                            {busy === `revoke-${u.id}` ? '…' : 'تأكيد: هتقفل كل جلساته دلوقتي'}
+                          </button>
+                          <button type="button" className="btn-ghost" onClick={() => setConfirmRevoke(null)}>
+                            إلغاء
+                          </button>
+                        </span>
+                      ) : (
+                        <button type="button" className="btn-ghost" onClick={() => setConfirmRevoke(u.id)}>
+                          إلغاء كل جلساته
+                        </button>
+                      )}
                       {!u.isAdmin ? (
                         <button type="button" className="btn-ghost" onClick={() => { setResetting(resetting === u.id ? null : u.id); setNewPassword(''); }}>
                           تصفير كلمة السر
@@ -289,8 +386,75 @@ export default function AdminUsersPage() {
                       <Link className="btn-ghost" href={`/admin/users/cases?id=${u.id}`}>
                         القضايا المسموحة
                       </Link>
+                      <button type="button" className="btn-ghost" onClick={() => { setTwoFaPanel(twoFaPanel === u.id ? null : u.id); setTwoFaReason(''); }}>
+                        {twoFaPanel === u.id ? 'إلغاء' : 'إعادة تعيين التحقق بخطوتين'}
+                      </button>
+                      <button type="button" className="btn-ghost" onClick={() => { setRolePanel(rolePanel === u.id ? null : u.id); setRolePick((u.roles ?? [])[0] ?? 'SECRETARY'); }}>
+                        {rolePanel === u.id ? 'إلغاء' : 'تغيير الدور'}
+                      </button>
                     </div>
                   </div>
+
+                  {twoFaPanel === u.id ? (
+                    <div className="mt-3 space-y-2 rounded-lg border border-[var(--danger-border)] bg-red-50 px-3 py-2 text-xs text-danger">
+                      <div className="font-semibold">إعادة تعيين التحقق بخطوتين لـ{u.fullNameAr}</div>
+                      <p>
+                        بتشيل سر التحقق، وتوقف الخطوة التانية، وتصفّر المحاولات والقفل، وتمسح رموز الاسترجاع كلها، وتقطع كل جلسات
+                        الحساب. الموظف بيدخل بكلمة المرور ويعيد الإعداد من جديد.
+                      </p>
+                      <label className="block">
+                        <span>السبب (إلزامي، بيتسجل في السجل)</span>
+                        <input
+                          className="input mt-1"
+                          value={twoFaReason}
+                          onChange={(e) => setTwoFaReason(e.target.value)}
+                          placeholder="مثال: الموظف غيّر تليفونه ومش معاه رموز الاسترجاع"
+                        />
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="btn-err"
+                          disabled={busy === `2fa-${u.id}` || twoFaReason.trim().length < 3}
+                          onClick={() => resetTwoFactor(u)}
+                        >
+                          {busy === `2fa-${u.id}` ? '…' : 'تأكيد إعادة التعيين'}
+                        </button>
+                        <button type="button" className="btn-ghost" onClick={() => setTwoFaPanel(null)}>
+                          إلغاء
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {rolePanel === u.id ? (
+                    <div className="mt-3 space-y-2 rounded-lg border border-[var(--warning-border)] bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                      <div className="font-semibold">تغيير دور {u.fullNameAr}</div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="muted">الدور</span>
+                          <select className="input mt-1" value={rolePick} onChange={(e) => setRolePick(e.target.value)}>
+                            {roles.map((r) => (
+                              <option key={r.key} value={r.key}>
+                                {r.nameAr}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="self-end">
+                          <button type="button" className="btn-gold" disabled={busy === u.id || !rolePick} onClick={() => changeRole(u)}>
+                            {busy === u.id ? 'جارٍ الحفظ…' : 'تأكيد الدور'}
+                          </button>
+                        </div>
+                      </div>
+                      <p>
+                        {rolePick === 'ADMIN'
+                          ? 'مدير المكتب يرى ويغيّر كل شيء في المكتب: كل القضايا والموكلين والمستندات والمالية والمستخدمين. هل أنت متأكد؟'
+                          : 'الدور يحدد الشاشات المتاحة والتغييرات المسموح بها. الصلاحيات التفصيلية تُضبط من «الصلاحيات».'}
+                      </p>
+                    </div>
+                  ) : null}
+
 
                   {isEditing ? (
                     <div className="mt-3 grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2">
@@ -314,18 +478,6 @@ export default function AdminUsersPage() {
                         <span className="muted">البريد</span>
                         <input className="input mt-1" dir="ltr" value={(editDraft.email ?? u.email ?? '') as string} onChange={(e) => setEditDraft({ ...editDraft, email: e.target.value })} />
                       </label>
-                      {!u.isAdmin ? (
-                        <label className="block text-xs">
-                          <span className="muted">الدور</span>
-                          <select className="input mt-1" value={editDraft.role ?? ''} onChange={(e) => setEditDraft({ ...editDraft, role: e.target.value })}>
-                            {roles.map((r) => (
-                              <option key={r.key} value={r.key}>
-                                {r.nameAr}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      ) : null}
                       <div className="sm:col-span-2">
                         <button type="button" className="btn-gold" disabled={busy === u.id} onClick={() => saveEdit(u)}>
                           {busy === u.id ? 'جارٍ الحفظ…' : 'حفظ التعديل'}

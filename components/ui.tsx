@@ -4,16 +4,16 @@ import Link from 'next/link';
 import { STATUS_LABEL, STATUS_STYLE } from '@/lib/format';
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
-  return <span className={`badge ${STATUS_STYLE[status] ?? 'bg-slate-100 text-slate-600'}`}>{label ?? STATUS_LABEL[status] ?? status}</span>;
+  return <span className={`badge ${STATUS_STYLE[status] ?? 'bg-[var(--surface-sunken)] text-[var(--text-muted)]'}`}>{label ?? STATUS_LABEL[status] ?? status}</span>;
 }
 
 export function StatCard({ label, value, hint, href, tone = 'navy' }: { label: string; value: number | string; hint?: string; href?: string; tone?: 'navy' | 'gold' | 'ok' | 'warn' | 'danger' }) {
-  const tones: Record<string, string> = { navy: 'text-navy', gold: 'text-gold', ok: 'text-ok', warn: 'text-warn', danger: 'text-danger' };
+  const tones: Record<string, string> = { navy: 'text-[var(--text)]', gold: 'text-gold', ok: 'text-ok', warn: 'text-warn', danger: 'text-danger' };
   const inner = (
     <div className="card card-pad h-full transition hover:shadow-md">
       <div className="muted">{label}</div>
       <div className={`mt-1 text-2xl font-bold ${tones[tone]}`}>{value}</div>
-      {hint ? <div className="mt-1 text-xs text-slate-400">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-xs text-[var(--text-subtle)]">{hint}</div> : null}
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;
@@ -40,10 +40,17 @@ export function Flash({ ok, error }: { ok?: string | null; error?: string | null
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
+// الحالة الفارغة: جملة تقول الشاشة بتعمل إيه + خطوة أولى واضحة، من غير صورة كبيرة.
+export function Empty({ title, hint, action, children }: { title?: string; hint?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="px-4 py-8 text-center text-sm" style={{ background: 'var(--soft)', color: 'var(--muted)' }}>
-      {children}
+    <div
+      className="flex flex-col items-center gap-1.5 rounded-[var(--radius-lg)] border border-dashed px-5 py-7 text-center"
+      style={{ borderColor: 'var(--border-strong)', background: 'var(--surface-sunken)' }}
+    >
+      {title ? <p className="text-[13.5px] font-bold text-[var(--text)]">{title}</p> : null}
+      {hint ? <p className="max-w-[48ch] text-[13px] leading-6 text-[var(--text-muted)]">{hint}</p> : null}
+      {children ? <p className="max-w-[48ch] text-[13px] leading-6 text-[var(--text-muted)]">{children}</p> : null}
+      {action ? <div className="mt-1.5">{action}</div> : null}
     </div>
   );
 }
@@ -53,7 +60,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block">
       <span className="label">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-slate-400">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-[var(--text-subtle)]">{hint}</span> : null}
     </label>
   );
 }

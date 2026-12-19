@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
+import { arNum } from '@/lib/ar';
 import { Empty, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
 
@@ -95,7 +96,7 @@ export default function AdminAuditPage() {
       <header>
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">سجل الحركات</h1>
-        <p className="muted mt-1">{rows ? `${rows.length} حركة مسجلة` : 'جارٍ التحميل…'} — الأحدث أولًا، ومن فعل ماذا ومتى.</p>
+        <p className="muted mt-1">{rows ? `${arNum(rows.length)} حركة مسجلة` : 'جارٍ التحميل…'} — الأحدث أولًا، ومن فعل ماذا ومتى.</p>
       </header>
 
       <AdminTabs />
@@ -130,7 +131,7 @@ export default function AdminAuditPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-right text-xs text-slate-400">
+                <tr className="text-right text-xs text-[var(--text-subtle)]">
                   <th className="py-2">الوقت</th>
                   <th className="py-2">الفاعل</th>
                   <th className="py-2">الحركة</th>
@@ -141,20 +142,20 @@ export default function AdminAuditPage() {
               <tbody>
                 {filtered.map((r) => (
                   <tr key={r.id} className="border-t border-slate-100 align-top">
-                    <td className="whitespace-nowrap py-2 text-slate-500">{dt(r.at)}</td>
-                    <td className="py-2 font-semibold text-navy">{r.actor ?? '—'}</td>
+                    <td className="whitespace-nowrap py-2 text-[var(--text-muted)]">{dt(r.at)}</td>
+                    <td className="py-2 font-semibold text-[var(--text)]">{r.actor ?? '—'}</td>
                     <td className="py-2">{ACTION_LABEL[r.action] ?? r.action}</td>
-                    <td className="py-2 text-slate-500">{r.entityType ? ENTITY_LABEL[r.entityType] ?? r.entityType : '—'}</td>
+                    <td className="py-2 text-[var(--text-muted)]">{r.entityType ? ENTITY_LABEL[r.entityType] ?? r.entityType : '—'}</td>
                     <td className="py-2">
                       {r.before || r.after ? (
                         <details>
                           <summary className="cursor-pointer text-xs font-semibold text-gold">عرض</summary>
-                          <pre dir="ltr" className="mt-1 max-w-[420px] overflow-x-auto rounded bg-slate-50 p-2 text-[10px] leading-tight text-slate-600">
+                          <pre dir="ltr" className="mt-1 max-w-[420px] overflow-x-auto rounded bg-[var(--surface-sunken)] p-2 text-[10px] leading-tight text-[var(--text-muted)]">
                             {JSON.stringify({ before: r.before, after: r.after }, null, 1)}
                           </pre>
                         </details>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-xs text-[var(--text-subtle)]">—</span>
                       )}
                     </td>
                   </tr>

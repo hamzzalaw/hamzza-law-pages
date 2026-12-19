@@ -44,7 +44,7 @@ export default function UserCaseAccessPage() {
     setOk(null);
     try {
       await api(`/users/${id}/case-access`, { method: 'PATCH', body: { caseId: row.caseId, allowed } });
-      setOk(allowed ? `تم منح الوصول لقضية ${row.caseNumber} / ${row.caseYear}.` : `تم سحب الوصول من قضية ${row.caseNumber} / ${row.caseYear}.`);
+      setOk(allowed ? `تم منح الوصول لقضية ${row.caseNumber}/${row.caseYear}.` : `تم سحب الوصول من قضية ${row.caseNumber}/${row.caseYear}.`);
       await load(q);
     } catch (e) {
       setError(errorText(e));
@@ -99,7 +99,7 @@ export default function UserCaseAccessPage() {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-right text-xs text-slate-400">
+              <tr className="text-right text-xs text-[var(--text-subtle)]">
                 <th className="px-3 py-2">القضية</th>
                 <th className="px-3 py-2">الموضوع</th>
                 <th className="px-3 py-2">الوصول</th>
@@ -109,12 +109,12 @@ export default function UserCaseAccessPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.caseId} className="border-t border-slate-100">
-                  <td className="px-3 py-2 font-semibold text-navy">
-                    {r.caseNumber} / {r.caseYear}
+                  <td className="px-3 py-2 font-semibold text-[var(--text)]">
+                    {r.caseNumber}/{r.caseYear}
                   </td>
-                  <td className="px-3 py-2 text-slate-500">{r.subject ?? '—'}</td>
+                  <td className="px-3 py-2 text-[var(--text-muted)]">{r.subject ?? '—'}</td>
                   <td className="px-3 py-2">
-                    {r.accessLevel === 'READ' ? <span className="badge bg-emerald-50 text-ok">مسموح</span> : <span className="badge bg-slate-100 text-slate-500">بالدور</span>}
+                    {r.accessLevel === 'READ' ? <span className="badge bg-emerald-50 text-ok">مسموح</span> : <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">بالدور</span>}
                   </td>
                   <td className="px-3 py-2 text-left">
                     <button type="button" className="text-xs font-semibold text-gold disabled:opacity-50" disabled={busy === r.caseId} onClick={() => toggle(r)}>
