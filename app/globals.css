@@ -732,6 +732,11 @@ table.data tr:hover td {
   display: grid;
   gap: 14px;
 }
+/* الوضع الغامق: الـskeleton لازم يبان كأنه تحميل، مش مستطيل أسود فاضي. */
+html[data-theme='dark'] .ds-skel {
+  background: linear-gradient(90deg, #16203a 25%, #26324f 37%, #16203a 63%);
+  background-size: 400% 100%;
+}
 .ds-skel {
   background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--surface-hover) 37%, var(--bg-subtle) 63%);
   background-size: 400% 100%;
