@@ -29,11 +29,11 @@ export const viewport: Viewport = {
 
 // The saved theme is painted before React hydrates so there is no light flash.
 // First visit follows the system setting; a chosen theme is kept.
-const themeBoot = `try{var t=localStorage.getItem('hl_theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}`;
+const themeBoot = `try{var t=localStorage.getItem('hl_theme');if(t!=='dark'&&t!=='light'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" data-theme="light">
+    <html lang="ar" dir="rtl" data-theme="dark">
       <head>
         {/* Amiri هو خط الطباعة: تحميله مسبقًا بيضمن إن الورقة المطبوعة ماتطلعش
             بخط بديل لو المستخدم داس «اطبع» قبل ما الخط يتحمّل. */}

@@ -1,30 +1,31 @@
-/* ── HAMZZA LAW design tokens — المصدر الوحيد للألوان والمسافات والحركة ── */
+/* ── أسماء توكنز البريف — كلها aliases على متغيرات globals.css ──
+   مفيش قيمة لون مكرّرة هنا: المصدر الوحيد هو :root و html[data-theme='dark']. */
 :root {
   /* الأسطح */
-  --bg-0: #05070D;
-  --bg-1: #0B1020;
-  --surface: rgba(15, 22, 41, 0.72);
-  --surface-raised: #151D36;
+  --bg-0: var(--bg-app);
+  --bg-1: var(--bg-subtle);
+  --surface-glass: var(--surface);
+  --surface-2: var(--surface-raised);
   --blur-surface: 18px;
 
   /* الذهبي */
-  --gold-100: #F5D98A;
-  --gold-300: #D4AF37;
-  --gold-600: #8A6A1E;
-  --gold-grad: linear-gradient(135deg, #F5D98A 0%, #D4AF37 52%, #8A6A1E 100%);
+  --gold-100: var(--brand-champagne);
+  --gold-300: var(--brand-gold);
+  --gold-600: var(--accent-strong);
+  --gold-grad: linear-gradient(135deg, var(--brand-champagne) 0%, var(--brand-gold) 52%, var(--accent-strong) 100%);
   --gold-glow: 0 0 24px rgba(212, 175, 55, 0.28);
   --gold-glow-strong: 0 0 34px rgba(212, 175, 55, 0.42);
 
   /* النصوص */
-  --ink: #EDE6D3;
-  --ink-muted: #A8A08A;
-  --line: rgba(212, 175, 55, 0.18);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --line: var(--border);
 
   /* الحالات */
-  --success: #2FBF8A;
-  --warning: #E8A93B;
-  --danger: #E5584F;
-  --info: #5B8DEF;
+  --ok: var(--success);
+  --warn: var(--warning);
+  --bad: var(--danger);
+  --inf: var(--info);
 
   /* الاستدارة والمسافات */
   --r-card: 24px;
@@ -41,7 +42,7 @@
   --d-hero: 900ms;
 
   /* الخطوط */
-  --font-ui: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --font-ui: 'Cairo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-display: 'Amiri', 'Noto Naskh Arabic', serif;
   --font-latin: 'Cinzel', serif;
 }

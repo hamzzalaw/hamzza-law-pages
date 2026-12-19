@@ -251,62 +251,61 @@
 html[data-theme='dark']{
   color-scheme: dark;
 
-  /* الهوية في الليل — نفس العائلة، قيم مختارة للقراءة على الغامق */
-  --brand-navy:#0B1F3A;
-  --brand-navy-deep:#101B2C;
-  --brand-blue:#17365D;
-  --brand-gold:#DCC18B;
-  --brand-champagne:#E7D2A6;
-  --brand-ivory:#0A1626;
-  --brand-gray:#9DB0C6;
-  --brand-border:#22344B;
+  /* DARK LUXE — نفس عائلة شاشة الدخول: كحلي-أسود، ذهبي معدني، عاجي */
+  --brand-navy:#0B1020;
+  --brand-navy-deep:#05070D;
+  --brand-blue:#151D36;
+  --brand-gold:#D4AF37;
+  --brand-champagne:#F5D98A;
+  --brand-ivory:#05070D;
+  --brand-gray:#A8A08A;
+  --brand-border:rgba(212,175,55,.18);
 
-  --bg-app:#0A1626;
-  --bg-subtle:#0D1D30;
-  --bg-inverse:#08111E;
-  --bg-image:radial-gradient(1100px 520px at 84% -10%, rgba(220,193,139,.05), transparent 62%),
-             linear-gradient(180deg,#0C1A2C 0%,#0A1626 58%,#081320 100%);
+  --bg-app:#05070D;
+  --bg-subtle:#0B1020;
+  --bg-inverse:#05070D;
+  --bg-image:radial-gradient(1100px 520px at 84% -10%, rgba(212,175,55,.07), transparent 62%),
+             linear-gradient(180deg,#0B1020 0%,#070A14 58%,#05070D 100%);
 
-  --surface:#101B2C;
-  --surface-raised:#14243A;
-  --surface-sunken:#0B1F3A;
-  --surface-hover:#182B44;
-  --surface-inverse:#08111E;
-  --surface-overlay:rgba(4,9,16,.66);
+  --surface:#0F1629;
+  --surface-raised:#151D36;
+  --surface-sunken:#080C16;
+  --surface-hover:#16203A;
+  --surface-inverse:#05070D;
+  --surface-overlay:rgba(3,5,10,.72);
 
-  --border:#22344B;
-  --border-strong:#2E4560;
+  --border:rgba(212,175,55,.18);
+  --border-strong:rgba(212,175,55,.32);
   --border-inverse:rgba(255,255,255,.12);
-  --border-accent:rgba(220,193,139,.4);
+  --border-accent:rgba(212,175,55,.45);
 
-  --text:#E9EFF7;
-  --text-muted:#B3C2D4;
-  --text-subtle:#A3B4C8;
-  --text-inverse:#0A1626;
-  --text-inverse-muted:rgba(10,22,38,.7);
-  --text-on-gold:#1E1707;
+  --text:#EDE6D3;
+  --text-muted:#A8A08A;
+  --text-subtle:#8E8770;
+  --text-inverse:#05070D;
+  --text-inverse-muted:rgba(5,7,13,.7);
+  --text-on-gold:#1E1608;
 
   --accent:var(--brand-gold);
-  --accent-ink:#E7CD9B;
-  --accent-soft:rgba(220,193,139,.14);
-  --accent-strong:#D3B27A;
-  --focus:0 0 0 3px rgba(220,193,139,.28);
-  /* الزر الأساسي في الليل أزرق أغمق، والذهبي يفضل للتمييز بس */
-  --primary:#1D3A5F;
-  --primary-hover:#24476F;
-  --primary-ink:#EAF2FB;
+  --accent-ink:#E8D6A6;
+  --accent-soft:rgba(212,175,55,.14);
+  --accent-strong:#8A6A1E;
+  --focus:0 0 0 3px rgba(212,175,55,.28);
+  --primary:#1A2138;
+  --primary-hover:#232B47;
+  --primary-ink:#F2E9D2;
   --danger-solid:#A8323A;
 
-  --success:#4FBF8E; --success-bg:#0E2A22; --success-border:#1E4A3A;
-  --warning:#E3B25A; --warning-bg:#2A2213; --warning-border:#4A3A1C;
-  --danger:#E4797A;  --danger-bg:#2A1618;  --danger-border:#4A2426;
-  --info:#8FB3D9;    --info-bg:#122436;    --info-border:#23405C;
+  --success:#2FBF8A; --success-bg:#0B2A22; --success-border:#1E4A3A;
+  --warning:#E8A93B; --warning-bg:#2A2213; --warning-border:#4A3A1C;
+  --danger:#E5584F;  --danger-bg:#2A1618;  --danger-border:#4A2426;
+  --info:#5B8DEF;    --info-bg:#101E33;    --info-border:#23405C;
 
-  --chart-1:#DCC18B; --chart-2:#8FB3D9; --chart-3:#4FBF8E; --chart-4:#E3B25A; --chart-5:#C9A0E0; --chart-6:#9DB0C6;
+  --chart-1:#D4AF37; --chart-2:#5B8DEF; --chart-3:#2FBF8A; --chart-4:#E8A93B; --chart-5:#C9A0E0; --chart-6:#A8A08A;
 
-  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-  --shadow:0 10px 26px rgba(0,0,0,.42);
-  --shadow-lg:0 22px 50px rgba(0,0,0,.55);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 12px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(212,175,55,.05);
+  --shadow-lg:0 26px 60px rgba(0,0,0,.65), 0 0 30px rgba(212,175,55,.08);
   --ring-inset:inset 0 1px 0 rgba(255,255,255,.04);
 }
 
