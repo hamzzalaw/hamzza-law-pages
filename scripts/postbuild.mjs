@@ -29,7 +29,7 @@ console.log(`postbuild: patched ${patched} css file(s) for base path ${base}`);
 // GitHub Pages' CDN keeps serving the old bytes for the same URL. Rename each
 // patched file to a hash of its new content and point every HTML/JS at it.
 import { createHash } from 'node:crypto';
-import { readdir as rd, rename, stat } from 'node:fs/promises';
+import { readdir as rd, rename } from 'node:fs/promises';
 
 const cssNames = (await rd(cssDir).catch(() => [])).filter((n) => n.endsWith('.css'));
 const renames = new Map();

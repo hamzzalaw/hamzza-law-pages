@@ -7,7 +7,7 @@ import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
-import { ar } from '@/i18n/ar';
+import { ar } from '../../../../../src/i18n/ar.ts';
 
 // A removed user keeps their rows in the office history, so they are listed
 // here with their roles and removal date, and restored rather than re-created.

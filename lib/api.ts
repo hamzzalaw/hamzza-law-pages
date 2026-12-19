@@ -1,7 +1,7 @@
 'use client';
 
 import { BASE_PATH } from './base';
-import { ar, fill } from '@/i18n/ar';
+import { ar, fill } from '../src/i18n/ar.ts';
 
 // The static site talks to the Cloudflare Worker API from the browser.
 // Nothing here runs on a server: there is no server at build or run time.
@@ -151,7 +151,6 @@ export async function apiBlob(path: string): Promise<Blob> {
 /** الرد الخام للسيرفر بيتسجل في الـconsole بس — مايظهرش لمستخدم أبدًا. */
 function logRaw(e: unknown) {
   try {
-    // eslint-disable-next-line no-console
     console.warn('[api]', e instanceof ApiError ? { status: e.status, body: e.body } : e);
   } catch {}
 }

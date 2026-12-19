@@ -11,7 +11,7 @@ import { errorText } from '@/lib/api';
 import { asset } from '@/lib/base';
 
 const GOLD = '#D9B766';
-const GOLD_SOFT = 'rgba(217,183,102,0.55)';
+const _GOLD_SOFT = 'rgba(217,183,102,0.55)';
 const GOLD_LINE = 'rgba(217,183,102,0.35)';
 
 const inputStyle: React.CSSProperties = {

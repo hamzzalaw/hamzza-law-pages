@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Fingerprint, Trash2, ShieldCheck } from 'lucide-react';
 import { api, ApiError, errorText } from '@/lib/api';
 import { d, dt } from '@/lib/format';
-import { arNum } from '@/lib/ar';
+
 import { Spinner } from '@/components/ui';
 import { deviceInfo } from '@/lib/device';
 

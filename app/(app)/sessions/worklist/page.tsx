@@ -9,7 +9,7 @@ import { CASE_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import { errorText } from '@/lib/api';
 import { d, t } from '@/lib/format';
-import { arNum, counted, SESSION_FORMS } from '@/lib/ar';
+import { counted, SESSION_FORMS } from '@/lib/ar';
 import { Empty, Spinner } from '@/components/ui';
 import { Drawer } from '@/components/ds';
 import { DataTable, type Col } from '@/components/DataTable';

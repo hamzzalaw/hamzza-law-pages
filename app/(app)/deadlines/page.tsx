@@ -90,7 +90,7 @@ const PHASE: Record<string, { label: string; className: string }> = {
   CANCELLED: { label: 'ملغي', className: 'bg-[var(--surface-sunken)] text-[var(--text-muted)] border-[var(--border)]' },
 };
 
-const REVIEW: Record<string, string> = {
+const _REVIEW: Record<string, string> = {
   DRAFT: 'مسودة',
   CALCULATED: 'محسوب — محتاج مراجعة',
   UNDER_REVIEW: 'تحت المراجعة',

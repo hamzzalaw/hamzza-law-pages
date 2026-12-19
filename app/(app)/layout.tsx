@@ -12,19 +12,19 @@ import { GlobalSearch } from '@/components/GlobalSearch';
 import { apiSafe, getToken } from '@/lib/api';
 import { arNum } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
-import { Badge, IconButton } from '@/components/ds';
+import { IconButton } from '@/components/ds';
 import { CommandPalette } from '@/components/CommandPalette';
 import { Toaster } from '@/components/Toast';
-import { ar } from '@/i18n/ar';
+import { ar } from '../../src/i18n/ar.ts';
 
-const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
+const _ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
 function todayLine(): string {
   return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }).format(new Date());
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { me, loading, logout, theme, setTheme } = useAuth();
+  const { me, loading, theme, setTheme } = useAuth();
   // الوقت الباقي قبل قفل الجلسة، من /auth/me.session.idleMinutesRemaining.
   const idleLeft = typeof me?.session?.idleMinutesRemaining === 'number' ? me.session.idleMinutesRemaining : null;
   // الباب المفتوح: بانر ثابت فوق كل الشاشات طول ما هو مفتوح، وبيختفي أول ما يتقفل.

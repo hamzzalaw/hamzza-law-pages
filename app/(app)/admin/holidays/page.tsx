@@ -99,7 +99,7 @@ export default function HolidaysPage() {
 
   const items = data?.days ?? [];
   const proposed = items.filter((h) => h.status !== 'CONFIRMED');
-  const confirmed = items.filter((h) => h.status === 'CONFIRMED');
+  const _confirmed = items.filter((h) => h.status === 'CONFIRMED');
 
   return (
     <div className="space-y-5">

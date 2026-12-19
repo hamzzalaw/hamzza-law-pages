@@ -8,7 +8,7 @@ import { dt } from '@/lib/format';
 import { arNum } from '@/lib/ar';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminTabs } from '@/components/AdminTabs';
-import { ar } from '@/i18n/ar';
+import { ar } from '../../../../src/i18n/ar.ts';
 
 type User = {
   id: string;

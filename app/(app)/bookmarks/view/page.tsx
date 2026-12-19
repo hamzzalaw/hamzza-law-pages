@@ -67,7 +67,7 @@ const DEPOSIT: Record<string, string> = {
   PAID: 'مدفوعة',
 };
 
-const REVIEW: Record<string, string> = {
+const _REVIEW: Record<string, string> = {
   DRAFT: 'مسودة',
   CALCULATED: 'محسوب',
   UNDER_REVIEW: 'تحت المراجعة',

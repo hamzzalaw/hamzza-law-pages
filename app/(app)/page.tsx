@@ -10,7 +10,7 @@ import {
   ListChecks, Plus, UserPlus, Users, Wallet, PieChart, Activity, Scale, Lock,
 } from 'lucide-react';
 import { api, apiSafe } from '@/lib/api';
-import { d, fullDate, money, t } from '@/lib/format';
+import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
 import { arNum, CASE_FORMS, counted, SESSION_FORMS } from '@/lib/ar';
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Skeleton } from '@/components/ds';

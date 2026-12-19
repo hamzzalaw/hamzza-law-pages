@@ -10,7 +10,7 @@
 //
 // الأرقام غربية 0-9، والتواريخ بصيغة YYYY/MM/DD، والاتجاه من اليمين إلى اليسار.
 
-import data from './ar.json';
+import data from './ar.json' with { type: 'json' };
 
 export type Copy = typeof data;
 export type Params = Record<string, string | number>;

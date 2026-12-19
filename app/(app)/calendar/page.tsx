@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CASE_STATUS, PRIORITY, label } from '@/lib/enums';
 import Link from 'next/link';
 import { api, apiSafe, errorText } from '@/lib/api';
-import { fullDate, t, STATUS_LABEL } from '@/lib/format';
+import { fullDate, t } from '@/lib/format';
 import { Empty, Spinner } from '@/components/ui';
 import { DecisionForm } from '@/components/DecisionForm';
 import { canRecordDecision, sessionStatusLabel } from '@/lib/sessionDecision';
@@ -94,7 +94,7 @@ const TYPES: Array<{ key: string; label: string }> = [
   { key: 'TASK', label: 'مهام' },
 ];
 
-const PRIORITY_LABEL: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
+const _PRIORITY_LABEL: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
 const TASK_STATUS: Record<string, string> = { NEW: 'جديدة', IN_PROGRESS: 'قيد التنفيذ', COMPLETED: 'مكتملة', OVERDUE: 'متأخرة', CANCELLED: 'ملغاة' };
 const REVIEW_LABEL: Record<string, string> = { PENDING: 'محتاج مراجعة', REVIEWED: 'اتراجع', APPROVED: 'معتمد', ESTIMATED: 'تقديري' };
 

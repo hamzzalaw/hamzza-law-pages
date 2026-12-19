@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth';
-import { api, apiSafe, setToken, errorText } from '@/lib/api';
-import { BASE_PATH } from '@/lib/base';
+import { api, apiSafe, errorText } from '@/lib/api';
+
 import { arNum } from '@/lib/ar';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';

@@ -1,6 +1,6 @@
 // كل الليبلز من مصدر واحد: src/i18n/ar.ts (status.* / enum.*).
 // مفيش قاموس تاني هنا؛ الشاشات بتستورد نفس الأسماء زي ما هي.
-import { ar } from '@/i18n/ar';
+import { ar } from '../src/i18n/ar.ts';
 
 export const STATUS_LABEL: Record<string, string> = ar.status.case as Record<string, string>;
 

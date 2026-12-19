@@ -7,8 +7,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
-import { d } from '@/lib/format';
-import { Empty, Field, Section, Spinner } from '@/components/ui';
+
+import { Empty, Field, Spinner } from '@/components/ui';
 import { DateField } from '@/components/DateField';
 
 type RollRow = {

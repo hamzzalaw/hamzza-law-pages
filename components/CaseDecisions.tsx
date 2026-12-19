@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
-import { d, dt, DECISION_LABEL } from '@/lib/format';
+import { d, dt } from '@/lib/format';
 import { DECISION_TYPE, label } from '@/lib/enums';
 import { DateField } from '@/components/DateField';
 import { needsResult, sessionStatusLabel } from '@/lib/sessionDecision';
@@ -141,7 +141,7 @@ function CorrectionForm({ sessionId, decision, onDone, onSuccess }: { sessionId:
 
 export function CaseDecisions({ sessions, onDone }: { sessions: DecisionSessionRow[]; onDone?: () => void }) {
   const [correcting, setCorrecting] = useState<string | null>(null);
-  const [correctionNote, setCorrectionNote] = useState<string | null>(null);
+  const [_correctionNote, setCorrectionNote] = useState<string | null>(null);
   // Oldest hearing first: the chain reads forwards in time, and a superseded row
   // sits above the decision that replaced it.
   const rows = [...sessions]

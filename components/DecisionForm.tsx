@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, errorText } from '@/lib/api';
-import { d, dt, DECISION_LABEL, STATUS_LABEL } from '@/lib/format';
+import { dt, STATUS_LABEL } from '@/lib/format';
 import { DECISION_TYPE, label } from '@/lib/enums';
 import { DateField, TimeField } from '@/components/DateField';
 

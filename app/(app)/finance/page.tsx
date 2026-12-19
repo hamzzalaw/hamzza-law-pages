@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '@/lib/api';
-import { d, dt, KIND_LABEL, money, moneyOr, PAY_METHOD } from '@/lib/format';
+import { d, dt, KIND_LABEL, moneyOr, PAY_METHOD } from '@/lib/format';
 import { arNum } from '@/lib/ar';
 import { Empty, Spinner } from '@/components/ui';
 import { Drawer } from '@/components/ds';

@@ -13,7 +13,7 @@ import {
 import { useAuth } from '@/components/auth';
 import { asset } from '@/lib/base';
 import { arNum } from '@/lib/ar';
-import { ar } from '@/i18n/ar';
+import { ar } from '../src/i18n/ar.ts';
 
 export const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: React.ElementType; adminOnly?: boolean; badge?: 'unread' }[] }[] = [
   {
