@@ -189,11 +189,27 @@ export function ChipBar<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  // على الموبايل الشريط بيبقى صف واحد بيتسحب أفقيًا. لازم القرص المختار
+  // يبقى ظاهر في الكادر أول ما الشاشة تفتح، وإلا الفلتر الحالي مش باين.
+  // بنحرّك الـscrollLeft بتاع الحاوية نفسها، مش scrollIntoView، عشان الصفحة
+  // ما تقفزش لفوق أو لتحت.
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    const el = activeRef.current;
+    if (!bar || !el) return;
+    if (bar.scrollWidth <= bar.clientWidth) return;
+    const target = el.offsetLeft - bar.clientWidth / 2 + el.offsetWidth / 2;
+    bar.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+  }, [value, options.length]);
+
   return (
-    <div className={s.chips} role="group" aria-label={label}>
+    <div className={s.chips} role="group" aria-label={label} ref={barRef}>
       {options.map((o) => (
         <button
           key={o.value}
+          ref={o.value === value ? activeRef : undefined}
           type="button"
           className={o.value === value ? s.chipOn : s.chip}
           aria-pressed={o.value === value}
