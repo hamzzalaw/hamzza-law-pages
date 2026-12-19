@@ -8,11 +8,9 @@
 # الـworkflow ده مش هينشر حاجة ومش هيبوّظ الموقع الحالي — مجرد تشغيل بلا أثر.
 name: Deploy to GitHub Pages
 
+# تشغيل يدوي فقط. النشر الحالي بيتم من فرع gh-pages بالطريقة اللي شغالة،
+# والـworkflow ده متوقف عن العمل التلقائي لحد ما نحسم مستقبل النشر.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +25,6 @@ concurrency:
 jobs:
   build:
     name: Build the export
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
