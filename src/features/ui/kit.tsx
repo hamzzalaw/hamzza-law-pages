@@ -201,7 +201,10 @@ export function ChipBar<T extends string>({
     if (!bar || !el) return;
     if (bar.scrollWidth <= bar.clientWidth) return;
     const target = el.offsetLeft - bar.clientWidth / 2 + el.offsetWidth / 2;
-    bar.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+    // في RTL الـscrollLeft بيبدأ من 0 وبيبقى سالب لما تتحرك؛ scrollTo بالموجب
+    // مش بيعمل حاجة، فالقرص المختار كان بيفضل برّه الكادر.
+    const rtl = getComputedStyle(bar).direction === 'rtl';
+    bar.scrollTo({ left: rtl ? -target : target, behavior: 'auto' });
   }, [value, options.length]);
 
   return (
