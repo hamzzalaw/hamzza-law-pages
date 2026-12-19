@@ -130,6 +130,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (OPEN_ACCESS) {
         try {
           const opened = await openSession();
+          // /auth/open بيرجّع المستخدم من غير session. البانر وتحذير القفل
+          // بيقروا session من /auth/me، فبنقراها هنا قبل ما نسلّم الشل.
+          try {
+            const meRaw = await api<any>('/auth/me');
+            const withSession = normalizeUser(meRaw, opened);
+            if (withSession) {
+              setMe(withSession);
+              cacheMe(withSession);
+              setLoading(false);
+              return withSession;
+            }
+          } catch {}
           setLoading(false);
           return opened;
         } catch (e: any) {
