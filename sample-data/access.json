@@ -1,0 +1,13 @@
+{
+  "loginUsername": true,
+  "loginEmail": false,
+  "loginPhoneOtp": false,
+  "allowSelfRegistration": false,
+  "forcePasswordChange": true,
+  "requireTwoFactorForAdmin": false,
+  "requireTwoFactorAll": false,
+  "poaExpiryWarningDays": 30,
+  "sessionIdleMinutes": 43200,
+  "openAccess": false,
+  "openAccessRole": null
+}

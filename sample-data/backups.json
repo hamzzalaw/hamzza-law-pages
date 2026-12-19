@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "b1",
+      "fileName": "طلب نسخة — 2026/12/19",
+      "byteSize": null,
+      "sizeLabel": null,
+      "startedAt": "2026-12-19T16:20:00Z",
+      "finishedAt": null,
+      "status": "REQUESTED",
+      "statusLabel": "مطلوبة — مستنية التنفيذ",
+      "location": null,
+      "note": null,
+      "error": null
+    },
+    {
+      "id": "b2",
+      "fileName": "نسخة كاملة — 2026/12/12",
+      "byteSize": 48234496,
+      "sizeLabel": "46 ميجا",
+      "startedAt": "2026-12-12T02:00:00Z",
+      "finishedAt": "2026-12-12T02:14:00Z",
+      "status": "SUCCEEDED",
+      "statusLabel": "ناجحة",
+      "location": "جهاز المكتب — قرص النسخ",
+      "note": null,
+      "error": null
+    },
+    {
+      "id": "b3",
+      "fileName": "نسخة كاملة — 2026/12/05",
+      "byteSize": null,
+      "sizeLabel": null,
+      "startedAt": "2026-12-05T02:00:00Z",
+      "finishedAt": "2026-12-05T03:05:00Z",
+      "status": "FAILED",
+      "statusLabel": "فاشلة",
+      "location": null,
+      "note": null,
+      "error": "محدش نفّذ الطلب في خلال ساعة — العامل الخارجي مش شغّال"
+    }
+  ]
+}

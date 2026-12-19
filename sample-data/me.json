@@ -1,0 +1,11 @@
+{
+  "user": {
+    "id": "u-demo",
+    "name": "مدير المكتب",
+    "firm": "مكتب محاماة — نسخة عرض",
+    "roles": [
+      "ADMIN"
+    ],
+    "mustChangePassword": false
+  }
+}

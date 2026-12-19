@@ -1,0 +1,62 @@
+{
+  "totals": {
+    "feesTotal": "485000",
+    "paidTotal": "312500",
+    "unpaidFees": 4,
+    "unpaidTotal": "172500"
+  },
+  "byKind": [
+    {
+      "kind": "FEE",
+      "total": "420000",
+      "n": 6
+    },
+    {
+      "kind": "EXPENSE",
+      "total": "65000",
+      "n": 3
+    }
+  ],
+  "recentPayments": [
+    {
+      "id": "p1",
+      "amount": "75000",
+      "paidAt": "2026-12-18T11:20:00Z",
+      "method": "BANK",
+      "receiptNo": "RCP-1042",
+      "feeTitle": "أتعاب المرافعة — دفعة تانية",
+      "caseNumber": "1245",
+      "clientName": "شركة الأفق للتجارة"
+    },
+    {
+      "id": "p2",
+      "amount": "20000",
+      "paidAt": "2026-12-16T09:05:00Z",
+      "method": "CASH",
+      "receiptNo": "RCP-1041",
+      "feeTitle": "أتعاب استشارة",
+      "caseNumber": null,
+      "clientName": "مؤسسة النور"
+    },
+    {
+      "id": "p3",
+      "amount": "12500",
+      "paidAt": "2026-12-14T15:40:00Z",
+      "method": "TRANSFER",
+      "receiptNo": "RCP-1040",
+      "feeTitle": "مصاريف خبرة",
+      "caseNumber": "1188",
+      "clientName": "شركة دلتا"
+    },
+    {
+      "id": "p4",
+      "amount": "50000",
+      "paidAt": "2026-12-11T10:00:00Z",
+      "method": "CHEQUE",
+      "receiptNo": "RCP-1039",
+      "feeTitle": "أتعاب استئناف",
+      "caseNumber": "1102",
+      "clientName": "شركة الأفق للتجارة"
+    }
+  ]
+}

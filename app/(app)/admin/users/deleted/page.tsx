@@ -6,7 +6,7 @@ import { useAuth } from '@/components/auth';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
-import { AdminTabs } from '@/components/AdminTabs';
+import { AdminNav } from '@/features/ui/admin-nav';
 import { ar } from '../../../../../src/i18n/ar.ts';
 
 // A removed user keeps their rows in the office history, so they are listed
@@ -139,7 +139,7 @@ export default function RemovedUsersPage() {
         <p className="muted mt-1">الحذف يوقف الدخول ويُبقي الاسم في سجل الحركات. يمكن إعادة الحساب من هنا بكلمة مرور جديدة.</p>
       </header>
 
-      <AdminTabs />
+      <AdminNav />
       <Flash error={error} />
 
       {done ? (

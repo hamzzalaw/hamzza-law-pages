@@ -1,82 +1,57 @@
-[
-  {
-    "id": "hld-01",
-    "name": "عيد الميلاد المجيد",
-    "date": "2027-01-07",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
+{
+  "year": 2027,
+  "total": 4,
+  "proposed": 1,
+  "confirmed": 3,
+  "byConfidence": {
+    "DECREE": 3,
+    "COMPUTED": 0,
+    "ESTIMATED": 1,
+    "NOT_ANNOUNCED": 0
   },
-  {
-    "id": "hld-02",
-    "name": "عيد الشرطة",
-    "date": "2027-01-25",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
-  },
-  {
-    "id": "hld-03",
-    "name": "عيد ثورة 25 يناير",
-    "date": "2027-01-25",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
-  },
-  {
-    "id": "hld-04",
-    "name": "عيد الفطر المبارك",
-    "date": "2027-03-20",
-    "isEstimated": true,
-    "scope": "كل الفروع",
-    "note": "تقديري — يُحدد فلكيًا"
-  },
-  {
-    "id": "hld-05",
-    "name": "عيد تحرير سيناء",
-    "date": "2027-04-25",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
-  },
-  {
-    "id": "hld-06",
-    "name": "عيد العمال",
-    "date": "2027-05-01",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
-  },
-  {
-    "id": "hld-07",
-    "name": "عيد الأضحى المبارك",
-    "date": "2027-05-27",
-    "isEstimated": true,
-    "scope": "كل الفروع",
-    "note": "تقديري — يُحدد فلكيًا"
-  },
-  {
-    "id": "hld-08",
-    "name": "رأس السنة الهجرية",
-    "date": "2027-06-16",
-    "isEstimated": true,
-    "scope": "كل الفروع",
-    "note": "تقديري — يُحدد فلكيًا"
-  },
-  {
-    "id": "hld-09",
-    "name": "عيد ثورة 30 يونيو",
-    "date": "2027-06-30",
-    "isEstimated": false,
-    "scope": "كل الفروع",
-    "note": "عيد رسمي"
-  },
-  {
-    "id": "hld-10",
-    "name": "المولد النبوي الشريف",
-    "date": "2027-08-25",
-    "isEstimated": true,
-    "scope": "كل الفروع",
-    "note": "تقديري — يُحدد فلكيًا"
-  }
-]
+  "days": [
+    {
+      "id": "h1",
+      "date": "2027-01-07",
+      "nameAr": "عيد الميلاد المجيد",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الخميس — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h2",
+      "date": "2027-01-25",
+      "nameAr": "عيد الشرطة",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الاثنين — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h3",
+      "date": "2027-04-25",
+      "nameAr": "عيد تحرير سيناء",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED",
+      "noteAr": "الأحد — عطلة رسمية بمرسوم",
+      "sourceRef": "قرار رئاسة الوزراء",
+      "confirmedAt": "2026-12-18T17:05:00Z"
+    },
+    {
+      "id": "h4",
+      "date": "2027-03-09",
+      "nameAr": "وقفة عيد الفطر (تقديري)",
+      "recurring": false,
+      "confidence": "ESTIMATED",
+      "status": "PROPOSED",
+      "noteAr": "الثلاثاء — تقديري (رؤية الهلال)",
+      "confirmedAt": null
+    }
+  ]
+}

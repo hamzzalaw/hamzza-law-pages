@@ -1,0 +1,138 @@
+[
+  {
+    "key": "case:read:all",
+    "nameAr": "قراءة كل القضايا",
+    "description": null,
+    "module": "case",
+    "action": "read",
+    "assignable": true
+  },
+  {
+    "key": "case:write",
+    "nameAr": "إضافة وتعديل القضايا",
+    "description": null,
+    "module": "case",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "case:archive",
+    "nameAr": "أرشفة القضايا",
+    "description": null,
+    "module": "case",
+    "action": "write",
+    "assignable": false
+  },
+  {
+    "key": "client:read",
+    "nameAr": "قراءة الموكلين",
+    "description": null,
+    "module": "client",
+    "action": "read",
+    "assignable": true
+  },
+  {
+    "key": "client:write",
+    "nameAr": "إضافة وتعديل الموكلين",
+    "description": null,
+    "module": "client",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "document:read",
+    "nameAr": "قراءة المستندات",
+    "description": null,
+    "module": "document",
+    "action": "read",
+    "assignable": true
+  },
+  {
+    "key": "document:upload",
+    "nameAr": "رفع المستندات",
+    "description": null,
+    "module": "document",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "document:delete",
+    "nameAr": "حذف المستندات",
+    "description": null,
+    "module": "document",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "financial:read",
+    "nameAr": "قراءة البنود المالية",
+    "description": null,
+    "module": "financial",
+    "action": "read",
+    "assignable": true
+  },
+  {
+    "key": "financial:write",
+    "nameAr": "تسجيل البنود والدفعات",
+    "description": null,
+    "module": "financial",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "report:read",
+    "nameAr": "قراءة التقارير",
+    "description": null,
+    "module": "report",
+    "action": "read",
+    "assignable": true
+  },
+  {
+    "key": "report:export",
+    "nameAr": "تصدير التقارير",
+    "description": null,
+    "module": "report",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "session:write",
+    "nameAr": "جدولة الجلسات",
+    "description": null,
+    "module": "session",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "task:write",
+    "nameAr": "إدارة المهام",
+    "description": null,
+    "module": "task",
+    "action": "write",
+    "assignable": true
+  },
+  {
+    "key": "user:manage",
+    "nameAr": "إدارة المستخدمين",
+    "description": null,
+    "module": "user",
+    "action": "write",
+    "assignable": false
+  },
+  {
+    "key": "audit:read",
+    "nameAr": "قراءة سجل النشاط",
+    "description": null,
+    "module": "audit",
+    "action": "read",
+    "assignable": false
+  },
+  {
+    "key": "settings:manage",
+    "nameAr": "إعدادات المكتب",
+    "description": null,
+    "module": "settings",
+    "action": "write",
+    "assignable": false
+  }
+]
