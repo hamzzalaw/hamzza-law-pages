@@ -5,6 +5,7 @@
 // المنطق زي ما هو: دخول عادي، بصمة، ثم كود 2FA جوّه نفس الصفحة.
 
 import { BrandMark } from '@/components/BrandMark';
+import { LiveBackdrop } from '@/components/LiveBackdrop';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
@@ -218,9 +219,10 @@ export default function LoginPage() {
           .hl-glow:active { transform: none; }
         }
       `}</style>
+      <LiveBackdrop />
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'repeating-linear-gradient(90deg, rgba(217,183,102,0.055) 0px, rgba(217,183,102,0.055) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 74px)', maskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)', WebkitMaskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)' }} />
       <div aria-hidden className="hl-breathe" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(60% 40% at 50% 0%, rgba(217,183,102,0.10) 0%, rgba(217,183,102,0) 70%), radial-gradient(80% 60% at 50% 110%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 60%)' }} />
-      <div style={{ position: 'relative', width: '100%', maxWidth: 430 }}>
+      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 430 }}>
         <div className="hl-card" style={{ border: '1px solid rgba(217,183,102,0.48)', borderRadius: 26, padding: '32px 24px 26px', background: 'linear-gradient(180deg, rgba(17,23,38,0.94) 0%, rgba(11,15,26,0.96) 55%, rgba(7,10,19,0.98) 100%)', boxShadow: '0 0 0 1px rgba(217,183,102,0.06), 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(217,183,102,0.07) inset, 0 0 24px rgba(217,183,102,0.10)' }}>
           <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
             <div style={{ width: '62%', maxWidth: 260, filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }}>
