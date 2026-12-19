@@ -69,7 +69,6 @@ export function StatCard({
   value,
   hint,
   tone = 'navy',
-  icon,
 }: {
   label: string;
   value: React.ReactNode;

@@ -19,7 +19,7 @@ import {
   Sheet,
   styles as s,
 } from '@/features/ui/kit';
-import { dateTime, num, relative } from '@/features/ui/format';
+import { dateTime, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type User = {
