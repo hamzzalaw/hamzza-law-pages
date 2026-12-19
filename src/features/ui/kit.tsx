@@ -125,11 +125,36 @@ export function Notice({
 }
 
 /* ── empty / loading ─────────────────────────────────────────── */
-export function EmptyState({ title, body, action }: { icon?: string; title: string; body?: string; action?: React.ReactNode }) {
+export function EmptyState({
+  title,
+  body,
+  action,
+  icon,
+}: {
+  icon?: React.ReactNode;
+  title: string;
+  body?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className={s.empty}>
       <span className={s.emptyIcon} aria-hidden="true">
-        <span className={s.emptyMark} />
+        {icon ?? (
+          /* رسمة خطية دهبية بدل دايرة فاضية: تعني «مفيش حاجة هنا» مش «عطل». */
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--gold)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l1.6 2h9.4A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" />
+            <path d="M8.5 13.5h7" />
+          </svg>
+        )}
       </span>
       <div className={s.emptyTitle}>{title}</div>
       {body ? <div className={s.emptyBody}>{body}</div> : null}
