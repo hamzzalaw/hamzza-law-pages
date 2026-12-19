@@ -14,7 +14,13 @@ export type Me = {
   // The office's policy for this account, when the API sends it on the user.
   twoFactorSetupRequired?: boolean;
   // جلسة المستخدم زي ما /auth/me بيرجّعها: الثقة والوقت الباقي قبل القفل.
-  session?: { trusted?: boolean; idleMinutesRemaining?: number; idleWarningAtMinutes?: number } | null;
+  session?: {
+    trusted?: boolean;
+    idleMinutesRemaining?: number;
+    idleWarningAtMinutes?: number;
+    // الباب المفتوح: الحالة والدور اللي بيدخل بيه أي حد معاه اللينك.
+    openAccess?: { enabled?: boolean; role?: string } | null;
+  } | null;
 };
 
 type AuthState = {

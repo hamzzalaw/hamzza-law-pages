@@ -28,6 +28,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { me, loading, logout, theme, setTheme } = useAuth();
   // الوقت الباقي قبل قفل الجلسة، من /auth/me.session.idleMinutesRemaining.
   const idleLeft = typeof me?.session?.idleMinutesRemaining === 'number' ? me.session.idleMinutesRemaining : null;
+  // الباب المفتوح: بانر ثابت فوق كل الشاشات طول ما هو مفتوح، وبيختفي أول ما يتقفل.
+  const openAccess = me?.session?.openAccess ?? null;
+  const openAccessOn = openAccess?.enabled === true;
+  const openAccessRole = openAccess?.role === 'LAWYER' ? 'محامي' : 'أدمن';
   const router = useRouter();
   const pathname = usePathname();
   const [unread, setUnread] = useState<number | null>(null);
@@ -108,6 +112,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
         {/* Every route change re-mounts this wrapper, so the screen fades in instead
             of snapping. The reduced-motion guard turns it off for anyone who asked. */}
+        {openAccessOn ? (
+          <div className="mx-3 mt-3 rounded-[var(--radius)] border px-3 py-2 text-[12.5px] font-semibold md:mx-6"
+            style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', color: 'var(--warning)' }}>
+            الباب مفتوح — أي حد معاه اللينك داخل كـ{openAccessRole} على المكتب. اقفله من إعدادات الوصول أول ما تخلص.
+          </div>
+        ) : null}
         <main className="flex-1 p-3 md:p-6">
           {/* تحذير القفل قبل الخروج: بيظهر بس لما الباقي من الجلسة أقل من ١٠ دقايق.
               الجلسة الطويلة (٣٠ يوم) مش المفروض ترعب صاحبها بتحذير كل شوية. */}

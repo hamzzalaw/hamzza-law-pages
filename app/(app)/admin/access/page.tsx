@@ -14,6 +14,9 @@ type Access = {
   sessionIdleMinutes?: number;
   requireTwoFactorForAdmin?: boolean;
   requireTwoFactorAll?: boolean;
+  // الباب المفتوح: أي حد معاه اللينك يدخل بالدور ده.
+  openAccess?: boolean;
+  openAccessRole?: string;
   loginUsername?: boolean;
   loginEmail?: boolean;
   loginPhoneOtp?: boolean;
@@ -34,6 +37,8 @@ export default function AdminAccessPage() {
   const [idle, setIdle] = useState('');
   const [twoFa, setTwoFa] = useState(false);
   const [twoFaAll, setTwoFaAll] = useState(false);
+  const [openAccess, setOpenAccess] = useState(false);
+  const [openRole, setOpenRole] = useState<'ADMIN' | 'LAWYER'>('LAWYER');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -44,6 +49,8 @@ export default function AdminAccessPage() {
       setIdle(String(res?.sessionIdleMinutes ?? ''));
       setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
       setTwoFaAll(Boolean(res?.requireTwoFactorAll));
+      setOpenAccess(Boolean(res?.openAccess));
+      setOpenRole(res?.openAccessRole === 'ADMIN' ? 'ADMIN' : 'LAWYER');
     } catch (e) {
       setError(errorText(e));
       setData(null);
@@ -67,6 +74,8 @@ export default function AdminAccessPage() {
       if (n !== data?.sessionIdleMinutes) body.sessionIdleMinutes = n;
       if (twoFa !== Boolean(data?.requireTwoFactorForAdmin)) body.requireTwoFactorForAdmin = twoFa;
       if (twoFaAll !== Boolean(data?.requireTwoFactorAll)) body.requireTwoFactorAll = twoFaAll;
+      if (openAccess !== Boolean(data?.openAccess)) body.openAccess = openAccess;
+      if (openRole !== (data?.openAccessRole === 'ADMIN' ? 'ADMIN' : 'LAWYER')) body.openAccessRole = openRole;
       if (Object.keys(body).length === 0) throw new Error('مفيش تغيير بيحفظ.');
       const res = await api<Access>('/settings/access', { method: 'PATCH', body });
       // الرد هو الحكم: بنعرض القيم اللي رجعت منه، مش اللي كتبناها.
@@ -74,7 +83,10 @@ export default function AdminAccessPage() {
       setIdle(String(res?.sessionIdleMinutes ?? n));
       setTwoFa(Boolean(res?.requireTwoFactorForAdmin));
       setTwoFaAll(Boolean(res?.requireTwoFactorAll));
-      setOk(`اتحفظ. الخادم رجّع مدة الخمول ${arNum(Number(res?.sessionIdleMinutes ?? n))} دقيقة${res?.requireTwoFactorForAdmin ? '، والتحقق بخطوتين إجباري للمديرين' : '، والتحقق بخطوتين اختياري للمديرين'}.`);
+      const door = res?.openAccess
+        ? `الباب المفتوح شغّال — أي حد معاه اللينك داخل كـ${res?.openAccessRole === 'ADMIN' ? 'أدمن' : 'محامي'} على المكتب.`
+        : 'الباب المفتوح مقفول.';
+      setOk(`اتحفظ. ${door} مدة الخمول ${arNum(Number(res?.sessionIdleMinutes ?? n))} دقيقة${res?.requireTwoFactorForAdmin ? '، والتحقق بخطوتين إجباري للمديرين' : '، والتحقق بخطوتين اختياري للمديرين'}.`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -125,6 +137,28 @@ export default function AdminAccessPage() {
               <span className="muted mt-1 block text-xs">بيطبّق على كل الحسابات في المكتب، مش المديرين بس.</span>
             </span>
           </label>
+
+          <div className="space-y-2 rounded-lg border p-3" style={{ borderColor: openAccess ? 'var(--warning-border)' : 'var(--border)', background: openAccess ? 'var(--warning-bg)' : 'transparent' }}>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-1" checked={openAccess} onChange={(e) => setOpenAccess(e.target.checked)} />
+              <span className="text-sm font-semibold">
+                الباب المفتوح (دخول من غير كلمة سر)
+                <span className="muted mt-1 block text-xs font-normal">أي حد معاه لينك الموقع بيدخل على المكتب بالدور اللي تحت، من غير حساب.</span>
+              </span>
+            </label>
+            <label className="block text-sm">
+              <span className="muted">الدور اللي بيدخل بيه</span>
+              <select className="input mt-1 w-56" value={openRole} onChange={(e) => setOpenRole(e.target.value === 'ADMIN' ? 'ADMIN' : 'LAWYER')} disabled={!openAccess}>
+                <option value="LAWYER">محامي</option>
+                <option value="ADMIN">أدمن</option>
+              </select>
+            </label>
+            {openAccess ? (
+              <p className="text-xs font-semibold" style={{ color: 'var(--warning)' }}>
+                تحذير قبل الحفظ: أي حد معاه اللينك هيبقى داخل بالدور ده ({openRole === 'ADMIN' ? 'أدمن' : 'محامي'}) على مكتبك.
+              </p>
+            ) : null}
+          </div>
 
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-gold" disabled={busy} onClick={save}>
