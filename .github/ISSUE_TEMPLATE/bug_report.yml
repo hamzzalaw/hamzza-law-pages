@@ -1,0 +1,75 @@
+name: 🐞 بلاغ خطأ / Bug report
+description: حاجة مش شغالة صح — something is broken
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        شكراً إنك بتبلّغ. املأ اللي تعرفه، وسيب اللي مش عارفه.
+
+        **لو المشكلة أمنية، متكتبهاش هنا.** ابعت على إيميل الدعم وشوف `docs/security-checklist.md`.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: إيه اللي حصل؟
+      description: وصف قصير للخطأ اللي شفته.
+      placeholder: ضغطت على «حفظ» في شاشة القضية، والصفحة فضلت فاضية.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: إيه اللي كان المفروض يحصل؟
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات إعادة المشكلة
+      placeholder: |
+        1. افتح /cases
+        2. اضغط على قضية
+        3. ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: فين المشكلة؟
+      options:
+        - الموقع المنشور (GitHub Pages)
+        - التشغيل المحلي (npm run dev)
+        - الاتنين
+        - مش متأكد
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: المتصفح والجهاز
+      placeholder: Chrome 131 على ويندوز 11
+    validations:
+      required: false
+
+  - type: textarea
+    id: console
+    attributes:
+      label: أخطاء Console (لو موجودة)
+      description: F12 → Console → انسخ السطور الحمرا. **امسح أي بيانات حقيقية أو توكنات قبل اللصق.**
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: no-pii
+    attributes:
+      label: تأكيد
+      options:
+        - label: البلاغ مفيهوش أسماء موكلين ولا أرقام قضايا ولا كلمات مرور ولا توكنات.
+          required: true
