@@ -146,8 +146,7 @@ export function EmptyState({
             height="30"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="var(--gold)"
-            style={{ stroke: "var(--gold)" }}
+            stroke="currentColor"
             strokeWidth="1.4"
             strokeLinecap="round"
             strokeLinejoin="round"
