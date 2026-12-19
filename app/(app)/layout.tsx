@@ -79,7 +79,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       {/* سطح المكتب */}
-      <aside className="hidden shrink-0 md:sticky md:top-0 md:block md:h-screen">
+      <aside className="relative z-[2] hidden shrink-0 md:sticky md:top-0 md:block md:h-screen">
         <Sidebar unread={unread} />
       </aside>
 
