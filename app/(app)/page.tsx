@@ -7,8 +7,8 @@ import { CASE_STATUS, PRIORITY, TASK_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import {
   AlarmClock, ArrowLeft, Briefcase, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
-  ListChecks, Plus, UserPlus, Users, Wallet, PieChart, Activity, Scale, Lock,
-ClipboardList, Bell } from 'lucide-react';
+  ListChecks, Plus, UserPlus, Wallet, PieChart, Activity, Scale, Lock, Bell,
+} from 'lucide-react';
 import { api, apiSafe } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
@@ -175,6 +175,16 @@ function Donut({ data, total }: { data: { status: string; n: number }[]; total: 
   );
 }
 
+function MinorStat({ label: text, value, href, danger, warn }: { label: string; value: number; href: string; danger?: boolean; warn?: boolean }) {
+  const color = danger ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--text)';
+  return (
+    <Link href={href} className="inline-flex items-center gap-1.5">
+      <span className="text-[var(--text-muted)]">{text}</span>
+      <span className="num font-extrabold" style={{ color }}>{countText(value)}</span>
+    </Link>
+  );
+}
+
 function ForbiddenState() {
   return (
     <div className="rounded-[var(--radius)] border px-3 py-4 text-center text-[12px]"
@@ -248,6 +258,17 @@ export default function DashboardPage() {
   const distribution = (dash?.casesByStatus ?? []).filter((s) => s.n > 0);
   const distTotal = distribution.reduce((sum, s) => sum + s.n, 0);
 
+  // كل الستة أصفار = المكتب فاضي فعلًا، فالشاشة تقول خطوة عملية بدل صف أصفار.
+  const isAllZero = Boolean(
+    dash &&
+      dash.activeCases === 0 &&
+      dash.sessionsToday === 0 &&
+      dash.deadlinesOverdue === 0 &&
+      dash.unreadNotifications === 0 &&
+      Number(dash.feesRemaining ?? 0) === 0 &&
+      Number(dash.collectedThisMonth ?? 0) === 0,
+  );
+
   return (
     <div className="mx-auto max-w-[1500px] space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -286,24 +307,49 @@ export default function DashboardPage() {
         </Alert>
       ) : null}
 
+      {dash && !failed.dash && isAllZero ? (
+        <div className="rounded-[var(--radius)] border border-[var(--brand-gold)] bg-[var(--surface)] px-4 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="text-[14px] font-bold text-[var(--text)]">المكتب لسه فاضي</div>
+              <div className="mt-1 text-[12px] text-[var(--text-muted)]">
+                ابدأ بتسجيل أول قضية أو أول موكل، وكل الأرقام هنا هتتحدث لوحدها.
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/cases/new"><Button variant="gold" icon={Plus}>قضية جديدة</Button></Link>
+              <Link href="/clients/new"><Button variant="secondary" icon={UserPlus}>موكل جديد</Button></Link>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* المؤشرات */}
       {/* المؤشرات: نداء واحد (/dashboard) بيرجّع السبعة كلهم.
           صفر بيتكتب «0»، والفشل بيتكتب «تعذّر التحميل» — «—» وقت التحميل بس. */}
       {/* المؤشرات: كلها من نداء واحد (/dashboard).
           صفر بيتكتب «0»، والفشل «تعذّر التحميل»، والقيمة المالية بلا صلاحية «مش من حقك تشوف». */}
-      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-4 [&>*:last-child]:col-span-2 md:[&>*:last-child]:col-span-1">
+      {/* الستة اللي المكتب بيفتح عشانهم. ٣×٢ على الديسكتوب، ٢ على الموبايل. */}
+      <section className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <Kpi label="قضايا نشطة" value={kpiText(dash?.activeCases, failed.dash)} hint="المفتوحة فقط" href="/cases" icon={Briefcase} />
         <Kpi label="جلسات اليوم" value={kpiText(dash?.sessionsToday, failed.dash)} hint="محجوزة اليوم" href="/calendar" icon={CalendarDays} tone="gold" />
-        <Kpi label="جلسات بدون نتيجة" value={kpiText(dash?.sessionsNeedingResult, failed.dash)} hint="عدّت ومفيش قرار" href="/sessions/worklist" icon={ClipboardList} tone={dash?.sessionsNeedingResult ? 'danger' : 'neutral'} />
         <Kpi label="مواعيد فاتت" value={kpiText(dash?.deadlinesOverdue, failed.dash)} hint="تجاوزت آخر ميعاد" href="/deadlines" icon={AlarmClock} tone={dash?.deadlinesOverdue ? 'danger' : 'neutral'} />
-        <Kpi label="مواعيد هذا الأسبوع" value={kpiText(dash?.deadlinesDueThisWeek, failed.dash)} hint="خلال ٧ أيام" href="/deadlines" icon={CalendarClock} />
-        <Kpi label="تنبيهات غير مقروءة" value={kpiText(dash?.unreadNotifications, failed.dash)} hint="لسه ماتقريتش" href="/notifications" icon={Bell} />
-        <Kpi label="قضايا بلا محامٍ مسؤول" value={kpiText(dash?.casesWithoutResponsibleLawyer, failed.dash)} hint="محتاجة تعيين" href="/cases" icon={Briefcase} tone={dash?.casesWithoutResponsibleLawyer ? 'warning' : 'neutral'} />
-        <Kpi label="توكيلات قاربت الانتهاء" value={kpiText(dash?.expiringPowers, failed.dash)} hint="تحتاج تجديد" href="/clients" icon={Users} tone={dash?.expiringPowers ? 'warning' : 'neutral'} />
-        <Kpi label="عملاء" value={kpiText(dash?.totalClients, failed.dash)} hint="إجمالي الموكلين" href="/clients" icon={Users} />
         <Kpi label="أتعاب مستحقة" value={moneyKpi(dash?.feesRemaining, dash?.financialAccess, failed.dash)} hint="لسه ماتحصّلتش" href="/finance" icon={CircleDollarSign} tone="warning" />
         <Kpi label="محصّل هذا الشهر" value={moneyKpi(dash?.collectedThisMonth, dash?.financialAccess, failed.dash)} hint="من أول الشهر" href="/finance" icon={Wallet} tone="success" />
+        <Kpi label="تنبيهات غير مقروءة" value={kpiText(dash?.unreadNotifications, failed.dash)} hint="لسه ماتقريتش" href="/notifications" icon={Bell} />
       </section>
+
+      {/* شريط ثانوي مضغوط: أرقام مهمة بس مش بتنافس الستة. */}
+      {dash && !failed.dash ? (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[11.5px]">
+          <span className="text-[var(--text-subtle)]">أرقام مساندة</span>
+          <MinorStat label="جلسات بدون نتيجة" value={dash.sessionsNeedingResult} href="/sessions/worklist" danger={dash.sessionsNeedingResult > 0} />
+          <MinorStat label="مواعيد هذا الأسبوع" value={dash.deadlinesDueThisWeek} href="/deadlines" />
+          <MinorStat label="قضايا بلا محامٍ مسؤول" value={dash.casesWithoutResponsibleLawyer} href="/cases" warn={dash.casesWithoutResponsibleLawyer > 0} />
+          <MinorStat label="توكيلات قاربت الانتهاء" value={dash.expiringPowers} href="/clients" warn={dash.expiringPowers > 0} />
+          <MinorStat label="عملاء" value={dash.totalClients} href="/clients" />
+        </div>
+      ) : null}
 
       <div className="grid items-start gap-3.5 xl:grid-cols-[1.5fr_1fr]">
         {/* جلسات اليوم */}
