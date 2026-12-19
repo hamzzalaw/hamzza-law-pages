@@ -4,7 +4,21 @@ import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
-import { Avatar, Card, ChipBar, ConfirmSheet, EmptyState, Field, LoadingRows, Menu, Notice, PageHeader, Pill, Sheet, styles as s } from '@/features/ui/kit';
+import {
+  Avatar,
+  Card,
+  ChipBar,
+  ConfirmSheet,
+  EmptyState,
+  Field,
+  LoadingRows,
+  Menu,
+  Notice,
+  PageHeader,
+  Pill,
+  Sheet,
+  styles as s,
+} from '@/features/ui/kit';
 import { dateTime, num, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
@@ -78,9 +92,7 @@ export function UsersScreen() {
         return true;
       })
       .filter((u) =>
-        needle
-          ? [u.fullNameAr, u.username, u.jobTitle, u.email, u.phone].filter(Boolean).some((v) => String(v).includes(needle))
-          : true,
+        needle ? [u.fullNameAr, u.username, u.jobTitle, u.email, u.phone].filter(Boolean).some((v) => String(v).includes(needle)) : true,
       )
       .sort((a, b) => Number(b.isActive) - Number(a.isActive) || a.fullNameAr.localeCompare(b.fullNameAr, 'ar'));
   }, [users, q, filter]);
@@ -183,7 +195,14 @@ export function UsersScreen() {
         title="المستخدمون"
         subtitle="كل حساب بدوره وآخر دخول. الأفعال الخطيرة (تعليق، حذف) في منيو النقط التلاتة وبتحتاج تأكيد بكتابة الكلمة."
         actions={
-          <button type="button" className={s.btnGold} onClick={() => { setCreating(true); setActionError(null); }}>
+          <button
+            type="button"
+            className={s.btnGold}
+            onClick={() => {
+              setCreating(true);
+              setActionError(null);
+            }}
+          >
             + مستخدم جديد
           </button>
         }
@@ -191,7 +210,14 @@ export function UsersScreen() {
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -211,7 +237,13 @@ export function UsersScreen() {
               { value: 'temp', label: 'باسورد مؤقت', count: counts.temp },
             ]}
           />
-          <input className={s.input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو اسم الدخول أو الوظيفة" aria-label="بحث في المستخدمين" />
+          <input
+            className={s.input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="ابحث بالاسم أو اسم الدخول أو الوظيفة"
+            aria-label="بحث في المستخدمين"
+          />
         </div>
 
         {loading ? (
@@ -244,9 +276,7 @@ export function UsersScreen() {
                         · {u.phone}
                       </span>
                     ) : null}
-                    <span>
-                      · آخر دخول: {u.lastLoginAt ? `${relative(u.lastLoginAt)} (${dateTime(u.lastLoginAt)})` : 'لم يدخل بعد'}
-                    </span>
+                    <span>· آخر دخول: {u.lastLoginAt ? `${relative(u.lastLoginAt)} (${dateTime(u.lastLoginAt)})` : 'لم يدخل بعد'}</span>
                   </div>
                 </div>
                 <div className={s.rowActions}>
@@ -276,16 +306,53 @@ export function UsersScreen() {
                         label: 'تعديل البيانات',
                         onSelect: () => {
                           setEditing(u);
-                          setEditDraft({ fullNameAr: u.fullNameAr, jobTitle: u.jobTitle ?? '', phone: u.phone ?? '', email: u.email ?? '', role: (u.roles ?? [])[0] ?? '' });
+                          setEditDraft({
+                            fullNameAr: u.fullNameAr,
+                            jobTitle: u.jobTitle ?? '',
+                            phone: u.phone ?? '',
+                            email: u.email ?? '',
+                            role: (u.roles ?? [])[0] ?? '',
+                          });
                         },
                       },
-                      { key: 'reset', label: 'تصفير كلمة السر', onSelect: () => { setResetting(u); setNewPassword(''); } },
-                      { key: 'perms', label: 'صلاحيات الحساب', onSelect: () => { window.location.href = `/admin/users/permissions/?id=${u.id}`; } },
-                      { key: 'cases', label: 'القضايا المسموحة', onSelect: () => { window.location.href = `/admin/users/cases/?id=${u.id}`; } },
+                      {
+                        key: 'reset',
+                        label: 'تصفير كلمة السر',
+                        onSelect: () => {
+                          setResetting(u);
+                          setNewPassword('');
+                        },
+                      },
+                      {
+                        key: 'perms',
+                        label: 'صلاحيات الحساب',
+                        onSelect: () => {
+                          window.location.href = `/admin/users/permissions/?id=${u.id}`;
+                        },
+                      },
+                      {
+                        key: 'cases',
+                        label: 'القضايا المسموحة',
+                        onSelect: () => {
+                          window.location.href = `/admin/users/cases/?id=${u.id}`;
+                        },
+                      },
                       u.isActive
-                        ? { key: 'deactivate', label: 'تعليق الحساب', danger: true, disabled: !!u.isAdmin, onSelect: () => setConfirming({ user: u, kind: 'deactivate' }) }
+                        ? {
+                            key: 'deactivate',
+                            label: 'تعليق الحساب',
+                            danger: true,
+                            disabled: !!u.isAdmin,
+                            onSelect: () => setConfirming({ user: u, kind: 'deactivate' }),
+                          }
                         : { key: 'activate', label: 'تنشيط الحساب', onSelect: () => reactivate(u) },
-                      { key: 'delete', label: 'حذف الحساب', danger: true, disabled: !!u.isAdmin, onSelect: () => setConfirming({ user: u, kind: 'delete' }) },
+                      {
+                        key: 'delete',
+                        label: 'حذف الحساب',
+                        danger: true,
+                        disabled: !!u.isAdmin,
+                        onSelect: () => setConfirming({ user: u, kind: 'delete' }),
+                      },
                     ]}
                   />
                 </div>
@@ -316,10 +383,22 @@ export function UsersScreen() {
         }
       >
         <Field label="الاسم بالكامل" id="nu-name">
-          <input id="nu-name" className={s.input} value={draft.fullNameAr} onChange={(e) => setDraft({ ...draft, fullNameAr: e.target.value })} />
+          <input
+            id="nu-name"
+            className={s.input}
+            value={draft.fullNameAr}
+            onChange={(e) => setDraft({ ...draft, fullNameAr: e.target.value })}
+          />
         </Field>
         <Field label="اسم الدخول" id="nu-username" hint="حروف إنجليزية صغيرة وأرقام ونقطة">
-          <input id="nu-username" className={s.input} dir="ltr" value={draft.username} onChange={(e) => setDraft({ ...draft, username: e.target.value })} placeholder="a.b" />
+          <input
+            id="nu-username"
+            className={s.input}
+            dir="ltr"
+            value={draft.username}
+            onChange={(e) => setDraft({ ...draft, username: e.target.value })}
+            placeholder="a.b"
+          />
         </Field>
         <Field label="الدور" id="nu-role">
           <select id="nu-role" className={s.select} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
@@ -331,16 +410,40 @@ export function UsersScreen() {
           </select>
         </Field>
         <Field label="كلمة مرور مؤقتة" id="nu-pass" hint="8 حروف على الأقل">
-          <input id="nu-pass" className={s.input} dir="ltr" type="text" value={draft.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} />
+          <input
+            id="nu-pass"
+            className={s.input}
+            dir="ltr"
+            type="text"
+            value={draft.password}
+            onChange={(e) => setDraft({ ...draft, password: e.target.value })}
+          />
         </Field>
         <Field label="الوظيفة" id="nu-job" hint="اختياري">
-          <input id="nu-job" className={s.input} value={draft.jobTitle} onChange={(e) => setDraft({ ...draft, jobTitle: e.target.value })} />
+          <input
+            id="nu-job"
+            className={s.input}
+            value={draft.jobTitle}
+            onChange={(e) => setDraft({ ...draft, jobTitle: e.target.value })}
+          />
         </Field>
         <Field label="التليفون" id="nu-phone" hint="اختياري">
-          <input id="nu-phone" className={s.input} dir="ltr" value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} />
+          <input
+            id="nu-phone"
+            className={s.input}
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
         </Field>
         <Field label="البريد" id="nu-email" hint="اختياري">
-          <input id="nu-email" className={s.input} dir="ltr" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
+          <input
+            id="nu-email"
+            className={s.input}
+            dir="ltr"
+            value={draft.email}
+            onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+          />
         </Field>
       </Sheet>
 
@@ -360,20 +463,47 @@ export function UsersScreen() {
         }
       >
         <Field label="الاسم بالكامل" id="eu-name">
-          <input id="eu-name" className={s.input} value={editDraft.fullNameAr} onChange={(e) => setEditDraft({ ...editDraft, fullNameAr: e.target.value })} />
+          <input
+            id="eu-name"
+            className={s.input}
+            value={editDraft.fullNameAr}
+            onChange={(e) => setEditDraft({ ...editDraft, fullNameAr: e.target.value })}
+          />
         </Field>
         <Field label="الوظيفة" id="eu-job">
-          <input id="eu-job" className={s.input} value={editDraft.jobTitle} onChange={(e) => setEditDraft({ ...editDraft, jobTitle: e.target.value })} />
+          <input
+            id="eu-job"
+            className={s.input}
+            value={editDraft.jobTitle}
+            onChange={(e) => setEditDraft({ ...editDraft, jobTitle: e.target.value })}
+          />
         </Field>
         <Field label="التليفون" id="eu-phone">
-          <input id="eu-phone" className={s.input} dir="ltr" value={editDraft.phone} onChange={(e) => setEditDraft({ ...editDraft, phone: e.target.value })} />
+          <input
+            id="eu-phone"
+            className={s.input}
+            dir="ltr"
+            value={editDraft.phone}
+            onChange={(e) => setEditDraft({ ...editDraft, phone: e.target.value })}
+          />
         </Field>
         <Field label="البريد" id="eu-email">
-          <input id="eu-email" className={s.input} dir="ltr" value={editDraft.email} onChange={(e) => setEditDraft({ ...editDraft, email: e.target.value })} />
+          <input
+            id="eu-email"
+            className={s.input}
+            dir="ltr"
+            value={editDraft.email}
+            onChange={(e) => setEditDraft({ ...editDraft, email: e.target.value })}
+          />
         </Field>
         {!editing?.isAdmin ? (
           <Field label="الدور" id="eu-role">
-            <select id="eu-role" className={s.select} value={editDraft.role} onChange={(e) => setEditDraft({ ...editDraft, role: e.target.value })}>
+            <select
+              id="eu-role"
+              className={s.select}
+              value={editDraft.role}
+              onChange={(e) => setEditDraft({ ...editDraft, role: e.target.value })}
+            >
               {roles.map((r) => (
                 <option key={r.key} value={r.key}>
                   {r.nameAr}
@@ -411,7 +541,14 @@ export function UsersScreen() {
         }
       >
         <Field label="كلمة مرور مؤقتة جديدة" id="rp-pass" hint="8 حروف على الأقل">
-          <input id="rp-pass" className={s.input} dir="ltr" type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <input
+            id="rp-pass"
+            className={s.input}
+            dir="ltr"
+            type="text"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          />
         </Field>
       </Sheet>
 

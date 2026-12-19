@@ -74,9 +74,7 @@ export function SetupWizard({
 
       {step === 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Notice tone="info">
-            هتضبط قناة واحدة في كل مرة. بعد التفعيل، المكتب يقدر يبعت تنبيهات على {copy.name}.
-          </Notice>
+          <Notice tone="info">هتضبط قناة واحدة في كل مرة. بعد التفعيل، المكتب يقدر يبعت تنبيهات على {copy.name}.</Notice>
           <ol style={{ margin: 0, paddingInlineStart: 18, fontSize: 13, lineHeight: 2, color: 'var(--muted)' }}>
             <li>تختار القناة اللي المكتب متعاقد عليها.</li>
             <li>تكتب بيانات الحساب اللي مزوّد الخدمة بعتهالك.</li>

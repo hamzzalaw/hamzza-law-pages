@@ -63,7 +63,14 @@ export function ChannelsScreen() {
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -116,7 +123,9 @@ export function ChannelsScreen() {
       </Card>
 
       <Card title="إزاي التنبيه بيخرج">
-        <ol style={{ margin: 0, paddingInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5, lineHeight: 1.8 }}>
+        <ol
+          style={{ margin: 0, paddingInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5, lineHeight: 1.8 }}
+        >
           <li>
             <strong>الميعاد بيقرب.</strong> النظام بيراجع مواعيد الجلسات والمهام المتأخرة كل يوم.
           </li>

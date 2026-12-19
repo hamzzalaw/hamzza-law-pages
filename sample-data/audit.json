@@ -56,9 +56,7 @@
       "actorId": "u1",
       "before": null,
       "after": {
-        "confirmed": [
-          "2027-01-07"
-        ]
+        "confirmed": ["2027-01-07"]
       },
       "ip": "197.0.0.1",
       "createdAt": "2026-12-18T17:05:00Z"

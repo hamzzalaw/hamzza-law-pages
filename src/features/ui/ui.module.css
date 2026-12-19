@@ -1248,7 +1248,9 @@
   height: 2px;
   border-radius: 2px;
   background: currentColor;
-  transition: transform var(--m2) var(--e1), opacity var(--m2) var(--e1);
+  transition:
+    transform var(--m2) var(--e1),
+    opacity var(--m2) var(--e1);
 }
 
 .accChevron::after {

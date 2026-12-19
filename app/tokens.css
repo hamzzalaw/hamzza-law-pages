@@ -31,11 +31,16 @@
   --r-card: 24px;
   --r-control: 16px;
   --r-chip: 999px;
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
 
   /* الحركة */
-  --ease-standard: cubic-bezier(.2, .8, .2, 1);
-  --ease-emphasized: cubic-bezier(.16, 1, .3, 1);
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
   --d-micro: 120ms;
   --d-ui: 220ms;
   --d-page: 380ms;
@@ -48,8 +53,21 @@
 }
 
 /* الأرقام غربية دائمًا ومحاذاة جدولية */
-body, input, button, select, textarea, table { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+body,
+input,
+button,
+select,
+textarea,
+table {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --d-micro: 1ms; --d-ui: 1ms; --d-page: 1ms; --d-hero: 1ms; }
+  :root {
+    --d-micro: 1ms;
+    --d-ui: 1ms;
+    --d-page: 1ms;
+    --d-hero: 1ms;
+  }
 }

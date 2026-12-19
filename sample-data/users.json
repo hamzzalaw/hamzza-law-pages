@@ -9,12 +9,8 @@
     "isActive": true,
     "mustChangePassword": false,
     "lastLoginAt": "2026-12-19T16:58:00Z",
-    "roles": [
-      "ADMIN"
-    ],
-    "roleNames": [
-      "مدير المكتب"
-    ],
+    "roles": ["ADMIN"],
+    "roleNames": ["مدير المكتب"],
     "isAdmin": true
   },
   {
@@ -27,12 +23,8 @@
     "isActive": true,
     "mustChangePassword": false,
     "lastLoginAt": "2026-12-19T07:31:00Z",
-    "roles": [
-      "LAWYER"
-    ],
-    "roleNames": [
-      "محامي"
-    ],
+    "roles": ["LAWYER"],
+    "roleNames": ["محامي"],
     "isAdmin": false
   },
   {
@@ -45,12 +37,8 @@
     "isActive": true,
     "mustChangePassword": true,
     "lastLoginAt": "2026-12-18T15:22:00Z",
-    "roles": [
-      "SECRETARY"
-    ],
-    "roleNames": [
-      "موظف إداري"
-    ],
+    "roles": ["SECRETARY"],
+    "roleNames": ["موظف إداري"],
     "isAdmin": false
   },
   {
@@ -63,12 +51,8 @@
     "isActive": true,
     "mustChangePassword": false,
     "lastLoginAt": "2026-12-17T10:05:00Z",
-    "roles": [
-      "ACCOUNTANT"
-    ],
-    "roleNames": [
-      "محاسب"
-    ],
+    "roles": ["ACCOUNTANT"],
+    "roleNames": ["محاسب"],
     "isAdmin": false
   },
   {
@@ -81,12 +65,8 @@
     "isActive": false,
     "mustChangePassword": false,
     "lastLoginAt": null,
-    "roles": [
-      "LAWYER"
-    ],
-    "roleNames": [
-      "محامي"
-    ],
+    "roles": ["LAWYER"],
+    "roleNames": ["محامي"],
     "isAdmin": false
   }
 ]

@@ -41,9 +41,7 @@ export function PaymentsFeed({ payments }: { payments: Payment[] }) {
     <div>
       <Timeline items={items} />
       {payments.length > 12 ? (
-        <div style={{ padding: '10px 18px 14px', fontSize: 12, color: 'var(--muted)' }}>
-          بنعرض آخر 12 دفعة من {num(payments.length)}.
-        </div>
+        <div style={{ padding: '10px 18px 14px', fontSize: 12, color: 'var(--muted)' }}>بنعرض آخر 12 دفعة من {num(payments.length)}.</div>
       ) : null}
     </div>
   );

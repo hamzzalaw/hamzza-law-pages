@@ -115,7 +115,10 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
     }
     // A refused list is a permission answer, not a broken screen: say so.
     if (res.status === 403 && !(parsed && parsed.code === 'PASSWORD_CHANGE_REQUIRED')) {
-      throw new ApiError(403, { ...(parsed && typeof parsed === 'object' ? parsed : {}), message: parsed?.message ?? 'مالكش صلاحية على الشاشة دي.' });
+      throw new ApiError(403, {
+        ...(parsed && typeof parsed === 'object' ? parsed : {}),
+        message: parsed?.message ?? 'مالكش صلاحية على الشاشة دي.',
+      });
     }
     throw new ApiError(res.status, parsed);
   }
@@ -142,7 +145,11 @@ export async function apiBlob(path: string): Promise<Blob> {
     // dropping it would leave the screen with a bare status code.
     const raw = await res.text().catch(() => '');
     let body: any = null;
-    try { body = raw ? JSON.parse(raw) : null; } catch { body = raw || null; }
+    try {
+      body = raw ? JSON.parse(raw) : null;
+    } catch {
+      body = raw || null;
+    }
     throw new ApiError(res.status, body);
   }
   return res.blob();
@@ -190,7 +197,9 @@ export function errorText(e: unknown): string {
   }
   if (e instanceof TypeError) return ar.errors.network;
   if (e instanceof Error) {
-    try { console.warn('[api]', e); } catch {}
+    try {
+      console.warn('[api]', e);
+    } catch {}
     return ar.errors.unexpected;
   }
   return ar.errors.unexpected;

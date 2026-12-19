@@ -190,7 +190,14 @@ export function RolesScreen() {
         title="الأدوار والصلاحيات"
         subtitle="كل دور مجموعة صلاحيات. المفاتيح بتتحفظ لما تدوس حفظ، والصلاحيات الإدارية مش بتتفتح من هنا."
         actions={
-          <button type="button" className={s.btnGold} onClick={() => { setCreating(true); setActionError(null); }}>
+          <button
+            type="button"
+            className={s.btnGold}
+            onClick={() => {
+              setCreating(true);
+              setActionError(null);
+            }}
+          >
             + دور جديد
           </button>
         }
@@ -198,7 +205,14 @@ export function RolesScreen() {
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -281,7 +295,15 @@ export function RolesScreen() {
                           const on = m.items.filter((i) => perms.includes(i.key));
                           if (on.length === 0) return null;
                           return (
-                            <Accordion key={m.key} title={<><span>{m.label}</span><Pill tone="muted">{num(on.length)}</Pill></>}>
+                            <Accordion
+                              key={m.key}
+                              title={
+                                <>
+                                  <span>{m.label}</span>
+                                  <Pill tone="muted">{num(on.length)}</Pill>
+                                </>
+                              }
+                            >
                               <div className={s.row} style={{ gap: 6, flexWrap: 'wrap' }}>
                                 {on.map((entry) => (
                                   <Pill key={entry.key} tone="muted">
@@ -325,7 +347,13 @@ export function RolesScreen() {
         }
       >
         <Field label="اسم الدور" id="new-role-name">
-          <input id="new-role-name" className={s.input} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="مثال: باحث قانوني" />
+          <input
+            id="new-role-name"
+            className={s.input}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="مثال: باحث قانوني"
+          />
         </Field>
         {groups(newPerms, setNewPerms, busy)}
       </Sheet>

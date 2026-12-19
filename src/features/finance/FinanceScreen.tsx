@@ -20,10 +20,7 @@ const KIND_LABEL: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصا
 
 export function FinanceScreen() {
   const load = useCallback(async () => {
-    const [summary, fees] = await Promise.all([
-      api<Summary>('/finance/summary'),
-      api<unknown>('/fees?limit=300').catch(() => null),
-    ]);
+    const [summary, fees] = await Promise.all([api<Summary>('/finance/summary'), api<unknown>('/fees?limit=300').catch(() => null)]);
     return { summary, fees: listOf<Fee>(fees) };
   }, []);
 
@@ -63,8 +60,20 @@ export function FinanceScreen() {
       ) : null}
 
       <div className={s.statGrid}>
-        <StatCard label="إجمالي الأتعاب والمصاريف" value={loading ? '…' : egp(totals?.feesTotal)} hint="كل البنود المسجلة" tone="navy" icon="₪" />
-        <StatCard label="المحصّل" value={loading ? '…' : egp(totals?.paidTotal)} hint={`${num(collectedPct)}% من الإجمالي`} tone="ok" icon="✓" />
+        <StatCard
+          label="إجمالي الأتعاب والمصاريف"
+          value={loading ? '…' : egp(totals?.feesTotal)}
+          hint="كل البنود المسجلة"
+          tone="navy"
+          icon="₪"
+        />
+        <StatCard
+          label="المحصّل"
+          value={loading ? '…' : egp(totals?.paidTotal)}
+          hint={`${num(collectedPct)}% من الإجمالي`}
+          tone="ok"
+          icon="✓"
+        />
         <StatCard
           label="المتبقي"
           value={loading ? '…' : egp(totals?.unpaidTotal)}

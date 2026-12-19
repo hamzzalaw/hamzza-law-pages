@@ -117,7 +117,14 @@ export function AccessScreen() {
       <AdminNav />
 
       {access.error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => access.reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => access.reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {access.error}
         </Notice>
       ) : null}
@@ -169,9 +176,27 @@ export function AccessScreen() {
             <LoadingRows rows={2} />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <SettingRow label="اسم المستخدم" hint="كل مستخدم بيدخل باسمه المختصر" checked={!!data.loginUsername} onChange={() => toggle('loginUsername', 'الدخول باسم المستخدم')} busy={saving === 'loginUsername'} />
-              <SettingRow label="البريد الإلكتروني" hint="الدخول ببريد المكتب" checked={!!data.loginEmail} onChange={() => toggle('loginEmail', 'الدخول بالبريد')} busy={saving === 'loginEmail'} />
-              <SettingRow label="كود على الموبايل" hint="كود يتبعت لكل محاولة دخول" checked={!!data.loginPhoneOtp} onChange={() => toggle('loginPhoneOtp', 'الدخول بكود الموبايل')} busy={saving === 'loginPhoneOtp'} />
+              <SettingRow
+                label="اسم المستخدم"
+                hint="كل مستخدم بيدخل باسمه المختصر"
+                checked={!!data.loginUsername}
+                onChange={() => toggle('loginUsername', 'الدخول باسم المستخدم')}
+                busy={saving === 'loginUsername'}
+              />
+              <SettingRow
+                label="البريد الإلكتروني"
+                hint="الدخول ببريد المكتب"
+                checked={!!data.loginEmail}
+                onChange={() => toggle('loginEmail', 'الدخول بالبريد')}
+                busy={saving === 'loginEmail'}
+              />
+              <SettingRow
+                label="كود على الموبايل"
+                hint="كود يتبعت لكل محاولة دخول"
+                checked={!!data.loginPhoneOtp}
+                onChange={() => toggle('loginPhoneOtp', 'الدخول بكود الموبايل')}
+                busy={saving === 'loginPhoneOtp'}
+              />
             </div>
           )}
         </Card>
@@ -301,7 +326,11 @@ export function AccessScreen() {
 
         <Card
           title="الباب المفتوح"
-          aside={<Pill tone={data.openAccess ? 'red' : 'ok'} dot>{data.openAccess ? 'شغّال' : 'مقفول'}</Pill>}
+          aside={
+            <Pill tone={data.openAccess ? 'red' : 'ok'} dot>
+              {data.openAccess ? 'شغّال' : 'مقفول'}
+            </Pill>
+          }
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.7 }}>
@@ -376,7 +405,13 @@ export function AccessScreen() {
                     </td>
                     <td data-label="الحالة">
                       <div className={s.row} style={{ gap: 6 }}>
-                        {r.current ? <Pill tone="ok" dot>الجلسة الحالية</Pill> : <Pill tone="muted">مفتوحة</Pill>}
+                        {r.current ? (
+                          <Pill tone="ok" dot>
+                            الجلسة الحالية
+                          </Pill>
+                        ) : (
+                          <Pill tone="muted">مفتوحة</Pill>
+                        )}
                         {r.trusted ? <Pill tone="gold">جهاز موثوق</Pill> : null}
                       </div>
                     </td>

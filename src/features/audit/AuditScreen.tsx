@@ -44,8 +44,8 @@ const ACTION_LABEL: Record<string, string> = {
   'holiday.confirmed': 'تأكيد عطلة',
   'channel.revoked': 'إلغاء إعداد قناة',
   'settings.open_access_enabled': 'فتح الباب',
-  'USER_ACTIVATE': 'تنشيط مستخدم',
-  'USER_DEACTIVATE': 'إيقاف مستخدم',
+  USER_ACTIVATE: 'تنشيط مستخدم',
+  USER_DEACTIVATE: 'إيقاف مستخدم',
   'user.create': 'إضافة مستخدم',
   'user.update': 'تعديل مستخدم',
   'auth.login': 'تسجيل دخول',
@@ -115,7 +115,13 @@ export function AuditScreen() {
     const needle = q.trim();
     const list = rows
       .map((r) => ({ ...r, at: r.at ?? r.createdAt ?? null }))
-      .filter((r) => (needle ? [r.actor, r.actorName, r.action, actionLabel(r.action), r.entityType, r.entityId].filter(Boolean).some((v) => String(v).includes(needle)) : true))
+      .filter((r) =>
+        needle
+          ? [r.actor, r.actorName, r.action, actionLabel(r.action), r.entityType, r.entityId]
+              .filter(Boolean)
+              .some((v) => String(v).includes(needle))
+          : true,
+      )
       .sort((a, b) => new Date(b.at ?? 0).getTime() - new Date(a.at ?? 0).getTime());
     return list;
   }, [rows, q]);
@@ -133,15 +139,18 @@ export function AuditScreen() {
 
   return (
     <div className={s.page}>
-      <PageHeader
-        kicker="الإدارة"
-        title="سجل النشاط"
-        subtitle="كل حركة حسّاسة في المكتب: مين عملها، إمتى، وعلى أي حاجة. الأحدث أولًا."
-      />
+      <PageHeader kicker="الإدارة" title="سجل النشاط" subtitle="كل حركة حسّاسة في المكتب: مين عملها، إمتى، وعلى أي حاجة. الأحدث أولًا." />
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -189,7 +198,13 @@ export function AuditScreen() {
         aside={
           <div className={s.row} style={{ gap: 8 }}>
             <span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(filtered.length)} حركة`}</span>
-            <select className={s.select} style={{ width: 120 }} value={limit} onChange={(e) => setLimit(Number(e.target.value))} aria-label="عدد الحركات">
+            <select
+              className={s.select}
+              style={{ width: 120 }}
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value))}
+              aria-label="عدد الحركات"
+            >
               <option value={50}>50</option>
               <option value={100}>100</option>
               <option value={200}>200</option>
@@ -253,7 +268,9 @@ export function AuditScreen() {
                           </div>
                           {hasDetail ? (
                             <details style={{ marginTop: 6 }}>
-                              <summary style={{ cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: 'var(--gold-ink)' }}>تفاصيل التغيير</summary>
+                              <summary style={{ cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: 'var(--gold-ink)' }}>
+                                تفاصيل التغيير
+                              </summary>
                               <pre
                                 dir="ltr"
                                 style={{

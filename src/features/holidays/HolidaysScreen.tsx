@@ -121,12 +121,7 @@ export function HolidaysScreen() {
         subtitle="الأيام اللي بتوقف حساب المواعيد القانونية. اليوم اللي لسه متأكدش مش بيأثر على أي ميعاد."
         actions={
           proposedDates.length > 0 ? (
-            <button
-              type="button"
-              className={s.btnGold}
-              disabled={busy !== null}
-              onClick={() => confirmDates(proposedDates, 'all')}
-            >
+            <button type="button" className={s.btnGold} disabled={busy !== null} onClick={() => confirmDates(proposedDates, 'all')}>
               {busy === 'all' ? 'جارٍ التأكيد…' : `تأكيد كل المقترح (${num(proposedDates.length)})`}
             </button>
           ) : null
@@ -135,7 +130,14 @@ export function HolidaysScreen() {
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -158,11 +160,18 @@ export function HolidaysScreen() {
         <StatCard label="تقديرية أو محسوبة" value={loading ? '…' : num(counts.estimated)} hint="مش مرسوم — محتاجة تأكيد" tone="warn" />
       </div>
 
-      <Card title={`عطلات ${year}`} bodyless aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} يوم`}</span>}>
+      <Card
+        title={`عطلات ${year}`}
+        bodyless
+        aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} يوم`}</span>}
+      >
         {loading ? (
           <LoadingRows rows={3} />
         ) : rows.length === 0 ? (
-          <EmptyState title={`مفيش عطلات مسجلة لسنة ${year}`} body="جرّب سنة تانية من فوق — القايمة بتتنزّل من المصدر الرسمي المعتمد على المكتب." />
+          <EmptyState
+            title={`مفيش عطلات مسجلة لسنة ${year}`}
+            body="جرّب سنة تانية من فوق — القايمة بتتنزّل من المصدر الرسمي المعتمد على المكتب."
+          />
         ) : (
           <div>
             {byMonth.map(([month, list]) => (
@@ -187,7 +196,14 @@ export function HolidaysScreen() {
                     return (
                       <li
                         key={h.id ?? h.date}
-                        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 12, padding: '12px 18px', borderBottom: '1px solid var(--line)' }}
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'flex-start',
+                          gap: 12,
+                          padding: '12px 18px',
+                          borderBottom: '1px solid var(--line)',
+                        }}
                       >
                         <span className={s.num} style={{ flex: '0 0 auto', fontSize: 13, fontWeight: 700, minWidth: 92 }}>
                           {dateYMD(h.date)}
@@ -211,7 +227,9 @@ export function HolidaysScreen() {
                           {conf ? <Pill tone={conf.tone}>{conf.label}</Pill> : null}
                         </div>
                         {confirmed ? (
-                          <span style={{ fontSize: 11.5, color: 'var(--muted)', minWidth: 60 }}>{h.confirmedAt ? dateYMD(h.confirmedAt) : ''}</span>
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)', minWidth: 60 }}>
+                            {h.confirmedAt ? dateYMD(h.confirmedAt) : ''}
+                          </span>
                         ) : (
                           <button
                             type="button"

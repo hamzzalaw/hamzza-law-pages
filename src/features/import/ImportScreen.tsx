@@ -180,20 +180,46 @@ export function ImportScreen() {
         <Card title="1. الملف والنوع">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className={s.chips} role="group" aria-label="نوع الاستيراد">
-              <button type="button" className={kind === 'clients' ? s.chipOn : s.chip} aria-pressed={kind === 'clients'} onClick={() => { setKind('clients'); setPreview(null); }}>
+              <button
+                type="button"
+                className={kind === 'clients' ? s.chipOn : s.chip}
+                aria-pressed={kind === 'clients'}
+                onClick={() => {
+                  setKind('clients');
+                  setPreview(null);
+                }}
+              >
                 موكلون
               </button>
-              <button type="button" className={kind === 'cases' ? s.chipOn : s.chip} aria-pressed={kind === 'cases'} onClick={() => { setKind('cases'); setPreview(null); }}>
+              <button
+                type="button"
+                className={kind === 'cases' ? s.chipOn : s.chip}
+                aria-pressed={kind === 'cases'}
+                onClick={() => {
+                  setKind('cases');
+                  setPreview(null);
+                }}
+              >
                 قضايا
               </button>
             </div>
 
             <div className={s.row} style={{ gap: 8 }}>
               <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>نزّل القالب واملا الأعمدة زي ما هي:</span>
-              <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('csv')}>
+              <button
+                type="button"
+                className={s.btnGhost}
+                style={{ padding: '0 12px', fontSize: 12.5 }}
+                onClick={() => downloadTemplate('csv')}
+              >
                 قالب CSV
               </button>
-              <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => downloadTemplate('xlsx')}>
+              <button
+                type="button"
+                className={s.btnGhost}
+                style={{ padding: '0 12px', fontSize: 12.5 }}
+                onClick={() => downloadTemplate('xlsx')}
+              >
                 قالب Excel
               </button>
             </div>
@@ -215,9 +241,7 @@ export function ImportScreen() {
                   اختار ملف
                 </label>
                 <span style={{ fontSize: 12.5, color: fileName ? 'var(--ink)' : 'var(--muted)' }}>
-                  {fileName
-                    ? `${fileName}${csv ? ` — ${num(csv.split('\n').filter(Boolean).length)} سطر` : ''}`
-                    : 'مفيش ملف مختار'}
+                  {fileName ? `${fileName}${csv ? ` — ${num(csv.split('\n').filter(Boolean).length)} سطر` : ''}` : 'مفيش ملف مختار'}
                 </span>
               </div>
             </div>
@@ -275,19 +299,23 @@ export function ImportScreen() {
                 <table className={`${s.table} ${s.cardsOnPhone}`}>
                   <thead>
                     <tr>
-                      {Object.keys(rows[0]).slice(0, 6).map((k) => (
-                        <th key={k}>{k}</th>
-                      ))}
+                      {Object.keys(rows[0])
+                        .slice(0, 6)
+                        .map((k) => (
+                          <th key={k}>{k}</th>
+                        ))}
                     </tr>
                   </thead>
                   <tbody>
                     {rows.slice(0, 40).map((r, i) => (
                       <tr key={i}>
-                        {Object.keys(rows[0]).slice(0, 6).map((k) => (
-                          <td key={k} data-label={k}>
-                            {r[k] === null || r[k] === undefined || r[k] === '' ? '—' : String(r[k])}
-                          </td>
-                        ))}
+                        {Object.keys(rows[0])
+                          .slice(0, 6)
+                          .map((k) => (
+                            <td key={k} data-label={k}>
+                              {r[k] === null || r[k] === undefined || r[k] === '' ? '—' : String(r[k])}
+                            </td>
+                          ))}
                       </tr>
                     ))}
                   </tbody>
@@ -298,7 +326,12 @@ export function ImportScreen() {
             )}
 
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, lineHeight: 1.7 }}>
-              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} style={{ marginTop: 4, width: 18, height: 18 }} />
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+                style={{ marginTop: 4, width: 18, height: 18 }}
+              />
               <span>راجعت الصفوف والمشاكل، وأوافق على تنفيذ الاستيراد.</span>
             </label>
 

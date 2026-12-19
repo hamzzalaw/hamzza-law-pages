@@ -82,12 +82,23 @@ const TYPES: Array<{ key: string; label: string }> = [
 ];
 
 const PRIORITY_LABEL: Record<string, string> = { LOW: 'منخفضة', NORMAL: 'عادية', HIGH: 'عالية', URGENT: 'عاجلة' };
-const TASK_STATUS: Record<string, string> = { NEW: 'جديدة', IN_PROGRESS: 'قيد التنفيذ', COMPLETED: 'مكتملة', OVERDUE: 'متأخرة', CANCELLED: 'ملغاة' };
+const TASK_STATUS: Record<string, string> = {
+  NEW: 'جديدة',
+  IN_PROGRESS: 'قيد التنفيذ',
+  COMPLETED: 'مكتملة',
+  OVERDUE: 'متأخرة',
+  CANCELLED: 'ملغاة',
+};
 const REVIEW_LABEL: Record<string, string> = { PENDING: 'محتاج مراجعة', REVIEWED: 'اتراجع', APPROVED: 'معتمد', ESTIMATED: 'تقديري' };
 
 function cairoParts(value: string): Record<string, string> {
   const p: Record<string, string> = {};
-  for (const part of new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value))) {
+  for (const part of new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(value))) {
     p[part.type] = part.value;
   }
   return p;
@@ -125,11 +136,17 @@ function mainLine(row: AgendaRow) {
   const href = caseHref(row);
   const caseText = row.caseNumber ? `قضية ${row.caseNumber}${row.caseYear ? ` / ${row.caseYear}` : ''}` : null;
   const label =
-    row.type === 'SESSION' ? caseText ?? 'جلسة'
-    : row.type === 'EXPERT' ? row.assignmentNumber ? `مأمورية خبير ${row.assignmentNumber}` : 'مأمورية خبير'
-    : row.type === 'DEADLINE' ? row.procedureNameAr ?? row.title ?? 'ميعاد قانوني'
-    : row.type === 'FILING' ? row.title ?? row.kind ?? 'إيداع'
-    : row.title ?? 'مهمة';
+    row.type === 'SESSION'
+      ? (caseText ?? 'جلسة')
+      : row.type === 'EXPERT'
+        ? row.assignmentNumber
+          ? `مأمورية خبير ${row.assignmentNumber}`
+          : 'مأمورية خبير'
+        : row.type === 'DEADLINE'
+          ? (row.procedureNameAr ?? row.title ?? 'ميعاد قانوني')
+          : row.type === 'FILING'
+            ? (row.title ?? row.kind ?? 'إيداع')
+            : (row.title ?? 'مهمة');
   return (
     <>
       {href ? (
@@ -223,9 +240,7 @@ export default function CalendarPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-navy">الأجندة المركزية</h1>
-          <p className="muted">
-            {data ? `${data.count ?? items.length} موعد في المدى المحدد` : 'جارٍ التحميل…'}
-          </p>
+          <p className="muted">{data ? `${data.count ?? items.length} موعد في المدى المحدد` : 'جارٍ التحميل…'}</p>
         </div>
         <div className="flex gap-2">
           {[7, 30, 90].map((n) => (
@@ -257,7 +272,11 @@ export default function CalendarPage() {
 
       {anomalies.length > 0 ? (
         <div className="rounded-lg border border-amber/40 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <button type="button" className="flex w-full items-center justify-between gap-3 text-start" onClick={() => setShowAnomalies((v) => !v)}>
+          <button
+            type="button"
+            className="flex w-full items-center justify-between gap-3 text-start"
+            onClick={() => setShowAnomalies((v) => !v)}
+          >
             <span className="font-semibold">فيه {anomalies.length} مواعيد في التقويم ملهاش جلسة مسجلة</span>
             <span className="text-xs">{showAnomalies ? 'إخفاء' : 'اعرض القائمة'}</span>
           </button>
@@ -268,7 +287,15 @@ export default function CalendarPage() {
                 <li key={a.id} className="rounded border border-amber/40 bg-white/60 px-2 py-1 text-xs">
                   <div className="font-semibold">{a.title ?? 'بدون عنوان'}</div>
                   <div className="muted">
-                    {[a.at ? (a.at.length <= 10 ? dateLabelOf(a.at.slice(0, 10)) : `${dateLabelOf(dayKeyOf({ id: a.id, type: 'SESSION', at: a.at }))} — ${t(a.at)}`) : null, a.status, a.kind]
+                    {[
+                      a.at
+                        ? a.at.length <= 10
+                          ? dateLabelOf(a.at.slice(0, 10))
+                          : `${dateLabelOf(dayKeyOf({ id: a.id, type: 'SESSION', at: a.at }))} — ${t(a.at)}`
+                        : null,
+                      a.status,
+                      a.kind,
+                    ]
                       .filter(Boolean)
                       .join(' · ')}
                   </div>
@@ -280,7 +307,11 @@ export default function CalendarPage() {
         </div>
       ) : null}
 
-      {data === null && !error ? <div className="card"><Spinner /></div> : null}
+      {data === null && !error ? (
+        <div className="card">
+          <Spinner />
+        </div>
+      ) : null}
       {data && items.length === 0 ? <Empty>مفيش مواعيد في المدى المحدد.</Empty> : null}
 
       <div className="space-y-4">
@@ -296,7 +327,9 @@ export default function CalendarPage() {
                   <div className="tl-time">{row.allDay ? 'طوال اليوم' : t(row.at)}</div>
                   <div className="tl-body">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-navy/15 px-2 py-0.5 text-[11px] text-navy/70">{row.typeLabel ?? row.type}</span>
+                      <span className="rounded-full border border-navy/15 px-2 py-0.5 text-[11px] text-navy/70">
+                        {row.typeLabel ?? row.type}
+                      </span>
                       <span className="font-semibold">{mainLine(row)}</span>
                     </div>
                     {subLine(row) ? <div className="muted mt-0.5">{subLine(row)}</div> : null}

@@ -49,13 +49,7 @@
     "nameAr": "موظف إداري",
     "isSystem": true,
     "usersCount": 1,
-    "permissions": [
-      "case:read:all",
-      "client:read",
-      "document:read",
-      "document:upload",
-      "task:write"
-    ]
+    "permissions": ["case:read:all", "client:read", "document:read", "document:upload", "task:write"]
   },
   {
     "id": "r4",
@@ -63,11 +57,6 @@
     "nameAr": "محاسب",
     "isSystem": true,
     "usersCount": 1,
-    "permissions": [
-      "financial:read",
-      "financial:write",
-      "report:read",
-      "report:export"
-    ]
+    "permissions": ["financial:read", "financial:write", "report:read", "report:export"]
   }
 ]

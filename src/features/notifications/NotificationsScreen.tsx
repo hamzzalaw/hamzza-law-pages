@@ -133,7 +133,14 @@ export function NotificationsScreen() {
       />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -160,11 +167,7 @@ export function NotificationsScreen() {
           <EmptyState
             icon="◔"
             title={items.length === 0 ? 'مفيش تنبيهات دلوقتي' : 'مفيش تنبيهات في التصنيف ده'}
-            body={
-              items.length === 0
-                ? 'أول ما يقرّب ميعاد جلسة أو تتأخر مهمة، التنبيه هيظهر هنا لوحده.'
-                : 'جرّب تصنيف تاني من اللي فوق.'
-            }
+            body={items.length === 0 ? 'أول ما يقرّب ميعاد جلسة أو تتأخر مهمة، التنبيه هيظهر هنا لوحده.' : 'جرّب تصنيف تاني من اللي فوق.'}
           />
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -190,7 +193,7 @@ export function NotificationsScreen() {
                       </Pill>
                       <span style={{ fontSize: 14, fontWeight: 700 }}>{n.title ?? 'تنبيه'}</span>
                     </div>
-                    {n.body ?? n.message ? (
+                    {(n.body ?? n.message) ? (
                       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7, color: 'var(--muted)' }}>{n.body ?? n.message}</p>
                     ) : null}
                     <div className={s.rowMeta}>

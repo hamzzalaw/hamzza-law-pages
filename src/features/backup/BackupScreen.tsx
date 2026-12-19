@@ -98,13 +98,14 @@ export function BackupScreen() {
                 </span>
               ) : null}
               {r.status === 'FAILED' ? (
-                <span>
-                  النسخة ما تمتش. {r.error ? `السبب: ${r.error}` : 'السبب مش موضّح في السجل.'} جرّب تاني بالزرار اللي تحت.
-                </span>
+                <span>النسخة ما تمتش. {r.error ? `السبب: ${r.error}` : 'السبب مش موضّح في السجل.'} جرّب تاني بالزرار اللي تحت.</span>
               ) : null}
               {isStale ? (
                 <span>
-                  مستنية جهاز المكتب ينفّذها. {left > 0 ? `لو منفذتش في خلال ${num(left)} دقيقة، بتتحول لفاشلة وبتظهر هنا بسببها.` : 'عدّت المدة المسموحة — حدّث الصفحة عشان تشوف الحالة.'}
+                  مستنية جهاز المكتب ينفّذها.{' '}
+                  {left > 0
+                    ? `لو منفذتش في خلال ${num(left)} دقيقة، بتتحول لفاشلة وبتظهر هنا بسببها.`
+                    : 'عدّت المدة المسموحة — حدّث الصفحة عشان تشوف الحالة.'}
                 </span>
               ) : null}
               {r.status === 'RUNNING' ? <span>بيتم تجهيز الملفات دلوقتي.</span> : null}
@@ -131,7 +132,14 @@ export function BackupScreen() {
       <AdminNav />
 
       {error ? (
-        <Notice tone="error" action={<button type="button" className={s.btnGhost} onClick={() => reload()}>إعادة المحاولة</button>}>
+        <Notice
+          tone="error"
+          action={
+            <button type="button" className={s.btnGhost} onClick={() => reload()}>
+              إعادة المحاولة
+            </button>
+          }
+        >
           {error}
         </Notice>
       ) : null}
@@ -153,12 +161,18 @@ export function BackupScreen() {
         <StatCard
           label="آخر نسخة"
           value={loading ? '…' : last ? relative(last.finishedAt ?? last.startedAt) : 'مفيش'}
-          hint={last ? STATUS[last.status ?? '']?.label ?? last.statusLabel ?? '' : 'لسه مطلبتش نسخة'}
+          hint={last ? (STATUS[last.status ?? '']?.label ?? last.statusLabel ?? '') : 'لسه مطلبتش نسخة'}
           tone={last?.status === 'FAILED' ? 'red' : last?.status === 'SUCCEEDED' ? 'ok' : 'gold'}
           icon="⇩"
         />
         <StatCard label="نسخ ناجحة" value={loading ? '…' : num(succeeded)} hint="من آخر الطلبات" tone="ok" icon="✓" />
-        <StatCard label="نسخ فاشلة" value={loading ? '…' : num(failed)} hint="محتاجة إعادة محاولة" tone={failed > 0 ? 'red' : 'muted'} icon="!" />
+        <StatCard
+          label="نسخ فاشلة"
+          value={loading ? '…' : num(failed)}
+          hint="محتاجة إعادة محاولة"
+          tone={failed > 0 ? 'red' : 'muted'}
+          icon="!"
+        />
         <StatCard
           label="الطلب الحالي"
           value={loading ? '…' : pending ? 'شغّال' : 'مفيش'}
@@ -181,7 +195,18 @@ export function BackupScreen() {
       </Card>
 
       <Card title="محتاج تعرف">
-        <ul style={{ margin: 0, paddingInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, lineHeight: 1.8, color: 'var(--muted)' }}>
+        <ul
+          style={{
+            margin: 0,
+            paddingInlineStart: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            fontSize: 13,
+            lineHeight: 1.8,
+            color: 'var(--muted)',
+          }}
+        >
           <li>النسخة بتتنفذ على جهاز المكتب، مش على السيرفر — عشان كده الطلب بياخد وقت.</li>
           <li>لو الطلب عدّى عليه ساعة من غير تنفيذ، بيتحوّل تلقائيًا لفاشل بسبب واضح بدل ما يفضل معلّق.</li>
           <li>الفشل مش بيمسح حاجة: البيانات الأصلية زي ما هي، وإعادة المحاولة بتعمل طلب جديد.</li>

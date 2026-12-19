@@ -38,7 +38,15 @@ export type AppealRow = {
 
 export type AppealList = { total: number; page: number; perPage: number; items: AppealRow[]; notDeployed: boolean };
 
-export type AppealQuery = { relationKind?: string; status?: string; from?: string; to?: string; page?: number; perPage?: number; includeArchived?: boolean };
+export type AppealQuery = {
+  relationKind?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  perPage?: number;
+  includeArchived?: boolean;
+};
 
 export const RELATION_LABEL: Record<string, string> = {
   APPEAL: 'استئناف',
@@ -77,7 +85,13 @@ export async function fetchAppeals(query: AppealQuery): Promise<AppealList> {
   if (query.includeArchived) qs.set('includeArchived', '1');
   try {
     const res = await api<{ total?: number; page?: number; perPage?: number; items?: AppealRow[] }>(`/appeals?${qs.toString()}`);
-    return { total: res.total ?? (res.items ?? []).length, page: res.page ?? 1, perPage: res.perPage ?? (res.items ?? []).length, items: res.items ?? [], notDeployed: false };
+    return {
+      total: res.total ?? (res.items ?? []).length,
+      page: res.page ?? 1,
+      perPage: res.perPage ?? (res.items ?? []).length,
+      items: res.items ?? [],
+      notDeployed: false,
+    };
   } catch (e) {
     // ٤٠٤ = الراوت لسه مش منشور على الخادم. أي خطأ تاني بيتعرض بنصه.
     if (e instanceof ApiError && e.status === 404) return { total: 0, page: 1, perPage: 0, items: [], notDeployed: true };

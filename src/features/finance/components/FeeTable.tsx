@@ -27,15 +27,7 @@ const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'mut
 
 type Filter = 'open' | 'overdue' | 'paid' | 'all';
 
-export function FeeTable({
-  fees,
-  loading,
-  onPaid,
-}: {
-  fees: Fee[];
-  loading: boolean;
-  onPaid: () => void;
-}) {
+export function FeeTable({ fees, loading, onPaid }: { fees: Fee[]; loading: boolean; onPaid: () => void }) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('open');
   const [paying, setPaying] = useState<Fee | null>(null);
@@ -59,9 +51,7 @@ export function FeeTable({
         if (filter === 'overdue') return f.status !== 'PAID' && isOverdue(f.dueDate);
         return true;
       })
-      .filter((f) =>
-        needle ? [f.title, f.caseNumber, f.clientName].filter(Boolean).some((v) => String(v).includes(needle)) : true,
-      )
+      .filter((f) => (needle ? [f.title, f.caseNumber, f.clientName].filter(Boolean).some((v) => String(v).includes(needle)) : true))
       .slice()
       .sort((a, b) => {
         const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
@@ -144,19 +134,26 @@ export function FeeTable({
                     <td data-label="الحالة">
                       <div className={s.row} style={{ gap: 6 }}>
                         <Pill tone={st.tone}>{st.label}</Pill>
-                        {late ? <Pill tone="red" dot>متأخر</Pill> : null}
+                        {late ? (
+                          <Pill tone="red" dot>
+                            متأخر
+                          </Pill>
+                        ) : null}
                       </div>
                     </td>
-                    <td data-label="الاستحقاق"
-                      data-late={late ? 'true' : undefined}
-                      className={late ? `${s.num} ${s.dangerText}` : s.num}>
+                    <td data-label="الاستحقاق" data-late={late ? 'true' : undefined} className={late ? `${s.num} ${s.dangerText}` : s.num}>
                       {f.dueDate ? dateYMD(f.dueDate) : '—'}
                     </td>
                     <td data-label="إجراء">
                       {f.status === 'PAID' || f.status === 'CANCELLED' ? (
                         <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
                       ) : (
-                        <button type="button" className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }} onClick={() => setPaying(f)}>
+                        <button
+                          type="button"
+                          className={s.btnGhost}
+                          style={{ padding: '0 12px', fontSize: 12.5 }}
+                          onClick={() => setPaying(f)}
+                        >
                           تسجيل دفعة
                         </button>
                       )}
@@ -169,7 +166,16 @@ export function FeeTable({
         </div>
       )}
 
-      {paying ? <PaymentSheet fee={paying} onClose={() => setPaying(null)} onDone={() => { setPaying(null); onPaid(); }} /> : null}
+      {paying ? (
+        <PaymentSheet
+          fee={paying}
+          onClose={() => setPaying(null)}
+          onDone={() => {
+            setPaying(null);
+            onPaid();
+          }}
+        />
+      ) : null}
     </Card>
   );
 }

@@ -268,7 +268,11 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
               {it.meta ? <span className={s.tlMeta}>{it.meta}</span> : null}
             </div>
             {it.body ? <div className={s.tlBody}>{it.body}</div> : null}
-            {it.actions ? <div className={s.row} style={{ marginTop: 10 }}>{it.actions}</div> : null}
+            {it.actions ? (
+              <div className={s.row} style={{ marginTop: 10 }}>
+                {it.actions}
+              </div>
+            ) : null}
           </div>
         </div>
       ))}
@@ -294,13 +298,7 @@ export function Accordion({
   const panelId = useId();
   return (
     <div className={s.acc} id={id}>
-      <button
-        type="button"
-        className={s.accHead}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
+      <button type="button" className={s.accHead} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>{title}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {summary}
@@ -577,17 +575,7 @@ export function Avatar({ name }: { name: string }) {
 }
 
 /* ── field ───────────────────────────────────────────────────── */
-export function Field({
-  label,
-  children,
-  hint,
-  id,
-}: {
-  label: string;
-  children: React.ReactNode;
-  hint?: string;
-  id?: string;
-}) {
+export function Field({ label, children, hint, id }: { label: string; children: React.ReactNode; hint?: string; id?: string }) {
   return (
     <div className={s.field}>
       <label className={s.label} htmlFor={id}>
