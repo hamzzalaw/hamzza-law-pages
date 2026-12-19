@@ -1,0 +1,93 @@
+{
+  "key": "appeal",
+  "title": "مواعيد الطعون",
+  "count": 27,
+  "caseCount": 19,
+  "rows": [
+    {
+      "caseId": "cas-001",
+      "caseNumber": "1240",
+      "internalNumber": "2026/1240",
+      "client": "سارة السيد حسن",
+      "ruleName": "ميعاد الاستئناف — 40 يوم",
+      "procedureKey": "APPEAL_40",
+      "startDate": "2026-11-20",
+      "endDate": "2026-12-30",
+      "daysRemaining": 11,
+      "reviewStatus": "PENDING",
+      "lawyer": "أحمد صلاح الدين",
+      "dateStatus": "FINAL"
+    },
+    {
+      "caseId": "cas-004",
+      "caseNumber": "0987",
+      "internalNumber": "2026/0987",
+      "client": "محمد عبد الرحمن",
+      "ruleName": "ميعاد الطعن بالنقض — 60 يوم",
+      "procedureKey": "CASSATION_60",
+      "startDate": "2026-11-02",
+      "endDate": "2027-01-01",
+      "daysRemaining": 13,
+      "reviewStatus": "CALCULATED",
+      "lawyer": "منى فتحي",
+      "dateStatus": "FINAL"
+    },
+    {
+      "caseId": "cas-007",
+      "caseNumber": "1566",
+      "internalNumber": "2026/1566",
+      "client": "شركة النيل للتجارة",
+      "ruleName": "ميعاد التماس إعادة النظر",
+      "procedureKey": "REVIEW_30",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "daysRemaining": 12,
+      "reviewStatus": "DRAFT",
+      "lawyer": "أحمد صلاح الدين",
+      "dateStatus": "FINAL"
+    },
+    {
+      "caseId": "cas-011",
+      "caseNumber": "0421",
+      "internalNumber": "2026/0421",
+      "client": "هدى إبراهيم",
+      "ruleName": "ميعاد استئناف حكم تمهيدي",
+      "procedureKey": "APPEAL_40",
+      "startDate": "2026-11-28",
+      "endDate": "2026-12-24",
+      "daysRemaining": 5,
+      "reviewStatus": "UNDER_REVIEW",
+      "lawyer": "خالد سمير",
+      "dateStatus": "FINAL"
+    },
+    {
+      "caseId": "cas-015",
+      "caseNumber": "1733",
+      "internalNumber": "2026/1733",
+      "client": "مؤسسة الدلتا",
+      "ruleName": "ميعاد تنفيذ حكم",
+      "procedureKey": "EXECUTION_15",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-19",
+      "daysRemaining": 0,
+      "reviewStatus": "APPROVED",
+      "lawyer": "منى فتحي",
+      "dateStatus": "FINAL"
+    },
+    {
+      "caseId": "cas-019",
+      "caseNumber": "0654",
+      "internalNumber": "2026/0654",
+      "client": "عمر ياسر",
+      "ruleName": "ميعاد استئناف — قاعدة جديدة (تحت الاعتماد)",
+      "procedureKey": "APPEAL_40",
+      "startDate": "2026-12-10",
+      "endDate": "2027-01-19",
+      "reviewStatus": "PENDING",
+      "lawyer": "خالد سمير",
+      "dateStatus": "PENDING_APPROVAL"
+    }
+  ],
+  "limit": 50,
+  "offset": 0
+}

@@ -1,0 +1,36 @@
+{
+  "key": "missed",
+  "title": "جلسات بلا نتيجة",
+  "count": 2,
+  "caseCount": 2,
+  "rows": [
+    {
+      "sessionId": "s1",
+      "caseId": "cas-001",
+      "caseNumber": "1245",
+      "internalNumber": "2026/1245",
+      "client": "سارة السيد حسن",
+      "court": "المحكمة الاقتصادية",
+      "circuit": "الدائرة الثانية",
+      "courtroom": "قاعة 3",
+      "startsAt": "2026-12-21T21:30:00",
+      "latestAction": "مذكرة دفاع",
+      "nextRequiredAction": "تسجيل نتيجة الجلسة"
+    },
+    {
+      "sessionId": "s2",
+      "caseId": "cas-004",
+      "caseNumber": "0987",
+      "internalNumber": "2026/0987",
+      "client": "محمد عبد الرحمن",
+      "court": "محكمة استئناف المنصورة",
+      "circuit": "الدائرة الأولى",
+      "courtroom": "قاعة 1",
+      "startsAt": "2026-12-18T09:00:00",
+      "latestAction": "مرافعة",
+      "nextRequiredAction": "حجز للحكم"
+    }
+  ],
+  "limit": 50,
+  "offset": 0
+}
