@@ -42,7 +42,8 @@ export default function TwoFactorLoginPage() {
       try { window.sessionStorage.removeItem('hl_2fa_challenge'); } catch {}
       router.replace('/');
     } catch (err) {
-      setError(errorText(err));
+      const msg = errorText(err);
+      setError(msg);
     } finally {
       setBusy(false);
     }
@@ -70,7 +71,7 @@ export default function TwoFactorLoginPage() {
             </>
           ) : (
             <p className="text-sm text-[var(--text-muted)]">
-              مفيش خطوة تحقق مفتوحة. ابدأ من شاشة الدخول.
+              مفيش خطوة تحقق مفتوحة في المتصفح ده — ابدأ من شاشة الدخول، والكود هيظهر في نفس الصفحة.
             </p>
           )}
           <Link href="/login" className="btn-ghost w-full">رجوع لشاشة الدخول</Link>

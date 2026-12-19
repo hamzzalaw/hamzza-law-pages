@@ -47,9 +47,10 @@ export default function LoginPage() {
       if (res?.twoFactorRequired) {
         // المسار المخصص لخطوة التحقق بيقرا التحدي من هنا؛ نفس الشاشة موجودة
         // جوه /login كاحتياط لو الجلسة اتمسحت.
+        // خطوة الكود بتتعرض في نفس الصفحة. المسار /login/2fa لسه موجود لكنه
+        // مش الطريق الأساسي: الراوتر كان بيرجّع لـ/login ويضيّع التحدي.
         try { window.sessionStorage.setItem('hl_2fa_challenge', String(res.challenge ?? '')); } catch {}
         setChallenge(res.challenge ?? '');
-        router.push('/login/2fa');
         return;
       }
       router.replace('/');
@@ -141,25 +142,28 @@ export default function LoginPage() {
             <button className="btn-gold w-full" type="submit" disabled={!mounted || busy || code.trim().length === 0}>
               {busy ? 'جارٍ التحقق…' : 'تحقق وادخل'}
             </button>
-            <button
-              type="button"
-              className="text-xs text-[var(--text-muted)] underline"
-              onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(null); }}
-            >
-              {useRecovery ? 'استخدم كود التطبيق' : 'استخدم رمز احتياطي'}
-            </button>
-            <button
-              type="button"
-              className="text-xs text-[var(--text-muted)]"
-              onClick={() => {
-                setChallenge(null);
-                setCode('');
-                setError(null);
-                setPassword('');
-              }}
-            >
-              رجوع لشاشة الدخول
-            </button>
+            {/* الرابطان تحت بعض: كانوا على سطر واحد ومتراكبين. */}
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <button
+                type="button"
+                className="text-xs text-[var(--text-muted)] underline"
+                onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(null); }}
+              >
+                {useRecovery ? 'استخدم كود التطبيق' : 'استخدم رمز احتياطي'}
+              </button>
+              <button
+                type="button"
+                className="text-xs text-[var(--text-muted)]"
+                onClick={() => {
+                  setChallenge(null);
+                  setCode('');
+                  setError(null);
+                  setPassword('');
+                }}
+              >
+                رجوع لشاشة الدخول
+              </button>
+            </div>
           </form>
         ) : (
         <form method="post" onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={onSubmit} className="card card-pad space-y-4">

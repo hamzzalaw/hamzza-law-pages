@@ -127,7 +127,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!getToken()) {
-      if (OPEN_ACCESS) {
+      // شاشة الدخول مش مكانها فتح جلسة تلقائيًا: الباب المفتوح بيخلي الوصول
+      // لشاشة الدخول مستحيل (الحارس بيرجّع أي حد داخل)، وده بيمنع حد إنه يدخل
+      // بحسابه الشخصي وهو مسموح.
+      const onLoginRoute = typeof window !== 'undefined' && window.location.pathname.replace(/\/$/, '').endsWith('/login');
+      if (OPEN_ACCESS && !onLoginRoute) {
         try {
           const opened = await openSession();
           // /auth/open بيرجّع المستخدم من غير session. البانر وتحذير القفل
@@ -366,7 +370,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading) return;
-    const isLogin = pathname === '/login' || pathname === '/login/';
+    // منطقة الدخول كلها (بما فيها /login/2fa) مش محتاجة جلسة — الحارس كان
+    // بيعتبر /login/2fa صفحة محمية ويرمي المستخدم على /login.
+    const isLogin = pathname === '/login' || pathname.startsWith('/login/');
     const isChange = pathname === '/change-password' || pathname === '/change-password/';
     if (!me && !isLogin) router.replace('/login');
     if (me && isLogin) router.replace('/');
