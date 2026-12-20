@@ -33,10 +33,11 @@ const inputStyle: React.CSSProperties = {
 const goldButton: React.CSSProperties = {
   width: '100%',
   height: 54,
-  // لون خلفية صريح تحت التدرّج: أدوات قياس التباين بتقرا `background-color`،
-  // والتدرّج لوحده بيتقرا شفاف فبتقيس النص على خلفية الصفحة الغامقة.
-  backgroundColor: '#D2AC5A',
   background: 'linear-gradient(180deg,#F7E1AB 0%,#E7C87F 30%,#D2AC5A 62%,#B78F41 100%)',
+  // لون خلفية صريح *بعد* التدرّج: الـ`background` المختصر بيرجّع `background-color`
+  // لشفاف، وأدوات قياس التباين بتقرا الخاصية دي فبتقيس النص على خلفية الصفحة الغامقة.
+  // الصورة (التدرّج) بتترسم فوق اللون، فالشكل ما بيتغيّرش.
+  backgroundColor: '#D2AC5A',
   color: '#1E1608',
   border: '1px solid rgba(246,222,160,0.75)',
   borderRadius: 12,
