@@ -1,15 +1,17 @@
-// Screenshots of every screen in light and dark, against the mock API.
+// Screenshots of every screen in light and dark, against mock API responses.
 //
-// Serves the existing ./out, starts the mock API over TLS, seeds the session
-// token, and writes PNGs to scripts/visual/shots/. It never builds and never
-// touches the network: this is a screenshot tool, not a deploy step.
+// No TLS, no certificate, no DNS override: chrome runs with remote debugging
+// and this script answers /api/** through CDP's Fetch domain, the same idea as
+// Playwright's route().fulfill(). The session token and theme are injected with
+// Page.addScriptToEvaluateOnNewDocument, so they exist before the app's first
+// line runs.
 //
 //   npm run shots
-//   npm run shots -- --modes data,empty,error
 //   npm run shots -- --screens admin/access --themes dark
-import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, existsSync, readFileSync, statSync } from 'node:fs';
+//   npm run shots -- --modes data,empty,error
+import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
+import { mkdirSync, existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,9 +19,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
 const OUT = join(REPO, 'out');
 const SHOTS = join(HERE, 'shots');
-const API_PORT = 8443;
+const FIXTURES = join(REPO, 'scripts', 'error-states', 'fixtures');
 const WEB_PORT = 8099;
-const API_HOST = 'hamzza-law.info-hamzzalaw.workers.dev';
+const CDP_PORT = 9222;
 
 const SCREENS = [
   'finance',
@@ -42,7 +44,6 @@ const arg = (name, fallback) => {
 const screens = arg('screens', SCREENS.join(',')).split(',').filter(Boolean);
 const themes = arg('themes', 'dark,light').split(',');
 const modes = arg('modes', 'data').split(',');
-const height = Number(arg('height', '1500'));
 const width = Number(arg('width', '1440'));
 const chrome = process.env.CHROME || 'google-chrome';
 
@@ -53,19 +54,32 @@ if (!existsSync(OUT)) {
 mkdirSync(SHOTS, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const servers = [];
 
-// The app reads its token and theme from localStorage at first paint, and both
-// belong to its own origin. A redirect page loses the race against the
-// screenshot, so the static server injects the seed script into every HTML
-// response instead: by the time the app bundle runs, the values are there.
-const SEED = `<script>
-try {
-  var q = new URLSearchParams(location.search);
-  localStorage.setItem('hl_token', 'mock-session');
-  localStorage.setItem('hl_theme', q.get('theme') === 'light' ? 'light' : 'dark');
-} catch (e) {}
-</script>`;
+const keyFor = (path) =>
+  path
+    .replace(/^\/api/, '')
+    .replace(/^\//, '')
+    .replace(/\/$/, '')
+    .replace(/[/]/g, '__')
+    .replace(/[^A-Za-z0-9_.-]/g, '_') || 'root';
+
+function respond(mode, method, url) {
+  const path = new URL(url).pathname;
+  // The app sends Authorization, so every call is preceded by a preflight. If
+  // that preflight is not answered with the right headers the browser blocks
+  // the real request and the screen sits on its spinner forever.
+  if (method === 'OPTIONS') return { status: 204, body: null };
+  if (path === '/api/auth/me') return { status: 200, body: JSON.parse(readFileSync(join(FIXTURES, '_me.json'), 'utf8')) };
+  if (mode === 'partial' && path.startsWith('/api/holidays/proposed')) return { status: 500, body: { message: 'تعذّر تحميل المقترحة' } };
+  if (mode === 'error' && !path.startsWith('/api/auth')) return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
+  const f = join(FIXTURES, keyFor(path) + '.json');
+  if (existsSync(f)) {
+    let obj = JSON.parse(readFileSync(f, 'utf8'));
+    if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) obj = { ...obj, items: [] };
+    return { status: 200, body: obj };
+  }
+  return { status: 200, body: method === 'GET' ? [] : { ok: true } };
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -79,67 +93,138 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain',
 };
-
 const web = createServer((req, res) => {
-  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  let file = join(OUT, path);
+  let file = join(OUT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   try {
     if (statSync(file).isDirectory()) file = join(file, 'index.html');
-  } catch {
-    res.writeHead(404).end('not found');
-    return;
-  }
-  try {
-    let body = readFileSync(file);
-    if (extname(file) === '.html') {
-      body = body.toString().replace(/<head>/i, '<head>' + SEED);
-    }
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(body);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(readFileSync(file));
   } catch {
     res.writeHead(404).end('not found');
   }
 });
 web.listen(WEB_PORT);
 
-try {
-  await sleep(600);
-
-  for (const mode of modes) {
-    const api = spawn('python3', [join(HERE, 'server.py'), String(API_PORT)], {
-      stdio: 'ignore',
-      env: { ...process.env, MOCK_MODE: mode },
+class Cdp {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    this.handlers = new Map();
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve, reject } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+        else resolve(msg.result);
+      } else if (msg.method) {
+        for (const h of this.handlers.get(msg.method) ?? []) h(msg.params);
+      }
     });
-    servers.push(api);
-    await sleep(1200);
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    this.ws.send(JSON.stringify({ id, method, params }));
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+  }
+  on(method, fn) {
+    if (!this.handlers.has(method)) this.handlers.set(method, []);
+    this.handlers.get(method).push(fn);
+  }
+}
 
+async function connect(url) {
+  const ws = new WebSocket(url);
+  await new Promise((res, rej) => {
+    ws.addEventListener('open', res, { once: true });
+    ws.addEventListener('error', rej, { once: true });
+  });
+  return new Cdp(ws);
+}
+
+const browser = spawn(
+  chrome,
+  [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-gpu',
+    '--disable-dev-shm-usage',
+    '--hide-scrollbars',
+    '--disable-extensions',
+    '--mute-audio',
+    `--remote-debugging-port=${CDP_PORT}`,
+    `--user-data-dir=${join(HERE, '.profile')}`,
+    'about:blank',
+  ],
+  { stdio: ['ignore', 'ignore', 'pipe'] },
+);
+browser.stderr.on('data', (d) => {
+  const s = String(d);
+  if (/error|fail/i.test(s)) process.stderr.write(s);
+});
+
+let version;
+for (let i = 0; i < 40 && !version; i++) {
+  await sleep(250);
+  try {
+    version = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`)).json();
+  } catch {}
+}
+if (!version) {
+  console.error('كروم مش فتح بورت التصحيح');
+  browser.kill();
+  web.close();
+  process.exit(1);
+}
+
+try {
+  for (const mode of modes) {
     for (const theme of themes) {
       for (const screen of screens) {
-        const file = join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`);
-        const url = `http://127.0.0.1:${WEB_PORT}/${screen}/?theme=${theme}`;
-        spawnSync(
-          chrome,
-          [
-            '--headless=old',
-            '--no-sandbox',
-            '--disable-gpu',
-            '--hide-scrollbars',
-            `--user-data-dir=${join(HERE, '.profile')}`,
-            '--ignore-certificate-errors',
-            `--host-resolver-rules=MAP ${API_HOST} 127.0.0.1:${API_PORT}`,
-            `--window-size=${width},${height}`,
-            '--virtual-time-budget=15000',
-            `--screenshot=${file}`,
-            url,
-          ],
-          { stdio: 'ignore', timeout: 25000 },
-        );
-        console.log('✓', `${mode} ${theme} ${screen}`);
+        const target = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })).json();
+        const cdp = await connect(target.webSocketDebuggerUrl);
+        cdp.on('Fetch.requestPaused', async ({ requestId, request }) => {
+          const { status, body } = respond(mode, request.method, request.url);
+          await cdp
+            .send('Fetch.fulfillRequest', {
+              requestId,
+              responseCode: status,
+              responseHeaders: [
+                { name: 'content-type', value: 'application/json; charset=utf-8' },
+                { name: 'access-control-allow-origin', value: '*' },
+                { name: 'access-control-allow-headers', value: '*' },
+                { name: 'access-control-allow-methods', value: 'GET,POST,PATCH,PUT,DELETE,OPTIONS' },
+              ],
+              body: Buffer.from(JSON.stringify(body ?? {}), 'utf8').toString('base64'),
+            })
+            .catch(() => {});
+        });
+
+        await cdp.send('Page.enable');
+        await cdp.send('Runtime.enable');
+        await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] });
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+          source: `try{localStorage.setItem('hl_token','mock-session');localStorage.setItem('hl_theme','${theme}');}catch(e){}`,
+        });
+
+        const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
+        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${WEB_PORT}/${screen}/` });
+        await Promise.race([loaded, sleep(12000)]);
+        await sleep(1800);
+
+        const { cssContentSize } = await cdp.send('Page.getLayoutMetrics');
+        const full = Math.min(Math.ceil(cssContentSize.height), 6000);
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: 1, mobile: false });
+        await sleep(400);
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
+        console.log('✓', mode, theme, screen);
+        await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
       }
     }
-    api.kill();
-    await sleep(400);
   }
 } finally {
-  servers.forEach((p) => p.kill());
+  browser.kill();
   web.close();
 }
