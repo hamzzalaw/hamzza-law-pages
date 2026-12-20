@@ -237,7 +237,14 @@ export default function LoginPage() {
         .hl-bg-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
         .hl-bg-vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
         .hl-seal { position: relative; width: clamp(190px, 53vw, 320px); aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; display: block; }
-        .hl-seal-img { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 10px 28px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(212,175,55,.25)); }
+        /* الظل على الحاوية مش على الـimg: فلتر drop-shadow على صورة مصغّرة (512→138px)
+           كان بيخلي كروم ميرسمهاش خالص على المقاسات الكبيرة (اتأكد بالفحص البصري). */
+        .hl-seal {
+          filter: drop-shadow(0 8px 18px rgba(0,0,0,.5));
+          /* شبكة أمان: حلقة دهبية مرسومة بـCSS تبان لو الصورة اتأخر رسمها */
+          box-shadow: inset 0 0 0 1px rgba(198,161,91,.55), inset 0 0 24px rgba(198,161,91,.16);
+        }
+        .hl-seal-img { width: 100%; height: 100%; display: block; object-fit: contain; }
         .hl-rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,240,200,0) 0deg, rgba(255,240,200,.9) 40deg, rgba(255,240,200,0) 90deg); -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mix-blend-mode: screen; animation: hlRim 8s linear infinite; }
         @keyframes hlRim { to { transform: rotate(360deg); } }
         /* الشاشات القصيرة: ضغط المسافات عشان الكارت كله يدخل من غير scrollbar (360×640+) */
@@ -395,7 +402,7 @@ export default function LoginPage() {
                 alt=""
                 width={512}
                 height={512}
-                decoding="async"
+                decoding="sync"
                 fetchPriority="high"
               />
               <span aria-hidden className="hl-rim" />
