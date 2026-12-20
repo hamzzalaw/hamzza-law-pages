@@ -328,6 +328,13 @@
   --success-ink: #136b4b;
   --success-bg: #e7f4ee;
   --success-border: #b9e0cd;
+  /* أسماء بديلة للنجاح. الكود القديم في بعض الفروع بيستخدم `--ok` و`--ok-bg`
+     و`--ok-border` بقيم fallback فاتحة ثابتة — فالوضع الغامق كان بيطلع شارة
+     خضراء فاتحة على خلفية غامقة. التعريف هنا بيحوّلهم لنفس توكنز النجاح،
+     ومفيش لون جديد ولا لغة بصرية تانية. */
+  --ok: var(--success);
+  --ok-bg: var(--success-bg);
+  --ok-border: var(--success-border);
   --warning: #d69b32;
   /* نص على --warning-bg: كان 2.20:1، بقى 4.72:1 */
   --warning-ink: #946200;
@@ -415,6 +422,9 @@ html[data-theme='dark'] {
   --success-ink: #2fbf8a;
   --success-bg: #0b2a22;
   --success-border: #1e4a3a;
+  --ok: var(--success);
+  --ok-bg: var(--success-bg);
+  --ok-border: var(--success-border);
   --warning: #e8a93b;
   --warning-ink: #e8a93b;
   --warning-bg: #2a2213;
