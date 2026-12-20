@@ -45,9 +45,12 @@ type Response = {
 
 const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'info' | 'neutral' }> = {
   PENDING: { label: 'محتاج مراجعة', tone: 'warning' },
+  UNDER_REVIEW: { label: 'تحت المراجعة', tone: 'info' },
   REVIEWED: { label: 'اتراجع', tone: 'info' },
   APPROVED: { label: 'معتمد', tone: 'success' },
   ESTIMATED: { label: 'تقديري', tone: 'neutral' },
+  ACTION_TAKEN: { label: 'اتنفّذ', tone: 'success' },
+  CANCELLED: { label: 'ملغي', tone: 'neutral' },
 };
 
 // لون الشارة من حالة الخادم، والنص من `labelAr` زي ما هو — مفيش نسخة تانية من الليبل.
@@ -198,7 +201,8 @@ export function DeadlinesScreen() {
         <div className="flex flex-col gap-2">
           {rows.map((d) => {
             const tone = countdownTone(d.daysLeft);
-            const review = REVIEW[d.reviewStatus] ?? { label: d.reviewStatus, tone: 'neutral' as const };
+            // حالة مش معروفة في الواجهة ماتتعرضش ككود خام — بتفضل من غير شارة.
+            const review = REVIEW[d.reviewStatus] ?? null;
             return (
               <Card key={d.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -208,7 +212,7 @@ export function DeadlinesScreen() {
                       <Badge tone={tone.tone} dot>
                         {tone.label}
                       </Badge>
-                      <Badge tone={review.tone}>{review.label}</Badge>
+                      {review ? <Badge tone={review.tone}>{review.label}</Badge> : null}
                       {/* `labelAr` فاضية لما الميعاد لسه في ميعاده (urgency: OK) — مفيش شارة من غير نص. */}
                       {d.renewalUrgency?.labelAr ? (
                         <Badge tone={URGENCY_TONE[d.renewalUrgency.urgency ?? ''] ?? 'neutral'}>{d.renewalUrgency.labelAr}</Badge>
