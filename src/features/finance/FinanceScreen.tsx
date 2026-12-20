@@ -90,7 +90,8 @@ export function FinanceScreen() {
         />
       </div>
 
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: '1fr' }}>
+      {/* صندوق فاضي = ادعاء إن فيه حاجة. في حالة الخطأ الجسم كله بيختفي بعنوانه وإطاره. */}
+      <div style={{ display: error ? 'none' : 'grid', gap: 16, gridTemplateColumns: '1fr' }}>
         <Card title="التوزيع على أنواع البنود">
           {loading ? (
             <LoadingRows rows={2} />

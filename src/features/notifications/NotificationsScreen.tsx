@@ -122,7 +122,10 @@ export function NotificationsScreen() {
         subtitle={
           loading
             ? 'جارٍ التحميل…'
-            : `${num(unread)} غير مقروء من ${num(items.length)} — التنبيهات بتتولّد على الخادم من مواعيد القضايا الحقيقية.`
+            : error
+              ? // الصفر مش فراغ: في حالة الخطأ مفيش عدّاد خالص.
+                'العدّاد مش متاح لحد ما البيانات تتحمّل.'
+              : `${num(unread)} غير مقروء من ${num(items.length)} — التنبيهات بتتولّد على الخادم من مواعيد القضايا الحقيقية.`
         }
         actions={
           unread > 0 ? (
@@ -148,18 +151,21 @@ export function NotificationsScreen() {
       {actionError ? <Notice tone="error">{actionError}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 
-      <ChipBar<Filter>
-        label="تصفية التنبيهات"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { value: 'all', label: 'الكل', count: counts.all },
-          { value: 'unread', label: 'غير مقروء', count: counts.unread },
-          { value: 'session', label: 'الجلسات', count: counts.session },
-          { value: 'deadline', label: 'المواعيد القانونية', count: counts.deadline },
-          { value: 'task', label: 'المهام المتأخرة', count: counts.task },
-        ]}
-      />
+      {/* الشرائح بتحمل عدّادات، فبتختفي مع الخطأ بدل ما تعرض أصفار. */}
+      <div style={error ? { display: 'none' } : undefined}>
+        <ChipBar<Filter>
+          label="تصفية التنبيهات"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'all', label: 'الكل', count: counts.all },
+            { value: 'unread', label: 'غير مقروء', count: counts.unread },
+            { value: 'session', label: 'الجلسات', count: counts.session },
+            { value: 'deadline', label: 'المواعيد القانونية', count: counts.deadline },
+            { value: 'task', label: 'المهام المتأخرة', count: counts.task },
+          ]}
+        />
+      </div>
 
       <Card bodyless>
         {loading ? (
