@@ -414,6 +414,27 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (process.argv.includes('--strips')) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const strips = [...document.querySelectorAll('[class*="ui_chips"]')].map((el) => {
+                const first = el.firstElementChild;
+                const r = first ? first.getBoundingClientRect() : null;
+                const er = el.getBoundingClientRect();
+                return { scrollLeft: Math.round(el.scrollLeft), scrollW: el.scrollWidth, clientW: el.clientWidth,
+                  overflowX: getComputedStyle(el).overflowX,
+                  firstL: r ? Math.round(r.left) : null, firstR: r ? Math.round(r.right) : null,
+                  stripL: Math.round(er.left), stripR: Math.round(er.right),
+                  firstClipped: r ? r.right > er.right + 1 || r.left < er.left - 1 : null };
+              });
+              return JSON.stringify(strips);
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} شرايط  ${result.value}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (HOVER) {
           const targets = [
             ['[class*="ui_rowCard"]', 'rowCard'],
