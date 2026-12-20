@@ -1068,6 +1068,12 @@ html[data-theme='dark'] .ds-skel {
   cursor: pointer;
   background: transparent;
 }
+/* التاب كان cursor:pointer من غير hover — تابات التنقل بقت بتوضح نفسها. */
+.ds-tab:hover {
+  color: var(--text);
+  border-bottom-color: var(--border-strong);
+}
+
 .ds-tab[data-active='true'] {
   color: var(--text);
   border-bottom-color: var(--accent);

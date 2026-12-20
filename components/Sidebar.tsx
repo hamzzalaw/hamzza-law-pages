@@ -143,7 +143,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
             <div key={g.title} className="mb-2">
               {!collapsed ? (
                 <button type="button" onClick={() => toggleGroup(g.title)} aria-expanded={!isClosed}
-                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/8 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 44 }}>
+                  className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/10 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 44 }}>
                   <span>{g.title}</span>
                   <span className="flex items-center gap-1.5">
                     {isClosed ? <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/60">{arNum(items.length)} عناصر</span> : null}
@@ -160,7 +160,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'justify-center' : 'gap-2.5 px-2.5'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/8 hover:text-white'}`}
+                    className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'justify-center' : 'gap-2.5 px-2.5'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}
                     style={{ minHeight: 44 }}
                   >
                     {active ? <span className="absolute inset-y-1.5 rounded-full bg-[var(--brand-gold)]" style={{ insetInlineStart: 0, width: 3 }} aria-hidden /> : null}

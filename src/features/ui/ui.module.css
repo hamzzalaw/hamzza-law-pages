@@ -541,6 +541,13 @@
     transform var(--motion-fast) var(--motion-ease);
 }
 
+/* الفلتر كان ليه cursor:pointer وtransition 0.2s من غير أي :hover — يعني
+   بيقول «اضغطني» وما بيبانش إنه كده. الـactive والمقفول ليهم حالتهم. */
+.chip:not(.chipOn):hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 .chip:active {
   transform: scale(0.98);
 }

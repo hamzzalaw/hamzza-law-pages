@@ -68,6 +68,11 @@ const SHOT_DIALOG = process.argv.includes('--shot-dialog');
 // --nav: تنقّل حقيقي بين شاشتين (push) — انتقال الصفحة لازم يلعب مع كل تنقّل،
 // مش مع أول تحميل بس.
 const NAV = process.argv.includes('--nav');
+// --hover: hover حقيقي بفأرة مش تخمين من CSS — بيقيس اللي بيتغيّر فعلاً ومدة
+// الانتقال. عنصر بيقول «قابل للضغط» ومش بيبان إنه كده = عيب.
+const HOVER = process.argv.includes('--hover');
+// --drawer: جهة الـdrawer في RTL — لازم تفتح من اليمين.
+const DRAWER = process.argv.includes('--drawer');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -393,6 +398,97 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (process.argv.includes('--overflow')) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const vw = innerWidth;
+              const wide = [...document.querySelectorAll('body *')].filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.width > vw + 1 || r.left < -1 || r.right > vw + 1;
+              }).slice(0, 6).map((el) => (el.tagName + '.' + String(el.className || '').slice(0, 24) + ' w=' + Math.round(el.getBoundingClientRect().width) + ' L=' + Math.round(el.getBoundingClientRect().left)));
+              return JSON.stringify({ vw, scrollW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth, wide });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} عرض  ${result.value}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
+        if (HOVER) {
+          const targets = [
+            ['[class*="ui_rowCard"]', 'rowCard'],
+            ['[class*="ui_card"]', 'card'],
+            ['button:nth-of-type(1)', 'button#1'],
+            ['button:nth-of-type(3)', 'button#3'],
+            ['.chip, [class*="ui_chip"]', 'chip'],
+          ];
+          const out = [];
+          for (const [sel, name] of targets) {
+            const { result: rect } = await cdp.send('Runtime.evaluate', {
+              returnByValue: true,
+              expression: `(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null;
+                const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2,
+                  bg: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderColor,
+                  shadow: getComputedStyle(el).boxShadow, dur: getComputedStyle(el).transitionDuration,
+                  cur: getComputedStyle(el).cursor }); })()`,
+            });
+            if (!rect.value) {
+              out.push(`${name}: —`);
+              continue;
+            }
+            const before = JSON.parse(rect.value);
+            const label = await cdp.send('Runtime.evaluate', {
+              returnByValue: true,
+              expression: `(() => { const el = document.querySelector(${JSON.stringify(sel)}); return el ? (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 18) : ''; })()`,
+            });
+            await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: before.x, y: before.y });
+            await sleep(300);
+            const { result: after } = await cdp.send('Runtime.evaluate', {
+              returnByValue: true,
+              expression: `(() => { const el = document.querySelector(${JSON.stringify(sel)}); const cs = getComputedStyle(el);
+                return JSON.stringify({ bg: cs.backgroundColor, border: cs.borderColor, shadow: cs.boxShadow }); })()`,
+            });
+            const a = JSON.parse(after.value);
+            const changed = ['bg', 'border', 'shadow'].filter((k) => before[k] !== a[k]);
+            const hovered = await cdp.send('Runtime.evaluate', {
+              returnByValue: true,
+              expression: `(() => { const el = document.querySelector(${JSON.stringify(sel)}); return el ? el.matches(':hover') : null; })()`,
+            });
+            out.push(
+              `${name}[${label.result.value}] ${changed.length ? changed.join('+') : 'مفيش تغيير'} (${before.dur.split(',')[0]})${hovered.result.value === false ? ' ⚠ المؤشر مش عليه' : ''}`,
+            );
+            await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+            await sleep(120);
+          }
+          console.log(`${screen.padEnd(16)} hover  ${out.join(' · ')}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
+        if (DRAWER) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            awaitPromise: true,
+            expression: `(async () => {
+              const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+              const cands = [...document.querySelectorAll('button')].filter((x) => /^(نافذة|لوحة|مهمة جديدة|إضافة|تعديل|صلاحية)/.test((x.textContent || '').trim()));
+              let d = null;
+              for (const b of cands) {
+                b.click();
+                await wait(340);
+                d = document.querySelector('.ds-drawer');
+                if (d) break;
+              }
+              if (!d) return 'no-drawer';
+              const r = d.getBoundingClientRect();
+              return JSON.stringify({ dir: document.documentElement.dir || getComputedStyle(document.body).direction,
+                left: Math.round(r.left), right: Math.round(r.right), vw: innerWidth,
+                side: r.right > innerWidth - 2 && r.left > innerWidth / 2 ? 'يمين' : r.left < 2 ? 'شمال' : 'وسط' });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} drawer  ${result.value}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (process.argv.includes('--afford')) {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
@@ -529,7 +625,9 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
-        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: true });
+        // على الموبايل captureBeyondViewport بيقصّ من ناحية ويطلع صورة مش
+        // مطابقة للشاشة، فبنصوّر الفيوپورت نفسه.
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: width >= 500 });
         writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
         console.log('✓', mode, theme, screen);
         await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
