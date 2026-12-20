@@ -1446,7 +1446,7 @@ table.data th {
   inset-inline: 0;
   bottom: 0;
   height: 2px;
-  transform-origin: var(--bar-origin, right);
+  transform-origin: right;
   animation: toastBar 4s linear forwards;
 }
 @keyframes toastBar {
