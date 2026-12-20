@@ -8,15 +8,15 @@
 
 /* ── page rhythm ─────────────────────────────────────────────── */
 .page {
-  --m1: 120ms;
-  --m2: 220ms;
-  --m3: 380ms;
-  --e1: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --e2: cubic-bezier(0.16, 1, 0.3, 1);
+  --m1: var(--motion-fast);
+  --m2: var(--motion-base);
+  --m3: var(--motion-slow);
+  --e1: var(--motion-ease);
+  --e2: var(--motion-ease-out);
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: fadeUp var(--m3) var(--e2) both;
+  animation: fadeUp var(--m1) var(--e1) both;
 }
 
 .stack {
@@ -723,7 +723,7 @@
   border: 1px solid var(--line);
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -12px 40px rgba(11, 31, 58, 0.22);
-  animation: sheetUp var(--m3) var(--e2) both;
+  animation: sheetUp var(--m2) var(--e2) both;
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
@@ -1254,49 +1254,7 @@
     border-color var(--m2) var(--e1);
 }
 
-.rowCard {
-  animation: rowIn 340ms var(--e2) both;
-}
-
 /* ٦٠ms بين الصف والصف: القايمة بتتقرا من فوق لتحت بدل ما تطلع مرة واحدة. */
-.rowCard:nth-child(1) {
-  animation-delay: 0ms;
-}
-.rowCard:nth-child(2) {
-  animation-delay: 60ms;
-}
-.rowCard:nth-child(3) {
-  animation-delay: 120ms;
-}
-.rowCard:nth-child(4) {
-  animation-delay: 180ms;
-}
-.rowCard:nth-child(5) {
-  animation-delay: 240ms;
-}
-.rowCard:nth-child(6) {
-  animation-delay: 300ms;
-}
-.rowCard:nth-child(7) {
-  animation-delay: 360ms;
-}
-.rowCard:nth-child(8) {
-  animation-delay: 420ms;
-}
-.rowCard:nth-child(n + 9) {
-  animation-delay: 480ms;
-}
-@keyframes rowIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .rowCard:hover {
   box-shadow: 0 12px 26px rgba(18, 35, 59, 0.07);
   border-color: rgba(200, 162, 74, 0.4);
@@ -1541,7 +1499,7 @@
 
 @keyframes fadeUp {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: translateY(6px);
   }
   to {

@@ -48,6 +48,9 @@ const modes = arg('modes', 'data').split(',');
 const width = Number(arg('width', '1440'));
 // --probe: بدل اللقطات، بيفتح probe.html لكل شاشة ويطبع nums/boxes ويخرج 1 لو فيه ادعاء.
 const PROBE = process.argv.includes('--probe');
+// --motion: بيقيس مدة كل انتقال، ووقت أول رقم بيوصل للشاشة — بالحركة الجديدة
+// وبالحركة القديمة (CSS محقون) — عشان المقارنة تبقى رقم مش إحساس.
+const MOTION = process.argv.includes('--motion');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -212,6 +215,8 @@ if (!version) {
   process.exit(1);
 }
 
+const OLD = process.env.OLD_MOTION === '1';
+const motionRows = [];
 try {
   for (const mode of modes) {
     for (const theme of themes) {
@@ -256,6 +261,21 @@ try {
         await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
           source: `try{localStorage.setItem('hl_token','mock-session');localStorage.setItem('hl_theme','${theme}');}catch(e){}`,
         });
+        if (MOTION) {
+          // أول فريم يكون فيه رقم مقروء جوّه <main>: الشفافية الفعلية ≥ 0.5
+          await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `window.__t2d=null;(function loop(){try{var m=document.querySelector('main');if(m){var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);var n;while((n=w.nextNode())){if(/[0-9٠-٩]/.test(n.nodeValue||'')){var el=n.parentElement,op=1,cur=el;while(cur){op=Math.min(op,parseFloat(getComputedStyle(cur).opacity)||0);cur=cur.parentElement;}if(op>=0.5){window.__t2d=Math.round(performance.now());return;}}}}catch(e){}requestAnimationFrame(loop);})();`,
+          });
+          if (OLD) {
+            // الحركة القديمة: .page 380ms + تأخير الصفوف لحد ٤٨٠ms + ٣٤٠ms
+            const oldCss =
+              `@keyframes _oldFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.page{animation:_oldFadeUp 380ms cubic-bezier(.16,1,.3,1) both !important}.rowCard{animation:_oldFadeUp 340ms cubic-bezier(.16,1,.3,1) both !important}` +
+              Array.from({ length: 9 }, (_, i) => `.rowCard:nth-child(${i + 1}){animation-delay:${i * 60}ms !important}`).join('');
+            await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+              source: `document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent=${JSON.stringify(oldCss)};document.head.appendChild(s);});`,
+            });
+          }
+        }
 
         const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
         const target_ = PROBE
@@ -265,6 +285,27 @@ try {
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
 
+        if (MOTION) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const s = getComputedStyle(el);
+                return { anim: s.animationDuration, delay: s.animationDelay, trans: s.transitionDuration }; };
+              const rows = [...document.querySelectorAll('.rowCard')];
+              const delayed = rows.filter(r => parseFloat(getComputedStyle(r).animationDelay) > 0).length;
+              return JSON.stringify({ t2d: window.__t2d, rows: rows.length, delayed,
+                page: pick('.page'), card: pick('.rowCard'), btn: pick('.btn'), skel: pick('.skel'), chip: pick('.chip') });
+            })()`,
+          });
+          const d = JSON.parse(result.value);
+          const one = (x) => (x ? `${x.anim}/${x.delay}/${x.trans.split(',')[0]}` : '—');
+          console.log(
+            `${screen.padEnd(16)} ${OLD ? 'قديم' : 'جديد'}  أول رقم ${String(d.t2d ?? '—').padStart(5)}ms  صفوف ${String(d.rows).padStart(3)} متأخرة ${String(d.delayed).padStart(2)}  page ${one(d.page)}  card ${one(d.card)}`,
+          );
+          motionRows.push({ screen, old: OLD, ...d });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (PROBE) {
           await sleep(4500); // الـprobe جوّاه 4 ثواني استنى
           const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.title', returnByValue: true });
@@ -294,7 +335,10 @@ try {
   browser.kill();
   web.close();
 }
-if (PROBE) {
+if (MOTION) {
+  writeFileSync(join(HERE, 'motion-report.json'), JSON.stringify(motionRows, null, 2));
+  console.log('\nكتبت scripts/visual/motion-report.json');
+} else if (PROBE) {
   if (probeFailed) {
     console.error(`\n${probeFailed} شاشة فيها ادعاء في وضع الخطأ`);
     process.exit(1);

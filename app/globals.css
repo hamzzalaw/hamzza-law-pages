@@ -1305,13 +1305,15 @@ textarea:focus-visible,
 }
 
 /* ══════════════════════════════════════════════════════════
-   نظام الحركة: ١٥٠–٢٠٠ms، بيحترم prefers-reduced-motion،
-   ومفيش حركة على صفوف الجداول الكبيرة
+   نظام الحركة: مصدر واحد للمدد والمنحنى. بيحترم prefers-reduced-motion،
+   ومفيش حركة على صفوف الجداول الكبيرة ولا تأخير على ظهور البيانات.
    ══════════════════════════════════════════════════════════ */
 :root {
-  --motion-fast: 150ms;
-  --motion: 180ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1348,10 +1350,10 @@ textarea:focus-visible,
       color var(--motion-fast) var(--ease);
   }
   [role='dialog'] {
-    animation: hl-rise var(--motion) var(--ease);
+    animation: hl-rise var(--motion-base) var(--motion-ease);
   }
   .hl-fade {
-    animation: hl-fade var(--motion) var(--ease);
+    animation: hl-fade var(--motion-base) var(--motion-ease);
   }
 }
 @keyframes hl-rise {
@@ -1412,16 +1414,11 @@ table.data th {
   }
 }
 
-/* ── motion: one set of durations, one easing, one guard ── */
-:root {
-  --motion-fast: 140ms;
-  --motion-base: 220ms;
-  --motion-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-}
+/* ── motion: المدد والمنحنى فوق في :root، مفيش نسخة تانية ── */
 @keyframes pageEnter {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.4;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -1439,7 +1436,7 @@ table.data th {
   }
 }
 .page-enter {
-  animation: pageEnter var(--motion-base) var(--motion-ease) both;
+  animation: pageEnter var(--motion-fast) var(--motion-ease) both;
 }
 .toast-item {
   animation: toastIn var(--motion-fast) var(--motion-ease) both;
