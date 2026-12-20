@@ -395,7 +395,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // بيعتبر /login/2fa صفحة محمية ويرمي المستخدم على /login.
     const isLogin = pathname === '/login' || pathname.startsWith('/login/');
     const isChange = pathname === '/change-password' || pathname === '/change-password/';
-    if (!me && !isLogin) router.replace('/login');
+    // /reset مفتوحة للزائر: اللي بيفتح رابط إعادة التعيين مش داخل أصلًا، والحارس
+    // كان بيرميه على /login قبل ما الصفحة تترسم — فالتوكن مكانه فين؟ ده كان
+    // بيقفل الشاشة تمامًا وصلاح ما كانش يقدر يدخل نظامه.
+    const isReset = pathname === '/reset' || pathname === '/reset/';
+    if (!me && !isLogin && !isReset) router.replace('/login');
     if (me && isLogin) router.replace('/');
     // Forced password change: nothing else opens until the temporary one is replaced.
     if (me && me.mustChangePassword && !isChange) router.replace('/change-password');
