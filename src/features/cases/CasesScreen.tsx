@@ -195,9 +195,15 @@ export function CasesScreen() {
                       </td>
                       <td className={s.num}>{r.nextSessionAt ? dateYMD(r.nextSessionAt) : '—'}</td>
                       <td>
-                        <button type="button" className={s.dangerLink} onClick={() => setConfirmFor(r)}>
-                          أرشفة
-                        </button>
+                        {/* القضية المؤرشفة مفيهاش زرار أرشفة: الإجراء مش موجود أصلاً،
+                            وزرار بيعمل حاجة مش موجودة أسوأ من مفيش زرار. */}
+                        {r.status === 'ARCHIVED' ? (
+                          <span className={s.mutedCell}>مؤرشفة</span>
+                        ) : (
+                          <button type="button" className={s.dangerLink} onClick={() => setConfirmFor(r)}>
+                            أرشفة
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -223,9 +229,13 @@ export function CasesScreen() {
                     <span>المحكمة: {r.courtName ?? '—'}</span>
                     <span>الجلسة القادمة: {r.nextSessionAt ? dateYMD(r.nextSessionAt) : '—'}</span>
                   </div>
-                  <button type="button" className={s.dangerLink} onClick={() => setConfirmFor(r)}>
-                    أرشفة القضية
-                  </button>
+                  {r.status === 'ARCHIVED' ? (
+                    <span className={s.mutedCell}>مؤرشفة</span>
+                  ) : (
+                    <button type="button" className={s.dangerLink} onClick={() => setConfirmFor(r)}>
+                      أرشفة القضية
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

@@ -25,6 +25,7 @@ const WEB_PORT = 8099;
 const CDP_PORT = 9222;
 
 const SCREENS = [
+  'cases',
   'finance',
   'notifications',
   'admin/channels',

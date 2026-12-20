@@ -227,30 +227,35 @@
 }
 
 .pillNavy {
+  composes: pill;
   color: var(--brand-navy);
   border-color: rgba(11, 31, 58, 0.18);
   background: rgba(11, 31, 58, 0.06);
 }
 
 .pillGold {
+  composes: pill;
   color: var(--accent-ink);
   border-color: rgba(200, 162, 74, 0.45);
   background: rgba(200, 162, 74, 0.12);
 }
 
 .pillOk {
+  composes: pill;
   color: var(--success-ink);
   border-color: rgba(33, 134, 91, 0.32);
   background: rgba(33, 134, 91, 0.1);
 }
 
 .pillWarn {
+  composes: pill;
   color: var(--warning-ink);
   border-color: rgba(229, 165, 43, 0.4);
   background: rgba(229, 165, 43, 0.14);
 }
 
 .pillRed {
+  composes: pill;
   color: var(--danger-ink);
   border-color: rgba(179, 64, 58, 0.4);
   background: rgba(179, 64, 58, 0.1);
@@ -1621,6 +1626,11 @@
 
 .rowLink:hover .num {
   color: var(--accent);
+}
+
+.mutedCell {
+  color: var(--text-muted);
+  font-size: 12.5px;
 }
 
 .dangerLink {
