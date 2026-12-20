@@ -16,9 +16,12 @@ f.addEventListener('load',function(){setTimeout(function(){
    samples:[],
    nums:(function(){var n=0,samples=window.__s=[];var root=d.querySelector('main')||d.body;root.querySelectorAll('*').forEach(function(el){
      if(el.closest('[class*="notice" i]'))return;
+     // واجهة مش بيانات: قيم الفورم (فلتر/اختيار) وسنة مجردة في زرار فلتر.
+     if(el.closest('input,select,option,textarea'))return;
      if(el.children.length)return;
      var s=(el.textContent||'').trim();
      if(!s)return;
+     if(el.closest('button')&&/^(19|20)\d{2}$/.test(s))return;
      if(!/[0-9\u0660-\u0669]/.test(s))return;
      var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
      if(r.width<1||r.height<1||cs.visibility==='hidden'||cs.display==='none')return;

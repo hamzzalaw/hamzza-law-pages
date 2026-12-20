@@ -206,18 +206,20 @@ export function BackupScreen() {
         />
       </div>
 
-      <Card title="سجل النسخ" bodyless aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(runs.length)} طلب`}</span>}>
-        {loading ? (
-          <div style={{ padding: 18 }}>
-            <div className={s.skel} style={{ width: '60%' }} />
-          </div>
-        ) : error ? null : runs.length === 0 ? (
-          <EmptyState icon="⇩" title="مفيش نسخ لسه" body="أول ضغطة على «اعمل نسخة دلوقتي» هتظهر هنا بحالتها، وبتفضل في السجل." />
-        ) : (
-          <Timeline items={items} />
-        )}
-      </Card>
-
+      {/* السجل والشرح بيعرضوا عدّاد «طلب» وعمر آخر نسخة — الاتنين ادعاء لما الطلب يفشل. */}
+      <div style={error ? { display: 'none' } : undefined}>
+        <Card title="سجل النسخ" bodyless aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(runs.length)} طلب`}</span>}>
+          {loading ? (
+            <div style={{ padding: 18 }}>
+              <div className={s.skel} style={{ width: '60%' }} />
+            </div>
+          ) : error ? null : runs.length === 0 ? (
+            <EmptyState icon="⇩" title="مفيش نسخ لسه" body="أول ضغطة على «اعمل نسخة دلوقتي» هتظهر هنا بحالتها، وبتفضل في السجل." />
+          ) : (
+            <Timeline items={items} />
+          )}
+        </Card>
+      </div>
       <Card title="محتاج تعرف">
         <ul
           style={{
