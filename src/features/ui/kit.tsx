@@ -689,4 +689,48 @@ export function Field({ label, children, hint, id }: { label: string; children: 
   );
 }
 
+/* ── text field ──────────────────────────────────────────────── */
+export function TextField({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  ...rest
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id'> & {
+  label?: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+}) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const describedBy = error ? `${fid}-err` : hint ? `${fid}-hint` : undefined;
+  return (
+    <div className={s.field}>
+      {label ? (
+        <label className={s.label} htmlFor={fid}>
+          {label}
+        </label>
+      ) : null}
+      <input
+        {...rest}
+        id={fid}
+        className={[s.input, className].filter(Boolean).join(' ')}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
+      {error ? (
+        <span id={`${fid}-err`} role="alert" style={{ fontSize: 11.5, color: 'var(--danger-ink)' }}>
+          {error}
+        </span>
+      ) : hint ? (
+        <span id={`${fid}-hint`} style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+          {hint}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export { s as styles };
