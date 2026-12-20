@@ -1,31 +1,47 @@
 'use client';
 
-// Setting a password from a reset link. The token arrives in the query string,
-// is used once and is never stored or logged: it goes into the request body and
-// nowhere else. The only rule the screen enforces is the server's own length
-// rule; every refusal is shown exactly as the server wrote it.
-import { Suspense, useState } from 'react';
+// Setting a password from a reset link.
+//
+// The token arrives in the URL, is used once, and is never stored, printed or
+// logged: it is read at mount, copied into memory, and stripped out of the
+// address bar immediately so it cannot be seen, re-shared, or left in history.
+// The only rules this screen enforces are the two the API cannot: the two
+// password fields must match, and the token must exist. Everything else — the
+// length rule, an expired link, a used link — is the server's answer, shown
+// exactly as the server wrote it.
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText, setToken } from '@/lib/api';
-import { BASE_PATH } from '@/lib/base';
+
+const MIN_LENGTH = 10;
+const MAX_LENGTH = 128;
 
 function Inner() {
   const sp = useSearchParams();
-  // Minted links carry the token in the hash (`#token=…`), which the server never
-  // sees and which stays out of referrers; older links put it in the query
-  // string. Both are read, and a page with neither asks for the code instead.
-  const hashToken = (() => {
-    if (typeof window === 'undefined') return '';
-    const raw = window.location.hash.replace(/^#/, '');
-    if (!raw) return '';
-    const params = new URLSearchParams(raw);
-    return params.get('token') ?? '';
-  })();
-  const queryToken = sp.get('token') ?? hashToken;
-  // The office keeps a reset token as a string in its vault, not as a URL. Asking
-  // someone at midnight to paste a code into the address bar is not a flow, so a
-  // page without a token in the link asks for it here instead.
+  // The token is read straight off `window.location` at mount, not from
+  // `useSearchParams`: on a static export that hook fills in after hydration,
+  // and the strip below would have already removed the token by then — the
+  // page would then claim the link is missing while holding a valid one.
+  const [linkToken, setLinkToken] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('token') ?? '';
+    const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') ?? '';
+    const found = fromQuery || fromHash;
+    if (found) setLinkToken(found);
+    if (params.has('token') || window.location.hash) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('token');
+      url.hash = '';
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    }
+  }, []);
+  const queryToken = linkToken || (sp.get('token') ?? '');
+
+  // The office keeps a reset token as a string in its vault, not as a URL. A
+  // page with no token in the link asks for the code instead of dead-ending.
   const [typedToken, setTypedToken] = useState('');
   const token = (queryToken || typedToken).trim();
   const [password, setPassword] = useState('');
@@ -37,14 +53,6 @@ function Inner() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!token) {
-      setError('الرابط غير صالح أو انتهت صلاحيته');
-      return;
-    }
-    if (password.length < 10 || password.length > 128) {
-      setError('كلمة المرور لازم تكون من ١٠ إلى ١٢٨ حرف.');
-      return;
-    }
     if (password !== confirm) {
       setError('كلمتا المرور غير متطابقتين.');
       return;
@@ -52,17 +60,13 @@ function Inner() {
     setBusy(true);
     try {
       await api('/auth/reset', { body: { token, newPassword: password } });
-      // Every other session on the account is signed out, so this browser must
+      // The reset signs out every session on the account, so this browser must
       // not keep a token that no longer means anything.
       setToken(null);
       setDone(true);
       setPassword('');
       setConfirm('');
       setTypedToken('');
-      // A full page load, not a client-side route change: the auth provider may
-      // still hold the previous user in memory, and a soft push to /login would
-      // bounce straight back into the app with no session behind it.
-      setTimeout(() => window.location.replace(`${BASE_PATH}/login/`), 2500);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -74,74 +78,96 @@ function Inner() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-4 p-6">
       <div className="text-center">
         <h1 className="text-2xl font-bold text-[var(--text)]">تعيين كلمة مرور جديدة</h1>
-        <p className="muted mt-1 text-sm">
-          {queryToken
-            ? 'اكتب كلمة المرور الجديدة مرتين. هذا الرابط يعمل مرة واحدة.'
-            : 'الصق الكود الموجود معك، واكتب كلمة المرور الجديدة مرتين. الكود يعمل مرة واحدة.'}
-        </p>
+        <p className="muted mt-1 text-sm">الرابط يعمل مرة واحدة، وصلاحيته ٣٠ دقيقة من وقت طلبه.</p>
       </div>
 
       <form onSubmit={submit} className="card card-pad space-y-3">
         {done ? (
           <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">
-            تم تعيين كلمة المرور. سُجِّل خروج كل جلسة أخرى على هذا الحساب. جارٍ التحويل إلى شاشة الدخول…
+            <p>تم تعيين كلمة المرور، وسُجِّل خروج كل جلسة أخرى على هذا الحساب.</p>
+            <p className="mt-1">ادخل بكلمة المرور الجديدة.</p>
+            <Link href="/login" className="btn-gold mt-3 block w-full text-center">
+              ادخل بحسابك
+            </Link>
           </div>
-        ) : null}
-        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
-        {!queryToken ? (
-          <label className="block">
-            <span className="label">الكود من الرابط</span>
-            <input
-              className="input"
-              value={typedToken}
-              onChange={(e) => setTypedToken(e.target.value)}
-              autoComplete="one-time-code"
-              dir="ltr"
-              placeholder="الصق الكود هنا"
-              disabled={done}
-            />
-            <span className="muted mt-1 block text-xs">هذا الكود يعمل مرة واحدة، ولا يُحفظ ولا يظهر بعد الإرسال.</span>
-          </label>
-        ) : null}
+        ) : (
+          <>
+            {!token ? (
+              <div className="rounded-lg border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-warn">
+                <p className="font-semibold">الرابط ناقص</p>
+                <p className="mt-1">الرابط اللي وصلت بيه مفيهوش كود. اطلب رابط جديد من شاشة الدخول، أو الصق الكود اللي معاك تحت.</p>
+              </div>
+            ) : null}
+            {error ? (
+              <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">
+                <p>{error}</p>
+                <p className="mt-1">
+                  لو الرابط انتهت صلاحيته أو استخدمته قبل كده، اطلب رابط جديد من{' '}
+                  <Link href="/login" className="underline">
+                    شاشة الدخول
+                  </Link>
+                  .
+                </p>
+              </div>
+            ) : null}
 
-        <label className="block">
-          <span className="label">كلمة المرور الجديدة</span>
-          <input
-            type="password"
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            dir="ltr"
-            required
-            minLength={10}
-            maxLength={128}
-            disabled={done}
-          />
-        </label>
-        <label className="block">
-          <span className="label">تأكيد كلمة المرور</span>
-          <input
-            type="password"
-            className="input"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            autoComplete="new-password"
-            dir="ltr"
-            required
-            minLength={10}
-            maxLength={128}
-            disabled={done}
-          />
-        </label>
-        <button type="submit" className="btn-gold w-full" disabled={busy || done || !token}>
-          {busy ? 'جارٍ الحفظ…' : 'حفظ كلمة المرور'}
-        </button>
-        <p className="text-center text-xs">
-          <Link href="/login" className="text-gold hover:underline">
-            رجوع لشاشة الدخول
-          </Link>
-        </p>
+            {!queryToken ? (
+              <label className="block">
+                <span className="label">الكود من الرابط</span>
+                <input
+                  className="input"
+                  value={typedToken}
+                  onChange={(e) => setTypedToken(e.target.value)}
+                  autoComplete="one-time-code"
+                  dir="ltr"
+                  placeholder="الصق الكود هنا"
+                  disabled={done}
+                />
+                <span className="muted mt-1 block text-xs">هذا الكود يعمل مرة واحدة، ولا يُحفظ ولا يظهر بعد الإرسال.</span>
+              </label>
+            ) : null}
+
+            <label className="block">
+              <span className="label">كلمة المرور الجديدة</span>
+              <input
+                type="password"
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                dir="ltr"
+                required
+                minLength={MIN_LENGTH}
+                maxLength={MAX_LENGTH}
+                disabled={done}
+              />
+              <span className="muted mt-1 block text-xs">من {MIN_LENGTH} إلى {MAX_LENGTH} حرف.</span>
+            </label>
+            <label className="block">
+              <span className="label">تأكيد كلمة المرور</span>
+              <input
+                type="password"
+                className="input"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                autoComplete="new-password"
+                dir="ltr"
+                required
+                minLength={MIN_LENGTH}
+                maxLength={MAX_LENGTH}
+                disabled={done}
+              />
+            </label>
+            <button type="submit" className="btn-gold w-full" disabled={busy || !token}>
+              {busy ? 'جارٍ الحفظ…' : 'حفظ كلمة المرور'}
+            </button>
+            <p className="text-center text-xs">
+              <Link href="/login" className="text-gold hover:underline">
+                رجوع لشاشة الدخول
+              </Link>
+            </p>
+          </>
+        )}
       </form>
     </main>
   );

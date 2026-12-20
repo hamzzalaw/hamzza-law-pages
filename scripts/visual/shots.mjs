@@ -78,6 +78,10 @@ const HOVER = process.argv.includes('--hover');
 const PAGE = arg('page', null);
 // --drawer: جهة الـdrawer في RTL — لازم تفتح من اليمين.
 const DRAWER = process.argv.includes('--drawer');
+// --query: باراميترات على المسار نفسه (زي reset?token=…).
+const QUERY = arg('query', '');
+// --form: بيملّي الحقول ويبعت الفورم قبل اللقطة، عشان حالة النجاح والخطأ تتصوّر.
+const FORM = process.argv.includes('--form');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -103,6 +107,13 @@ function respond(mode, method, url) {
   // that preflight is not answered with the right headers the browser blocks
   // the real request and the screen sits on its spinner forever.
   if (method === 'OPTIONS') return { status: 204, body: null };
+  // شاشة تعيين كلمة المرور: الوضع الافتراضي نجاح، ووضع error بيرجّع نفس رسالة
+  // الـAPI الحقيقي للتوكن المنتهي/المستخدم (اتأكدت منها من الـWorker الحي).
+  if (path === '/api/auth/reset') {
+    return mode === 'error'
+      ? { status: 400, body: { message: 'الرابط غير صالح أو انتهت صلاحيته — اطلب رابط جديد' } }
+      : { status: 200, body: { ok: true } };
+  }
   if (path === '/api/auth/me') return { status: 200, body: JSON.parse(readFileSync(join(FIXTURES, '_me.json'), 'utf8')) };
   if (mode === 'partial' && path.startsWith('/api/holidays/proposed')) return { status: 500, body: { message: 'تعذّر تحميل المقترحة' } };
   if (mode === 'error' && !path.startsWith('/api/auth')) return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
@@ -339,10 +350,30 @@ try {
           ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${PAGE}`
           : PROBE
             ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
-            : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/`;
+            : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/${QUERY ? `?${QUERY}` : ''}`;
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
+
+        if (FORM) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const set = (el, v) => { const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+                s.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+              const ins = [...document.querySelectorAll('input')];
+              const pwd = ins.filter((i) => i.type === 'password');
+              const code = ins.find((i) => i.type !== 'password' && i.getAttribute('autocomplete') === 'one-time-code');
+              if (code) set(code, 'demo-code');
+              pwd.forEach((i) => set(i, 'demo-password-1'));
+              const btn = [...document.querySelectorAll('button')].find((b) => b.type === 'submit');
+              if (btn) btn.click();
+              return JSON.stringify({ inputs: ins.length, pwd: pwd.length, submitted: !!btn });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} فورم ${result.value}`);
+          await sleep(1500);
+        }
 
         if (FOCUS) {
           // NO_RING=1 بيشيل كل الحلقات عمدًا: فحص بيعدّي على شاشة بايظة =
