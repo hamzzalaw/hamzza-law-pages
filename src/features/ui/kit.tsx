@@ -733,4 +733,51 @@ export function TextField({
   );
 }
 
+/* ── select ──────────────────────────────────────────────────── */
+export function Select({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  children,
+  ...rest
+}: Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'id'> & {
+  label?: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+}) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const describedBy = error ? `${fid}-err` : hint ? `${fid}-hint` : undefined;
+  return (
+    <div className={s.field}>
+      {label ? (
+        <label className={s.label} htmlFor={fid}>
+          {label}
+        </label>
+      ) : null}
+      <select
+        {...rest}
+        id={fid}
+        className={[s.select, className].filter(Boolean).join(' ')}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      >
+        {children}
+      </select>
+      {error ? (
+        <span id={`${fid}-err`} role="alert" style={{ fontSize: 11.5, color: 'var(--danger-ink)' }}>
+          {error}
+        </span>
+      ) : hint ? (
+        <span id={`${fid}-hint`} style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+          {hint}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export { s as styles };
