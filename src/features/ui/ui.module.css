@@ -919,12 +919,19 @@
   height: 26px;
   border-radius: 999px;
   background: var(--line);
-  transition: background-color var(--m2) var(--e1);
+  /* --line is 1.4:1 on the dark card, so an off switch read as a floating
+     knob with no track. --field-border is 3.39:1 dark / 3.31:1 light, which
+     is the 3:1 a control boundary needs. The gold fill is untouched. */
+  box-shadow: inset 0 0 0 1.5px var(--field-border);
+  transition:
+    background-color var(--m2) var(--e1),
+    box-shadow var(--m2) var(--e1);
   flex: 0 0 auto;
 }
 
 .trackOn {
   background: var(--accent);
+  box-shadow: none;
 }
 
 .knob {

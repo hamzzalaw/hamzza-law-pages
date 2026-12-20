@@ -6,8 +6,7 @@
 //
 // REVIEW: these read as a legal meaning I inferred from the key alone. They are
 // flagged for Salah to confirm before anyone relies on them:
-//   document.restore vs document.restored — the schema has both; the Worker agent
-//   is confirming whether the difference is intentional.
+
 export const ACTION_LABEL: Record<string, string> = {
   // ── older UPPER_SNAKE ──────────────────────────────────────────
   DOCUMENT_UPDATE: 'تعديل مستند',
@@ -63,8 +62,11 @@ export const ACTION_LABEL: Record<string, string> = {
   'document.upload': 'رفع مستند',
   'document.delete': 'حذف مستند',
   'document.newVersion': 'نسخة جديدة من مستند',
+  // Dead key: nothing in the production code writes document.restore; it was
+  // renamed to document.restored the same day (one row, 2026-12-18). Kept so
+  // that old row reads normally, labelled like its replacement.
   'document.restore': 'استرجاع مستند',
-  'document.restoreVersion': 'استرجاع نسخة سابقة من مستند',
+  'document.restoreVersion': 'استرجاع نسخة سابقة',
   'document.restored': 'استرجاع مستند',
   'document.signed': 'توقيع مستند',
   'document.link_issued': 'إنشاء رابط مستند',
