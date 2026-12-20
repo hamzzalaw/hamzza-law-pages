@@ -5,7 +5,7 @@
 // المنطق زي ما هو: دخول عادي، بصمة، ثم كود 2FA جوّه نفس الصفحة.
 
 import { BrandMark } from '@/components/BrandMark';
-import { LiveBackdrop } from '@/components/LiveBackdrop';
+import { LoginBackdrop } from '@/components/LoginBackdrop';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
@@ -18,13 +18,14 @@ const GOLD_LINE = 'rgba(217,183,102,0.35)';
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  height: 58,
-  background: 'linear-gradient(180deg, rgba(8,13,24,0.92) 0%, rgba(6,10,19,0.96) 100%)',
-  border: '1px solid rgba(217,183,102,0.42)',
-  borderRadius: 12,
-  padding: '24px 46px 8px 16px',
-  color: '#F5EFE2',
-  fontSize: 15.5,
+  height: 56,
+  background: 'rgba(5,8,16,0.72)',
+  border: '1px solid rgba(212,175,55,0.28)',
+  borderRadius: 16,
+  padding: '22px 46px 8px 16px',
+  color: 'var(--ink)',
+  // 16px بيمنع تكبير iOS التلقائي عند الكتابة.
+  fontSize: 16,
   outline: 'none',
   textAlign: 'right',
   boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset, 0 6px 18px rgba(0,0,0,0.35)',
@@ -32,17 +33,17 @@ const inputStyle: React.CSSProperties = {
 
 const goldButton: React.CSSProperties = {
   width: '100%',
-  height: 54,
-  background: 'linear-gradient(180deg,#F7E1AB 0%,#E7C87F 30%,#D2AC5A 62%,#B78F41 100%)',
+  height: 56,
+  background: 'linear-gradient(180deg,#F5D98A 0%,#D4AF37 55%,#B8902F 100%)',
   // لون خلفية صريح *بعد* التدرّج: الـ`background` المختصر بيرجّع `background-color`
   // لشفاف، وأدوات قياس التباين بتقرا الخاصية دي فبتقيس النص على خلفية الصفحة الغامقة.
   // الصورة (التدرّج) بتترسم فوق اللون، فالشكل ما بيتغيّرش.
-  backgroundColor: '#D2AC5A',
-  color: '#1E1608',
+  backgroundColor: '#D4AF37',
+  color: '#1A1204',
   border: '1px solid rgba(246,222,160,0.75)',
-  borderRadius: 12,
+  borderRadius: 16,
   fontWeight: 800,
-  fontSize: 17,
+  fontSize: 18,
   letterSpacing: 0.6,
   boxShadow: '0 10px 26px rgba(217,183,102,0.22), 0 1px 0 rgba(255,255,255,0.45) inset',
   cursor: 'pointer',
@@ -84,6 +85,19 @@ export default function LoginPage() {
   // في عنوان الصفحة (?password=...) وده بيتسجل في تاريخ المتصفح وفي لوجات الوسيط.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // «تذكرني» هنا معناها تذكّر **اسم المستخدم** على الجهاز ده — مفيش تمديد لجلسة
+  // httpOnly لأن التوكن لسه في localStorage والـAPI على دومين تاني. الواجهة مش
+  // هتوعد بحاجة السيرفر مش بيعملها.
+  const [remember, setRemember] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('hl_user');
+      if (saved) {
+        setIdentifier(saved);
+        setRemember(true);
+      }
+    } catch {}
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -108,6 +122,10 @@ export default function LoginPage() {
         setChallenge(res.challenge ?? '');
         return;
       }
+      try {
+        if (remember) window.localStorage.setItem('hl_user', identifier.trim());
+        else window.localStorage.removeItem('hl_user');
+      } catch {}
       setOk(true);
       window.setTimeout(() => router.replace('/'), 700);
     } catch (err) {
@@ -172,11 +190,30 @@ export default function LoginPage() {
   ) : null;
 
   return (
-    <main dir="rtl" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', overflow: 'hidden', background: 'radial-gradient(105% 62% at 50% 4%, #1A2338 0%, #101728 38%, #0A0E1A 66%, #05070D 100%)' }}>
+    <main dir="rtl" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', overflow: 'hidden', background: 'linear-gradient(180deg, #05070D 0%, #0B1020 100%)' }}>
       <style>{`
         main input::placeholder { color: rgba(240,232,214,0.62); }
         main input { caret-color: #E4C983; transition: border-color .25s ease, box-shadow .25s ease; }
         main input:focus { border-color: rgba(217,183,102,0.85) !important; box-shadow: 0 0 0 3px rgba(217,183,102,0.12) !important; }
+        /* توكنز الشاشة (مصدر واحد) — المواصفة بتستبدل توكنز البريف هنا بس. */
+        main {
+          --bg-0: #05070d; --bg-1: #0b1020; --card: rgba(15,22,41,.72);
+          --gold-100: #f5d98a; --gold-300: #d4af37; --gold-600: #8a6a1e;
+          --ink: #ede6d3; --ink-muted: #a8955f; --line: rgba(212,175,55,.22);
+          --danger: #e5584f; --success: #2fbf8a;
+        }
+        .hl-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .hl-bg-cols { position: absolute; top: 0; bottom: 0; right: 0; width: 120px; color: var(--gold-300); opacity: .06; filter: blur(2px); }
+        .hl-bg-cols-l { right: auto; left: 0; }
+        .hl-bg-scales { position: absolute; top: 50%; left: 50%; width: min(64vw, 520px); transform: translate(-50%, -50%); color: var(--gold-300); opacity: .05; }
+        .hl-bg-beam { position: absolute; top: -12%; left: 50%; width: min(72vw, 720px); height: 72vh; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 0%, rgba(212,175,55,.10) 0%, rgba(212,175,55,0) 70%); filter: blur(8px); }
+        .hl-bg-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .hl-bg-vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+        .hl-halo { position: absolute; top: -8%; left: 50%; width: 78%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.35) 0%, rgba(212,175,55,0) 70%); filter: blur(28px); pointer-events: none; animation: hlHalo 6s ease-in-out infinite; }
+        @keyframes hlHalo { 0%, 100% { opacity: .6; transform: translateX(-50%) scale(1); } 50% { opacity: .9; transform: translateX(-50%) scale(1.08); } }
+        .hl-remember { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 0; }
+        .hl-remember label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ink-muted); font-size: 13px; cursor: pointer; }
+        .hl-remember input { width: 20px; height: 20px; accent-color: var(--gold-300); }
 
         @keyframes hlRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         @keyframes hlSweep { 0% { background-position: 190% 0; } 55%, 100% { background-position: -90% 0; } }
@@ -222,16 +259,28 @@ export default function LoginPage() {
         .hl-ok { background: linear-gradient(180deg,#BFE7B0 0%,#8FD07C 100%) !important; color: #10250B !important; border-color: rgba(160,220,140,0.8) !important; }
 
         @media (prefers-reduced-motion: reduce) {
-          .hl-card, .hl-logo, .hl-form, .hl-foot, .hl-err, .hl-shake, .hl-glow, .hl-shimmer, .hl-breathe { animation: none !important; }
+          .hl-card, .hl-logo, .hl-form, .hl-foot, .hl-err, .hl-shake, .hl-glow, .hl-shimmer, .hl-breathe, .hl-halo { animation: none !important; }
           .hl-glow:active { transform: none; }
+          .hl-bg-dust { display: none !important; }
         }
       `}</style>
-      <LiveBackdrop />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'repeating-linear-gradient(90deg, rgba(217,183,102,0.055) 0px, rgba(217,183,102,0.055) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 74px)', maskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)', WebkitMaskImage: 'linear-gradient(90deg, #000 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, #000 100%)' }} />
-      <div aria-hidden className="hl-breathe" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(60% 40% at 50% 0%, rgba(217,183,102,0.10) 0%, rgba(217,183,102,0) 70%), radial-gradient(80% 60% at 50% 110%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 60%)' }} />
+      <LoginBackdrop />
       <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 430 }}>
-        <div className="hl-card" style={{ border: '1px solid rgba(217,183,102,0.48)', borderRadius: 26, padding: '32px 24px 26px', background: 'linear-gradient(180deg, rgba(17,23,38,0.94) 0%, rgba(11,15,26,0.96) 55%, rgba(7,10,19,0.98) 100%)', boxShadow: '0 0 0 1px rgba(217,183,102,0.06), 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(217,183,102,0.07) inset, 0 0 24px rgba(217,183,102,0.10)' }}>
+        <div
+          className="hl-card"
+          style={{
+            border: '1px solid transparent',
+            borderRadius: 32,
+            padding: '32px 24px 26px',
+            background:
+              'linear-gradient(180deg, rgba(15,22,41,0.92) 0%, rgba(11,16,32,0.94) 100%) padding-box, linear-gradient(135deg,#F5D98A 0%,#8A6A1E 35%,#D4AF37 65%,#8A6A1E 100%) border-box',
+            backdropFilter: 'blur(18px) saturate(140%)',
+            WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+            boxShadow: '0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(212,175,55,.10), inset 0 1px 0 rgba(255,255,255,.06)',
+          }}
+        >
           <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
+            <span aria-hidden className="hl-halo" />
             <div style={{ width: '62%', maxWidth: 260, filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }}>
               <BrandMark src="/logo-gold.png" size={212} alt="HAMZZA LAW FIRM" />
             </div>
@@ -397,7 +446,11 @@ export default function LoginPage() {
               ) : null}
               {caps ? <div className="hl-caps">تحذير: مفتاح الحروف الكبيرة (Caps Lock) شغّال.</div> : null}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-start', margin: '-4px 2px 0' }}>
+              <div className="hl-remember">
+                <label htmlFor="hl-remember">
+                  <input id="hl-remember" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                  تذكرني
+                </label>
                 <button
                   type="button"
                   onClick={() => {
