@@ -1,10 +1,11 @@
 // Screenshots of every screen in light and dark, against mock API responses.
 //
-// No TLS, no certificate, no DNS override: chrome runs with remote debugging
-// and this script answers /api/** through CDP's Fetch domain, the same idea as
-// Playwright's route().fulfill(). The session token and theme are injected with
-// Page.addScriptToEvaluateOnNewDocument, so they exist before the app's first
-// line runs.
+// One origin, so there is no CORS to fight: this server answers /api/** from
+// the fixtures, serves a config.json that points the app at itself, and serves
+// everything else out of ./out. The app reads its API URL from config.json at
+// runtime (lib/api.ts), so nothing is rebuilt and ./out is not touched.
+// The session token and theme are injected with
+// Page.addScriptToEvaluateOnNewDocument, before the app's first line runs.
 //
 //   npm run shots
 //   npm run shots -- --screens admin/access --themes dark
@@ -64,7 +65,7 @@ const keyFor = (path) =>
     .replace(/[^A-Za-z0-9_.-]/g, '_') || 'root';
 
 function respond(mode, method, url) {
-  const path = new URL(url).pathname;
+  const path = new URL(url, 'http://x').pathname;
   // The app sends Authorization, so every call is preceded by a preflight. If
   // that preflight is not answered with the right headers the browser blocks
   // the real request and the screen sits on its spinner forever.
@@ -93,12 +94,43 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain',
 };
+let currentMode = 'data';
+
 const web = createServer((req, res) => {
-  let file = join(OUT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  const url = new URL(req.url, 'http://x');
+  // The export is built for a GitHub Pages project path, so every URL starts
+  // with it. The harness serves the same files at the root instead.
+  const BASE = '/hamzza-law-pages';
+  const raw = decodeURIComponent(url.pathname);
+  const path = raw.startsWith(BASE) ? raw.slice(BASE.length) || '/' : raw;
+
+  // Same origin as the page: no preflight, no allow-origin headers, no
+  // interception. This is the whole point of serving both from one port.
+  if (path.startsWith('/api/')) {
+    const { status, body } = respond(currentMode, req.method, req.url);
+    process.stderr.write(`[api] ${req.method} ${path} -> ${status}\n`);
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(body === null ? '' : JSON.stringify(body));
+    return;
+  }
+
+  // Point the app at this server. Without this it reads the exported
+  // config.json and calls the real Worker from the page, which is cross-origin
+  // and needs a session we do not have.
+  if (path === '/config.json') {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ apiUrl: `http://127.0.0.1:${WEB_PORT}/api` }));
+    return;
+  }
+
+  // The export is built for a GitHub Pages project path, so every asset URL
+  // starts with it. The harness serves the same files at the root instead.
+  let file = join(OUT, path);
   try {
     if (statSync(file).isDirectory()) file = join(file, 'index.html');
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(readFileSync(file));
   } catch {
+    process.stderr.write(`[server] 404 ${path}\n`);
     res.writeHead(404).end('not found');
   }
 });
@@ -180,6 +212,7 @@ if (!version) {
 try {
   for (const mode of modes) {
     for (const theme of themes) {
+      currentMode = mode;
       for (const screen of screens) {
         const target = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })).json();
         const cdp = await connect(target.webSocketDebuggerUrl);
@@ -202,22 +235,31 @@ try {
 
         await cdp.send('Page.enable');
         await cdp.send('Runtime.enable');
-        await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/api/*' }] });
-        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        await cdp.send('Network.enable');
+        const log = (tag, msg) => process.stderr.write(`[${screen}] ${tag} ${msg}\n`);
+        cdp.on('Runtime.consoleAPICalled', ({ type, args }) =>
+          log('console.' + type, args.map((a) => a.value ?? a.description ?? a.type).join(' ')),
+        );
+        cdp.on('Runtime.exceptionThrown', ({ exceptionDetails }) =>
+          log('EXCEPTION', exceptionDetails.exception?.description ?? exceptionDetails.text),
+        );
+        cdp.on('Network.loadingFailed', ({ requestId, errorText, blockedReason }) =>
+          log('loadingFailed', `${requestId} ${errorText} ${blockedReason ?? ''}`),
+        );
+        cdp.on('Page.frameNavigated', ({ frame }) => {
+          if (!frame.parentId) log('navigated', frame.url);
+        });
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 2400, deviceScaleFactor: 1, mobile: false });
         await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
           source: `try{localStorage.setItem('hl_token','mock-session');localStorage.setItem('hl_theme','${theme}');}catch(e){}`,
         });
 
         const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
-        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${WEB_PORT}/${screen}/` });
+        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/` });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
 
-        const { cssContentSize } = await cdp.send('Page.getLayoutMetrics');
-        const full = Math.min(Math.ceil(cssContentSize.height), 6000);
-        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: 1, mobile: false });
-        await sleep(400);
-        const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: true });
         writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
         console.log('✓', mode, theme, screen);
         await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
