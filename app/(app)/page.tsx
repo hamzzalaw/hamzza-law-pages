@@ -178,7 +178,7 @@ function Donut({ data, total }: { data: { status: string; n: number }[]; total: 
 function MinorStat({ label: text, value, href, danger, warn }: { label: string; value: number; href: string; danger?: boolean; warn?: boolean }) {
   const color = danger ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--text)';
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5" style={{ minHeight: 44 }}>
+    <Link href={href} className="inline-flex items-center gap-1.5" style={{ minHeight: 44, minWidth: 44 }}>
       <span className="text-[var(--text-muted)]">{text}</span>
       <span className="num font-extrabold" style={{ color }}>{countText(value)}</span>
     </Link>
@@ -390,7 +390,7 @@ export default function DashboardPage() {
         {/* الجلسات القادمة */}
         <Card pad={false}>
           <div className="px-4 pt-4"><CardHeader title="الجلسات القادمة" subtitle="أقرب ١٤ يومًا" icon={CalendarClock}
-            action={<Link href="/calendar" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>الكل ←</Link>} /></div>
+            action={<Link href="/calendar" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>الكل ←</Link>} /></div>
           {agenda === null ? (
             <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="70%" /></div>
           ) : upcoming.length === 0 ? (
@@ -415,7 +415,7 @@ export default function DashboardPage() {
         {/* المهام */}
         <Card>
           <CardHeader title="مهام تحتاج انتباه" subtitle="المتأخرة أولًا" icon={ListChecks}
-            action={<Link href="/tasks" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44 }}>الكل ←</Link>} />
+            action={<Link href="/tasks" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>الكل ←</Link>} />
           {tasks === null ? (
             failed.tasks ? <ErrorState onRetry={() => setReloadKey((v) => v + 1)} /> : <div className="space-y-2"><Skeleton h={12} /><Skeleton h={12} w="80%" /></div>
           ) : openTasks.length === 0 ? (
