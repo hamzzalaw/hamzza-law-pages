@@ -146,7 +146,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
                   className={`mb-1 flex w-full items-center justify-between rounded-md px-2 py-2 text-[10.5px] font-bold tracking-wide hover:bg-white/10 hover:text-white ${isClosed ? 'text-white/55' : 'text-white/40'}`} style={{ minHeight: 44 }}>
                   <span>{g.title}</span>
                   <span className="flex items-center gap-1.5">
-                    {isClosed ? <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-white/60">{arNum(items.length)} عناصر</span> : null}
+                    {isClosed ? <span className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold leading-none text-white/60">{arNum(items.length)} عناصر</span> : null}
                     <ChevronDown size={14} aria-hidden className={isClosed ? '' : 'rotate-180'} style={{ transition: 'transform .15s' }} />
                   </span>
                 </button>
