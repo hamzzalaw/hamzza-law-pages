@@ -1496,6 +1496,17 @@ table.data th {
   height: 100%;
   object-fit: contain;
   border-radius: 999px;
+  /* ميلان خفيف جدًا للميزان: العلامة بتتنفّس، مش بترقص. */
+  animation: hlMarkTilt 6s ease-in-out infinite;
+}
+@keyframes hlMarkTilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-1.2deg);
+  }
 }
 .hl-mark-ring {
   /* كان ناقص stroke فالحلقة ما كانتش بتترسم أصلاً (stroke-width/dasharray بس) */
@@ -1540,7 +1551,8 @@ table.data th {
 }
 @media (prefers-reduced-motion: reduce) {
   .hl-mark-ring,
-  .hl-mark-arc {
+  .hl-mark-arc,
+  .hl-mark-img {
     animation: none !important;
   }
   .hl-mark-arc {

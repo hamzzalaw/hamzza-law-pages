@@ -281,6 +281,22 @@
   background: currentColor;
 }
 
+/* النبض بيقول «ده محتاج انتباه» — على الحالات المحتاجة بس، مش على كل شارة. */
+.dotPulse {
+  animation: dotPulse 1.8s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 4px transparent;
+    opacity: 0.55;
+  }
+}
+
 /* ── buttons ─────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;

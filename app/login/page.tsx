@@ -194,7 +194,7 @@ export default function LoginPage() {
           mask-size: contain; mask-repeat: no-repeat; mask-position: center;
           -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
           mix-blend-mode: screen; pointer-events: none;
-          animation: hlSweep 7s ease-in-out infinite;
+          animation: hlSweep 6s ease-in-out infinite;
         }
         .hl-breathe { animation: hlBreath 26s ease-in-out infinite alternate; }
 

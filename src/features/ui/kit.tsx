@@ -90,15 +90,18 @@ export function Pill({
   children,
   tone = 'muted',
   dot = false,
+  pulse = false,
 }: {
   children: React.ReactNode;
   tone?: 'muted' | 'navy' | 'gold' | 'ok' | 'warn' | 'red';
   dot?: boolean;
+  /** نقطة نابضة — للحالة اللي محتاجة انتباه بس، مش لكل شارة. */
+  pulse?: boolean;
 }) {
   const map = { muted: s.pill, navy: s.pillNavy, gold: s.pillGold, ok: s.pillOk, warn: s.pillWarn, red: s.pillRed };
   return (
     <span className={map[tone]}>
-      {dot ? <span className={s.dot} aria-hidden="true" /> : null}
+      {dot ? <span className={`${s.dot} ${pulse ? s.dotPulse : ''}`} aria-hidden="true" /> : null}
       {children}
     </span>
   );

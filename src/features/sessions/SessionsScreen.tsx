@@ -196,7 +196,7 @@ export function SessionsScreen() {
                       </td>
                       <td>
                         {r.needsResult ? (
-                          <Pill tone="warn" dot>
+                          <Pill tone="warn" dot pulse>
                             محتاجة نتيجة
                           </Pill>
                         ) : r.decisionLabel ? (
@@ -231,7 +231,7 @@ export function SessionsScreen() {
                       <span className={s.num}>{caseRef(r)}</span>
                     )}
                     {r.needsResult ? (
-                      <Pill tone="warn" dot>
+                      <Pill tone="warn" dot pulse>
                         محتاجة نتيجة
                       </Pill>
                     ) : (
