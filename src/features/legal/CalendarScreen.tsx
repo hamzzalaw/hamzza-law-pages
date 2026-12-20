@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton, Tabs } fr
 import { ScreenHeader } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
+import { orUnknown, rawHint } from '../ui/labels';
 
 type AgendaRow = {
   id: string;
@@ -179,7 +180,9 @@ export function CalendarScreen() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{row.typeLabel ?? row.type}</Badge>
+                        <span title={row.typeLabel ? undefined : rawHint(row.type)}>
+                          <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{row.typeLabel ?? orUnknown(row.type, {}, 'نوع غير مسجّل')}</Badge>
+                        </span>
                         <span className="text-[13.5px] font-semibold">{row.title ?? row.procedureNameAr ?? 'حركة'}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>

@@ -5,27 +5,22 @@ import { api, errorText } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { Accordion, Card, EmptyState, Field, LoadingRows, Notice, PageHeader, Pill, Sheet, Toggle, styles as s } from '@/features/ui/kit';
 import { num } from '@/features/ui/format';
+import { orUnknown } from '@/features/ui/labels';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type Role = { id: string; key: string; nameAr: string; isSystem?: boolean; usersCount?: number; permissions: string[] };
 type CatalogEntry = { key: string; nameAr: string; description?: string | null; module: string; action: string; assignable: boolean };
 
 const MODULE_LABEL: Record<string, string> = {
-  case: 'القضايا',
-  client: 'الموكلون',
-  document: 'المستندات',
-  financial: 'المالية',
-  report: 'التقارير',
-  session: 'الجلسات',
-  task: 'المهام',
-  calendar: 'الأجندة',
-  deadline: 'المواعيد القانونية',
-  expert: 'الخبراء',
-  user: 'المستخدمون',
-  audit: 'سجل النشاط',
-  branch: 'الفروع',
-  role: 'الأدوار',
-  notification: 'التنبيهات',
+  cases: 'القضايا',
+  poas: 'التوكيلات',
+  clients: 'الموكلون',
+  sessions: 'الجلسات',
+  documents: 'المستندات',
+  'documents-share': 'مشاركة المستندات',
+  reports: 'التقارير',
+  archive: 'الأرشيف',
+  users: 'المستخدمون',
   settings: 'الإعدادات',
 };
 
@@ -56,7 +51,7 @@ export function RolesScreen() {
       list.push(entry);
       map.set(entry.module, list);
     }
-    return Array.from(map.entries()).map(([key, items]) => ({ key, label: MODULE_LABEL[key] ?? key, items }));
+    return Array.from(map.entries()).map(([key, items]) => ({ key, label: orUnknown(key, MODULE_LABEL, 'وحدة غير معروفة') ?? key, items }));
   }, [catalog]);
 
   const dirty = useMemo(() => {

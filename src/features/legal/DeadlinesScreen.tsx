@@ -10,6 +10,7 @@ import { RenewalModal } from './components/renewal-modal';
 import { RenewalHistory } from './components/renewal-history';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
+import { orUnknown, rawHint } from '../ui/labels';
 
 type Deadline = {
   id: string;
@@ -252,7 +253,7 @@ export function DeadlinesScreen() {
                       المصدر القانوني
                     </summary>
                     <div className="mt-1 text-[11.5px] leading-6" style={{ color: 'var(--text-muted)' }}>
-                      <div>{d.dateFinalityLabel ?? d.dateFinality ?? 'حساب المكتب'}</div>
+                      <div title={rawHint(d.dateFinality)}>{d.dateFinalityLabel ?? orUnknown(d.dateFinality) ?? 'حساب المكتب'}</div>
                       {d.ruleName ? <div>القاعدة: {d.ruleName}</div> : null}
                       {d.dateFinalityReason ? <div>{d.dateFinalityReason}</div> : null}
                       {d.holidayAdjustment?.nearEstimatedHoliday ? (

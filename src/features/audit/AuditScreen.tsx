@@ -7,6 +7,7 @@ import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, styles as s } 
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 import { DateField } from '@/features/ui/date-field';
+import { orUnknown, rawHint } from '../ui/labels';
 
 type AuditRow = {
   id: string;
@@ -246,7 +247,11 @@ export function AuditScreen() {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div className={s.row} style={{ gap: 8 }}>
                             <span style={{ fontSize: 13.5, fontWeight: 700 }}>{actionLabel(r.action)}</span>
-                            {r.entityType ? <Pill tone="muted">{ENTITY_LABEL[r.entityType] ?? r.entityType}</Pill> : null}
+                            {r.entityType ? (
+                              <span title={rawHint(r.entityType, ENTITY_LABEL)}>
+                                <Pill tone="muted">{orUnknown(r.entityType, ENTITY_LABEL)}</Pill>
+                              </span>
+                            ) : null}
                           </div>
                           <div className={s.rowMeta} style={{ marginTop: 3 }}>
                             <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.actor ?? r.actorName ?? 'النظام'}</span>

@@ -2,6 +2,7 @@
 
 import { EmptyState, Timeline, type TimelineItem } from '@/features/ui/kit';
 import { dateTime, egp, num } from '@/features/ui/format';
+import { orUnknown, rawHint } from '../../ui/labels';
 
 export type Payment = {
   id: string;
@@ -27,12 +28,12 @@ export function PaymentsFeed({ payments }: { payments: Payment[] }) {
     title: egp(p.amount),
     meta: dateTime(p.paidAt),
     body: (
-      <span>
+      <span title={rawHint(p.method, METHOD)}>
         {p.feeTitle ?? 'دفعة'}
         {p.caseNumber ? ` · قضية ${p.caseNumber}` : ''}
         {p.clientName ? ` · ${p.clientName}` : ''}
         {p.receiptNo ? ` · إيصال ${p.receiptNo}` : ''}
-        {p.method ? ` · ${METHOD[p.method] ?? p.method}` : ''}
+        {p.method ? ` · ${orUnknown(p.method, METHOD)}` : ''}
       </span>
     ),
   }));
