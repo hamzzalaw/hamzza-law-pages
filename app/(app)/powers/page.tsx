@@ -9,7 +9,7 @@
 // الأفعال القانونية (إلغاء، تأكيد انتهاء) بتمر على شيت تأكيد بسببها المكتوب،
 // وكل واحد بيروح للراوت اللي بيعمل الفعل نفسه على الخادم.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { toast } from '@/components/Toast';
@@ -47,8 +47,11 @@ type Power = {
   principalName?: string | null;
   agentName?: string | null;
   status?: string | null;
+  displayState?: string | null;
   state?: string | null;
   stateLabel?: string | null;
+  daysLeft?: number | null;
+  documentId?: string | null;
   effectiveStatus?: string | null;
   effectiveStatusLabel?: string | null;
   expiresInDays?: number | null;
@@ -81,16 +84,36 @@ const TYPE_LABEL: Record<string, string> = {
   AGENCY: 'وكالة',
 };
 
+// مستندات التوكيل بترجع من نفس مسار المستندات في المكتب. الحقول بتتقرا بحذر:
+// المسار رجّع [] في الاختبار، فمفيش عيّنة أكدت أسماء الحقول.
+type Doc = {
+  id: string;
+  title?: string | null;
+  fileName?: string | null;
+  name?: string | null;
+  uploadedAt?: string | null;
+  createdAt?: string | null;
+  url?: string | null;
+  downloadUrl?: string | null;
+};
+
 type Filter = 'all' | 'active' | 'soon' | 'passed' | 'expired' | 'revoked' | 'archived';
 
+// الخادم بيبعت الحالة المحسوبة في `displayState` (ACTIVE/EXPIRING_SOON/END_DATE_PASSED/
+// EXPIRED_CONFIRMED/REVOKED/ARCHIVED). `effectiveStatus` أوطى (EFFECTIVE/EXPIRED بس)
+// و`status` هو المخزّن. الشاشة بتقرا الأعلى أول، والفلترة على اللي الخادم رجّعه.
 function statusOf(p: Power): string {
-  return (p.state ?? p.effectiveStatus ?? p.status ?? '').toUpperCase();
+  return (p.displayState ?? p.state ?? p.effectiveStatus ?? p.status ?? '').toUpperCase();
 }
 
 function statusText(p: Power): string {
+  const st = statusOf(p);
+  // ليبل الخادم بيقول «منتهي» للحالتين END_DATE_PASSED وEXPIRED_CONFIRMED،
+  // وده بيمسح الفرق اللي الشاشة محتاجاه — فبنعرض ليبل الحالة الأدق.
+  const own = STATUS_LABEL[st];
+  if (own) return own;
   const label = (p.stateLabel ?? p.effectiveStatusLabel ?? '').trim();
-  if (label) return label;
-  return STATUS_LABEL[statusOf(p)] ?? '—';
+  return label || '—';
 }
 
 function toneOf(p: Power): 'ok' | 'warn' | 'red' | 'muted' | 'gold' {
@@ -101,6 +124,12 @@ function toneOf(p: Power): 'ok' | 'warn' | 'red' | 'muted' | 'gold' {
   if (st === 'ACTIVE' || st === 'EFFECTIVE') return 'ok';
   if (st === 'ARCHIVED') return 'muted';
   return 'muted';
+}
+
+function daysOf(p: Power): number | null {
+  const d1 = typeof p.daysLeft === 'number' ? p.daysLeft : null;
+  const d2 = typeof p.expiresInDays === 'number' ? p.expiresInDays : null;
+  return d1 ?? d2;
 }
 
 function typeText(p: Power): string {
@@ -130,6 +159,9 @@ export default function PowersPage() {
   const [revoking, setRevoking] = useState<Power | null>(null);
   const [revokeReason, setRevokeReason] = useState('');
   const [confirmingExpiry, setConfirmingExpiry] = useState<Power | null>(null);
+  const [docsFor, setDocsFor] = useState<Power | null>(null);
+  const [docs, setDocs] = useState<Doc[] | null>(null);
+  const [docsBusy, setDocsBusy] = useState(false);
   const [linking, setLinking] = useState<Power | null>(null);
   const [linkCaseId, setLinkCaseId] = useState('');
 
@@ -167,6 +199,28 @@ export default function PowersPage() {
       return hay.includes(needle.toLowerCase());
     });
   }, [powers, filter, q]);
+
+  useEffect(() => {
+    if (!docsFor) {
+      setDocs(null);
+      return;
+    }
+    let alive = true;
+    setDocsBusy(true);
+    api<unknown>(`/powers-of-attorney/${docsFor.id}/documents`)
+      .then((res) => {
+        if (alive) setDocs(listOf<Doc>(res));
+      })
+      .catch(() => {
+        if (alive) setDocs([]);
+      })
+      .finally(() => {
+        if (alive) setDocsBusy(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [docsFor]);
 
   async function run(work: () => Promise<string>) {
     setBusy(true);
@@ -319,9 +373,9 @@ export default function PowersPage() {
                     <Pill tone={toneOf(p)} dot pulse={toneOf(p) === 'warn' || toneOf(p) === 'red'}>
                       {statusText(p)}
                     </Pill>
-                    {typeof p.expiresInDays === 'number' && statusOf(p) !== 'ARCHIVED' ? (
+                    {typeof daysOf(p) === 'number' && statusOf(p) !== 'ARCHIVED' ? (
                       <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-                        {p.expiresInDays >= 0 ? `فاضل ${p.expiresInDays} يوم` : `فات ${Math.abs(p.expiresInDays)} يوم`}
+                        {daysOf(p)! >= 0 ? `فاضل ${daysOf(p)} يوم` : `فات ${Math.abs(daysOf(p)!)} يوم`}
                       </span>
                     ) : null}
                   </div>
@@ -346,6 +400,11 @@ export default function PowersPage() {
                   <Menu
                     label={`خيارات التوكيل ${powerNumber(p)}`}
                     actions={[
+                      {
+                        key: 'docs',
+                        label: 'مستندات التوكيل',
+                        onSelect: () => setDocsFor(p),
+                      },
                       {
                         key: 'link',
                         label: 'ربط بقضية',
@@ -439,6 +498,38 @@ export default function PowersPage() {
         busy={busy}
         error={actionError}
       />
+
+      <Sheet
+        open={docsFor !== null}
+        onClose={() => setDocsFor(null)}
+        title={docsFor ? `مستندات التوكيل ${powerNumber(docsFor)}` : 'مستندات التوكيل'}
+        description="صورة التوكيل الممسوحة والمستندات المرفوعة عليه."
+      >
+        {docsBusy ? (
+          <LoadingRows rows={2} />
+        ) : !docs || docs.length === 0 ? (
+          <EmptyState title="مفيش مستندات على التوكيل" body="ارفع صورة التوكيل من ملف الموكل، وهتظهر هنا." />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {docs.map((doc) => {
+              const name = doc.title ?? doc.fileName ?? doc.name ?? doc.id;
+              const when = doc.uploadedAt ?? doc.createdAt ?? null;
+              const href = doc.url ?? doc.downloadUrl ?? null;
+              return (
+                <div key={doc.id} className={s.row} style={{ justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ fontSize: 13 }}>{name}</span>
+                  <span className={s.rowMeta}>{when ? d(when) : ''}</span>
+                  {href ? (
+                    <a href={href} className={s.btnGhost} style={{ padding: '0 12px', fontSize: 12.5 }}>
+                      افتح
+                    </a>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Sheet>
 
       <Sheet
         open={linking !== null}
