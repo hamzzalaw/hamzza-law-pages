@@ -54,6 +54,9 @@ const MOTION = process.argv.includes('--motion');
 // --reduced: بيشغّل الصفحة وprefers-reduced-motion: reduce مفعّل، عشان نتأكد
 // إن الحركة بتقف فعلاً مش بس فيه قاعدة في الـCSS.
 const REDUCED = process.argv.includes('--reduced');
+// --sheet: بيفتح أول نافذة على الشاشة، بيقيس حركة الفتح، بيقفلها، وبيقيس حركة
+// القفل — وبيتأكد إنها اختفت بعد المدة. القفل اللي مش متحرك = نافذة معلّقة.
+const SHEET = process.argv.includes('--sheet');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -220,6 +223,7 @@ if (!version) {
 
 const OLD = process.env.OLD_MOTION === '1';
 const motionRows = [];
+const sheetRows = [];
 try {
   for (const mode of modes) {
     for (const theme of themes) {
@@ -311,6 +315,35 @@ try {
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
 
+        if (SHEET) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            awaitPromise: true,
+            expression: `(async () => {
+              const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+              const btns = [...document.querySelectorAll('button')].filter((b) => /إضافة|جديد|تعديل|صلاحية/.test(b.textContent || ''));
+              if (!btns.length) return 'no-trigger';
+              btns[0].click();
+              await wait(340);
+              const d = document.querySelector('[role=dialog]');
+              if (!d) return 'no-dialog';
+              const openAnim = getComputedStyle(d).animationDuration;
+              const close = document.querySelector('[aria-label="إغلاق"]');
+              if (!close) return JSON.stringify({ openAnim, closeAnim: 'no-close-button' });
+              close.click();
+              await wait(60);
+              const d2 = document.querySelector('[role=dialog]');
+              const closeAnim = d2 ? getComputedStyle(d2).animationDuration + ' ' + d2.className : 'gone-at-60ms';
+              await wait(220);
+              const gone = !document.querySelector('[role=dialog]');
+              return JSON.stringify({ openAnim, closeAnim, gone });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} ${REDUCED ? 'بلا حركة' : 'نافذة'}  ${result.value}`);
+          sheetRows.push({ screen, reduced: REDUCED, ...JSON.parse(result.value || '{}') });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (MOTION) {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
@@ -361,7 +394,9 @@ try {
   browser.kill();
   web.close();
 }
-if (MOTION) {
+if (SHEET) {
+  writeFileSync(join(HERE, 'sheet-motion-report.json'), JSON.stringify(sheetRows, null, 2));
+} else if (MOTION) {
   writeFileSync(join(HERE, 'motion-report.json'), JSON.stringify(motionRows, null, 2));
   console.log('\nكتبت scripts/visual/motion-report.json');
 } else if (PROBE) {

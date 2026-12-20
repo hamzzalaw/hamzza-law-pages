@@ -1204,12 +1204,12 @@ html[data-theme='dark'] header.sticky {
   border-radius: var(--radius);
   box-shadow: none;
   transition:
-    background-color var(--motion-fast) var(--ease),
-    border-color var(--motion-fast) var(--ease),
-    color var(--motion-fast) var(--ease),
-    box-shadow var(--motion-fast) var(--ease),
-    transform var(--motion-fast) var(--ease),
-    filter var(--motion-fast) var(--ease);
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease),
+    filter var(--motion-fast) var(--motion-ease);
 }
 .hl-btn:hover,
 .btn:hover,
@@ -1322,11 +1322,11 @@ textarea:focus-visible,
   .btn-gold,
   .btn-ghost {
     transition:
-      background-color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease),
-      color var(--motion-fast) var(--ease),
-      box-shadow var(--motion-fast) var(--ease),
-      transform var(--motion-fast) var(--ease);
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
   }
   .btn:active,
   .btn-primary:active,
@@ -1336,18 +1336,18 @@ textarea:focus-visible,
   }
   a {
     transition:
-      color var(--motion-fast) var(--ease),
-      opacity var(--motion-fast) var(--ease);
+      color var(--motion-fast) var(--motion-ease),
+      opacity var(--motion-fast) var(--motion-ease);
   }
   .card,
   .input,
   .pill,
   .badge {
     transition:
-      border-color var(--motion-fast) var(--ease),
-      box-shadow var(--motion-fast) var(--ease),
-      background-color var(--motion-fast) var(--ease),
-      color var(--motion-fast) var(--ease);
+      border-color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-ease),
+      color var(--motion-fast) var(--motion-ease);
   }
   [role='dialog'] {
     animation: hl-rise var(--motion-base) var(--motion-ease);

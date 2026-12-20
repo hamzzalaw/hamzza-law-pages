@@ -518,6 +518,24 @@ export function Sheet({
 }) {
   const panel = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
+  // القفل بيتحرّك زي الفتح. من غير ده النافذة بتختفي في فريم واحد وتبان
+  // كأنها معلّقة أو اتقفلت غلط.
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setClosing(false);
+      return;
+    }
+    if (!mounted) return;
+    setClosing(true);
+    const t = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
@@ -558,11 +576,21 @@ export function Sheet({
     };
   }, [open, onClose]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!mounted || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className={s.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={s.sheetPanel} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? titleId} ref={panel}>
+    <div
+      className={closing ? `${s.overlay} ${s.overlayOut}` : s.overlay}
+      aria-hidden={closing || undefined}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className={closing ? `${s.sheetPanel} ${s.sheetPanelOut}` : s.sheetPanel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy ?? titleId}
+        ref={panel}
+      >
         <div className={s.sheetHead}>
           <div>
             <h2 className={s.sheetTitle} id={labelledBy ?? titleId}>

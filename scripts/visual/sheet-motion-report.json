@@ -1,0 +1,16 @@
+[
+  {
+    "screen": "admin/users",
+    "reduced": true,
+    "openAnim": "0s",
+    "closeAnim": "0s ui_sheetPanel__oLwJv ui_sheetPanelOut__a6Cyh",
+    "gone": true
+  },
+  {
+    "screen": "admin/users",
+    "reduced": true,
+    "openAnim": "0s",
+    "closeAnim": "0s ui_sheetPanel__oLwJv ui_sheetPanelOut__a6Cyh",
+    "gone": true
+  }
+]
