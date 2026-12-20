@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { ChipBar } from '@/features/ui/kit';
@@ -20,18 +20,29 @@ const RELATIONS = [
 export function AppealsScreen() {
   const [relation, setRelation] = useState('');
   const [page, setPage] = useState(1);
+  const [q, setQ] = useState('');
+  // البحث على الخادم بعد ما الكتابة تهدى: كل حرف بنداء = حمل على المكتب وبطء في الكتابة.
+  const [qSent, setQSent] = useState('');
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setQSent(q.trim());
+      setPage(1);
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [q]);
 
   const load = useCallback(
     async () =>
       fetchAppeals({
+        q: qSent || undefined,
         relationKind: relation || undefined,
         page,
         perPage: 20,
       }),
-    [relation, page],
+    [qSent, relation, page],
   );
 
-  const { data, error, loading, reload } = useResource<AppealList>(load, [relation, page]);
+  const { data, error, loading, reload } = useResource<AppealList>(load, [qSent, relation, page]);
   const rows = data?.items ?? [];
   const pages = data ? Math.max(1, Math.ceil(data.total / (data.perPage || 20))) : 1;
 
@@ -47,6 +58,16 @@ export function AppealsScreen() {
           </Button>
         }
       />
+
+      <div className="flex flex-col gap-2">
+        <input
+          className="input w-full"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="ابحث برقم الطعن أو رقم القضية أو الموضوع"
+          aria-label="بحث في الطعون"
+        />
+      </div>
 
       <ChipBar
         label="نوع الطعن"

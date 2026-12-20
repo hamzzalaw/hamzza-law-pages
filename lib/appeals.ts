@@ -39,6 +39,8 @@ export type AppealRow = {
 export type AppealList = { total: number; page: number; perPage: number; items: AppealRow[]; notDeployed: boolean };
 
 export type AppealQuery = {
+  /** بحث نصي على الخادم — المسار بقى بياخد `q`. مفيش فلترة محلية للصفحة. */
+  q?: string;
   relationKind?: string;
   status?: string;
   from?: string;
@@ -76,6 +78,7 @@ export const REVIEW_STATUS: Record<string, string> = {
 
 export async function fetchAppeals(query: AppealQuery): Promise<AppealList> {
   const qs = new URLSearchParams();
+  if (query.q) qs.set('q', query.q);
   if (query.relationKind) qs.set('relationKind', query.relationKind);
   if (query.status) qs.set('status', query.status);
   if (query.from) qs.set('from', query.from);

@@ -48,11 +48,28 @@ const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'inf
 
 type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review';
 
+type Rule = { procedureKey: string; nameAr: string };
+
 export function DeadlinesScreen() {
   const [filter, setFilter] = useState<Filter>('all');
+  // شرائح النوع: المفاتيح من `/deadlines/rules` — نفس المفاتيح اللي الخادم بيفلتر بيها،
+  // مفيش قايمة مكتوبة في الواجهة.
+  const [procedure, setProcedure] = useState('');
+  const rules = useResource<{ items: Rule[] }>(
+    useCallback(async () => api<{ items: Rule[] }>('/deadlines/rules'), []),
+    [],
+  );
+  const procedures = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const r of rules.data?.items ?? []) {
+      if (r.procedureKey && !seen.has(r.procedureKey)) seen.set(r.procedureKey, r.nameAr || r.procedureKey);
+    }
+    return [...seen.entries()].map(([key, label]) => ({ key, label }));
+  }, [rules.data]);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
+    if (procedure) params.set('procedureKey', procedure);
     // The server filters by reviewStatus in `status`, and by an explicit flag
     // for overdue. `page` is refused outright, so nothing here paginates.
     if (filter === 'overdue') params.set('overdue', '1');
@@ -60,9 +77,9 @@ export function DeadlinesScreen() {
     if (filter === 'review') params.set('status', 'PENDING');
     const qs = params.toString();
     return api<Response>(`/deadlines${qs ? `?${qs}` : ''}`);
-  }, [filter]);
+  }, [filter, procedure]);
 
-  const { data, error, loading, reload } = useResource(load, [filter]);
+  const { data, error, loading, reload } = useResource(load, [filter, procedure]);
   const rows = data?.items ?? [];
   const counters = data?.counters;
 
@@ -101,6 +118,15 @@ export function DeadlinesScreen() {
         onChange={setFilter}
         options={chips.map((c) => ({ value: c.key, label: c.label, count: c.count }))}
       />
+
+      {procedures.length > 0 ? (
+        <ChipBar
+          label="نوع الإجراء"
+          value={procedure}
+          onChange={(v) => setProcedure(v)}
+          options={[{ value: '', label: 'كل الإجراءات' }, ...procedures.map((p) => ({ value: p.key, label: p.label }))]}
+        />
+      ) : null}
 
       {error ? <ErrorState hint={error} onRetry={reload} /> : null}
 
