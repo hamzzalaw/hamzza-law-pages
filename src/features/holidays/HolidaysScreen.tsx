@@ -50,18 +50,24 @@ export function HolidaysScreen() {
   const [ok, setOk] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [calendar, proposed] = await Promise.all([
-      api<Envelope>(`/holidays?year=${year}`).catch(() => null),
-      api<Envelope>(`/holidays/proposed?year=${year}`).catch(() => null),
-    ]);
+    // الرسمية أساس الشاشة: لو فشلت، الشاشة كلها خطأ. المقترحة إضافة: لو فشلت
+    // وحدها، بنعرض الرسمية كاملة مع لافتة بتقول إيه الناقص بالظبط.
+    const calendar = await api<Envelope>(`/holidays?year=${year}`);
     const days = unwrap(calendar);
-    const items = unwrap(proposed);
+    let items: Holiday[] = [];
+    let proposedFailed = false;
+    try {
+      items = unwrap(await api<Envelope>(`/holidays/proposed?year=${year}`));
+    } catch {
+      proposedFailed = true;
+    }
     const seen = new Set(days.map((d) => d.date));
-    return [...days, ...items.filter((i) => !seen.has(i.date))];
+    return { rows: [...days, ...items.filter((i) => !seen.has(i.date))], proposedFailed };
   }, [year]);
 
   const { data, error, loading, reload } = useResource(load, [year]);
-  const rows = data ?? [];
+  const rows = data?.rows ?? [];
+  const proposedFailed = data?.proposedFailed ?? false;
 
   const byMonth = useMemo(() => {
     const map = new Map<number, Holiday[]>();
@@ -140,6 +146,9 @@ export function HolidaysScreen() {
         >
           {error}
         </Notice>
+      ) : null}
+      {proposedFailed ? (
+        <Notice tone="warn">العطلات المقترحة مش متاحة دلوقتي. الرسمية المعتمدة تحت كاملة — جرّب تحديث الصفحة بعد شوية.</Notice>
       ) : null}
       {actionError ? <Notice tone="error">{actionError}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}

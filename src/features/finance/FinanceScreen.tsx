@@ -123,9 +123,11 @@ export function FinanceScreen() {
 
         <FeeTable fees={fees} loading={loading} onPaid={reload} />
 
-        <Card title="آخر الدفعات" bodyless>
-          <PaymentsFeed payments={payments} />
-        </Card>
+        {error ? null : (
+          <Card title="آخر الدفعات" bodyless>
+            <PaymentsFeed payments={payments} />
+          </Card>
+        )}
       </div>
 
       {outstanding > 0 ? (

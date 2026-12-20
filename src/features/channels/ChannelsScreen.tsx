@@ -100,6 +100,8 @@ export function ChannelsScreen() {
             <div className={s.skel} style={{ height: 64 }} />
             <div className={s.skel} style={{ height: 64 }} />
           </div>
+        ) : error ? (
+          <Notice tone="error">تعذّر تحميل حالة القنوات — الحالة تحت مش معروفة، مش «غير مهيّأة».</Notice>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {ORDER.map((ch) => (
