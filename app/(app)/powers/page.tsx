@@ -405,15 +405,17 @@ export default function PowersPage() {
                         label: 'مستندات التوكيل',
                         onSelect: () => setDocsFor(p),
                       },
-                      {
-                        key: 'link',
-                        label: 'ربط بقضية',
-                        onSelect: () => {
-                          setLinkCaseId('');
-                          setLinking(p);
-                          setActionError(null);
-                        },
-                      },
+                      statusOf(p) !== 'ARCHIVED'
+                        ? {
+                            key: 'link',
+                            label: 'ربط بقضية',
+                            onSelect: () => {
+                              setLinkCaseId('');
+                              setLinking(p);
+                              setActionError(null);
+                            },
+                          }
+                        : null,
                       ...(p.cases ?? []).map((c) => ({
                         key: `unlink-${c.id}`,
                         label: `فك الربط عن ${c.caseNumber ?? c.id}`,
