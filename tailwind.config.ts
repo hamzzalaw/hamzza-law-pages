@@ -21,7 +21,9 @@ const config: Config = {
         line: 'var(--border)',
       },
       fontFamily: {
-        sans: ['Inter', 'Cairo', 'Tajawal', 'Segoe UI', 'system-ui', 'sans-serif'],
+        // عربي بـCairo أولًا: Inter أولًا كان بيخلي العربي يترسم حرف حرف على Cairo
+        // فالسطر الواحد يطلع بخطين. اللاتيني والأرقام ليهم `num` تحت.
+        sans: ['Cairo', 'Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
         display: ['Amiri', 'Cairo', 'serif'],
         num: ['Inter', 'Cairo', 'sans-serif'],
       },
