@@ -22,7 +22,7 @@ export function StatCard({ label, value, hint, href, tone = 'navy' }: { label: s
 export function Section({ title, action, children, id }: { title: string; action?: React.ReactNode; children: React.ReactNode; id?: string }) {
   return (
     <section id={id} className="card">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
         <h2 className="h-title">{title}</h2>
         {action}
       </div>
@@ -34,7 +34,7 @@ export function Section({ title, action, children, id }: { title: string; action
 export function Flash({ ok, error }: { ok?: string | null; error?: string | null }) {
   if (!ok && !error) return null;
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm ${error ? 'border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 text-danger' : 'border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 text-ok'}`}>
+    <div className={`rounded-lg border px-4 py-3 text-sm ${error ? 'border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] text-danger' : 'border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] text-ok'}`}>
       {error ?? ok}
     </div>
   );

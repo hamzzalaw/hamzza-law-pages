@@ -317,7 +317,7 @@ export function GlobalSearch() {
                 <span className="badge border border-[var(--border)]">{(counts.clients ?? 0)} موكل</span>
                 {documents.length > 0 || counts.documents ? <span className="badge border border-[var(--border)]">{(counts.documents ?? 0)} مستند</span> : null}
                 {result.normalized && result.normalized !== result.q ? (
-                  <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-900">اتبحث كمان عن: {result.normalized}</span>
+                  <span className="rounded bg-[var(--warning-bg)] px-2 py-0.5 text-[var(--warning-ink)]">اتبحث كمان عن: {result.normalized}</span>
                 ) : null}
               </div>
 
@@ -360,7 +360,7 @@ export function GlobalSearch() {
                     })}
                   </ul>
                   {hiddenCount > 0 ? (
-                    <div className="mt-1 text-[11px] text-amber-800">فيه {hiddenCount} نتايج كمان — كمّل الكتابة عشان تضيّق البحث.</div>
+                    <div className="mt-1 text-[11px] text-[var(--warning-ink)]">فيه {hiddenCount} نتايج كمان — كمّل الكتابة عشان تضيّق البحث.</div>
                   ) : null}
                 </div>
               ) : null}

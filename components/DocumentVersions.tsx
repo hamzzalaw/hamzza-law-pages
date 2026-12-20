@@ -129,7 +129,7 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
   }
 
   return (
-    <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+    <div className="mt-3 space-y-2 border-t border-[var(--border)] pt-3">
       <div className="text-xs font-semibold text-[var(--text)]">الإصدارات</div>
       <form onSubmit={uploadVersion} className="flex flex-wrap items-center gap-2">
         <label htmlFor={`new-version-${documentId}`} className="btn-ghost cursor-pointer text-xs">
@@ -148,8 +148,8 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
           {uploading ? 'جارٍ الرفع…' : 'رفع الإصدار'}
         </button>
       </form>
-      {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-2 py-1 text-xs text-ok">{ok}</div> : null}
-      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-2 py-1 text-xs text-danger">{error}</div> : null}
+      {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-2 py-1 text-xs text-ok">{ok}</div> : null}
+      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-2 py-1 text-xs text-danger">{error}</div> : null}
       {!rows && !error ? <Spinner label="جارٍ تحميل الإصدارات…" /> : null}
       {rows && rows.length === 0 ? <Empty>مفيش إصدارات مسجلة.</Empty> : null}
       {rows && rows.length > 0 ? (

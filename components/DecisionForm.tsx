@@ -229,7 +229,7 @@ export function DecisionForm({
 
   if (result) {
     return (
-      <div className="mt-3 rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 p-3 text-sm text-ok">
+      <div className="mt-3 rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] p-3 text-sm text-ok">
         <div className="font-semibold">تم تسجيل قرار الجلسة</div>
         <div className="mt-1 text-xs">
           حالة القضية الآن: {STATUS_LABEL[result.caseStatus] ?? result.caseStatus}
@@ -296,7 +296,7 @@ export function DecisionForm({
       </div>
 
       {type === 'ADJOURNED' ? (
-        <div className="grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 md:grid-cols-3">
+        <div className="grid gap-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3 md:grid-cols-3">
           <label className="block">
             <span className="label">سبب التأجيل *</span>
             <input
@@ -328,7 +328,7 @@ export function DecisionForm({
       ) : null}
 
       {type === 'REFERRED_TO_EXPERT' ? (
-        <div className="grid gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 md:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border border-[var(--info-border)] bg-[var(--info-bg)] p-3 md:grid-cols-2">
           <label className="block">
             <span className="label">موعد جلسة الخبرة</span>
             <DateField value={expertAppointmentAt} onChange={setExpertAppointmentAt} label="موعد جلسة الخبرة" />
@@ -341,7 +341,7 @@ export function DecisionForm({
       ) : null}
 
       {type === 'SUSPENDED' ? (
-        <div className="grid gap-3 rounded-lg border border-slate-300  p-3 md:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border border-[var(--border-strong)]  p-3 md:grid-cols-2">
           <label className="block">
             <span className="label">سبب الوقف</span>
             <input value={suspensionReason} onChange={(e) => setSuspensionReason(e.target.value)} className="input" />
@@ -354,7 +354,7 @@ export function DecisionForm({
       ) : null}
 
       {type === 'JUDGMENT' ? (
-        <div className="grid gap-3 rounded-lg border border-teal-200 bg-teal-50 p-3 md:grid-cols-2">
+        <div className="grid gap-3 rounded-lg border border-[var(--info-border)] bg-[var(--info-bg)] p-3 md:grid-cols-2">
           <label className="block">
             <span className="label">تاريخ الحكم *</span>
             <DateField value={judgmentDate} onChange={setJudgmentDate} required label="تاريخ الحكم" />
@@ -383,7 +383,7 @@ export function DecisionForm({
       </label>
 
       {clashes.length > 0 ? (
-        <div className="space-y-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">
+        <div className="space-y-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">
           <div className="font-semibold">الموعد الجديد بيتعارض مع مواعيد تانية للمحامي</div>
           <ul className="list-inside list-disc text-xs">
             {clashes.map((c) => (
@@ -406,9 +406,9 @@ export function DecisionForm({
         </div>
       ) : null}
 
-      {draftNote ? <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{draftNote}</div> : null}
+      {draftNote ? <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{draftNote}</div> : null}
       {draftSavedAt ? <p className="muted text-xs">المسودة اتحفظت {draftSavedAt} — لو الصفحة اتقفلت هتلاقيها هنا.</p> : null}
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
       <div className="flex gap-2">
         <button className="btn-primary" type="submit" disabled={busy || clashes.length > 0 || !type}>{busy ? 'جارٍ الحفظ…' : 'حفظ القرار'}</button>

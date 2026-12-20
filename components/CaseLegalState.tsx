@@ -43,7 +43,7 @@ export function CaseLegalState({ caseId, data, onDone }: { caseId: string; data:
           <div className="grid gap-1 text-[12.5px] text-[var(--text-muted)] sm:grid-cols-2">
             <div>موعد النطق: <span className="font-semibold text-[var(--text)]">{data.pronouncementDate ? d(data.pronouncementDate) : '—'}</span></div>
             {data.pronouncementExtendedTo ? (
-              <div>ممتد إلى: <span className="font-semibold text-amber-900">{d(data.pronouncementExtendedTo)}</span></div>
+              <div>ممتد إلى: <span className="font-semibold text-[var(--warning-ink)]">{d(data.pronouncementExtendedTo)}</span></div>
             ) : null}
           </div>
           {data.pronouncementExtendedTo ? (
@@ -107,7 +107,7 @@ export function CaseLegalState({ caseId, data, onDone }: { caseId: string; data:
           <div className="text-[12.5px] text-[var(--text-muted)]">
             السبب: <span className="text-[var(--text)]">{data.suspensionReason ?? '—'}</span>
           </div>
-          <div className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-[12.5px] font-semibold text-amber-900">
+          <div className="rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-[12.5px] font-semibold text-[var(--warning-ink)]">
             شرط التعجيل: {data.resumeCondition ?? 'مش محدد — راجع المحامي'}
           </div>
         </div>

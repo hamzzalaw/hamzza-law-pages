@@ -50,9 +50,9 @@ const STATUS: Record<string, string> = { ACTIVE: 'ساري', EXPIRED: 'منته�
 // لون الشارة من effectiveStatus اللي بيبعته الخادم — مش من التاريخ.
 function badgeTone(p: Power): string {
   const s = p.effectiveStatus ?? p.status;
-  if (s === 'EXPIRED' || s === 'REVOKED') return 'border-danger/40 bg-red-50 text-danger';
-  if (s === 'EXPIRING_SOON') return 'border-amber-300 bg-amber-50 text-amber-900';
-  if (s === 'EFFECTIVE' || s === 'ACTIVE') return 'border-emerald-300 bg-emerald-50 text-emerald-800';
+  if (s === 'EXPIRED' || s === 'REVOKED') return 'border-danger/40 bg-[var(--danger-bg)] text-danger';
+  if (s === 'EXPIRING_SOON') return 'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-ink)]';
+  if (s === 'EFFECTIVE' || s === 'ACTIVE') return 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success-ink)]';
   return 'border-[var(--border)] text-[var(--text-muted)]';
 }
 
@@ -76,7 +76,7 @@ function expiryNote(p: Power): { text: string; tone: string } | null {
   const serverNote = (p.expiryNote ?? '').trim();
   if (!serverNote) return null;
   const bad = p.effectiveStatus === 'EXPIRED' || p.effectiveStatus === 'REVOKED';
-  return { text: serverNote, tone: bad ? 'border-danger/40 bg-red-50 text-danger' : 'border-amber-300 bg-amber-50 text-amber-900' };
+  return { text: serverNote, tone: bad ? 'border-danger/40 bg-[var(--danger-bg)] text-danger' : 'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-ink)]' };
 }
 
 export function ClientPowers({ clientId, clientCases }: { clientId: string; clientCases?: Array<{ id: string; caseNumber?: string | null; caseYear?: number | null }> }) {
@@ -116,7 +116,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
         </button>
       </div>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
       {adding ? <NewPowerForm clientId={clientId} onDone={() => { setAdding(false); void load(); }} /> : null}
 
@@ -151,7 +151,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
                 {p.warnings && p.warnings.length > 0 ? (
                   <ul className="mt-2 space-y-1">
                     {p.warnings.map((w, i) => (
-                      <li key={i} className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-[11.5px] text-amber-900">{w}</li>
+                      <li key={i} className="rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-[11.5px] text-[var(--warning-ink)]">{w}</li>
                     ))}
                   </ul>
                 ) : null}
@@ -172,12 +172,12 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
                 </dl>
 
                 {askReveal === p.id ? (
-                  <div className="mt-2 rounded border border-amber-300 bg-amber-50 px-2 py-2 text-[11.5px] text-amber-900">
+                  <div className="mt-2 rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-2 text-[11.5px] text-[var(--warning-ink)]">
                     الرقم القومي بيظهر على الشاشة دلوقتي — اتأكد إنك في مكان مستور.
                     <div className="mt-1 flex gap-2">
                       <button
                         type="button"
-                        className="rounded bg-amber-900 px-2 py-1 text-[11px] font-semibold text-white"
+                        className="rounded bg-[var(--warning-ink)] px-2 py-1 text-[11px] font-semibold text-white"
                         onClick={() => {
                           setRevealed((r) => ({ ...r, [p.id]: true }));
                           setAskReveal(null);
@@ -185,7 +185,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
                       >
                         إظهار
                       </button>
-                      <button type="button" className="text-[11px] text-amber-900" onClick={() => setAskReveal(null)}>
+                      <button type="button" className="text-[11px] text-[var(--warning-ink)]" onClick={() => setAskReveal(null)}>
                         إلغاء
                       </button>
                     </div>
@@ -326,7 +326,7 @@ function NewPowerForm({ clientId, onDone }: { clientId: string; onDone: () => vo
           )}
         </div>
         {noExpiry ? (
-          <div className="mt-1 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-[11.5px] font-normal text-amber-900">
+          <div className="mt-1 rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-[11.5px] font-normal text-[var(--warning-ink)]">
             «بلا مدة» معناها التوكيل يفضل ساري لحد ما يتلغي. اختارها لما ده يكون القرار فعلًا، مش لأن التاريخ مش قدامك.
           </div>
         ) : null}
@@ -336,7 +336,7 @@ function NewPowerForm({ clientId, onDone }: { clientId: string; onDone: () => vo
       <label className="block text-xs font-semibold text-[var(--text-muted)]">الرقم القومي للموكّل<input className="input mt-1" value={f.principalNationalId} onChange={(e) => setF({ ...f, principalNationalId: e.target.value })} inputMode="numeric" /></label>
       <label className="block text-xs font-semibold text-[var(--text-muted)]">اسم الوكيل<input className="input mt-1" value={f.agentName} onChange={(e) => setF({ ...f, agentName: e.target.value })} /></label>
       <label className="block text-xs font-semibold text-[var(--text-muted)]">ملاحظات<input className="input mt-1" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
-      {err ? <div className="sm:col-span-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{err}</div> : null}
+      {err ? <div className="sm:col-span-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{err}</div> : null}
       <div className="sm:col-span-2">
         <button type="submit" className="btn-primary" disabled={busy || missingExpiry}>{busy ? 'جارٍ الحفظ…' : 'حفظ التوكيل'}</button>
       </div>

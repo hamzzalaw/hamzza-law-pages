@@ -99,7 +99,7 @@ export default function UserPermissionsPage() {
       </div>
 
       {data?.isAdmin ? (
-        <div className="rounded-lg border border-[var(--warning-border)] bg-amber-50 px-4 py-3 text-sm text-amber-900">مدير المكتب عنده كل الصلاحيات، ومش ممكن سحبها منه.</div>
+        <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning-ink)]">مدير المكتب عنده كل الصلاحيات، ومش ممكن سحبها منه.</div>
       ) : null}
 
       {!data && !error ? <Spinner label="جارٍ تحميل المصفوفة…" /> : null}
@@ -108,16 +108,16 @@ export default function UserPermissionsPage() {
         <div className="space-y-4">
           <div className="card card-pad">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="badge bg-emerald-50 text-ok">ممنوحة فعليًا {data.effectivePermissions.length}</span>
+              <span className="badge bg-[var(--success-bg)] text-ok">ممنوحة فعليًا {data.effectivePermissions.length}</span>
               <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">من الدور {data.rolePermissions.length}</span>
-              <span className="badge bg-amber-50 text-warn">تعديلات شخصية {Object.keys(data.overrides ?? {}).length}</span>
+              <span className="badge bg-[var(--warning-bg)] text-warn">تعديلات شخصية {Object.keys(data.overrides ?? {}).length}</span>
               <span className="muted">الصلاحية الفعلية = الدور + المنح − السحب.</span>
             </div>
           </div>
 
           {data.modules.map((m) => (
             <section key={m.key} className="card">
-              <div className="border-b border-slate-100 px-4 py-3">
+              <div className="border-b border-[var(--border)] px-4 py-3">
                 <h2 className="h-title">{m.nameAr}</h2>
                 {m.note ? <div className="muted text-xs">{m.note}</div> : null}
               </div>
@@ -128,12 +128,12 @@ export default function UserPermissionsPage() {
                     : c.locked
                       ? 'bg-navy/10 text-[var(--text)] cursor-not-allowed'
                       : c.override === true
-                        ? 'bg-emerald-50 text-ok ring-1 ring-ok/30'
+                        ? 'bg-[var(--success-bg)] text-ok ring-1 ring-ok/30'
                         : c.override === false
-                          ? 'bg-red-50 text-danger ring-1 ring-danger/20'
+                          ? 'bg-[var(--danger-bg)] text-danger ring-1 ring-danger/20'
                           : c.effective
                             ? 'bg-navy text-white'
-                            : 'bg-white text-[var(--text-muted)] ring-1 ring-slate-200';
+                            : 'bg-white text-[var(--text-muted)] ring-1 ring-[var(--border)]';
                   const state = c.override === true ? 'ممنوحة' : c.override === false ? 'مسحوبة' : c.effective ? 'من الدور' : 'ممنوعة';
                   return (
                     <button

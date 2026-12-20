@@ -137,7 +137,7 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
           <span className="label">ملاحظات</span>
           <textarea {...f.bind('notes')} rows={2} className="input" />
         </label>
-        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>
@@ -393,9 +393,9 @@ export function CaseCreateForm() {
           <textarea {...f.bind('notes')} rows={2} className="input" />
         </label>
         {duplicate ? (
-          <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-            <div className="font-semibold text-amber-900">{duplicate.message}</div>
-            <div className="mt-1 text-xs text-amber-800">
+          <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3 text-sm">
+            <div className="font-semibold text-[var(--warning-ink)]">{duplicate.message}</div>
+            <div className="mt-1 text-xs text-[var(--warning-ink)]">
               {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} — </> : null}
               {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
             </div>
@@ -411,8 +411,8 @@ export function CaseCreateForm() {
             ) : null}
           </div>
         ) : null}
-        {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{lawyersErr}</div> : null}
-        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{lawyersErr}</div> : null}
+        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>

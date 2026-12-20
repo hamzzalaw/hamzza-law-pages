@@ -136,7 +136,7 @@ export function PushNotifications() {
       </div>
 
       {state === 'unsupported' ? (
-        <p className="text-sm text-amber-900">المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو Safari على الموبايل.</p>
+        <p className="text-sm text-[var(--warning-ink)]">المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو Safari على الموبايل.</p>
       ) : null}
 
       {state === 'denied' ? (
@@ -145,15 +145,15 @@ export function PushNotifications() {
         </p>
       ) : null}
 
-      {serverEnabled === false ? <p className="text-sm text-amber-900">الإشعارات مقفولة من ناحية السيرفر دلوقتي.</p> : null}
+      {serverEnabled === false ? <p className="text-sm text-[var(--warning-ink)]">الإشعارات مقفولة من ناحية السيرفر دلوقتي.</p> : null}
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-      {note ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-3 py-2 text-sm text-ok">{note}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {note ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">{note}</div> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {state === 'subscribed' ? (
           <>
-            <span className="badge bg-emerald-50 text-ok">شغالة على الجهاز ده</span>
+            <span className="badge bg-[var(--success-bg)] text-ok">شغالة على الجهاز ده</span>
             <button type="button" className="btn-ghost" disabled={busy} onClick={test}>
               جرّب الإشعار
             </button>

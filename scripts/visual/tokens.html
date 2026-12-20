@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>عيّنة توكنات الشفافية</title>
+    <!--
+      صفحة عيّنة: بتعرض نفس الـcolor-mix اللي بيستخدمه التطبيق، على خلفية
+      التطبيق الحقيقية، في الوضعين. الهدف: نتأكد إن الشفافية طالعة زي المقصود
+      مش أفتح ولا أغمق — «التوكن بيتولّد» ≠ «الشكل صح».
+    -->
+    <style>
+      :root {
+        --bg-app: #f5f7fa;
+        --surface: #ffffff;
+        --text: #202938;
+        --brand-navy: #0b1f3a;
+        --brand-gold: #c6a15b;
+        --success: #21865b;
+        --danger: #b3403a;
+      }
+      html[data-theme='dark'] {
+        --bg-app: #071629;
+        --surface: #0f2440;
+        --text: #eef2f7;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg-app);
+        color: var(--text);
+        font-family: Cairo, Tajawal, system-ui, sans-serif;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      p {
+        font-size: 12.5px;
+        opacity: 0.7;
+        margin: 0 0 20px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(120, 130, 150, 0.25);
+      }
+      .swatch {
+        width: 72px;
+        height: 36px;
+        border-radius: 8px;
+        flex: none;
+      }
+      .label {
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      .code {
+        font-size: 11px;
+        opacity: 0.65;
+        direction: ltr;
+      }
+      .t-danger {
+        border: 2px solid color-mix(in srgb, var(--danger) 30%, transparent);
+        background: color-mix(in srgb, var(--danger) 6%, transparent);
+      }
+      .t-ok {
+        border: 2px solid color-mix(in srgb, var(--success) 30%, transparent);
+        background: color-mix(in srgb, var(--success) 6%, transparent);
+      }
+      .t-gold {
+        border: 2px solid color-mix(in srgb, var(--brand-gold) 40%, transparent);
+        background: color-mix(in srgb, var(--brand-gold) 8%, transparent);
+      }
+      .t-navy5 {
+        background: color-mix(in srgb, var(--brand-navy) 5%, transparent);
+      }
+      .t-navy10 {
+        border: 1px solid color-mix(in srgb, var(--brand-navy) 10%, transparent);
+      }
+      .t-navy15 {
+        border: 2px solid color-mix(in srgb, var(--brand-navy) 15%, transparent);
+      }
+      .t-navy60 {
+        color: color-mix(in srgb, var(--brand-navy) 60%, transparent);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>عيّنة توكنات الشفافية — بعد color-mix</h1>
+    <p>نفس القيم المستخدمة في الشاشات، على خلفية التطبيق. الغرض: العين على الشفافية.</p>
+    <div class="row">
+      <div class="swatch t-danger"></div>
+      <div>
+        <div class="label">حدود تحذير ٣٠٪</div>
+        <div class="code">border-danger/30</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch t-ok"></div>
+      <div>
+        <div class="label">حدود نجاح ٣٠٪</div>
+        <div class="code">border-ok/30</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch t-gold"></div>
+      <div>
+        <div class="label">حدود دهبي ٤٠٪</div>
+        <div class="code">border-gold/40</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch t-navy5"></div>
+      <div>
+        <div class="label">خلفية شارة ٥٪</div>
+        <div class="code">bg-navy/5</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch t-navy10"></div>
+      <div>
+        <div class="label">حدود ١٠٪</div>
+        <div class="code">border-navy/10</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch t-navy15"></div>
+      <div>
+        <div class="label">حدود ١٥٪</div>
+        <div class="code">border-navy/15</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="swatch" style="background: transparent"></div>
+      <div>
+        <div class="label t-navy60">نص ٦٠٪ — مقروء؟</div>
+        <div class="code">text-navy/60</div>
+      </div>
+    </div>
+  </body>
+</html>

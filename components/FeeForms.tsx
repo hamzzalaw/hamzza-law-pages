@@ -69,7 +69,7 @@ export function FeeCreateForm({ onDone }: { onDone?: () => void }) {
       </select>
       </label>
       <button className="btn-primary md:col-span-2" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'إضافة بند'}</button>
-      {error ? <div className="md:col-span-6 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div className="md:col-span-6 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
     </form>
   );
 }

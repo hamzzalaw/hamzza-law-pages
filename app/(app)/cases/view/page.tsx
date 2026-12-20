@@ -242,7 +242,7 @@ function CaseInner() {
     return (
       <div className="space-y-4">
         <Link href="/cases" className="btn-ghost">← كل القضايا</Link>
-        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div>
       </div>
     );
   }
@@ -290,7 +290,7 @@ function CaseInner() {
         </div>
       </div>
 
-      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       <div className="gap-4 lg:grid-cols-3 grid">
         <div className="card card-pad lg:col-span-2">
@@ -318,7 +318,7 @@ function CaseInner() {
             <div><span className="text-xs text-[var(--text-subtle)]">الموضوع: </span>{c.subject ?? '—'}</div>
             {c.claims ? <div><span className="text-xs text-[var(--text-subtle)]">الطلبات: </span>{c.claims}</div> : null}
             {c.nextRequiredAction ? (
-              <div className="rounded-lg bg-amber-50 p-2 text-amber-800"><span className="text-xs">المطلوب قبل الجلسة: </span>{c.nextRequiredAction}</div>
+              <div className="rounded-lg bg-[var(--warning-bg)] p-2 text-[var(--warning-ink)]"><span className="text-xs">المطلوب قبل الجلسة: </span>{c.nextRequiredAction}</div>
             ) : null}
             {c.notes ? <div className="text-[var(--text-muted)]"><span className="text-xs text-[var(--text-subtle)]">ملاحظات: </span>{c.notes}</div> : null}
             {c.courtAddress ? <div className="text-xs text-[var(--text-muted)]">عنوان المحكمة: {c.courtAddress}</div> : null}
@@ -500,7 +500,7 @@ function CaseInner() {
         {scheduled.length === 0 && history.length === 0 ? <Empty>لا توجد جلسات مسجلة لهذه القضية.</Empty> : null}
 
         {scheduled.map((s) => (
-          <div key={s.id} id={`session-${s.id}`} className="mb-3 rounded-xl border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-amber-50/40 p-3">
+          <div key={s.id} id={`session-${s.id}`} className="mb-3 rounded-xl border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-[var(--warning-bg)] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-bold text-[var(--text)]">جلسة قادمة — {dt(s.startsAt)}</div>
@@ -509,11 +509,11 @@ function CaseInner() {
                   {s.lawyerName ? ` — ${s.lawyerName}` : ''}
                 </div>
               </div>
-              <span className="badge bg-amber-100 text-amber-800">بانتظار النتيجة</span>
+              <span className="badge bg-[var(--warning-bg)] text-[var(--warning-ink)]">بانتظار النتيجة</span>
             </div>
             {s.nextRequiredAction ? <div className="mt-2 text-xs text-[var(--text-muted)]">المطلوب: {s.nextRequiredAction}</div> : null}
             {s.conflictOverridden ? (
-              <div className="mt-1 text-xs text-amber-800">
+              <div className="mt-1 text-xs text-[var(--warning-ink)]">
                 اتسجلت رغم تعارض المواعيد — {s.conflictOverrideReason ?? 'بدون سبب مسجل'}
               </div>
             ) : null}
@@ -546,7 +546,7 @@ function CaseInner() {
                   {eventStatusLabel(s.eventStatus) ? (
                     <span className="badge bg-[var(--surface-sunken)] text-[var(--text)]">التقويم: {eventStatusLabel(s.eventStatus)}</span>
                   ) : null}
-                  <span className={`badge ${s.status === 'MISSED' || needsResult(s) ? 'bg-red-50 text-danger' : 'bg-emerald-50 text-ok'}`}>
+                  <span className={`badge ${s.status === 'MISSED' || needsResult(s) ? 'bg-[var(--danger-bg)] text-danger' : 'bg-[var(--success-bg)] text-ok'}`}>
                     {needsResult(s)
                       ? s.status === 'MISSED'
                         ? 'لم تُعقد — بدون نتيجة'
@@ -555,7 +555,7 @@ function CaseInner() {
                   </span>
                   {/* Once the result is recorded the session leaves the missed
                       bookmark, so the office not attending has to stay visible here. */}
-                  {s.attendanceStatus === 'NOT_ATTENDED' ? <span className="badge bg-red-50 text-danger" title="اتسجل إن محدش من المكتب حضر الجلسة">
+                  {s.attendanceStatus === 'NOT_ATTENDED' ? <span className="badge bg-[var(--danger-bg)] text-danger" title="اتسجل إن محدش من المكتب حضر الجلسة">
                     لم يحضر أحد من المكتب
                   </span> : null}
                 </div>
@@ -563,14 +563,14 @@ function CaseInner() {
               {s.whatHappened ? <div className="mt-1 text-xs text-[var(--text-muted)]">{s.whatHappened}</div> : null}
               {s.nextRequiredAction ? <div className="mt-1 text-xs text-[var(--text-muted)]">المطلوب: {s.nextRequiredAction}</div> : null}
               {s.conflictOverridden ? (
-                <div className="mt-1 text-xs text-amber-800">
+                <div className="mt-1 text-xs text-[var(--warning-ink)]">
                   اتعمل بقرار من {s.conflictOverrideBy ?? 'المكتب'} رغم تعارض المواعيد{s.conflictOverrideReason ? ` — السبب: ${s.conflictOverrideReason}` : ''}
                   {s.conflictOverrideAt ? ` (${d(s.conflictOverrideAt)})` : ''}
                 </div>
               ) : null}
               {needsResult(s) ? (
                 <div className="mt-2">
-                  <p className="text-xs text-amber-900">لم تُسجَّل نتيجة لهذه الجلسة.</p>
+                  <p className="text-xs text-[var(--warning-ink)]">لم تُسجَّل نتيجة لهذه الجلسة.</p>
                   <DecisionForm
                     sessionId={s.id}
                     defaultAttendance="NOT_ATTENDED"
@@ -629,12 +629,12 @@ function CaseInner() {
                 <div
                   key={dl.id}
                   id={`deadline-${dl.id}`}
-                  className={`rounded-lg border p-3 ${isPinned ? 'border-gold bg-amber-50/60 ring-2 ring-gold/40' : 'border-[var(--border)]'}`}
+                  className={`rounded-lg border p-3 ${isPinned ? 'border-gold bg-[var(--warning-bg)] ring-2 ring-gold/40' : 'border-[var(--border)]'}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-semibold">
                       {dl.procedureNameAr ?? dl.procedureKey}
-                      {isPinned ? <span className="ms-2 rounded border border-gold px-2 py-0.5 text-[11px] text-amber-900">الميعاد الوارد في التنبيه</span> : null}
+                      {isPinned ? <span className="ms-2 rounded border border-gold px-2 py-0.5 text-[11px] text-[var(--warning-ink)]">الميعاد الوارد في التنبيه</span> : null}
                     </div>
                     <div className="text-xs text-[var(--text-muted)]">
                       {dl.endDate ? `ينتهي ${d(dl.endDate)}` : 'التاريخ لم يُحسب بعد'}
@@ -642,7 +642,7 @@ function CaseInner() {
                     </div>
                   </div>
                   {done ? (
-                    <p className="mt-1 text-sm text-emerald-800">
+                    <p className="mt-1 text-sm text-[var(--success-ink)]">
                       نُفّذ في {d(dl.actionTakenAt!)} {dl.actionReference ? `— مرجع ${dl.actionReference}` : ''}، وتذكيره موقوف.
                     </p>
                   ) : (

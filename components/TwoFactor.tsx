@@ -193,8 +193,8 @@ export function TwoFactor() {
         <p className="muted mt-1">كود من تطبيق المصادقة على موبايلك مع كلمة المرور. من غيره، كلمة المرور لوحدها كفاية لأي حد يعرفها.</p>
       </header>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {notice ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {notice ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{notice}</div> : null}
 
       <section className="card card-pad space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -216,7 +216,7 @@ export function TwoFactor() {
               ? 'فيه إعداد بدأ ومحتاج كود التأكيد. لو مش انت اللي بدأته، ابدأ من جديد بمحاولة تانية — ده بيلغي السر القديم.'
               : 'مقفول. الحساب محمي بكلمة المرور بس.'}
         </p>
-        {status?.required ? <p className="text-sm text-amber-900">المكتب بيطلب التحقق بخطوتين على الحساب ده.</p> : null}
+        {status?.required ? <p className="text-sm text-[var(--warning-ink)]">المكتب بيطلب التحقق بخطوتين على الحساب ده.</p> : null}
       </section>
 
       {codes ? (

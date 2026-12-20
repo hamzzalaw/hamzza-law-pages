@@ -136,6 +136,22 @@ if (!builtCss) {
   }
 }
 
+// ── 4) ممنوع لون من لوحة Tailwind الخام ──────────────────────────────
+// اللون الخام بيتجاوز نظام التصميم: الحد من توكن والخلفية من لوحة، فمستحيل
+// يتوازنوا في الوضعين. المسموح: توكنات (bg-surface · text-muted · border-danger).
+const PALETTE =
+  /^(bg|text|border|ring|from|to|fill|stroke)-(red|gray|grey|blue|green|emerald|amber|yellow|orange|purple|pink|indigo|slate|zinc|neutral|stone|teal|cyan|lime|rose|fuchsia|violet|sky)-\d{2,3}(\/\d+)?$/;
+for (const f of tsxFiles) {
+  const src = readFileSync(f, 'utf8');
+  for (const m of src.matchAll(/className=(?:"([^"]+)"|\{`([^`]+)`\})/g)) {
+    for (const token of (m[1] ?? m[2] ?? '').split(/\s+/)) {
+      if (PALETTE.test(token)) {
+        problems.push(`${f.replace(ROOT + '/', '')}: «${token}» — لون من لوحة Tailwind الخام، استخدم توكن`);
+      }
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`✗ ${problems.length} مشكلة في الكلاسات:\n` + problems.map((p) => '  - ' + p).join('\n'));
   process.exit(1);

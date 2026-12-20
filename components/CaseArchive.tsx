@@ -78,15 +78,15 @@ export function CaseArchive({ caseId, status, onDone }: { caseId: string; status
 
   return (
     <section className="card">
-      <div className="border-b border-slate-100 px-4 py-3">
+      <div className="border-b border-[var(--border)] px-4 py-3">
         <h2 className="h-title">{archived ? 'استرجاع القضية' : 'أرشفة القضية'}</h2>
       </div>
       <div className="card-pad space-y-3">
-        {ok ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-3 py-2 text-sm text-ok">{ok}</div> : null}
-        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {ok ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">{ok}</div> : null}
+        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
         {blockers.length > 0 ? (
-          <div className="rounded-lg border border-[var(--warning-border)] bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">
             <div className="font-semibold">فيه شغل مفتوح مانع الأرشفة:</div>
             <ul className="mt-1 list-inside list-disc text-xs">
               {blockers.map((b) => (

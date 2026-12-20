@@ -281,8 +281,8 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
           <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="اختياري" />
         </Field>
       </div>
-      {ok ? <p className="text-sm text-emerald-700">{ok}</p> : null}
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {ok ? <p className="text-sm text-[var(--success-ink)]">{ok}</p> : null}
+      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn btn-primary" disabled={busy || !procedureKey || !(caseId ?? chosenCase) || (needsJudgment && !judgmentId) || (needsNotice && !noticeId)}>
         {busy ? 'جارٍ الحساب…' : 'احسب الميعاد'}
       </button>
@@ -342,7 +342,7 @@ export function ReviewDeadlineForm({ deadlineId, onDone }: { deadlineId: string;
           <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </div>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ المراجعة'}</button>
     </form>
   );
@@ -388,7 +388,7 @@ export function FilingForm({
 
   return (
     <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-2" onSubmit={submit}>
-      <p className="text-sm text-amber-900">
+      <p className="text-sm text-[var(--warning-ink)]">
         تسجيل الإيداع بيقفل الميعاد ويوقف تذكيره — التذكيرات بتقرا المواعيد اللي لسه ما اتنفذتش بس.
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -412,7 +412,7 @@ export function FilingForm({
       <Field label="ملاحظات">
         <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn btn-primary" disabled={busy}>{busy ? 'جارٍ التسجيل…' : 'سجّل الإيداع وأوقف التذكير'}</button>
     </form>
   );

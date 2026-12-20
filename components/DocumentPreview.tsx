@@ -42,7 +42,7 @@ export function DocumentPreview({ documentId, fileName, mimeType, onClose }: { d
         <p className="text-sm font-semibold text-[var(--text)]">{fileName}</p>
         <button type="button" className="btn-ghost" onClick={onClose}>إغلاق المعاينة</button>
       </div>
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
       {!url && !error ? <div className="card card-pad"><Spinner /></div> : null}
       {url && isImage ? <img src={url} alt={fileName} className="max-h-[70vh] w-auto rounded-lg border border-[var(--border)]" /> : null}
       {/* المعاينة المدمجة: pdf.js بيرسم الصفحات على canvas جوّه الدرج، وبياخد

@@ -126,7 +126,7 @@ export default function RemovedUsersPage() {
           <div className="kicker">الإدارة</div>
           <h1 className="display mt-2 text-[28px] sm:text-[34px]">المستخدمون المحذوفون</h1>
         </header>
-        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
       </div>
     );
   }
@@ -183,7 +183,7 @@ export default function RemovedUsersPage() {
                         {r}
                       </span>
                     ))}
-                    <span className="badge bg-red-50 text-danger">محذوف</span>
+                    <span className="badge bg-[var(--danger-bg)] text-danger">محذوف</span>
                   </div>
                   <div className="muted mt-1 text-xs">
                     {u.username}
@@ -201,7 +201,7 @@ export default function RemovedUsersPage() {
               </div>
 
               {open === u.id ? (
-                <div className="mt-3 space-y-3 border-t border-slate-100 pt-3">
+                <div className="mt-3 space-y-3 border-t border-[var(--border)] pt-3">
                   <div className="grid gap-2 sm:grid-cols-3">
                     <label className="block text-xs">
                       <span className="muted">كلمة مرور مؤقتة * (8 حروف على الأقل)</span>

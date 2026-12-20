@@ -108,13 +108,13 @@ export default function UserCaseAccessPage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.caseId} className="border-t border-slate-100">
+                <tr key={r.caseId} className="border-t border-[var(--border)]">
                   <td className="px-3 py-2 font-semibold text-[var(--text)]">
                     {r.caseNumber}/{r.caseYear}
                   </td>
                   <td className="px-3 py-2 text-[var(--text-muted)]">{r.subject ?? '—'}</td>
                   <td className="px-3 py-2">
-                    {r.accessLevel === 'READ' ? <span className="badge bg-emerald-50 text-ok">مسموح</span> : <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">بالدور</span>}
+                    {r.accessLevel === 'READ' ? <span className="badge bg-[var(--success-bg)] text-ok">مسموح</span> : <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">بالدور</span>}
                   </td>
                   <td className="px-3 py-2 text-left">
                     <button type="button" className="text-xs font-semibold text-gold disabled:opacity-50" disabled={busy === r.caseId} onClick={() => toggle(r)}>

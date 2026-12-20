@@ -161,7 +161,7 @@ export default function ReportsPage() {
             </div>
             <div className="card-pad space-y-3">
               {groupError ? (
-                <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{groupError}</div>
+                <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{groupError}</div>
               ) : null}
               {!groupData && !groupError ? <Spinner /> : null}
               {groupData && groupData.rows.length === 0 ? (

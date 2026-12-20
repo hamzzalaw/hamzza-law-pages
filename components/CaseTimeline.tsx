@@ -55,8 +55,8 @@ export function CaseTimeline({
     if (createdAt) out.push({ key: 'case', date: createdAt, kind: 'قضية', title: 'فتح ملف القضية', tone: 'bg-[var(--brand-navy)]' });
     // أحداث الحجز والوقف: التاريخ بيعيش هنا حتى لو حقول الحالة اتفضّت بعد كده،
     // لأن سؤال المحامي «القضية دي اتوقفت قبل كده؟» إجابته في السجل مش في الحالة.
-    if (reservedForJudgmentAt) out.push({ key: 'res', date: reservedForJudgmentAt, kind: 'حجز', title: 'حجز القضية للحكم', tone: 'bg-purple-700' });
-    if (pronouncementDate) out.push({ key: 'pron', date: pronouncementDate, kind: 'نطق', title: 'موعد النطق', tone: 'bg-purple-600' });
+    if (reservedForJudgmentAt) out.push({ key: 'res', date: reservedForJudgmentAt, kind: 'حجز', title: 'حجز القضية للحكم', tone: 'bg-[var(--accent-strong)]' });
+    if (pronouncementDate) out.push({ key: 'pron', date: pronouncementDate, kind: 'نطق', title: 'موعد النطق', tone: 'bg-[var(--accent)]' });
     if (pronouncementExtendedTo) {
       out.push({
         key: 'pronx',
@@ -64,11 +64,11 @@ export function CaseTimeline({
         kind: 'مد أجل',
         title: 'مد أجل النطق',
         detail: pronouncementExtensionReason ? `السبب: ${pronouncementExtensionReason}` : null,
-        tone: 'bg-purple-400',
+        tone: 'bg-[var(--accent-soft)]',
       });
     }
-    if (suspendedAt) out.push({ key: 'susp', date: suspendedAt, kind: 'وقف', title: 'وقف القضية', detail: suspensionReason ?? null, tone: 'bg-amber-600' });
-    if (suspendedUntil) out.push({ key: 'susp-end', date: suspendedUntil, kind: 'تعجيل', title: 'نهاية الوقف', tone: 'bg-amber-400' });
+    if (suspendedAt) out.push({ key: 'susp', date: suspendedAt, kind: 'وقف', title: 'وقف القضية', detail: suspensionReason ?? null, tone: 'bg-[var(--warning)]' });
+    if (suspendedUntil) out.push({ key: 'susp-end', date: suspendedUntil, kind: 'تعجيل', title: 'نهاية الوقف', tone: 'bg-[var(--warning)]' });
     for (const s of sessions) {
       out.push({
         key: `s-${s.id}`,
@@ -76,7 +76,7 @@ export function CaseTimeline({
         kind: 'جلسة',
         title: SESSION_STATUS[s.status] ?? 'جلسة',
         detail: [s.decisionType ? `قرار: ${label(DECISION_TYPE, s.decisionType)}` : null, s.courtName].filter(Boolean).join(' — ') || null,
-        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--accent)]' : 'bg-emerald-600',
+        tone: s.status === 'MISSED' ? 'bg-danger' : s.status === 'SCHEDULED' ? 'bg-[var(--accent)]' : 'bg-[var(--success)]',
       });
     }
     for (const dl of deadlines) {
@@ -87,16 +87,16 @@ export function CaseTimeline({
         kind: 'ميعاد',
         title: dl.procedureNameAr ?? 'ميعاد قانوني',
         detail: dl.reviewStatus ? `المراجعة: ${dl.reviewStatus}` : null,
-        tone: 'bg-amber-500',
+        tone: 'bg-[var(--warning)]',
       });
     }
     for (const doc of documents) {
       if (!doc.createdAt) continue;
-      out.push({ key: `f-${doc.id}`, date: doc.createdAt, kind: 'مستند', title: doc.title ?? doc.name ?? 'مستند', detail: null, tone: 'bg-slate-400' });
+      out.push({ key: `f-${doc.id}`, date: doc.createdAt, kind: 'مستند', title: doc.title ?? doc.name ?? 'مستند', detail: null, tone: 'bg-[var(--text-muted)]' });
     }
     for (const j of judgments) {
       if (!j.judgmentDate) continue;
-      out.push({ key: `j-${j.id}`, date: j.judgmentDate, kind: 'حكم', title: j.type ?? 'حكم', detail: null, tone: 'bg-emerald-700' });
+      out.push({ key: `j-${j.id}`, date: j.judgmentDate, kind: 'حكم', title: j.type ?? 'حكم', detail: null, tone: 'bg-[var(--success)]' });
     }
     return out.sort((a, b) => +new Date(b.date) - +new Date(a.date));
   }, [createdAt, pronouncementDate, reservedForJudgmentAt, pronouncementExtendedTo, pronouncementExtensionReason, suspendedAt, suspendedUntil, suspensionReason, sessions, deadlines, documents, judgments]);

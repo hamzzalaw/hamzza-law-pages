@@ -289,8 +289,8 @@ export function ImportFlow() {
         <p className="muted text-xs">لو رفعت Excel، بيتحوّل في المتصفح لـ CSV بنفس أعمدة القالب، والخادم بياخد CSV بس.</p>
       </section>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {done ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{done}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {done ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{done}</div> : null}
 
       {preview ? (
         <section className="card card-pad space-y-3">
@@ -299,9 +299,9 @@ export function ImportFlow() {
               اللي عرضها هو — والحساب ده للعرض بس، مش قاعدة. */}
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="badge bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] text-[var(--text)]">{arNum(totalRows)} سطر</span>
-            <span className="badge bg-emerald-50 text-ok">{arNum(readyRows)} جاهز</span>
-            <span className={`badge ${badRows ? 'bg-red-50 text-danger' : 'bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] text-[var(--text)]'}`}>{arNum(badRows)} فيهم مشكلة</span>
-            {preview.warnings?.length ? <span className="badge bg-amber-50 text-warn">{arNum(preview.warnings.length)} تنبيه</span> : null}
+            <span className="badge bg-[var(--success-bg)] text-ok">{arNum(readyRows)} جاهز</span>
+            <span className={`badge ${badRows ? 'bg-[var(--danger-bg)] text-danger' : 'bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] text-[var(--text)]'}`}>{arNum(badRows)} فيهم مشكلة</span>
+            {preview.warnings?.length ? <span className="badge bg-[var(--warning-bg)] text-warn">{arNum(preview.warnings.length)} تنبيه</span> : null}
           </div>
           {badRows > 0 ? (
             <p className="text-xs font-semibold text-danger">
@@ -310,7 +310,7 @@ export function ImportFlow() {
           ) : null}
 
           {problems.length > 0 ? (
-            <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">
+            <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">
               <div className="font-semibold">صفوف محتاجة تصحيح:</div>
               <ul className="mt-1 list-inside list-disc text-xs">
                 {problems.slice(0, 20).map((p, i) => (
@@ -322,7 +322,7 @@ export function ImportFlow() {
           ) : null}
 
           {preview.warnings?.length ? (
-            <div className="rounded-lg border border-[var(--warning-border)] bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">
               <ul className="list-inside list-disc text-xs">
                 {preview.warnings.slice(0, 10).map((w, i) => (
                   <li key={i}>{w}</li>

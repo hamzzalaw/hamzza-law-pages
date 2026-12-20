@@ -69,7 +69,7 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
     }
   }
 
-  if (error && !data) return <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div>;
+  if (error && !data) return <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div>;
   if (!data) return <Spinner />;
 
   const byId = new Map(data.items.map((p) => [p.id, p]));
@@ -81,7 +81,7 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
         <span className="rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-2 py-1">المحصّل المعتمد: <b>{money(data.fee.paid)}</b></span>
       </div>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-[12px] text-danger">{error}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-[12px] text-danger">{error}</div> : null}
 
       {data.items.length === 0 ? (
         <p className="py-3 text-center text-[12.5px] text-[var(--text-muted)]">مفيش دفعات مسجلة على البند ده.</p>

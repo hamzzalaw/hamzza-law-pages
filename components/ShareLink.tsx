@@ -115,7 +115,7 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
       </div>
 
       {/* التحذير قبل الإصدار، مش بعده: الرابط بيسيب المكتب. */}
-      <p className="mt-2 rounded border border-[var(--warning-border)] bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900">
+      <p className="mt-2 rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1.5 text-[11px] text-[var(--warning-ink)]">
         أي حد عنده الرابط ده يفتح المستند من غير تسجيل دخول لحد ما ينتهي — وكل فتح بيتسجل باسم صاحبه ووقته.
       </p>
 

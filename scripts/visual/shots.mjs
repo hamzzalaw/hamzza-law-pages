@@ -27,6 +27,7 @@ const CDP_PORT = 9222;
 const SCREENS = [
   'cases',
   'clients',
+  'sessions',
   'finance',
   'notifications',
   'admin/channels',
@@ -73,6 +74,8 @@ const NAV = process.argv.includes('--nav');
 // --hover: hover حقيقي بفأرة مش تخمين من CSS — بيقيس اللي بيتغيّر فعلاً ومدة
 // الانتقال. عنصر بيقول «قابل للضغط» ومش بيبان إنه كده = عيب.
 const HOVER = process.argv.includes('--hover');
+// --page: يصوّر صفحة عيّنة من scripts/visual (زي tokens.html) في الوضعين.
+const PAGE = arg('page', null);
 // --drawer: جهة الـdrawer في RTL — لازم تفتح من اليمين.
 const DRAWER = process.argv.includes('--drawer');
 const chrome = process.env.CHROME || 'google-chrome';
@@ -332,9 +335,11 @@ try {
           }
         }
         const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
-        const target_ = PROBE
-          ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
-          : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/`;
+        const target_ = PAGE
+          ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${PAGE}`
+          : PROBE
+            ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
+            : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/`;
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);

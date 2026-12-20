@@ -126,9 +126,9 @@ function countdown(days: number): string {
 }
 
 function tone(phase: string): string {
-  if (phase === 'OVERDUE') return 'bg-red-50 text-red-800 border-red-200';
-  if (phase === 'DUE_TODAY' || phase === 'DUE_SOON') return 'bg-amber-50 text-amber-900 border-amber-200';
-  if (phase === 'DONE') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+  if (phase === 'OVERDUE') return 'bg-[var(--danger-bg)] text-[var(--danger-ink)] border-[var(--danger-border)]';
+  if (phase === 'DUE_TODAY' || phase === 'DUE_SOON') return 'bg-[var(--warning-bg)] text-[var(--warning-ink)] border-[var(--warning-border)]';
+  if (phase === 'DONE') return 'bg-[var(--success-bg)] text-[var(--success-ink)] border-[var(--success-border)]';
   return 'bg-ivory text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)] border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)]';
 }
 
@@ -180,7 +180,7 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
                 </div>
                 <p className="mt-1 text-sm text-[color-mix(in_srgb,var(--brand-navy)_80%,transparent)]">{row.details}</p>
                 {row.appealRoute ? <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">طريق الطعن: {row.appealRoute}</p> : null}
-                {row.appealCount ? <p className="mt-1 text-xs text-amber-800">اتطاعن عليه في {row.appealCount} حكم</p> : null}
+                {row.appealCount ? <p className="mt-1 text-xs text-[var(--warning-ink)]">اتطاعن عليه في {row.appealCount} حكم</p> : null}
               </li>
             ))}
           </ul>
@@ -200,13 +200,13 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
                   <span className="flex flex-wrap items-center gap-2 text-sm text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)]">
                     <span className={provisional ? 'text-navy/40' : ''}>{row.endDate ? d(row.endDate) : 'لسه مش محسوب'}</span>
                     {provisional ? (
-                      <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">قاعدة غير معتمدة</span>
+                      <span className="rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]">قاعدة غير معتمدة</span>
                     ) : (
                       <>
                         {days !== null ? (
                           <span className={`text-xs ${days < 0 ? 'font-semibold text-danger' : 'text-navy/50'}`}>{countdown(days)}</span>
                         ) : null}
-                        {row.holidayAdjusted ? <span className="text-xs text-amber-800">اتحرك بسبب عطلة</span> : null}
+                        {row.holidayAdjusted ? <span className="text-xs text-[var(--warning-ink)]">اتحرك بسبب عطلة</span> : null}
                         <span className={`rounded border px-2 py-0.5 text-xs ${tone(phase)}`}>{PHASE_LABEL[phase] ?? phase}</span>
                       </>
                     )}

@@ -394,10 +394,10 @@ function JudgmentInner() {
             </Field>
 
             {/* The clock, before the save. Everything here came from the server. */}
-            <div className={`rounded-lg border p-3 ${unapproved ? 'border-amber-300 bg-amber-50' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
+            <div className={`rounded-lg border p-3 ${unapproved ? 'border-[var(--warning-border)] bg-[var(--warning-bg)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
               <div className="muted">ميعاد الطعن الذي يبدأ من هذا الحكم</div>
               {previewing ? <div className="mt-1 text-sm text-[var(--text)]/60">جارٍ حساب الميعاد…</div> : null}
-              {previewError ? <div className="mt-1 text-sm text-red-700">{previewError}</div> : null}
+              {previewError ? <div className="mt-1 text-sm text-[var(--danger-ink)]">{previewError}</div> : null}
               {preview && !previewing ? (
                 <div className="mt-1 space-y-1 text-sm">
                   <div>
@@ -409,7 +409,7 @@ function JudgmentInner() {
                     {preview.holidayAdjusted ? ' — اتأجل بسبب عطلة' : ''} — من {d(preview.startDate)}
                   </div>
                   {unapproved ? (
-                    <div className="mt-2 rounded border border-amber-400 bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-900">
+                    <div className="mt-2 rounded border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-sm font-semibold text-[var(--warning-ink)]">
                       هذه القاعدة غير معتمدة من محامٍ — الميعاد محسوب وغير معتمد، ولن يُحتسب في التذكيرات حتى يُعتمد.
                     </div>
                   ) : null}
@@ -417,7 +417,7 @@ function JudgmentInner() {
               ) : null}
             </div>
 
-            {saveError ? <p className="text-sm text-red-700">{saveError}</p> : null}
+            {saveError ? <p className="text-sm text-[var(--danger-ink)]">{saveError}</p> : null}
             <button className="btn btn-primary" disabled={saving || !type.trim() || !details.trim() || previewing || !preview}>
               {saving ? 'جارٍ تسجيل الحكم…' : 'سجّل الحكم وابدأ الميعاد'}
             </button>
@@ -426,13 +426,13 @@ function JudgmentInner() {
       ) : (
         <Section title="الحكم اتسجل — اربط الطعن">
           <div className="space-y-2 text-sm">
-            <p className="text-emerald-700">تم تسجيل الحكم بتاريخ {d(recorded.judgmentDate)}.</p>
-            {recorded.warning ? <p className="text-amber-900">{recorded.warning}</p> : null}
+            <p className="text-[var(--success-ink)]">تم تسجيل الحكم بتاريخ {d(recorded.judgmentDate)}.</p>
+            {recorded.warning ? <p className="text-[var(--warning-ink)]">{recorded.warning}</p> : null}
             {recorded.appealDeadline ? <p className="text-[var(--text)]/70">ميعاد الطعن اتسجل على القضية ومحتاج اعتماد زي أي ميعاد.</p> : null}
           </div>
 
           {linked ? (
-            <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm">
+            <div className="mt-3 rounded-lg border border-[var(--success-border)] bg-[var(--success-bg)] p-3 text-sm">
               <div className="font-semibold text-ok">الطعن اتربط في الاتجاهين</div>
               <div className="mt-1 text-xs text-[var(--text)]/70">
                 {linked.parent ? `${linked.parent.caseNumber}/${linked.parent.caseYear}` : 'القضية'} ← {linked.child ? `${linked.child.caseNumber}/${linked.child.caseYear}` : 'قضية الطعن'}
@@ -473,7 +473,7 @@ function JudgmentInner() {
                   </Field>
                 )}
               </div>
-              {linkError ? <p className="text-sm text-red-700">{linkError}</p> : null}
+              {linkError ? <p className="text-sm text-[var(--danger-ink)]">{linkError}</p> : null}
               <button type="button" className="btn btn-primary" onClick={link} disabled={linking || (linkMode === 'create' ? !newNumber.trim() : !attachId.trim())}>
                 {linking ? 'جارٍ الربط…' : 'اربط الطعن'}
               </button>

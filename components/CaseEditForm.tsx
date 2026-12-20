@@ -200,12 +200,12 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
       </div>
 
       {original.archivedAt ? (
-        <div className="rounded-lg border border-[var(--warning-border)] bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning-ink)]">
           القضية دي في الأرشيف. التعديل مسموح، بس لازم ترجعها من «المحذوفة» لو عايز تشتغل عليها تاني.
         </div>
       ) : null}
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       <form id="case-edit" onSubmit={submit} className="card card-pad grid gap-3 md:grid-cols-3">
         <label className="block">
@@ -266,7 +266,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
             ))}
           </select>
           {!original.responsibleLawyerId ? (
-            <span className="mt-1 block text-[11px] text-amber-900">القضية دي مسجّلة بلا محامي مسؤول — اختار واحد قبل أي حفظ.</span>
+            <span className="mt-1 block text-[11px] text-[var(--warning-ink)]">القضية دي مسجّلة بلا محامي مسؤول — اختار واحد قبل أي حفظ.</span>
           ) : null}
         </label>
         <label className="block">

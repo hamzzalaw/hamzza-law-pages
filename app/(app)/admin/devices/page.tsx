@@ -100,7 +100,7 @@ export default function AdminDevicesPage() {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-right text-xs text-slate-400">
+              <tr className="text-right text-xs text-[var(--text-muted)]">
                 <th className="px-3 py-2">المستخدم</th>
                 <th className="px-3 py-2">الجهاز</th>
                 <th className="px-3 py-2">IP</th>
@@ -113,27 +113,27 @@ export default function AdminDevicesPage() {
               {rows.map((d) => {
                 const ended = d.status === 'ended';
                 return (
-                  <tr key={d.id} className="border-t border-slate-100 align-middle">
+                  <tr key={d.id} className="border-t border-[var(--border)] align-middle">
                     <td className="px-3 py-2">
                       <div className="font-semibold text-navy">{d.user ?? '—'}</div>
-                      <div className="text-xs text-slate-400">{d.username ?? ''}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{d.username ?? ''}</div>
                     </td>
                     <td className="px-3 py-2">
                       <div>{[d.browser, d.os].filter(Boolean).join(' — ') || '—'}</div>
-                      <div className="text-xs text-slate-400">{KIND_LABEL[d.kind ?? ''] ?? d.kind ?? ''}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{KIND_LABEL[d.kind ?? ''] ?? d.kind ?? ''}</div>
                     </td>
-                    <td className="px-3 py-2 text-slate-500" dir="ltr">
+                    <td className="px-3 py-2 text-[var(--text-muted)]" dir="ltr">
                       {d.ip ?? '—'}
                     </td>
-                    <td className="px-3 py-2 text-slate-500">{d.lastSeenAt ? dt(d.lastSeenAt) : d.createdAt ? dt(d.createdAt) : '—'}</td>
+                    <td className="px-3 py-2 text-[var(--text-muted)]">{d.lastSeenAt ? dt(d.lastSeenAt) : d.createdAt ? dt(d.createdAt) : '—'}</td>
                     <td className="px-3 py-2">
-                      {d.current ? <span className="badge bg-emerald-50 text-ok">الجلسة الحالية</span> : null}
-                      {!d.current && !ended ? <span className="badge bg-slate-100 text-slate-600">مفتوحة</span> : null}
-                      {ended ? <span className="badge bg-red-50 text-danger">منتهية</span> : null}
+                      {d.current ? <span className="badge bg-[var(--success-bg)] text-ok">الجلسة الحالية</span> : null}
+                      {!d.current && !ended ? <span className="badge bg-[var(--surface-sunken)] text-[var(--text-muted)]">مفتوحة</span> : null}
+                      {ended ? <span className="badge bg-[var(--danger-bg)] text-danger">منتهية</span> : null}
                     </td>
                     <td className="px-3 py-2 text-left">
                       {d.current ? (
-                        <span className="text-xs text-slate-400">اخرج من الحساب لإنهائها</span>
+                        <span className="text-xs text-[var(--text-muted)]">اخرج من الحساب لإنهائها</span>
                       ) : ended ? null : (
                         <button type="button" className="text-xs font-semibold text-danger disabled:opacity-50" disabled={busy === d.id} onClick={() => revoke(d)}>
                           {busy === d.id ? '…' : 'إنهاء الجلسة'}
