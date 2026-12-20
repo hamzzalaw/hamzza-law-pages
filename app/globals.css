@@ -1418,7 +1418,7 @@ table.data th {
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -1441,10 +1441,30 @@ table.data th {
 .toast-item {
   animation: toastIn var(--motion-fast) var(--motion-ease) both;
 }
+.toast-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  transform-origin: var(--bar-origin, right);
+  animation: toastBar 4s linear forwards;
+}
+@keyframes toastBar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .toast-item {
     animation: none;
+  }
+  .toast-bar {
+    animation: none;
+    transform: scaleX(1);
   }
 }
 

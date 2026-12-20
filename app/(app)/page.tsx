@@ -1,4 +1,5 @@
 'use client';
+import { CountUp } from '@/components/CountUp';
 
 // لوحة اليوم: كل رقم هنا جاي من الخادم. اللي مش جاي بيتعرض «—» أو حالة خطأ،
 // ومفيش رقم مخترع ولا عدّاد بيتحرك لوحده.
@@ -106,9 +107,11 @@ function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
   const ink: Record<string, string> = {
     neutral: 'var(--text)', gold: 'var(--accent-ink)', success: 'var(--success)', danger: 'var(--danger)', warning: 'var(--warning)',
   };
-  // A zero means «nothing here», so the whole card steps back: the Arabic zero is a
-  // single dot and would read as a stray mark next to ٣ and ٦ at this size.
-  const empty = value === '٠';
+  // A zero means «nothing here», so the whole card steps back and says so in words:
+  // the Arabic zero is a single dot and reads as a stray mark next to ٣ and ٦ at this size.
+  const zero = value === '٠' || value === '0';
+  const num = zero ? 0 : /^\d[\d,]*$/.test(value) ? Number(value.replace(/,/g, '')) : null;
+  const empty = zero;
   return (
     <Link href={href}
       className="group min-h-[104px] rounded-[var(--radius-lg)] border p-3.5 shadow-[var(--shadow-sm)] transition hover:shadow-[var(--shadow)]"
@@ -120,9 +123,19 @@ function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
       {/* A real zero is written ٠ and shown at full strength; «—» only ever means the number could not be read. */}
       {/* نفس الحجم والوزن لكل كروت اللوحة: الرقم هو اللي بيتقرا من نظرة واحدة،
           والفرق بين كارت وكارت في اللون بس — مش في الحجم. */}
-      <div className={`num mt-2 font-extrabold leading-none tracking-tight ${value.length > 4 ? 'text-[15px] leading-tight' : 'text-[30px]'}`}
-        style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
-        title={value === '—' ? 'الرقم غير متاح الآن' : undefined}>{value}</div>
+      {num === 0 ? (
+        <div className="mt-2 text-[12.5px] font-semibold leading-tight" style={{ color: 'var(--text-muted)' }}>
+          مفيش بيانات
+        </div>
+      ) : (
+        <div
+          className={`num mt-2 font-extrabold leading-none tracking-tight ${value.length > 4 ? 'text-[15px] leading-tight' : 'text-[30px]'}`}
+          style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
+          title={value === '—' ? 'الرقم غير متاح الآن' : undefined}
+        >
+          {num !== null ? <CountUp value={num} format={(n) => KPI_NUM.format(n)} /> : value}
+        </div>
+      )}
       {hint ? <div className="mt-1.5 text-[10.5px] leading-4 text-[var(--text-subtle)]">{hint}</div> : null}
     </Link>
   );

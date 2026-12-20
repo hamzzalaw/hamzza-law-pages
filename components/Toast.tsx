@@ -44,21 +44,31 @@ export function Toaster() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[120] flex flex-col items-center gap-2 px-3"
+      className="pointer-events-none fixed inset-x-0 top-3 z-[120] flex flex-col items-center gap-2 px-3"
       role="status"
       aria-live="polite"
     >
       {items.map((item) => (
         <div
           key={item.id}
-          className="toast-item pointer-events-auto max-w-md rounded-lg px-3 py-2 text-sm font-semibold shadow-lg"
-          style={
-            item.kind === 'error'
-              ? { border: '1px solid var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }
-              : { border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }
-          }
+          className="toast-item pointer-events-auto relative w-full max-w-md overflow-hidden rounded-xl px-3.5 py-2.5 text-sm font-semibold"
+          style={{
+            // زجاج: الخلفية شبه شفافة واللي وراها بيتشوّش — التوست بيبان فوق الشاشة من غير ما يقطعها.
+            background: item.kind === 'error' ? 'color-mix(in srgb, var(--danger-bg) 78%, transparent)' : 'color-mix(in srgb, var(--surface) 72%, transparent)',
+            backdropFilter: 'blur(14px) saturate(1.2)',
+            WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+            border: `1px solid ${item.kind === 'error' ? 'var(--danger-border)' : 'var(--border)'}`,
+            color: item.kind === 'error' ? 'var(--danger)' : 'var(--text)',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.28)',
+          }}
         >
           {item.text}
+          {/* خط التقدم: نفس مدة الإقامة (٤ ثواني) — بيقول إن التوست هيمشي لوحده. */}
+          <span
+            aria-hidden="true"
+            className="toast-bar"
+            style={{ background: item.kind === 'error' ? 'var(--danger)' : 'var(--accent)' }}
+          />
         </div>
       ))}
     </div>
