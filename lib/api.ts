@@ -46,6 +46,11 @@ async function resolveApiUrl(): Promise<string> {
   return configPromise;
 }
 
+// ⚠️ ثغرة معروفة مقصودة مؤقتًا — مش اختيار تصميم.
+// توكن الجلسة متخزّن في localStorage، فأي XSS يقدر يقراه وياخده.
+// النقل لكوكي HttpOnly مستحيل دلوقتي: الواجهة على `hamzzalaw.github.io` والـAPI على
+// `workers.dev` — موقعين مختلفين، وكوكي SameSite=None مرفوضة افتراضيًا في Chrome وSafari.
+// الهجرة بتحصل لما الواجهة والـAPI يبقوا على نفس الدومين (app.hamzza.com.eg + api.hamzza.com.eg).
 const TOKEN_KEY = 'hl_token';
 
 export class ApiError extends Error {
