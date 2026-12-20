@@ -26,6 +26,15 @@
 | `--overflow`                             | تجاوز أفقي على عرض معيّن                                          |
 | `--drawer`                               | جهة الـdrawer في RTL                                             |
 | `--afford`                               | هل الصف/الكارت فيه زرار أو لينك مش hover بس                      |
+| `--strips`                               | شرايط التابات: متمرّر عمدًا ولا مقصوص                              |
+| `--reduced`                              | نفس القياس و`prefers-reduced-motion: reduce` مفعّل                |
+| `--shot-dialog`                          | بيصوّر لوحة الأوامر مفتوحة                                        |
+| `--width 390`                            | عرض الموبايل — المقاس الحقيقي اللي صلاح بيستخدمه                 |
+| `npm run check:no-claims-on-error`       | مفيش أرقام ولا حاويات فاضية في وضع الخطأ                         |
+
+**تنبيه**: اللقطات fixture-backed. قيم شاشة `access` (مقفول · ٤٥ دقيقة) هي قيم
+الـfixture، والإنتاج عنده `openAccess = true` و`sessionIdleMinutes = 43200`.
+التفاصيل في `scripts/visual/README.md`.
 
 ## دروس من عيوب اتلقطت بالقياس
 
