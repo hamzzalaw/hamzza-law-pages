@@ -267,7 +267,7 @@ export function RolesScreen() {
                           paddingTop: 12,
                         }}
                       >
-                        <span style={{ fontSize: 12, color: dirty ? '#8a5b06' : 'var(--muted)', fontWeight: 700 }}>
+                        <span style={{ fontSize: 12, color: dirty ? 'var(--warning-ink)' : 'var(--muted)', fontWeight: 700 }}>
                           {dirty ? 'فيه تغييرات لسه متحفظتش' : 'كل التغييرات محفوظة'}
                         </span>
                         <div className={s.row}>
