@@ -209,7 +209,8 @@ export function DeadlinesScreen() {
                         {tone.label}
                       </Badge>
                       <Badge tone={review.tone}>{review.label}</Badge>
-                      {d.renewalUrgency ? (
+                      {/* `labelAr` فاضية لما الميعاد لسه في ميعاده (urgency: OK) — مفيش شارة من غير نص. */}
+                      {d.renewalUrgency?.labelAr ? (
                         <Badge tone={URGENCY_TONE[d.renewalUrgency.urgency ?? ''] ?? 'neutral'}>{d.renewalUrgency.labelAr}</Badge>
                       ) : null}
                       {d.holidayAdjusted ? <Badge tone="info">اتظبط بالعطلات</Badge> : null}
