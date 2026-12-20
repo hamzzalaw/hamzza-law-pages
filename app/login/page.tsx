@@ -33,6 +33,9 @@ const inputStyle: React.CSSProperties = {
 const goldButton: React.CSSProperties = {
   width: '100%',
   height: 54,
+  // لون خلفية صريح تحت التدرّج: أدوات قياس التباين بتقرا `background-color`،
+  // والتدرّج لوحده بيتقرا شفاف فبتقيس النص على خلفية الصفحة الغامقة.
+  backgroundColor: '#D2AC5A',
   background: 'linear-gradient(180deg,#F7E1AB 0%,#E7C87F 30%,#D2AC5A 62%,#B78F41 100%)',
   color: '#1E1608',
   border: '1px solid rgba(246,222,160,0.75)',
@@ -208,7 +211,7 @@ export default function LoginPage() {
         .hl-field input:not(:placeholder-shown) + .hl-label { top: 8px; transform: none; font-size: 11.5px; color: #E4C983; }
         .hl-field.hl-filled .hl-label { top: 8px; transform: none; font-size: 11.5px; color: #E4C983; }
         .hl-ico { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: rgba(217,183,102,0.75); display: flex; pointer-events: none; }
-        .hl-eye { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 8px; color: rgba(217,183,102,0.8); cursor: pointer; line-height: 0; border-radius: 8px; }
+        .hl-eye { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: rgba(217,183,102,0.8); cursor: pointer; line-height: 0; border-radius: 8px; }
         .hl-eye:hover { color: #F5D98A; background: rgba(217,183,102,0.10); }
         .hl-caps { color: #F0C9A0; font-size: 12px; margin: -4px 2px 0; }
         .hl-spin { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(30,22,8,0.35); border-top-color: #1E1608; border-radius: 50%; animation: hlSpin .7s linear infinite; }
@@ -403,7 +406,8 @@ export default function LoginPage() {
                   style={{
                     background: 'none',
                     border: 0,
-                    padding: 0,
+                    padding: '11px 2px',
+                    minHeight: 44,
                     color: 'rgba(228,201,131,0.92)',
                     fontSize: 12.5,
                     textDecoration: 'underline',
@@ -434,7 +438,7 @@ export default function LoginPage() {
                 <div style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.08)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}>{openAccessError}</div>
               ) : null}
               {errBox}
-              <button type="submit" className={ok ? 'hl-glow hl-ok' : (identifier.trim() && password ? 'hl-glow hl-pulse' : 'hl-glow')} style={{ ...goldButton, opacity: !mounted ? 0.7 : 1 }} disabled={!mounted || busy || ok}>
+              <button type="submit" className={ok ? 'hl-glow hl-ok' : (identifier.trim() && password ? 'hl-glow hl-pulse' : 'hl-glow')} style={goldButton} disabled={!mounted || busy || ok}>
                 {ok ? (
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10250B" strokeWidth="2.4" strokeLinecap="round"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
                 ) : busy ? (
