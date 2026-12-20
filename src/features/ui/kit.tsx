@@ -55,6 +55,50 @@ export function Card({
   );
 }
 
+/* ── button ──────────────────────────────────────────────────── */
+const BTN_VARIANTS = {
+  gold: s.btnGold,
+  navy: s.btnNavy,
+  ghost: s.btnGhost,
+  quiet: s.btnQuiet,
+  danger: s.btnDanger,
+} as const;
+
+export type ButtonVariant = keyof typeof BTN_VARIANTS;
+
+export function Button({
+  variant = 'gold',
+  busy = false,
+  icon,
+  children,
+  className,
+  disabled,
+  type = 'button',
+  ...rest
+}: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
+  variant?: ButtonVariant;
+  busy?: boolean;
+  icon?: React.ReactNode;
+  type?: 'button' | 'submit' | 'reset';
+}) {
+  const cls = [s.btn, BTN_VARIANTS[variant], busy ? s.btnBusyHost : '', className].filter(Boolean).join(' ');
+  return (
+    <button {...rest} type={type} className={cls} disabled={disabled || busy} aria-busy={busy || undefined}>
+      {icon && !busy ? (
+        <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+          {icon}
+        </span>
+      ) : null}
+      <span className={busy ? s.btnBusyLabel : undefined}>{children}</span>
+      {busy ? (
+        <span className={s.btnBusyOverlay} aria-hidden="true">
+          <span className={s.btnSpin} />
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 /* ── stat card ───────────────────────────────────────────────── */
 const TONES: Record<string, string> = {
   navy: 'var(--brand-navy)',
