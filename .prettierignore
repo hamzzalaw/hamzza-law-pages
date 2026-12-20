@@ -14,3 +14,7 @@ public/*.ico
 # redesign is merged into main (see docs/edit-guide.md).
 app/**/*.tsx
 components/**/*.tsx
+
+# fixtures/probe بتاعة فحص حالات الخطأ — بيانات ثابتة، مش كود
+scripts/error-states/fixtures
+scripts/error-states/*.html

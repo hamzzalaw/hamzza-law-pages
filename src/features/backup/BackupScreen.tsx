@@ -211,7 +211,7 @@ export function BackupScreen() {
           <div style={{ padding: 18 }}>
             <div className={s.skel} style={{ width: '60%' }} />
           </div>
-        ) : runs.length === 0 ? (
+        ) : error ? null : runs.length === 0 ? (
           <EmptyState icon="⇩" title="مفيش نسخ لسه" body="أول ضغطة على «اعمل نسخة دلوقتي» هتظهر هنا بحالتها، وبتفضل في السجل." />
         ) : (
           <Timeline items={items} />

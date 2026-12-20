@@ -1,0 +1,37 @@
+{
+ "items": [
+  {
+   "id": "f1",
+   "kind": "FEE",
+   "title": "أتعاب المرافعة",
+   "amount": "25000.00",
+   "paid": "12500.00",
+   "status": "PAID",
+   "caseNumber": "2026/341",
+   "clientName": "شركة النيل للتجارة",
+   "createdAt": "2026-11-02T10:00:00Z"
+  },
+  {
+   "id": "f2",
+   "kind": "COURT_FEE",
+   "title": "رسوم قضائية",
+   "amount": "1400.00",
+   "paid": "0.00",
+   "status": "PARTIALLY_PAID",
+   "caseNumber": "2026/287",
+   "clientName": "محمد عبد الرحمن",
+   "createdAt": "2026-12-01T12:00:00Z"
+  },
+  {
+   "id": "f3",
+   "kind": "EXPERT_DEPOSIT",
+   "title": "أمانة خبير",
+   "amount": "6000.00",
+   "paid": "6000.00",
+   "status": "UNPAID",
+   "caseNumber": "2026/190",
+   "clientName": "مؤسسة الدلتا",
+   "createdAt": "2026-12-10T12:00:00Z"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "configuredCount": 2,
+ "items": [
+  {
+   "channel": "WHATSAPP",
+   "configured": true,
+   "endpointHost": "graph.facebook.com",
+   "updatedAt": "2026-12-10T09:00:00Z"
+  },
+  {
+   "channel": "SMS",
+   "configured": true,
+   "endpointHost": "api.sms-provider.example",
+   "updatedAt": "2026-12-12T10:30:00Z"
+  },
+  {
+   "channel": "EMAIL",
+   "configured": false,
+   "endpointHost": null,
+   "updatedAt": null
+  }
+ ]
+}

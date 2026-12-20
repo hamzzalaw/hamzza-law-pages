@@ -1,0 +1,47 @@
+{
+ "items": [
+  {
+   "id": "n1",
+   "type": "SESSION_REMINDER",
+   "title": "جلسة بكرة ١٠ صباحاً",
+   "body": "قضية 2026/341 — محكمة المنصورة الابتدائية، الدائرة الثالثة.",
+   "createdAt": "2026-12-19T09:12:00Z",
+   "read": false,
+   "caseNumber": "2026/341"
+  },
+  {
+   "id": "n2",
+   "type": "DEADLINE_APPROACHING",
+   "title": "ميعاد قانوني بعد ٣ أيام",
+   "body": "آخر يوم لاستئناف الحكم في القضية 2026/287.",
+   "createdAt": "2026-12-18T14:30:00Z",
+   "read": false,
+   "caseNumber": "2026/287"
+  },
+  {
+   "id": "n3",
+   "type": "TASK_OVERDUE",
+   "title": "مهمة متأخرة",
+   "body": "تجهيز مذكرة الرد في القضية 2026/190.",
+   "createdAt": "2026-12-17T11:05:00Z",
+   "read": true,
+   "caseNumber": "2026/190"
+  },
+  {
+   "id": "n4",
+   "type": "GENERAL",
+   "title": "دفعة مسجلة",
+   "body": "اتسجلت دفعة 12,500 ج.م على بند أتعاب القضية 2026/341.",
+   "createdAt": "2026-12-16T16:40:00Z",
+   "read": true
+  },
+  {
+   "id": "n5",
+   "type": "SESSION_CHANGED",
+   "title": "تحديث نظام",
+   "body": "نسخة الواجهة الجديدة متاحة.",
+   "createdAt": "2026-12-15T08:00:00Z",
+   "read": true
+  }
+ ]
+}

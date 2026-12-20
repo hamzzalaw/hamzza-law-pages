@@ -223,7 +223,7 @@ export function RolesScreen() {
         <Card>
           <LoadingRows rows={3} />
         </Card>
-      ) : roles.length === 0 ? (
+      ) : error ? null : roles.length === 0 ? (
         <Card>
           <EmptyState title="مفيش أدوار" body="أضف دور جديد وحدد صلاحياته." />
         </Card>

@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "id": "u1",
+   "username": "salah.admin",
+   "email": "admin@example.test",
+   "fullNameAr": "صلاح الدين أحمد",
+   "jobTitle": "مدير المكتب",
+   "phone": "01000000001",
+   "isActive": true,
+   "lastLoginAt": "2026-12-20T08:10:00Z",
+   "roles": [
+    "ADMIN"
+   ],
+   "roleNames": [
+    "مدير المكتب"
+   ],
+   "isAdmin": true
+  },
+  {
+   "id": "u2",
+   "username": "mona.lawyer",
+   "email": "mona@example.test",
+   "fullNameAr": "منى سالم",
+   "jobTitle": "محامية",
+   "phone": "01000000002",
+   "isActive": true,
+   "lastLoginAt": "2026-12-19T17:22:00Z",
+   "roles": [
+    "LAWYER"
+   ],
+   "roleNames": [
+    "محامي"
+   ]
+  },
+  {
+   "id": "u3",
+   "username": "hassan.desk",
+   "email": "hassan@example.test",
+   "fullNameAr": "حسن فتحي",
+   "jobTitle": "موظف مكتب",
+   "phone": "01000000003",
+   "isActive": false,
+   "lastLoginAt": "2026-11-30T09:00:00Z",
+   "roles": [
+    "SECRETARY"
+   ],
+   "roleNames": [
+    "موظف إداري"
+   ]
+  },
+  {
+   "id": "u4",
+   "username": "nada.acc",
+   "email": "nada@example.test",
+   "fullNameAr": "ندى إبراهيم",
+   "jobTitle": "محاسبة",
+   "phone": "01000000004",
+   "isActive": true,
+   "lastLoginAt": "2026-12-18T11:45:00Z",
+   "roles": [
+    "ACCOUNTANT"
+   ],
+   "roleNames": [
+    "محاسب"
+   ]
+  }
+ ]
+}

@@ -176,7 +176,7 @@ export function HolidaysScreen() {
       >
         {loading ? (
           <LoadingRows rows={3} />
-        ) : rows.length === 0 ? (
+        ) : error ? null : rows.length === 0 ? (
           <EmptyState
             title={`مفيش عطلات مسجلة لسنة ${year}`}
             body="جرّب سنة تانية من فوق — القايمة بتتنزّل من المصدر الرسمي المعتمد على المكتب."

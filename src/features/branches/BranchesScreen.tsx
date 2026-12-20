@@ -140,7 +140,7 @@ export function BranchesScreen() {
       <Card title="الفروع" aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} فرع`}</span>} bodyless>
         {loading ? (
           <LoadingRows rows={2} />
-        ) : rows.length === 0 ? (
+        ) : error ? null : rows.length === 0 ? (
           <EmptyState icon="⌂" title="مفيش فروع مسجلة" body="أضف أول فرع بالزرار اللي فوق." />
         ) : (
           <div style={{ display: 'grid', gap: 12, padding: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>

@@ -1,0 +1,15 @@
+{
+ "user": {
+  "id": "u-1",
+  "fullNameAr": "مستخدم تجريبي",
+  "firmNameAr": "مكتب حمزة للمحاماة",
+  "roles": [
+   "ADMIN"
+  ],
+  "mustChangePassword": false,
+  "twoFactorSetupRequired": false
+ },
+ "permissions": [
+  "*"
+ ]
+}

@@ -93,7 +93,7 @@ export function FinanceScreen() {
         <Card title="التوزيع على أنواع البنود">
           {loading ? (
             <LoadingRows rows={2} />
-          ) : byKind.length === 0 ? (
+          ) : error ? null : byKind.length === 0 ? (
             <EmptyState title="مفيش بنود مسجلة" body="أول ما تتسجل أتعاب أو مصاريف على أي قضية، التوزيع هيظهر هنا." icon="₪" />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -121,7 +121,7 @@ export function FinanceScreen() {
           <FeeForm onDone={reload} />
         </Card>
 
-        <FeeTable fees={fees} loading={loading} onPaid={reload} />
+        <FeeTable fees={fees} loading={loading} failed={!!error} onPaid={reload} />
 
         {error ? null : (
           <Card title="آخر الدفعات" bodyless>

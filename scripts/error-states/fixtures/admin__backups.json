@@ -1,0 +1,40 @@
+{
+ "health": {
+  "stale": false,
+  "staleAfterDays": 2,
+  "runnerLate": false,
+  "runnerLateAfterMinutes": 90
+ },
+ "items": [
+  {
+   "id": "bk1",
+   "fileName": "hamzza-2026-12-20.dump.enc",
+   "sizeLabel": "18.4 MB",
+   "startedAt": "2026-12-20T02:00:00Z",
+   "finishedAt": "2026-12-20T02:03:20Z",
+   "status": "SUCCEEDED",
+   "location": "s3://backups/daily",
+   "durationMs": 200000
+  },
+  {
+   "id": "bk2",
+   "fileName": "hamzza-2026-12-19.dump.enc",
+   "sizeLabel": "18.1 MB",
+   "startedAt": "2026-12-19T02:00:00Z",
+   "finishedAt": "2026-12-19T02:03:05Z",
+   "status": "SUCCEEDED",
+   "location": "s3://backups/daily",
+   "durationMs": 185000
+  },
+  {
+   "id": "bk3",
+   "fileName": null,
+   "sizeLabel": null,
+   "startedAt": "2026-12-18T02:00:00Z",
+   "finishedAt": null,
+   "status": "FAILED",
+   "error": "انتهت المهلة قبل ما النسخة تخلص",
+   "durationMs": null
+  }
+ ]
+}

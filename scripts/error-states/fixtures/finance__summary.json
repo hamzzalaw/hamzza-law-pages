@@ -1,0 +1,49 @@
+{
+ "totals": {
+  "feesTotal": "184500.00",
+  "paidTotal": "121750.00",
+  "pendingTotal": "62750.00",
+  "pendingCount": 9,
+  "remainingTotal": "62750.00"
+ },
+ "byKind": [
+  {
+   "kind": "FEE",
+   "total": "74000.00",
+   "n": 12
+  },
+  {
+   "kind": "EXPENSE",
+   "total": "56000.00",
+   "n": 8
+  },
+  {
+   "kind": "COURT_FEE",
+   "total": "34500.00",
+   "n": 5
+  },
+  {
+   "kind": "EXPERT_DEPOSIT",
+   "total": "20000.00",
+   "n": 3
+  }
+ ],
+ "recentPayments": [
+  {
+   "id": "p1",
+   "amount": "12500.00",
+   "paidAt": "2026-12-19T10:15:00Z",
+   "receiptNo": "R-2026-0451",
+   "caseNumber": "2026/341",
+   "clientName": "شركة النيل للتجارة"
+  },
+  {
+   "id": "p2",
+   "amount": "8000.00",
+   "paidAt": "2026-12-18T13:20:00Z",
+   "receiptNo": "R-2026-0450",
+   "caseNumber": "2026/287",
+   "clientName": "محمد عبد الرحمن"
+  }
+ ]
+}

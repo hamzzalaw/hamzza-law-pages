@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+// يشغّل probe.html لكل شاشة في وضع الخطأ ويطبع جدول، ويفشل لو ظهر نص «فاضي» مع خطأ.
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// الـprobe لازم يتقدّم من نفس أصل الموقع عشان يقدر يقرأ الـiframe (same-origin).
+const here = dirname(fileURLToPath(import.meta.url));
+const outProbe = join(here, '..', '..', 'out', '__states.html');
+if (existsSync(join(here, '..', '..', 'out'))) copyFileSync(join(here, 'probe.html'), outProbe);
+
+const ROUTES = [
+  'finance',
+  'notifications',
+  'admin/channels',
+  'admin/backup',
+  'import',
+  'admin/users',
+  'admin/roles',
+  'admin/access',
+  'admin/branches',
+  'admin/holidays',
+  'admin/audit',
+];
+const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
+const MOCK_PORT = process.env.MOCK_PORT ?? '8444';
+const CHROME = process.env.CHROME ?? 'google-chrome';
+const W = process.env.W ?? '360';
+const H = process.env.H ?? '800';
+
+let failed = 0;
+for (const route of ROUTES) {
+  const url = `${SITE}/hamzza-law-pages/__states.html?r=${route}&w=${W}&h=${H}`;
+  const dom = execFileSync(
+    CHROME,
+    [
+      '--headless=old',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--no-first-run',
+      '--ignore-certificate-errors',
+      `--user-data-dir=/tmp/es-${Math.random().toString(36).slice(2)}`,
+      `--host-resolver-rules=MAP hamzza-law.info-hamzzalaw.workers.dev 127.0.0.1:${MOCK_PORT}`,
+      '--virtual-time-budget=12000',
+      `--window-size=${Number(W) + 30},${Number(H) + 120}`,
+      '--dump-dom',
+      url,
+    ],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  const m = dom.match(/S(\{.*?\})<\/title>/s);
+  if (!m) {
+    console.log(`${route.padEnd(18)} ⚠ مفيش قياس`);
+    failed++;
+    continue;
+  }
+  const d = JSON.parse(m[1]);
+  const bad = d.err && d.emptyState;
+  if (bad) failed++;
+  console.log(
+    `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)} ${bad ? '❌ نص فاضي مع خطأ' : '✓'}`,
+  );
+}
+if (failed) {
+  console.error(`\n${failed} شاشة فشلت`);
+  process.exit(1);
+}
+console.log('\nكل الشاشات سليمة');

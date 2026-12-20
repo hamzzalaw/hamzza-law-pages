@@ -27,7 +27,18 @@ const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'mut
 
 type Filter = 'open' | 'overdue' | 'paid' | 'all';
 
-export function FeeTable({ fees, loading, onPaid }: { fees: Fee[]; loading: boolean; onPaid: () => void }) {
+export function FeeTable({
+  fees,
+  loading,
+  failed = false,
+  onPaid,
+}: {
+  fees: Fee[];
+  loading: boolean;
+  /** فشل تحميل البنود — بنخفي رسالة «مفيش بنود» عشان منقولش للمستخدم إن عنده صفر وهو عنده. */
+  failed?: boolean;
+  onPaid: () => void;
+}) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('open');
   const [paying, setPaying] = useState<Fee | null>(null);
@@ -91,7 +102,7 @@ export function FeeTable({ fees, loading, onPaid }: { fees: Fee[]; loading: bool
         <div style={{ padding: 18 }}>
           <div className={s.skel} style={{ width: '70%' }} />
         </div>
-      ) : rows.length === 0 ? (
+      ) : failed ? null : rows.length === 0 ? (
         <div style={{ padding: '8px 18px 18px' }}>
           <Notice tone="info">
             {fees.length === 0 ? 'مفيش بنود مسجلة لسه. أضف أول بند من الفورم اللي فوق.' : 'مفيش بنود مطابقة للتصفية دي.'}

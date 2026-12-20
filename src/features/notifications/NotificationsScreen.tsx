@@ -163,7 +163,7 @@ export function NotificationsScreen() {
       <Card bodyless>
         {loading ? (
           <LoadingRows rows={4} />
-        ) : rows.length === 0 ? (
+        ) : error ? null : rows.length === 0 ? (
           <EmptyState
             icon="◔"
             title={items.length === 0 ? 'مفيش تنبيهات دلوقتي' : 'مفيش تنبيهات في التصنيف ده'}

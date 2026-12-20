@@ -206,7 +206,7 @@ export function AuditScreen() {
       >
         {loading ? (
           <LoadingRows rows={4} />
-        ) : filtered.length === 0 ? (
+        ) : error ? null : filtered.length === 0 ? (
           <EmptyState icon="▤" title="مفيش حركات مطابقة" body="جرّب توسّع الفترة أو تشيل الفلاتر." />
         ) : (
           <div>

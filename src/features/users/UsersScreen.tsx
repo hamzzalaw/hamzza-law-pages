@@ -254,7 +254,7 @@ export function UsersScreen() {
 
         {loading ? (
           <LoadingRows rows={4} />
-        ) : rows.length === 0 ? (
+        ) : error ? null : rows.length === 0 ? (
           <EmptyState title="مفيش مستخدمين مطابقين" body="جرّب تصفية تانية أو امسح البحث." />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 14 }}>
