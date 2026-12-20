@@ -1,16 +1,30 @@
 [
   {
-    "screen": "admin/users",
+    "screen": "design",
     "reduced": true,
-    "openAnim": "0s",
-    "closeAnim": "0s ui_sheetPanel__oLwJv ui_sheetPanelOut__a6Cyh",
+    "openAnim": "1e-06s",
+    "closeAnim": "gone-at-60ms",
     "gone": true
   },
   {
-    "screen": "admin/users",
+    "screen": "tasks",
     "reduced": true,
-    "openAnim": "0s",
-    "closeAnim": "0s ui_sheetPanel__oLwJv ui_sheetPanelOut__a6Cyh",
+    "openAnim": "1e-06s",
+    "closeAnim": "gone-at-60ms",
+    "gone": true
+  },
+  {
+    "screen": "design",
+    "reduced": true,
+    "openAnim": "1e-06s",
+    "closeAnim": "gone-at-60ms",
+    "gone": true
+  },
+  {
+    "screen": "tasks",
+    "reduced": true,
+    "openAnim": "1e-06s",
+    "closeAnim": "gone-at-60ms",
     "gone": true
   }
 ]

@@ -1,4 +1,5 @@
 'use client';
+import { Dialog } from '@/src/features/ui/dialog';
 
 // مكتبة مكوّنات واحدة لكل الشاشات: RTL، ووضع نهاري وليلي، وكل لون من توكن.
 // الأيقونات كلها من Lucide ومقاسها واحد، ومفيش إيموجي مكان أيقونة.
@@ -314,26 +315,18 @@ export function Dropdown({ trigger, items, align = 'start' }: {
 export function Modal({ open, onClose, title, children, footer, width = 520 }: {
   open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; width?: number;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-  if (!open) return null;
   return (
-    <div className="ds-overlay" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="ds-modal" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }}>
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
-          <h2 className="text-[15px] font-bold text-[var(--text)]">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
-            <X size={17} aria-hidden />
-          </button>
-        </div>
-        <div className="px-5 py-4 text-[13px] text-[var(--text)]">{children}</div>
-        {footer ? <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface-sunken)] px-5 py-3">{footer}</div> : null}
+    <Dialog open={open} onClose={onClose} label={title} overlayClass="ds-overlay"
+      panelClass="ds-modal" panelStyle={{ maxWidth: width }}>
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
+        <h2 className="text-[15px] font-bold text-[var(--text)]">{title}</h2>
+        <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
+          <X size={17} aria-hidden />
+        </button>
       </div>
-    </div>
+      <div className="px-5 py-4 text-[13px] text-[var(--text)]">{children}</div>
+      {footer ? <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface-sunken)] px-5 py-3">{footer}</div> : null}
+    </Dialog>
   );
 }
 
@@ -341,26 +334,18 @@ export function Modal({ open, onClose, title, children, footer, width = 520 }: {
 export function Drawer({ open, onClose, title, children, footer }: {
   open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-  if (!open) return null;
   return (
-    <div className="ds-overlay" style={{ justifyContent: 'flex-start', padding: 0 }} role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <aside className="ds-drawer" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
-          <h2 className="text-[15px] font-bold text-[var(--text)]">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
-            <X size={17} aria-hidden />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4 text-[13px]">{children}</div>
-        {footer ? <div className="border-t border-[var(--border)] px-4 py-3">{footer}</div> : null}
-      </aside>
-    </div>
+    <Dialog open={open} onClose={onClose} label={title} overlayClass="ds-overlay"
+      overlayStyle={{ justifyContent: 'flex-start', padding: 0 }} panelClass="ds-drawer">
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
+        <h2 className="text-[15px] font-bold text-[var(--text)]">{title}</h2>
+        <button type="button" onClick={onClose} aria-label="إغلاق" className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
+          <X size={17} aria-hidden />
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 py-4 text-[13px]">{children}</div>
+      {footer ? <div className="border-t border-[var(--border)] px-4 py-3">{footer}</div> : null}
+    </Dialog>
   );
 }
 

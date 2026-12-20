@@ -866,6 +866,45 @@ html[data-theme='dark'] .ds-skel {
   }
 }
 .ds-modal {
+  animation: ds-pop 0.14s ease-out both;
+}
+
+/* القفل: نفس منطق Sheet — الحركة بتوضح إن النافذة بتقفل، والـpointer-events
+   بتمنع ضغط عليها وهي بتختفي. */
+.ds-overlay[data-closing='true'] {
+  animation: ds-fade-out 0.15s ease-out both;
+  pointer-events: none;
+}
+
+.ds-overlay[data-closing='true'] .ds-modal {
+  animation: ds-pop-out 0.15s ease-out both;
+}
+
+.ds-overlay[data-closing='true'] .ds-drawer {
+  animation: ds-slide-out 0.15s ease-out both;
+}
+
+@keyframes ds-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ds-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ds-slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.ds-modal {
   width: 100%;
   max-width: 520px;
   background: var(--surface-raised);
@@ -1349,9 +1388,8 @@ textarea:focus-visible,
       background-color var(--motion-fast) var(--motion-ease),
       color var(--motion-fast) var(--motion-ease);
   }
-  [role='dialog'] {
-    animation: hl-rise var(--motion-base) var(--motion-ease);
-  }
+  /* [role='dialog'] كان هنا بيحط hl-rise 200ms على أي نافذة، وبيغلب
+     .ds-modal/.ds-drawer/.sheetPanel اللي بعدهم. كل نافذة بتعرّف دخولها. */
   .hl-fade {
     animation: hl-fade var(--motion-base) var(--motion-ease);
   }

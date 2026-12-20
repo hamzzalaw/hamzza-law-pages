@@ -60,6 +60,8 @@ const SHEET = process.argv.includes('--sheet');
 // --focus: بيدوس Tab على الشاشة وبيشوف كل عنصر بياخد تركيز — وبيبلغ عن أي
 // واحد بياخده من غير حلقة باينة. التركيز بالكيبورد مش رفاهية.
 const FOCUS = process.argv.includes('--focus');
+// --palette: لوحة الأوامر بتتفتح بـCtrl+K مش بزرار، فليها فحصها.
+const PALETTE = process.argv.includes('--palette');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -352,22 +354,57 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (PALETTE) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            awaitPromise: true,
+            expression: `(async () => {
+              const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+              document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+              await wait(320);
+              const d = document.querySelector('[role=dialog]');
+              if (!d) return JSON.stringify({ noPalette: true, inputs: document.querySelectorAll('input').length, hasLayout: !!document.querySelector('main') });
+              const openAnim = getComputedStyle(d.parentElement).animationDuration;
+              const locked = getComputedStyle(document.body).overflow;
+              document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+              await wait(60);
+              const d2 = document.querySelector('[role=dialog]');
+              const closeAnim = d2 ? getComputedStyle(d2.parentElement).animationDuration + ' ' + (d2.parentElement.dataset.closing || '') : 'gone-at-60ms';
+              await wait(240);
+              return JSON.stringify({ openAnim, locked, closeAnim, gone: !document.querySelector('[role=dialog]') });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} ${REDUCED ? 'بلا حركة' : 'لوحة'}  ${result.value}`);
+          let p2 = {};
+          try {
+            p2 = JSON.parse(result.value || '{}');
+          } catch {
+            p2 = { raw: result.value };
+          }
+          sheetRows.push({ screen, palette: true, ...p2 });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (SHEET) {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
             awaitPromise: true,
             expression: `(async () => {
               const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-              const btns = [...document.querySelectorAll('button')].filter((b) => /إضافة|جديد|تعديل|صلاحية/.test(b.textContent || ''));
+              const btns = [...document.querySelectorAll('button')].filter((b) => /^(نافذة|لوحة|مهمة جديدة|إضافة|تعديل|صلاحية)/.test((b.textContent || '').trim()));
               if (!btns.length) return 'no-trigger';
-              btns[0].click();
-              await wait(340);
-              const d = document.querySelector('[role=dialog]');
-              if (!d) return 'no-dialog';
+              let d = null;
+              for (const b of btns) {
+                b.click();
+                await wait(340);
+                d = document.querySelector('[role=dialog]');
+                if (d) break;
+              }
+              if (!d) return JSON.stringify({ noDialog: btns.map((b) => (b.textContent || '').trim().slice(0, 14)).slice(0, 6) });
               const openAnim = getComputedStyle(d).animationDuration;
               const close = document.querySelector('[aria-label="إغلاق"]');
-              if (!close) return JSON.stringify({ openAnim, closeAnim: 'no-close-button' });
-              close.click();
+              if (close) close.click();
+              else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
               await wait(60);
               const d2 = document.querySelector('[role=dialog]');
               const closeAnim = d2 ? getComputedStyle(d2).animationDuration + ' ' + d2.className : 'gone-at-60ms';
@@ -377,7 +414,13 @@ try {
             })()`,
           });
           console.log(`${screen.padEnd(16)} ${REDUCED ? 'بلا حركة' : 'نافذة'}  ${result.value}`);
-          sheetRows.push({ screen, reduced: REDUCED, ...JSON.parse(result.value || '{}') });
+          let parsed = {};
+          try {
+            parsed = JSON.parse(result.value || '{}');
+          } catch {
+            parsed = { raw: result.value };
+          }
+          sheetRows.push({ screen, reduced: REDUCED, ...parsed });
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
@@ -431,7 +474,9 @@ try {
   browser.kill();
   web.close();
 }
-if (FOCUS) {
+if (PALETTE) {
+  writeFileSync(join(HERE, 'sheet-motion-report.json'), JSON.stringify(sheetRows, null, 2));
+} else if (FOCUS) {
   writeFileSync(join(HERE, 'focus-report.json'), JSON.stringify(focusRows, null, 2));
 } else if (SHEET) {
   writeFileSync(join(HERE, 'sheet-motion-report.json'), JSON.stringify(sheetRows, null, 2));

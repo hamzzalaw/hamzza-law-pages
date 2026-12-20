@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/components/auth';
+import { Dialog } from '@/src/features/ui/dialog';
 import { NAV_GROUPS } from '@/components/Sidebar';
 
 type Hit = {
@@ -139,15 +140,17 @@ export function CommandPalette() {
     else if (e.key === 'Enter') { e.preventDefault(); rows[cursor]?.go(); }
   }, [rows, cursor]);
 
-  if (!open) return null;
-
   let lastGroup = '';
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center p-3 pt-[10vh]" role="presentation">
-      <div className="absolute inset-0 bg-[var(--surface-overlay)]" onClick={() => setOpen(false)} />
-      <div role="dialog" aria-modal="true" aria-label="لوحة الأوامر"
-        className="relative w-full max-w-[560px] overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--surface)] shadow-[var(--shadow-lg)]"
-        style={{ borderColor: 'var(--border)' }}>
+    <Dialog
+      open={open}
+      onClose={() => setOpen(false)}
+      label="لوحة الأوامر"
+      overlayClass="ds-overlay"
+      overlayStyle={{ alignItems: 'flex-start', paddingTop: '10vh' }}
+      panelClass="ds-modal"
+      panelStyle={{ maxWidth: 560 }}
+    >
         <div className="flex items-center gap-2 border-b px-3 py-2.5" style={{ borderColor: 'var(--border)' }}>
           <Search size={16} className="shrink-0 text-[var(--text-subtle)]" aria-hidden />
           <input
@@ -189,7 +192,7 @@ export function CommandPalette() {
           <span>↑ ↓ للتنقل — Enter للفتح</span>
           <span>نتائج البحث من الخادم بنطاق صلاحيتك</span>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
+

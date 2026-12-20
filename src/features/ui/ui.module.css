@@ -735,12 +735,12 @@
   }
 }
 
-.overlayOut {
+.overlay[data-closing='true'] {
   animation: fadeOut 150ms var(--motion-ease) both;
   pointer-events: none;
 }
 
-.sheetPanelOut {
+.overlay[data-closing='true'] .sheetPanel {
   animation: sheetDown 150ms var(--motion-ease) both;
 }
 
@@ -1560,9 +1560,7 @@
   .page,
   .note,
   .sheetPanel,
-  .sheetPanelOut,
   .overlay,
-  .overlayOut,
   .menuList,
   .accBody {
     animation: none !important;

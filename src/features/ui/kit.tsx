@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Dialog } from './dialog';
 import s from './ui.module.css';
 
 /* ── page header ─────────────────────────────────────────────── */
@@ -516,97 +516,30 @@ export function Sheet({
   footer?: React.ReactNode;
   labelledBy?: string;
 }) {
-  const panel = useRef<HTMLDivElement | null>(null);
   const titleId = useId();
-  // القفل بيتحرّك زي الفتح. من غير ده النافذة بتختفي في فريم واحد وتبان
-  // كأنها معلّقة أو اتقفلت غلط.
-  const [mounted, setMounted] = useState(open);
-  const [closing, setClosing] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      setClosing(false);
-      return;
-    }
-    if (!mounted) return;
-    setClosing(true);
-    const t = window.setTimeout(() => {
-      setMounted(false);
-      setClosing(false);
-    }, 150);
-    return () => window.clearTimeout(t);
-  }, [open, mounted]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-      if (e.key === 'Tab' && panel.current) {
-        const focusables = panel.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        );
-        if (focusables.length === 0) return;
-        const firstEl = focusables[0];
-        const lastEl = focusables[focusables.length - 1];
-        if (!e.shiftKey && document.activeElement === lastEl) {
-          e.preventDefault();
-          firstEl.focus();
-        } else if (e.shiftKey && document.activeElement === firstEl) {
-          e.preventDefault();
-          lastEl.focus();
-        }
-      }
-    };
-    const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKey, true);
-    const t = window.setTimeout(() => {
-      const target = panel.current?.querySelector<HTMLElement>('input, textarea, select, button');
-      target?.focus();
-    }, 40);
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.body.style.overflow = overflow;
-      window.clearTimeout(t);
-      previous?.focus();
-    };
-  }, [open, onClose]);
-
-  if (!mounted || typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div
-      className={closing ? `${s.overlay} ${s.overlayOut}` : s.overlay}
-      aria-hidden={closing || undefined}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      label={labelledBy ? undefined : title}
+      labelledBy={labelledBy ?? titleId}
+      overlayClass={s.overlay}
+      panelClass={s.sheetPanel}
     >
-      <div
-        className={closing ? `${s.sheetPanel} ${s.sheetPanelOut}` : s.sheetPanel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelledBy ?? titleId}
-        ref={panel}
-      >
-        <div className={s.sheetHead}>
-          <div>
-            <h2 className={s.sheetTitle} id={labelledBy ?? titleId}>
-              {title}
-            </h2>
-            {description ? <p className={s.sheetDesc}>{description}</p> : null}
-          </div>
-          <button type="button" className={s.closeBtn} aria-label="إغلاق" onClick={onClose}>
-            ×
-          </button>
+      <div className={s.sheetHead}>
+        <div>
+          <h2 className={s.sheetTitle} id={labelledBy ?? titleId}>
+            {title}
+          </h2>
+          {description ? <p className={s.sheetDesc}>{description}</p> : null}
         </div>
-        <div className={s.sheetBody}>{children}</div>
-        {footer ? <div className={s.sheetFoot}>{footer}</div> : null}
+        <button type="button" className={s.closeBtn} aria-label="إغلاق" onClick={onClose}>
+          ×
+        </button>
       </div>
-    </div>,
-    document.body,
+      <div className={s.sheetBody}>{children}</div>
+      {footer ? <div className={s.sheetFoot}>{footer}</div> : null}
+    </Dialog>
   );
 }
 
