@@ -27,6 +27,24 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// سياسة المحتوى. الـorigins دي مسجّلة من الشبكة الفعلية على ٤ راوتس — مفيش
+// origin تالت (الخطوط والصور كلها من نفس أصل الواجهة)، فمفيش `*` ولا CDN.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://hamzza-law.info-hamzzalaw.workers.dev",
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-src 'none'",
+].join('; ');
+
 // The saved theme is painted before React hydrates so there is no light flash.
 // First visit follows the system setting; a chosen theme is kept.
 const themeBoot = `try{var t=localStorage.getItem('hl_theme');if(t!=='dark'&&t!=='light'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){}`;
@@ -35,6 +53,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" data-theme="dark">
       <head>
+        {/* ── سياسة المحتوى (CSP) ──────────────────────────────────────────
+            الاستضافة GitHub Pages، وده معناه إن الهيدرز مستحيلة: مفيش طريقة تحط
+            `Content-Security-Policy` ولا `X-Frame-Options` ولا `X-Content-Type-Options`
+            كـHTTP header. الوسيلة الوحيدة اللي بتتنفّذ فعليًا هنا هي <meta>، وهي
+            **مش** بتغطي `frame-ancestors` ولا `X-Frame-Options` ولا `nosniff` —
+            دي هيدرز بس. الملف `public/_headers` جاهز للمستقبل ومش مفعّل هنا.
+
+            `'unsafe-inline'` في script-src مش تهاون: Next في الوضع الثابت بيحقن
+            سكربتات bootstrap مضمّنة (`self.__next_f.push`) محتواها بيتغيّر مع كل
+            صفحة، و`nonce` مستحيل من غير سيرفر. وفي style-src كمان لأن الواجهة
+            بتستخدم `style=` كتير. اللي الـCSP بيمنعه فعلًا: أي origin تالت
+            للسكربتات والخطوط والصور، و`eval`، و`object`/`embed`. */}
+        <meta httpEquiv="Content-Security-Policy" content={CSP} />
         {/* Amiri هو خط الطباعة: تحميله مسبقًا بيضمن إن الورقة المطبوعة ماتطلعش
             بخط بديل لو المستخدم داس «اطبع» قبل ما الخط يتحمّل. */}
         <link rel="preload" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/fonts/1bb63954e0.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
