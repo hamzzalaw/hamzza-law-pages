@@ -18,3 +18,5 @@ components/**/*.tsx
 # fixtures/probe بتاعة فحص حالات الخطأ — بيانات ثابتة، مش كود
 scripts/error-states/fixtures
 scripts/error-states/*.html
+scripts/visual/.profile/
+scripts/visual/shots/
