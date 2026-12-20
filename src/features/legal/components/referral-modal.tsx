@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { api, ApiError, errorText } from '@/lib/api';
 import { Alert, Button, Input, Modal, Select } from '@/components';
 import { DateField } from '@/features/ui/date-field';
@@ -100,8 +99,7 @@ export function ReferralModal({
     }
   }
 
-  if (!open) return null;
-  const sheet = (
+  return (
     <Modal
       open={open}
       onClose={onClose}
@@ -222,7 +220,4 @@ export function ReferralModal({
       </div>
     </Modal>
   );
-  // Mounted on the document so the sheet is centred on the window, not inside the
-  // scrolling content column.
-  return typeof document === 'undefined' ? null : createPortal(sheet, document.body);
 }

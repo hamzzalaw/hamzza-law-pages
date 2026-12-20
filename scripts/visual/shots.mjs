@@ -65,6 +65,9 @@ const PALETTE = process.argv.includes('--palette');
 // --shot-dialog: بيفتح لوحة الأوامر ويصوّرها مفتوحة — الحركة بتتقاس، والشكل
 // لازم يتشاف كمان.
 const SHOT_DIALOG = process.argv.includes('--shot-dialog');
+// --nav: تنقّل حقيقي بين شاشتين (push) — انتقال الصفحة لازم يلعب مع كل تنقّل،
+// مش مع أول تحميل بس.
+const NAV = process.argv.includes('--nav');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -273,6 +276,11 @@ try {
         cdp.on('Page.frameNavigated', ({ frame }) => {
           if (!frame.parentId) log('navigated', frame.url);
         });
+        if (NAV) {
+          await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `window.__navAnim=null;document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var el=document.querySelector('[class*="page-enter"]');if(!el)return;var cs=getComputedStyle(el);window.__navAnim={anim:cs.animationName+' '+cs.animationDuration,running:el.getAnimations?el.getAnimations().length:-1};},60);});`,
+          });
+        }
         if (REDUCED) {
           await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
         }
@@ -354,6 +362,50 @@ try {
             `${screen.padEnd(16)} تركيز ${String(seen.length).padStart(2)} عنصر · من غير حلقة ${bad.length}${bad.length ? ' ' + JSON.stringify(bad.slice(0, 5)) : ''}`,
           );
           focusRows.push({ screen, total: seen.length, bad });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
+        if (NAV) {
+          const target0 = '/admin/users';
+          await cdp.send('Runtime.evaluate', {
+            expression: `(() => {
+              const g = [...document.querySelectorAll('button')].find((x) => /^الإدارة/.test((x.textContent || '').trim()));
+              if (g) g.click();
+            })()`,
+          });
+          await sleep(400);
+          await cdp.send('Runtime.evaluate', {
+            expression: `(() => {
+              const b = [...document.querySelectorAll('a[href], button')].find((x) => /المستخدم/.test((x.textContent || '').trim()));
+              if (b) b.click();
+            })()`,
+          });
+          await sleep(90);
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => { const el = document.querySelector('[class*="page-enter"]');
+              if (!el) return JSON.stringify({ to: location.pathname, pageEnter: 'missing' });
+              const cs = getComputedStyle(el);
+              return JSON.stringify({ to: location.pathname, anim: cs.animationName + ' ' + cs.animationDuration,
+                running: el.getAnimations ? el.getAnimations().length : -1 }); })()`,
+          });
+          console.log(`${screen.padEnd(16)} تنقّل  ${result.value}  (هدف ${target0})`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
+        if (process.argv.includes('--afford')) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const rows = [...document.querySelectorAll('[class*="ui_rowCard"]')];
+              const cards = [...document.querySelectorAll('[class*="ui_card"]')].slice(0, 20);
+              const rowsWithAction = rows.filter((r) => r.querySelector('a[href], button')).length;
+              const hoverable = rows.filter((r) => { const cs = getComputedStyle(r); return cs.cursor === 'pointer'; }).length;
+              const cardOnlyHover = cards.filter((c) => getComputedStyle(c).cursor === 'pointer' && !c.querySelector('a[href], button')).length;
+              return JSON.stringify({ rows: rows.length, rowsWithAction, rowsCursorPointer: hoverable, cards: cards.length, cardOnlyHover });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} عناصر  ${result.value}`);
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
