@@ -47,6 +47,8 @@ type Power = {
   principalName?: string | null;
   agentName?: string | null;
   status?: string | null;
+  state?: string | null;
+  stateLabel?: string | null;
   effectiveStatus?: string | null;
   effectiveStatusLabel?: string | null;
   expiresInDays?: number | null;
@@ -56,10 +58,14 @@ type Power = {
   cases?: PowerCase[] | null;
 };
 
+// حالات الخادم الستة زي ما بيرجعها بالحرف (من رسالة الـ400 بتاعته):
+// ACTIVE, EXPIRING_SOON, END_DATE_PASSED, EXPIRED_CONFIRMED, REVOKED, ARCHIVED
 const STATUS_LABEL: Record<string, string> = {
   ACTIVE: 'ساري',
   EFFECTIVE: 'ساري',
   EXPIRING_SOON: 'قارب ينتهي',
+  END_DATE_PASSED: 'عدّى تاريخه',
+  EXPIRED_CONFIRMED: 'منتهي مؤكد',
   EXPIRED: 'منتهي',
   REVOKED: 'ملغي',
   ARCHIVED: 'مؤرشف',
@@ -75,21 +81,22 @@ const TYPE_LABEL: Record<string, string> = {
   AGENCY: 'وكالة',
 };
 
-type Filter = 'all' | 'active' | 'soon' | 'expired' | 'revoked' | 'archived';
+type Filter = 'all' | 'active' | 'soon' | 'passed' | 'expired' | 'revoked' | 'archived';
 
 function statusOf(p: Power): string {
-  return (p.effectiveStatus ?? p.status ?? '').toUpperCase();
+  return (p.state ?? p.effectiveStatus ?? p.status ?? '').toUpperCase();
 }
 
 function statusText(p: Power): string {
-  const label = (p.effectiveStatusLabel ?? '').trim();
+  const label = (p.stateLabel ?? p.effectiveStatusLabel ?? '').trim();
   if (label) return label;
   return STATUS_LABEL[statusOf(p)] ?? '—';
 }
 
 function toneOf(p: Power): 'ok' | 'warn' | 'red' | 'muted' | 'gold' {
   const st = statusOf(p);
-  if (st === 'EXPIRED' || st === 'REVOKED') return 'red';
+  if (st === 'EXPIRED' || st === 'EXPIRED_CONFIRMED' || st === 'REVOKED') return 'red';
+  if (st === 'END_DATE_PASSED') return 'warn';
   if (st === 'EXPIRING_SOON') return 'warn';
   if (st === 'ACTIVE' || st === 'EFFECTIVE') return 'ok';
   if (st === 'ARCHIVED') return 'muted';
@@ -109,7 +116,9 @@ function powerNumber(p: Power): string {
 
 export default function PowersPage() {
   const load = useCallback(async () => {
-    const res = await api<unknown>('/powers-of-attorney?limit=200&includeArchived=1');
+    // المعاملات المقبولة على المسار ده: clientId, caseId, q, state, type, expiringWithinDays, limit, page.
+    // مفيش includeArchived — الأرشيف بيرجع مع القايمة، والشاشة بتفلتره بالحالة اللي الخادم بيبعتها.
+    const res = await api<unknown>('/powers-of-attorney?limit=200');
     return { powers: listOf<Power>(res) };
   }, []);
 
@@ -131,7 +140,8 @@ export default function PowersPage() {
       all: powers.length,
       active: powers.filter((p) => ['ACTIVE', 'EFFECTIVE'].includes(statusOf(p))).length,
       soon: powers.filter((p) => statusOf(p) === 'EXPIRING_SOON').length,
-      expired: powers.filter((p) => statusOf(p) === 'EXPIRED').length,
+      passed: powers.filter((p) => statusOf(p) === 'END_DATE_PASSED').length,
+      expired: powers.filter((p) => statusOf(p) === 'EXPIRED_CONFIRMED' || statusOf(p) === 'EXPIRED').length,
       revoked: powers.filter((p) => statusOf(p) === 'REVOKED').length,
       archived: powers.filter((p) => statusOf(p) === 'ARCHIVED').length,
     }),
@@ -144,7 +154,8 @@ export default function PowersPage() {
       const st = statusOf(p);
       if (filter === 'active' && !['ACTIVE', 'EFFECTIVE'].includes(st)) return false;
       if (filter === 'soon' && st !== 'EXPIRING_SOON') return false;
-      if (filter === 'expired' && st !== 'EXPIRED') return false;
+      if (filter === 'passed' && st !== 'END_DATE_PASSED') return false;
+      if (filter === 'expired' && st !== 'EXPIRED_CONFIRMED' && st !== 'EXPIRED') return false;
       if (filter === 'revoked' && st !== 'REVOKED') return false;
       if (filter === 'archived' && st !== 'ARCHIVED') return false;
       if (filter === 'all' && st === 'ARCHIVED') return false;
@@ -270,7 +281,8 @@ export default function PowersPage() {
               { value: 'all', label: 'الكل', count: counts.all },
               { value: 'active', label: 'ساري', count: counts.active },
               { value: 'soon', label: 'قارب ينتهي', count: counts.soon },
-              { value: 'expired', label: 'منتهي', count: counts.expired },
+              { value: 'passed', label: 'عدّى تاريخه', count: counts.passed },
+              { value: 'expired', label: 'منتهي مؤكد', count: counts.expired },
               { value: 'revoked', label: 'ملغي', count: counts.revoked },
               { value: 'archived', label: 'مؤرشف', count: counts.archived },
             ]}
@@ -350,7 +362,7 @@ export default function PowersPage() {
                           void unlinkCase(p, c.id);
                         },
                       })),
-                      statusOf(p) === 'EXPIRED'
+                      statusOf(p) === 'END_DATE_PASSED' || statusOf(p) === 'EXPIRED'
                         ? {
                             key: 'confirm-expiry',
                             label: 'تأكيد الانتهاء',
