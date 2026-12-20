@@ -244,7 +244,9 @@ export default function LoginPage() {
           /* شبكة أمان: حلقة دهبية مرسومة بـCSS تبان لو الصورة اتأخر رسمها */
           box-shadow: inset 0 0 0 1px rgba(198,161,91,.55), inset 0 0 24px rgba(198,161,91,.16);
         }
-        .hl-seal-img { width: 100%; height: 100%; display: block; object-fit: contain; }
+        /* المصدر الجديد فيه هامش أسود ~4% حوالين الختم، فالـscale بيرجّعه ملزوق بالحلقة
+           زي الملف القديم بالظبط (نسبة الحبر 0.960 × 1.042 = 1.000). */
+        .hl-seal-img { width: 100%; height: 100%; display: block; object-fit: contain; transform: scale(1.042); }
         .hl-rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,240,200,0) 0deg, rgba(255,240,200,.9) 40deg, rgba(255,240,200,0) 90deg); -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mix-blend-mode: screen; animation: hlRim 8s linear infinite; }
         @keyframes hlRim { to { transform: rotate(360deg); } }
         /* الشاشات القصيرة: ضغط المسافات عشان الكارت كله يدخل من غير scrollbar (360×640+) */
@@ -396,12 +398,12 @@ export default function LoginPage() {
             <div className="hl-seal" role="img" aria-label="شعار مكتب حمزة للمحاماة">
               <img
                 className="hl-seal-img"
-                src={asset('/logo-gold-512.webp')}
-                srcSet={`${asset('/logo-gold-256.webp')} 256w, ${asset('/logo-gold-512.webp')} 512w`}
-                sizes="(max-width: 480px) 190px, 320px"
+                src={asset('/logo-gold-768.webp')}
+                srcSet={`${asset('/logo-gold-256.webp')} 256w, ${asset('/logo-gold-512.webp')} 512w, ${asset('/logo-gold-768.webp')} 768w, ${asset('/logo-gold-1024.webp')} 1024w`}
+                sizes="(max-width: 480px) 200px, (max-height: 820px) 180px, 340px"
                 alt=""
-                width={512}
-                height={512}
+                width={1264}
+                height={1264}
                 decoding="sync"
                 fetchPriority="high"
               />
