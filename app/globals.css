@@ -334,6 +334,8 @@
   --warning-bg: #fbf2e1;
   --warning-border: #eed9ae;
   --danger: #c44747;
+  /* نص خطر على خلفية فاتحة — كان مكتوب باليد #a8372f في 3 شاشات */
+  --danger-ink: #a8372f;
   --danger-bg: #fbeaea;
   --danger-border: #efc6c6;
   --danger-solid: #b93f3f;
@@ -420,6 +422,7 @@ html[data-theme='dark'] {
   --warning-bg: #2a2213;
   --warning-border: #4a3a1c;
   --danger: #e5584f;
+  --danger-ink: #e5584f;
   --danger-bg: #2a1618;
   --danger-border: #4a2426;
   --info: #5b8def;

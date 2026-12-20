@@ -242,19 +242,19 @@
 }
 
 .pillOk {
-  color: #1c6b48;
+  color: var(--success-ink);
   border-color: rgba(33, 134, 91, 0.32);
   background: rgba(33, 134, 91, 0.1);
 }
 
 .pillWarn {
-  color: #8a5b06;
+  color: var(--warning-ink);
   border-color: rgba(229, 165, 43, 0.4);
   background: rgba(229, 165, 43, 0.14);
 }
 
 .pillRed {
-  color: #a8372f;
+  color: var(--danger-ink);
   border-color: rgba(179, 64, 58, 0.4);
   background: rgba(179, 64, 58, 0.1);
 }
@@ -377,7 +377,7 @@
 
 .btnDanger {
   composes: btn;
-  background: #b3403a;
+  background: var(--danger-solid);
   color: #fff;
 }
 
@@ -883,7 +883,7 @@
 
 .menuItemDanger {
   composes: menuItem;
-  color: #a8372f;
+  color: var(--danger-ink);
 }
 
 :global(html[data-theme='dark']) .menuItemDanger {
@@ -1074,12 +1074,12 @@
 }
 
 .tlDotOk {
-  background: #21865b;
+  background: var(--success);
   box-shadow: 0 0 0 4px rgba(33, 134, 91, 0.14);
 }
 
 .tlDotRed {
-  background: #b3403a;
+  background: var(--danger-solid);
   box-shadow: 0 0 0 4px rgba(179, 64, 58, 0.14);
 }
 

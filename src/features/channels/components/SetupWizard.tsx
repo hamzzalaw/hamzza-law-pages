@@ -97,7 +97,7 @@ export function SetupWizard({
             />
           </Field>
           {endpoint && !endpointLooksReal ? (
-            <span style={{ fontSize: 11.5, color: '#a8372f' }}>العنوان لازم يبدأ بـ https ويكون رابط كامل.</span>
+            <span style={{ fontSize: 11.5, color: 'var(--danger-ink)' }}>العنوان لازم يبدأ بـ https ويكون رابط كامل.</span>
           ) : null}
           <Field label="مفتاح الربط" id="ch-token" hint="المفتاح السري اللي مزوّد الخدمة بعته لك — بيتخزن مشفّر ومش بيظهر تاني">
             <input
