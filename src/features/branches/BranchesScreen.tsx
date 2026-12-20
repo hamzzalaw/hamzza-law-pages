@@ -137,7 +137,11 @@ export function BranchesScreen() {
       ) : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 
-      <Card title="الفروع" aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} فرع`}</span>} bodyless>
+      <Card
+        title="الفروع"
+        aside={<span className={s.statHint}>{error ? null : loading ? 'جارٍ التحميل…' : `${num(rows.length)} فرع`}</span>}
+        bodyless
+      >
         {loading ? (
           <LoadingRows rows={2} />
         ) : error ? null : rows.length === 0 ? (

@@ -183,7 +183,7 @@ export function AuditScreen() {
         title="الحركات"
         aside={
           <div className={s.row} style={{ gap: 8 }}>
-            <span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(filtered.length)} حركة`}</span>
+            <span className={s.statHint}>{error ? null : loading ? 'جارٍ التحميل…' : `${num(filtered.length)} حركة`}</span>
             <select
               className={s.select}
               style={{ width: 120 }}

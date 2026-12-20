@@ -21,7 +21,9 @@ f.addEventListener('load',function(){setTimeout(function(){
      if(el.children.length)return;
      var s=(el.textContent||'').trim();
      if(!s)return;
-     if(el.closest('button')&&/^(19|20)\d{2}$/.test(s))return;
+     if(el.closest('button'))return;
+     // ادعاء = قيمة قصيرة. جملة شرح فيها رقم مش ادعاء عن بيانات.
+     if(s.length>30)return;
      if(!/[0-9\u0660-\u0669]/.test(s))return;
      var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
      if(r.width<1||r.height<1||cs.visibility==='hidden'||cs.display==='none')return;

@@ -277,7 +277,7 @@ try {
             const bad = d.err && (d.nums > 0 || d.boxes > 0);
             if (bad) probeFailed++;
             console.log(
-              `${screen.padEnd(18)} err=${String(d.err).padEnd(5)} nums=${String(d.nums).padEnd(3)} boxes=${String(d.boxes).padEnd(3)} ${bad ? '❌ ادعاء مع خطأ' : '✓'}`,
+              `${screen.padEnd(18)} err=${String(d.err).padEnd(5)} nums=${String(d.nums).padEnd(3)} boxes=${String(d.boxes).padEnd(3)} ${bad ? '❌ ادعاء مع خطأ' : '✓'} ${d.nums ? JSON.stringify(d.samplesOut ?? []) : ''}`,
             );
           }
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
