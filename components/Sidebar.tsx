@@ -6,11 +6,7 @@ import { BrandMark } from './BrandMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Home, CalendarDays, ListChecks, Bell, Briefcase, Users, FileText, UserCheck,
-  AlarmClock, Flag, Gavel, PauseCircle, Bookmark, Wallet, BarChart3, Settings, Upload,
-  PanelRightClose, PanelRightOpen, LogOut, ShieldCheck, ChevronDown, DatabaseBackup, Mail,
-} from 'lucide-react';
+import { Home, CalendarDays, ListChecks, Bell, Briefcase, Users, FileText, UserCheck, AlarmClock, Flag, Gavel, PauseCircle, Bookmark, Wallet, BarChart3, Settings, Upload, PanelRightClose, PanelRightOpen, LogOut, ShieldCheck, ChevronDown, DatabaseBackup, Mail, ScrollText } from 'lucide-react';
 import { useAuth } from '@/components/auth';
 
 import { arNum } from '@/lib/ar';
@@ -32,6 +28,7 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
     items: [
       { href: '/cases', label: 'جميع القضايا', icon: Briefcase },
       { href: '/clients', label: 'الموكلون', icon: Users },
+      { href: '/powers', label: 'التوكيلات', icon: ScrollText },
       { href: '/documents', label: 'المستندات', icon: FileText },
       { href: '/experts', label: 'الخبراء', icon: UserCheck },
       { href: '/appeals', label: 'الطعون', icon: Flag },
