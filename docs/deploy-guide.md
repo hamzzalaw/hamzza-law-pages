@@ -150,3 +150,15 @@ git push origin main
 ```
 
 على GitHub Pages، تقدر كمان ترجع من **Actions → Deploy to GitHub Pages → Re-run** على تشغيل قديم ناجح.
+
+## توكن النشر (GitHub)
+
+النشر على `gh-pages` بيتم بمفتاح في الخزنة باسم:
+
+`GitHub token — hamzza-law-pages (fine-grained, Contents: Read and write)`
+
+- **نوعه**: fine-grained، مربوط بـ`hamzzalaw/hamzza-law-pages` بس — **مش بيشتغل على أي ريبو تاني**.
+- **صلاحيته**: Contents: Read and write (بس).
+- **بينتهي**: **19 يناير 2027** — بعد التاريخ ده أي دفع هيفشل بـ`403`، ولازم توكن جديد في نفس الاسم.
+- **الاستخدام**: `vault write-file` → الملف بيتقرأ جوه أمر الدفع بس، وميتطبعش، ويتشال بعد الدفع.
+- **النشر مش أوتوماتيك**: `Settings → Pages` على "Deploy from a branch → gh-pages"، والـworkflow `deploy-pages.yml` تشغيل يدوي فقط. دفع `main` لوحده **مش بينشر**.
