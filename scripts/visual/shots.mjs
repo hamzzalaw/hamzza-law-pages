@@ -46,6 +46,8 @@ const screens = arg('screens', SCREENS.join(',')).split(',').filter(Boolean);
 const themes = arg('themes', 'dark,light').split(',');
 const modes = arg('modes', 'data').split(',');
 const width = Number(arg('width', '1440'));
+// --probe: بدل اللقطات، بيفتح probe.html لكل شاشة ويطبع nums/boxes ويخرج 1 لو فيه ادعاء.
+const PROBE = process.argv.includes('--probe');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -55,6 +57,7 @@ if (!existsSync(OUT)) {
 mkdirSync(SHOTS, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let probeFailed = 0;
 
 const keyFor = (path) =>
   path
@@ -255,10 +258,31 @@ try {
         });
 
         const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
-        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/` });
+        const target_ = PROBE
+          ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
+          : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/`;
+        await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
 
+        if (PROBE) {
+          await sleep(4500); // الـprobe جوّاه 4 ثواني استنى
+          const { result } = await cdp.send('Runtime.evaluate', { expression: 'document.title', returnByValue: true });
+          const m = /^S(\{.*\})$/s.exec(result.value ?? '');
+          if (!m) {
+            console.log(`${screen.padEnd(18)} ⚠ مفيش قياس`);
+            probeFailed++;
+          } else {
+            const d = JSON.parse(m[1]);
+            const bad = d.err && (d.nums > 0 || d.boxes > 0);
+            if (bad) probeFailed++;
+            console.log(
+              `${screen.padEnd(18)} err=${String(d.err).padEnd(5)} nums=${String(d.nums).padEnd(3)} boxes=${String(d.boxes).padEnd(3)} ${bad ? '❌ ادعاء مع خطأ' : '✓'}`,
+            );
+          }
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: true });
         writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
         console.log('✓', mode, theme, screen);
@@ -269,4 +293,11 @@ try {
 } finally {
   browser.kill();
   web.close();
+}
+if (PROBE) {
+  if (probeFailed) {
+    console.error(`\n${probeFailed} شاشة فيها ادعاء في وضع الخطأ`);
+    process.exit(1);
+  }
+  console.log('\nمفيش أرقام ولا حاويات فاضية في وضع الخطأ');
 }

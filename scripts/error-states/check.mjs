@@ -29,6 +29,9 @@ const CHROME = process.env.CHROME ?? 'google-chrome';
 const W = process.env.W ?? '360';
 const H = process.env.H ?? '800';
 
+// --claims: الفحص ده بيمسك أي رقم ظاهر أو حاوية فاضية في وضع الخطأ.
+// الاسم في package.json بيقول ده: check:no-claims-on-error.
+const CLAIMS = process.argv.includes('--claims');
 let failed = 0;
 for (const route of ROUTES) {
   const url = `${SITE}/hamzza-law-pages/__states.html?r=${route}&w=${W}&h=${H}`;
@@ -57,10 +60,12 @@ for (const route of ROUTES) {
     continue;
   }
   const d = JSON.parse(m[1]);
-  const bad = d.err && d.emptyState;
+  // في وضع الخطأ: صفر ظاهر = ادعاء برقم، وصندوق فاضي = ادعاء بحاوية.
+  const bad = d.err && (d.emptyState || CLAIMS ? d.nums > 0 || d.boxes > 0 : false);
   if (bad) failed++;
+  const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes}` : '';
   console.log(
-    `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)} ${bad ? '❌ نص فاضي مع خطأ' : '✓'}`,
+    `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)}${detail} ${bad ? (CLAIMS ? '❌ ادعاء مع خطأ' : '❌ نص فاضي مع خطأ') : '✓'}`,
   );
 }
 if (failed) {

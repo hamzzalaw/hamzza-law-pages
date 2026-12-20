@@ -12,6 +12,24 @@ f.addEventListener('load',function(){setTimeout(function(){
  document.title='S'+JSON.stringify({r:q.get('r'),emptyEls:emptyEls,noticeEls:noticeEls,loadingEls:loadingEls,
    err:(txt.indexOf('تعذّر')>=0)||(txt.indexOf('مش عندك صلاحية')>=0),
    emptyState:(txt.indexOf('مفيش بنود مسجلة')>=0)||(txt.indexOf('مفيش مستخدمين مطابقين')>=0)||(txt.indexOf('مفيش عطلات مسجلة')>=0)||(txt.indexOf('مفيش جلسات مسجلة')>=0)||(txt.indexOf('مفيش أدوار')>=0)||(txt.indexOf('مفيش فروع مسجلة')>=0)||(txt.indexOf('مفيش حركات مطابقة')>=0)||(txt.indexOf('مفيش نسخ لسه')>=0)||(txt.indexOf('مفيش تنبيهات')>=0)||(txt.indexOf('مفيش دفعات مسجلة')>=0),
-   len:txt.length});
+   len:txt.length,
+   samples:[],
+   nums:(function(){var n=0,samples=window.__s=[];var root=d.querySelector('main')||d.body;root.querySelectorAll('*').forEach(function(el){
+     if(el.closest('[class*="notice" i]'))return;
+     if(el.children.length)return;
+     var s=(el.textContent||'').trim();
+     if(!s)return;
+     if(!/[0-9\u0660-\u0669]/.test(s))return;
+     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+     if(r.width<1||r.height<1||cs.visibility==='hidden'||cs.display==='none')return;
+     if(samples.length<6)samples.push(s.slice(0,40));
+     n++;});return n;})(),
+   boxes:(function(){var n=0;var root=d.querySelector('main')||d.body;root.querySelectorAll('*').forEach(function(el){
+     var r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+     if(r.width<120||r.height<60)return;
+     if((el.textContent||'').trim())return;
+     var framed=parseFloat(cs.borderTopWidth)>0||cs.backgroundColor!=='rgba(0, 0, 0, 0)';
+     if(framed)n++;});return n;})(),
+   samplesOut:window.__s||[]});
 },4000)});
 </script></body></html>
