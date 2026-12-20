@@ -3,7 +3,20 @@
 import { useCallback, useMemo, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
-import { Card, ConfirmSheet, Field, LoadingRows, Menu, Notice, PageHeader, Pill, StatCard, Toggle, styles as s } from '@/features/ui/kit';
+import {
+  Card,
+  EmptyState,
+  ConfirmSheet,
+  Field,
+  LoadingRows,
+  Menu,
+  Notice,
+  PageHeader,
+  Pill,
+  StatCard,
+  Toggle,
+  styles as s,
+} from '@/features/ui/kit';
 import { dateTime, num, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
@@ -386,7 +399,7 @@ export function AccessScreen() {
           </div>
         ) : rows.length === 0 ? (
           <div style={{ padding: 18 }}>
-            <Notice tone="info">مفيش جلسات مسجلة.</Notice>
+            <EmptyState title="مفيش جلسات مسجلة" body="الجلسات بتظهر هنا أول ما حد يدخل من جهاز." icon="⌘" />
           </div>
         ) : (
           <div className={s.tableWrap}>

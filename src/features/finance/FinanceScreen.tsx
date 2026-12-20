@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { api } from '@/lib/api';
-import { Card, LoadingRows, Notice, PageHeader, StatCard, styles as s } from '@/features/ui/kit';
+import { Card, EmptyState, LoadingRows, Notice, PageHeader, StatCard, styles as s } from '@/features/ui/kit';
 import { egp, num } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 import { feeKindLabel } from './kinds';
@@ -94,7 +94,7 @@ export function FinanceScreen() {
           {loading ? (
             <LoadingRows rows={2} />
           ) : byKind.length === 0 ? (
-            <Notice tone="info">مفيش بنود مسجلة لسه، فمفيش توزيع يتعرض.</Notice>
+            <EmptyState title="مفيش بنود مسجلة" body="أول ما تتسجل أتعاب أو مصاريف على أي قضية، التوزيع هيظهر هنا." icon="₪" />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {byKind.map((k) => {

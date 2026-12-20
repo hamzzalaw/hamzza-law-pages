@@ -55,10 +55,20 @@ export function listOf<T>(value: unknown): T[] {
   return Array.isArray(items) ? (items as T[]) : [];
 }
 
+const AR = /[\u0600-\u06FF]/;
+
+/**
+ * رسالة الخطأ اللي المستخدم يشوفها:
+ * 5xx/شبكة → عامة · 4xx برسالة عربية → زي ما هي · 403 صلاحية · 401 جلسة.
+ */
 export function errorMessage(e: unknown): string {
-  if (typeof e === 'string') return e;
+  if (typeof e === 'string') return AR.test(e) ? e : 'تعذّر تحميل البيانات. جرّب تاني.';
   const err = e as { message?: unknown; status?: unknown };
-  if (err && typeof err.message === 'string' && err.message.trim()) return err.message;
-  if (err && typeof err.status === 'number') return `مش قادر أكمل الطلب دلوقتي (${err.status}). جرّب تاني.`;
-  return 'تعذّر إكمال الطلب. جرّب تاني.';
+  const status = typeof err?.status === 'number' ? err.status : null;
+  const raw = typeof err?.message === 'string' ? err.message.trim() : '';
+  if (status === 401) return 'الجلسة انتهت. سجّل الدخول من جديد.';
+  if (status === 403) return 'مش عندك صلاحية تشوف ده.';
+  if (status !== null && status >= 500) return 'تعذّر تحميل البيانات. جرّب تاني.';
+  if (status !== null && status >= 400) return AR.test(raw) && raw ? raw : 'مش قادر أكمل الطلب. جرّب تاني.';
+  return 'تعذّر تحميل البيانات. جرّب تاني.';
 }
