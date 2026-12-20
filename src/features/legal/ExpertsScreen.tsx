@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Skeleton } from '@/components';
 import { ScreenHeader } from './components/screen-header';
 import { ReferralModal } from './components/referral-modal';
 import { AddOfficeModal } from './components/add-office-modal';
 import { ArchiveOfficeModal } from './components/archive-office-modal';
+import { AddExpertModal } from './components/add-expert-modal';
 import { useResource } from '@/features/ui/use-resource';
 import { num } from '@/features/ui/format';
 
@@ -29,6 +30,8 @@ type OfficesPage = {
   truncated: boolean;
 };
 
+type OfficesView = OfficesPage & { archivedIds: string[] };
+
 const PAGE_SIZE = 12;
 
 export function ExpertsScreen() {
@@ -37,22 +40,45 @@ export function ExpertsScreen() {
   const [referring, setReferring] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [archiving, setArchiving] = useState<Office | null>(null);
+  const [addingExpertTo, setAddingExpertTo] = useState<Office | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
+  // القايمة بتحجب المؤرشف افتراضيًا. الخادم مابيرجّعش علامة «مؤرشف» على الصف،
+  // فبنعرفها بمقارنة قايمة `includeArchived=true` بالقايمة العادية: اللي موجود
+  // في التانية ومش في الأولى = مؤرشف. ولو غلطت، الخادم بيرفض الاسترجاع برسالة
+  // بتتعرض زي ما هي، فمفيش ضرر صامت.
   const load = useCallback(async () => {
-    const res = await api<OfficesPage>(`/experts/offices?limit=${PAGE_SIZE}&page=${page}`);
+    const qs = `limit=${PAGE_SIZE}&page=${page}`;
+    const active = await api<OfficesPage>(`/experts/offices?${qs}`);
+    const activeIds = new Set((active.items ?? []).map((o) => o.id));
+    const res = showArchived ? await api<OfficesPage>(`/experts/offices?${qs}&includeArchived=true`) : active;
     return {
       items: res.items ?? [],
       page: res.page ?? page,
       limit: res.limit ?? PAGE_SIZE,
       total: res.total ?? 0,
       truncated: res.truncated === true,
-    };
-  }, [page]);
-  const { data, error, loading, reload } = useResource(load, [page]);
+      archivedIds: showArchived ? (res.items ?? []).filter((o) => !activeIds.has(o.id)).map((o) => o.id) : [],
+    } as OfficesView;
+  }, [page, showArchived]);
+  const { data, error, loading, reload } = useResource(load, [page, showArchived]);
 
   const offices = data?.items ?? [];
+  const isArchived = (o: Office) => (data?.archivedIds ?? []).includes(o.id);
   const total = data?.total ?? 0;
   const hasNext = data?.truncated === true;
+
+  async function restore(office: Office) {
+    try {
+      await api(`/experts/offices/${office.id}/restore`, { body: {} });
+      setFlash(`اتسترجع مكتب الخبراء «${office.name}».`);
+      reload();
+    } catch (e) {
+      setFlash(null);
+      setRestoreError(errorText(e));
+    }
+  }
 
   function added(name: string) {
     setAdding(false);
@@ -80,6 +106,15 @@ export function ExpertsScreen() {
             <Button variant="ghost" onClick={() => setAdding(true)}>
               إضافة مكتب خبراء
             </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setShowArchived((v) => !v);
+                setPage(1);
+              }}
+            >
+              {showArchived ? 'اخفي المؤرشف' : 'اعرض المؤرشف'}
+            </Button>
             <Button variant="ghost" onClick={() => reload()} loading={loading}>
               تحديث
             </Button>
@@ -93,9 +128,29 @@ export function ExpertsScreen() {
         </Alert>
       ) : null}
 
+      {restoreError ? (
+        <Alert tone="danger" onClose={() => setRestoreError(null)}>
+          {restoreError}
+        </Alert>
+      ) : null}
+
       {error ? <ErrorState hint={error} onRetry={reload} /> : null}
 
       <AddOfficeModal open={adding} onClose={() => setAdding(false)} onDone={added} />
+
+      {addingExpertTo ? (
+        <AddExpertModal
+          open
+          officeId={addingExpertTo.id}
+          officeName={addingExpertTo.name}
+          onClose={() => setAddingExpertTo(null)}
+          onDone={(expertName) => {
+            setFlash(`اتضاف الخبير «${expertName}» على «${addingExpertTo.name}».`);
+            setAddingExpertTo(null);
+            reload();
+          }}
+        />
+      ) : null}
 
       {archiving ? (
         <ArchiveOfficeModal
@@ -159,9 +214,18 @@ export function ExpertsScreen() {
                   action={
                     <div className="flex items-center gap-1.5">
                       <Badge tone="gold">{num(office.experts.length)} خبير</Badge>
-                      <Button variant="ghost" onClick={() => setArchiving(office)}>
-                        أرشف
-                      </Button>
+                      {isArchived(office) ? (
+                        <>
+                          <Badge tone="neutral">مؤرشف</Badge>
+                          <Button variant="ghost" onClick={() => restore(office)}>
+                            استرجاع
+                          </Button>
+                        </>
+                      ) : (
+                        <Button variant="ghost" onClick={() => setArchiving(office)}>
+                          أرشف
+                        </Button>
+                      )}
                     </div>
                   }
                 />
@@ -187,6 +251,13 @@ export function ExpertsScreen() {
                       {office.phone}
                     </span>
                   ) : null}
+                  {isArchived(office) ? null : (
+                    <div className="mt-1">
+                      <Button variant="ghost" onClick={() => setAddingExpertTo(office)}>
+                        إضافة خبير
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </Card>
             ))}

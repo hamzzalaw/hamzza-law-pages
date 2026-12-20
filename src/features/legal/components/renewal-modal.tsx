@@ -6,15 +6,7 @@ import { api, errorText } from '@/lib/api';
 import { Alert, Button, Modal, Select, Textarea } from '@/components';
 import { DateField } from '@/features/ui/date-field';
 import { dateYMD, todayYMD } from '@/features/ui/format';
-
-// طرق الإعلان اللي الخادم بيقبلها. التسميات دي هي نفسها اللي بيرجعها في
-// `methodLabelAr` بعد التسجيل — والسجل بيعرض النص اللي رجع من الخادم، مش نص الواجهة.
-const METHODS = [
-  { value: 'BAILIFF', label: 'إعلان على يد محضر' },
-  { value: 'PUBLICATION', label: 'إعلان بالنشر' },
-  { value: 'ELECTRONIC', label: 'إعلان إلكتروني' },
-  { value: 'OTHER', label: 'طريقة تانية' },
-] as const;
+import { RENEWAL_METHODS } from '../renewal-methods';
 
 type SessionOption = {
   id: string;
@@ -165,7 +157,7 @@ export function RenewalModal({
           label="طريقة الإعلان"
           value={method}
           onChange={(e) => setMethod(e.target.value)}
-          options={METHODS.map((m) => ({ value: m.value, label: m.label }))}
+          options={RENEWAL_METHODS.map((m) => ({ value: m.value, label: m.label }))}
         />
 
         <DateField id="renewal-notified" label="تاريخ الإعلان" value={notifiedAt} onChange={(v) => setNotifiedAt(v ?? '')} />

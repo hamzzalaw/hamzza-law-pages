@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD, timeHM } from '@/features/ui/format';
@@ -37,7 +38,14 @@ type SessionRow = {
   needsResult?: boolean;
 };
 
-type SessionsPayload = { items: SessionRow[]; total?: number; limited?: boolean };
+// عقد /sessions: الترقيم بـpage/limit، و`total` عدد المكتب، و`nextPage` صفحة بعد دي.
+type SessionsPayload = {
+  items: SessionRow[];
+  total?: number;
+  page?: number;
+  nextPage?: number | null;
+  limited?: boolean;
+};
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'الكل' },
@@ -52,7 +60,13 @@ function caseRef(r: SessionRow): string {
   return r.caseYear ? `${r.caseNumber}/${r.caseYear}` : String(r.caseNumber);
 }
 
+const PAGE_SIZE = 20;
+
 export function SessionsScreen() {
+  // الشاشة بتفتح من زرار «احجز الجلسة» في شاشة التجديد على قضية معيّنة.
+  const sp = useSearchParams();
+  const caseId = sp.get('caseId') ?? '';
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<string>('all');
   const [q, setQ] = useState('');
   const [onlyNeedsResult, setOnlyNeedsResult] = useState(false);
@@ -63,13 +77,15 @@ export function SessionsScreen() {
   //  لما الخادم ينشر pagination حقيقي، هنا مكان تحويله لزرار «التالي».
   const load = useCallback(async () => {
     const params = new URLSearchParams();
-    params.set('limit', '50');
+    params.set('limit', String(PAGE_SIZE));
+    params.set('page', String(page));
+    if (caseId) params.set('caseId', caseId);
     if (status !== 'all') params.set('status', status);
     if (q.trim()) params.set('q', q.trim());
     return api<SessionsPayload>(`/sessions?${params.toString()}`);
-  }, [status, q]);
+  }, [status, q, page, caseId]);
 
-  const { data, error, loading, reload } = useResource(load, [status, q]);
+  const { data, error, loading, reload } = useResource(load, [status, q, page, caseId]);
 
   const rows = useMemo(() => {
     const all = data?.items ?? [];
@@ -95,19 +111,34 @@ export function SessionsScreen() {
     <div className={s.page}>
       <PageHeader kicker="المواعيد" title="الجلسات" subtitle="كل جلسات المكتب بمواعيدها وحالتها، والجلسات اللي لسه محتاجة نتيجة." />
 
+      {caseId ? (
+        <Notice tone="info">
+          بتشوف جلسات القضية المحددة بس.{' '}
+          <Link href="/sessions" className="font-bold underline">
+            اعرض كل الجلسات
+          </Link>
+        </Notice>
+      ) : null}
+
       <div className={s.toolbar}>
         <input
           className="input"
           style={{ maxWidth: 320 }}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
           placeholder="ابحث برقم القضية أو الموضوع أو الموكل"
           aria-label="بحث في الجلسات"
         />
         <ChipBar
           label="تصفية بالحالة"
           value={status}
-          onChange={setStatus}
+          onChange={(v) => {
+            setStatus(v);
+            setPage(1);
+          }}
           options={STATUS_FILTERS.map((f) => ({
             value: f.value,
             label: f.label,
@@ -256,6 +287,21 @@ export function SessionsScreen() {
           </>
         )}
       </Card>
+
+      {page > 1 || data?.nextPage ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className="btn" disabled={page === 1 || loading} onClick={() => setPage((v) => Math.max(1, v - 1))}>
+            الصفحة السابقة
+          </button>
+          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            صفحة {page}
+            {typeof data?.total === 'number' ? ` · ${data.total} جلسة` : ''}
+          </span>
+          <button type="button" className="btn" disabled={!data?.nextPage || loading} onClick={() => setPage((v) => v + 1)}>
+            الصفحة التالية
+          </button>
+        </div>
+      ) : null}
 
       {/* الموبايل: الزرار الثابت بيظهر بس لما فيه صفوف. في الحالة الفارغة
           الزرار جوه الكارت نفسه، عشان مايغطيش نص الحالة على ٣٦٠. */}

@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/
 import { ChipBar } from '@/features/ui/kit';
 import { ScreenHeader, countdownTone } from './components/screen-header';
 import { RenewalModal } from './components/renewal-modal';
+import { RenewalHistory } from './components/renewal-history';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 
@@ -38,6 +39,9 @@ type Deadline = {
 };
 type Response = {
   total: number;
+  page?: number;
+  limit?: number;
+  truncated?: boolean;
   items: Deadline[];
   counters: { overdue: number; dueToday: number; dueSoon: number; awaitingReview: number };
   today: string;
@@ -60,6 +64,8 @@ const URGENCY_TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'>
   EXPIRED_NEEDS_DECISION: 'danger',
 };
 
+const PAGE_SIZE = 20;
+
 type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review';
 
 type Rule = { procedureKey: string; nameAr: string };
@@ -69,6 +75,7 @@ export function DeadlinesScreen() {
   // شرائح النوع: المفاتيح من `/deadlines/rules` — نفس المفاتيح اللي الخادم بيفلتر بيها،
   // مفيش قايمة مكتوبة في الواجهة.
   const [procedure, setProcedure] = useState('');
+  const [page, setPage] = useState(1);
   const [renewing, setRenewing] = useState<Deadline | null>(null);
   const [flash, setFlash] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
   const rules = useResource<{ items: Rule[] }>(
@@ -85,17 +92,19 @@ export function DeadlinesScreen() {
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
+    params.set('limit', String(PAGE_SIZE));
+    params.set('page', String(page));
     if (procedure) params.set('procedureKey', procedure);
     // The server filters by reviewStatus in `status`, and by an explicit flag
-    // for overdue. `page` is refused outright, so nothing here paginates.
+    // for overdue. Pagination is page/limit, and `total` is the office count.
     if (filter === 'overdue') params.set('overdue', '1');
     else if (filter === 'all') params.set('open', '1');
     if (filter === 'review') params.set('status', 'PENDING');
     const qs = params.toString();
     return api<Response>(`/deadlines${qs ? `?${qs}` : ''}`);
-  }, [filter, procedure]);
+  }, [filter, procedure, page]);
 
-  const { data, error, loading, reload } = useResource(load, [filter, procedure]);
+  const { data, error, loading, reload } = useResource(load, [filter, procedure, page]);
   const rows = data?.items ?? [];
   const counters = data?.counters;
 
@@ -131,7 +140,10 @@ export function DeadlinesScreen() {
       <ChipBar
         label="تصفية المواعيد"
         value={filter}
-        onChange={setFilter}
+        onChange={(v) => {
+          setFilter(v);
+          setPage(1);
+        }}
         options={chips.map((c) => ({ value: c.key, label: c.label, count: c.count }))}
       />
 
@@ -139,7 +151,10 @@ export function DeadlinesScreen() {
         <ChipBar
           label="نوع الإجراء"
           value={procedure}
-          onChange={(v) => setProcedure(v)}
+          onChange={(v) => {
+            setProcedure(v);
+            setPage(1);
+          }}
           options={[{ value: '', label: 'كل الإجراءات' }, ...procedures.map((p) => ({ value: p.key, label: p.label }))]}
         />
       ) : null}
@@ -252,6 +267,7 @@ export function DeadlinesScreen() {
                     <Alert tone="warning">{d.lawNotice}</Alert>
                   </div>
                 ) : null}
+                <RenewalHistory deadlineId={d.id} />
                 {d.renewalUrgency && d.renewalUrgency.urgency !== null && d.reviewStatus !== 'CANCELLED' ? (
                   <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                     <Button variant="gold" onClick={() => setRenewing(d)}>
@@ -264,6 +280,21 @@ export function DeadlinesScreen() {
           })}
         </div>
       )}
+
+      {page > 1 || data?.truncated ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button variant="ghost" onClick={() => setPage((v) => Math.max(1, v - 1))} disabled={page === 1 || loading}>
+            الصفحة السابقة
+          </Button>
+          <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            صفحة {page}
+            {typeof data?.total === 'number' ? ` · ${data.total} ميعاد` : ''}
+          </span>
+          <Button variant="ghost" onClick={() => setPage((v) => v + 1)} disabled={!data?.truncated || loading}>
+            الصفحة التالية
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
