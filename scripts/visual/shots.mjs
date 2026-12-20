@@ -62,6 +62,9 @@ const SHEET = process.argv.includes('--sheet');
 const FOCUS = process.argv.includes('--focus');
 // --palette: لوحة الأوامر بتتفتح بـCtrl+K مش بزرار، فليها فحصها.
 const PALETTE = process.argv.includes('--palette');
+// --shot-dialog: بيفتح لوحة الأوامر ويصوّرها مفتوحة — الحركة بتتقاس، والشكل
+// لازم يتشاف كمان.
+const SHOT_DIALOG = process.argv.includes('--shot-dialog');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -351,6 +354,17 @@ try {
             `${screen.padEnd(16)} تركيز ${String(seen.length).padStart(2)} عنصر · من غير حلقة ${bad.length}${bad.length ? ' ' + JSON.stringify(bad.slice(0, 5)) : ''}`,
           );
           focusRows.push({ screen, total: seen.length, bad });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
+        if (SHOT_DIALOG) {
+          await cdp.send('Runtime.evaluate', {
+            expression: `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))`,
+          });
+          await sleep(400);
+          const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+          writeFileSync(join(SHOTS, `dialog-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
+          console.log('✓ لوحة مفتوحة', theme, screen);
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
