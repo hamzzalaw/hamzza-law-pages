@@ -6,7 +6,8 @@
 //
 // REVIEW: these read as a legal meaning I inferred from the key alone. They are
 // flagged for Salah to confirm before anyone relies on them:
-//   case.pronouncement_extended  · RETENTION_PURGE · document.restoreVersion
+//   document.restore vs document.restored — the schema has both; the Worker agent
+//   is confirming whether the difference is intentional.
 export const ACTION_LABEL: Record<string, string> = {
   // ── older UPPER_SNAKE ──────────────────────────────────────────
   DOCUMENT_UPDATE: 'تعديل مستند',
@@ -14,7 +15,7 @@ export const ACTION_LABEL: Record<string, string> = {
   LOGIN_LOCKED: 'إيقاف الحساب بعد محاولات فاشلة',
   MIGRATION_CHECKSUM_RERECORDED: 'إعادة تسجيل بصمة ترحيل',
   OPEN_ACCESS: 'فتح الباب',
-  RETENTION_PURGE: 'تنفيذ مدة الاحتفاظ',
+  RETENTION_PURGE: 'حذف تلقائي بعد انتهاء مدة الاحتفاظ',
   RETENTION_RULE_APPROVED: 'اعتماد قاعدة احتفاظ',
   RETENTION_RULE_DAYS_RESTORED: 'استرجاع مدة قاعدة احتفاظ',
   RETENTION_RULE_REVOKED: 'إلغاء قاعدة احتفاظ',
@@ -39,7 +40,7 @@ export const ACTION_LABEL: Record<string, string> = {
   'case.restore': 'استرجاع قضية',
   'case.appeal_created': 'تسجيل طعن',
   'case.appeal_linked': 'ربط طعن بقضية',
-  'case.pronouncement_extended': 'مد أجل النطق بالحكم',
+  'case.pronouncement_extended': 'مدّ أجل النطق بالحكم',
 
   // ── الموكلون والتوكيلات ────────────────────────────────────────
   'client.create': 'إضافة موكل',
@@ -63,7 +64,7 @@ export const ACTION_LABEL: Record<string, string> = {
   'document.delete': 'حذف مستند',
   'document.newVersion': 'نسخة جديدة من مستند',
   'document.restore': 'استرجاع مستند',
-  'document.restoreVersion': 'استرجاع نسخة من مستند',
+  'document.restoreVersion': 'استرجاع نسخة سابقة من مستند',
   'document.restored': 'استرجاع مستند',
   'document.signed': 'توقيع مستند',
   'document.link_issued': 'إنشاء رابط مستند',
