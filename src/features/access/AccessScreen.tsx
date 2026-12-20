@@ -184,15 +184,30 @@ export function AccessScreen() {
         />
         <StatCard
           label="التحقق بخطوتين"
-          value={data.requireTwoFactorAll ? 'للجميع' : data.requireTwoFactorForAdmin ? 'للمدراء' : 'اختياري'}
+          value={
+            // لو الخادم مبعش الحقل، «اختياري» ادعاء. مفيش قيمة معناها «مش متاح».
+            data.requireTwoFactorAll === undefined && data.requireTwoFactorForAdmin === undefined
+              ? '—'
+              : data.requireTwoFactorAll
+                ? 'للجميع'
+                : data.requireTwoFactorForAdmin
+                  ? 'للمدراء'
+                  : 'اختياري'
+          }
           hint={data.requireTwoFactorAll ? 'مطلوب من كل مستخدم' : 'بيتحدد من هنا'}
           tone={data.requireTwoFactorAll || data.requireTwoFactorForAdmin ? 'ok' : 'muted'}
           icon="✓"
         />
         <StatCard
           label="الباب المفتوح"
-          value={data.openAccess ? 'شغّال' : 'مقفول'}
-          hint={data.openAccess ? `بدور ${ROLES[data.openAccessRole ?? 'ADMIN'] ?? data.openAccessRole}` : 'الدخول بالباسورد بس'}
+          value={data.openAccess === undefined ? '—' : data.openAccess ? 'شغّال' : 'مقفول'}
+          hint={
+            data.openAccess === undefined
+              ? 'مش متاح لحد ما البيانات تتحمّل'
+              : data.openAccess
+                ? `بدور ${ROLES[data.openAccessRole ?? 'ADMIN'] ?? data.openAccessRole}`
+                : 'الدخول بالباسورد بس'
+          }
           tone={data.openAccess ? 'red' : 'ok'}
           icon="⌂"
         />
