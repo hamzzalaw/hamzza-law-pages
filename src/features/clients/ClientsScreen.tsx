@@ -71,10 +71,16 @@ export function ClientsScreen() {
           placeholder="ابحث بالاسم أو التليفون أو رقم الملف"
           aria-label="بحث في الموكلين"
         />
-        <label className="inline-flex items-center gap-2 text-[12.5px] text-[var(--text-muted)]" style={{ minHeight: 44 }}>
-          <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
+        {/* الـcheckbox الأصلي ١٧px — هدف لمس أصغر من ٤٤. بقى زرار بحجم ٤٤
+            بنفس المعنى، و`aria-pressed` بيقول حالته لقارئ الشاشة. */}
+        <button
+          type="button"
+          aria-pressed={showArchived}
+          onClick={() => setShowArchived((v) => !v)}
+          className={showArchived ? s.chipOn : s.chip}
+        >
           إظهار المؤرشف
-        </label>
+        </button>
       </div>
 
       {limited ? <Notice tone="info">قايمة الموكلين مش متاحة لدورك.</Notice> : null}
