@@ -110,7 +110,7 @@ export function Input({ label, hint, error, icon: Icon, className = '', ...rest 
         <input
           id={id}
           {...rest}
-          className={`${FIELD_BASE} h-10 ${invalid ? 'border-[var(--danger)]' : 'border-[var(--border)]'} ${Icon ? 'ps-9' : ''} ${className}`}
+          className={`${FIELD_BASE} h-11 ${invalid ? 'border-[var(--danger)]' : 'border-[var(--border)]'} ${Icon ? 'ps-9' : ''} ${className}`}
           style={Icon ? { paddingInlineStart: 32 } : undefined}
         />
       </div>
@@ -134,7 +134,7 @@ export function Select({ label, hint, error, options, className = '', ...rest }:
   return (
     <Field label={label} hint={hint} error={error} required={rest.required} htmlFor={id}>
       <div className="relative">
-        <select id={id} {...rest} className={`${FIELD_BASE} h-10 appearance-none border-[var(--border)] pe-9 ${className}`}>
+        <select id={id} {...rest} className={`${FIELD_BASE} h-11 appearance-none border-[var(--border)] pe-9 ${className}`}>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <ChevronDown size={16} className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--text-subtle)]" style={{ insetInlineEnd: 10 }} aria-hidden />
@@ -153,7 +153,7 @@ export function SearchInput({ value, onChange, placeholder = 'بحث…', onClea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`${FIELD_BASE} h-10 border-[var(--border)]`}
+        className={`${FIELD_BASE} h-11 border-[var(--border)]`}
         style={{ paddingInlineStart: 32, paddingInlineEnd: value ? 32 : 12 }}
         aria-label={placeholder}
       />
@@ -176,7 +176,7 @@ export function DatePicker({ label, hint, error, value, onChange, placeholder = 
   return (
     <Field label={label} hint={hint} error={error} required={required} htmlFor={id}>
       <div className="relative">
-        <div className={`flex h-10 items-center justify-between gap-2 rounded-[var(--radius)] border bg-[var(--surface)] px-3 text-[13.5px] ${error ? 'border-[var(--danger)]' : 'border-[var(--border)]'}`}>
+        <div className={`flex h-11 items-center justify-between gap-2 rounded-[var(--radius)] border bg-[var(--surface)] px-3 text-[13.5px] ${error ? 'border-[var(--danger)]' : 'border-[var(--border)]'}`}>
           <span className={value ? 'text-[var(--text)]' : 'text-[var(--text-subtle)]'}>
             {value ? arDate(value) : placeholder}
           </span>
