@@ -283,10 +283,10 @@ export default function LoginPage() {
         @media (max-height: 720px) { .hl-seal { width: clamp(130px, 38vw, 210px); } }
         @media (max-height: 600px) { .hl-seal { width: clamp(110px, 30vw, 160px); } }
         @media (max-height: 480px) {
-          main { padding: 6px 10px !important; }
-          .hl-card { padding: 2px 12px 2px !important; border-radius: 20px !important; }
+          main { padding: 4px 10px !important; }
+          .hl-card { padding: 6px 12px 10px !important; border-radius: 20px !important; }
           .hl-tag, .hl-foot { display: none !important; }
-          .hl-seal { width: 72px !important; }
+          .hl-seal { width: 60px !important; }
           main input { height: 44px !important; }
           .hl-form { gap: 3px !important; }
           .hl-logo { margin-top: -4px !important; }
