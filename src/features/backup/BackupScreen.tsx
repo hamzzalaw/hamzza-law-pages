@@ -181,7 +181,7 @@ export function BackupScreen() {
         </Notice>
       ) : null}
 
-      <div className={s.statGrid}>
+      <div className={s.statGrid} style={error ? { display: 'none' } : undefined}>
         <StatCard
           label="آخر نسخة"
           value={loading ? '…' : last ? relative(last.finishedAt ?? last.startedAt) : 'مفيش'}

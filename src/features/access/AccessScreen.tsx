@@ -171,7 +171,9 @@ export function AccessScreen() {
         </Notice>
       ) : null}
 
-      <div className={s.statGrid}>
+      {/* في حالة الخطأ مفيش قيم خالص: الأرقام والمفاتيح هنا افتراضية، والمستخدم
+          ممكن يقراها كإعداد المكتب الحالي. الشريط الأحمر لوحده. */}
+      <div className={s.statGrid} style={access.error ? { display: 'none' } : undefined}>
         <StatCard label="جلسات مفتوحة" value={sessions.loading ? '…' : num(activeSessions)} hint="لكل حسابات المكتب" tone="navy" icon="▤" />
         <StatCard
           label="مهلة الخمول"
@@ -196,7 +198,13 @@ export function AccessScreen() {
         />
       </div>
 
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+      <div
+        style={{
+          display: access.error ? 'none' : 'grid',
+          gap: 16,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        }}
+      >
         <Card title="طرق الدخول">
           {access.loading ? (
             <LoadingRows rows={2} />
@@ -376,78 +384,80 @@ export function AccessScreen() {
         </Card>
       </div>
 
-      <Card
-        title="الجلسات المفتوحة"
-        aside={
-          <div className={s.row} style={{ gap: 8 }}>
-            <button type="button" className={s.btnQuiet} onClick={() => sessions.reload()} disabled={sessions.loading}>
-              تحديث
-            </button>
-            <Menu
-              label="خيارات الجلسات"
-              actions={[{ key: 'logout', label: 'إنهاء كل الجلسات التانية', danger: true, onSelect: () => setLogoutSheet(true) }]}
-            />
-          </div>
-        }
-        bodyless
-      >
-        {sessions.loading ? (
-          <LoadingRows rows={3} />
-        ) : sessions.error ? (
-          <div style={{ padding: 18 }}>
-            <Notice tone="error">{sessions.error}</Notice>
-          </div>
-        ) : rows.length === 0 ? (
-          <div style={{ padding: 18 }}>
-            <EmptyState title="مفيش جلسات مسجلة" body="الجلسات بتظهر هنا أول ما حد يدخل من جهاز." icon="⌘" />
-          </div>
-        ) : (
-          <div className={s.tableWrap}>
-            <table className={`${s.table} ${s.cardsOnPhone}`}>
-              <thead>
-                <tr>
-                  <th>الجهاز</th>
-                  <th>المستخدم</th>
-                  <th>آخر نشاط</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(0, 25).map((r) => (
-                  <tr key={r.id}>
-                    <td data-label="الجهاز">
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <span style={{ fontWeight: 600 }}>{r.device ?? 'جهاز غير معروف'}</span>
-                        {r.ip ? (
-                          <span dir="ltr" className={s.mono} style={{ fontSize: 11, color: 'var(--muted)' }}>
-                            {r.ip}
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td data-label="المستخدم">{r.user ?? r.username ?? '—'}</td>
-                    <td data-label="آخر نشاط" className={s.num}>
-                      {r.lastSeenAt ? relative(r.lastSeenAt) : r.createdAt ? dateTime(r.createdAt) : '—'}
-                    </td>
-                    <td data-label="الحالة">
-                      <div className={s.row} style={{ gap: 6 }}>
-                        {r.current ? (
-                          <Pill tone="ok" dot>
-                            الجلسة الحالية
-                          </Pill>
-                        ) : (
-                          <Pill tone="muted">مفتوحة</Pill>
-                        )}
-                        {r.trusted ? <Pill tone="gold">جهاز موثوق</Pill> : null}
-                      </div>
-                    </td>
+      <div style={access.error ? { display: 'none' } : undefined}>
+        <Card
+          title="الجلسات المفتوحة"
+          aside={
+            <div className={s.row} style={{ gap: 8 }}>
+              <button type="button" className={s.btnQuiet} onClick={() => sessions.reload()} disabled={sessions.loading}>
+                تحديث
+              </button>
+              <Menu
+                label="خيارات الجلسات"
+                actions={[{ key: 'logout', label: 'إنهاء كل الجلسات التانية', danger: true, onSelect: () => setLogoutSheet(true) }]}
+              />
+            </div>
+          }
+          bodyless
+        >
+          {sessions.loading ? (
+            <LoadingRows rows={3} />
+          ) : sessions.error ? (
+            <div style={{ padding: 18 }}>
+              <Notice tone="error">{sessions.error}</Notice>
+            </div>
+          ) : rows.length === 0 ? (
+            <div style={{ padding: 18 }}>
+              <EmptyState title="مفيش جلسات مسجلة" body="الجلسات بتظهر هنا أول ما حد يدخل من جهاز." icon="⌘" />
+            </div>
+          ) : (
+            <div className={s.tableWrap}>
+              <table className={`${s.table} ${s.cardsOnPhone}`}>
+                <thead>
+                  <tr>
+                    <th>الجهاز</th>
+                    <th>المستخدم</th>
+                    <th>آخر نشاط</th>
+                    <th>الحالة</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                </thead>
+                <tbody>
+                  {rows.slice(0, 25).map((r) => (
+                    <tr key={r.id}>
+                      <td data-label="الجهاز">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                          <span style={{ fontWeight: 600 }}>{r.device ?? 'جهاز غير معروف'}</span>
+                          {r.ip ? (
+                            <span dir="ltr" className={s.mono} style={{ fontSize: 11, color: 'var(--muted)' }}>
+                              {r.ip}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td data-label="المستخدم">{r.user ?? r.username ?? '—'}</td>
+                      <td data-label="آخر نشاط" className={s.num}>
+                        {r.lastSeenAt ? relative(r.lastSeenAt) : r.createdAt ? dateTime(r.createdAt) : '—'}
+                      </td>
+                      <td data-label="الحالة">
+                        <div className={s.row} style={{ gap: 6 }}>
+                          {r.current ? (
+                            <Pill tone="ok" dot>
+                              الجلسة الحالية
+                            </Pill>
+                          ) : (
+                            <Pill tone="muted">مفتوحة</Pill>
+                          )}
+                          {r.trusted ? <Pill tone="gold">جهاز موثوق</Pill> : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </div>
 
       <ConfirmSheet
         open={logoutSheet}

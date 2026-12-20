@@ -76,7 +76,7 @@ export function ChannelsScreen() {
       ) : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 
-      <div className={s.statGrid} style={{ gridTemplateColumns: 'repeat(2, minmax(0,1fr))' }}>
+      <div className={s.statGrid} style={{ gridTemplateColumns: 'repeat(2, minmax(0,1fr))', display: error ? 'none' : undefined }}>
         <StatCard
           label="قنوات مضبوطة"
           value={loading ? '…' : `${num(data?.configured ?? 0)} من 3`}

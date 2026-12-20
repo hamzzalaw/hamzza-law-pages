@@ -232,17 +232,20 @@ export function UsersScreen() {
 
       <Card bodyless>
         <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <ChipBar<Filter>
-            label="تصفية المستخدمين"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'all', label: 'الكل', count: counts.all },
-              { value: 'active', label: 'نشط', count: counts.active },
-              { value: 'inactive', label: 'موقوف', count: counts.inactive },
-              { value: 'temp', label: 'باسورد مؤقت', count: counts.temp },
-            ]}
-          />
+          {/* الشرائح شايلة عدّادات: في حالة الخطأ بتختفي بدل ما تعرض أصفار. */}
+          <div style={error ? { display: 'none' } : undefined}>
+            <ChipBar<Filter>
+              label="تصفية المستخدمين"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: 'all', label: 'الكل', count: counts.all },
+                { value: 'active', label: 'نشط', count: counts.active },
+                { value: 'inactive', label: 'موقوف', count: counts.inactive },
+                { value: 'temp', label: 'باسورد مؤقت', count: counts.temp },
+              ]}
+            />
+          </div>
           <input
             className={s.input}
             value={q}

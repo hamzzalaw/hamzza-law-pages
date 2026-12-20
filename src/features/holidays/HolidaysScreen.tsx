@@ -162,7 +162,7 @@ export function HolidaysScreen() {
         ))}
       </div>
 
-      <div className={s.statGrid}>
+      <div className={s.statGrid} style={error ? { display: 'none' } : undefined}>
         <StatCard label="أيام مسجلة" value={loading ? '…' : num(rows.length)} hint={`في سنة ${year}`} tone="navy" />
         <StatCard label="مؤكدة" value={loading ? '…' : num(counts.confirmed)} hint="بتوقف المواعيد" tone="ok" />
         <StatCard label="مقترحة" value={loading ? '…' : num(counts.proposed)} hint="مستنية تأكيد المكتب" tone="gold" />
