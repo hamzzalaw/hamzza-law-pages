@@ -1,39 +1,39 @@
 {
- "items": [
-  {
-   "key": "case.read",
-   "nameAr": "قراءة القضايا",
-   "module": "case",
-   "action": "read",
-   "assignable": true
-  },
-  {
-   "key": "case.write",
-   "nameAr": "تعديل القضايا",
-   "module": "case",
-   "action": "write",
-   "assignable": true
-  },
-  {
-   "key": "financial.read",
-   "nameAr": "قراءة المالية",
-   "module": "financial",
-   "action": "read",
-   "assignable": true
-  },
-  {
-   "key": "financial.write",
-   "nameAr": "تعديل المالية",
-   "module": "financial",
-   "action": "write",
-   "assignable": true
-  },
-  {
-   "key": "user.manage",
-   "nameAr": "إدارة المستخدمين",
-   "module": "user",
-   "action": "manage",
-   "assignable": true
-  }
- ]
+  "items": [
+    {
+      "key": "case.read",
+      "nameAr": "قراءة القضايا",
+      "module": "cases",
+      "action": "read",
+      "assignable": true
+    },
+    {
+      "key": "case.write",
+      "nameAr": "تعديل القضايا",
+      "module": "cases",
+      "action": "write",
+      "assignable": true
+    },
+    {
+      "key": "financial.read",
+      "nameAr": "قراءة المالية",
+      "module": "reports",
+      "action": "read",
+      "assignable": true
+    },
+    {
+      "key": "financial.write",
+      "nameAr": "تعديل المالية",
+      "module": "reports",
+      "action": "write",
+      "assignable": true
+    },
+    {
+      "key": "user.manage",
+      "nameAr": "إدارة المستخدمين",
+      "module": "users",
+      "action": "manage",
+      "assignable": true
+    }
+  ]
 }

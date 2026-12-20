@@ -376,8 +376,8 @@ export function AccessScreen() {
         <Card
           title="الباب المفتوح"
           aside={
-            <Pill tone={data.openAccess ? 'red' : 'ok'} dot>
-              {data.openAccess ? 'شغّال' : 'مقفول'}
+            <Pill tone={data.openAccess === undefined ? 'muted' : data.openAccess ? 'red' : 'ok'} dot>
+              {data.openAccess === undefined ? 'مش متاح' : data.openAccess ? 'شغّال' : 'مقفول'}
             </Pill>
           }
         >
