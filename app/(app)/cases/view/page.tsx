@@ -242,7 +242,7 @@ function CaseInner() {
     return (
       <div className="space-y-4">
         <Link href="/cases" className="btn-ghost">← كل القضايا</Link>
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>
       </div>
     );
   }
@@ -290,7 +290,7 @@ function CaseInner() {
         </div>
       </div>
 
-      {flash ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       <div className="gap-4 lg:grid-cols-3 grid">
         <div className="card card-pad lg:col-span-2">
@@ -500,7 +500,7 @@ function CaseInner() {
         {scheduled.length === 0 && history.length === 0 ? <Empty>لا توجد جلسات مسجلة لهذه القضية.</Empty> : null}
 
         {scheduled.map((s) => (
-          <div key={s.id} id={`session-${s.id}`} className="mb-3 rounded-xl border border-gold/40 bg-amber-50/40 p-3">
+          <div key={s.id} id={`session-${s.id}`} className="mb-3 rounded-xl border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-amber-50/40 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-bold text-[var(--text)]">جلسة قادمة — {dt(s.startsAt)}</div>

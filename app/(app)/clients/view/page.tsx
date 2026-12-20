@@ -80,7 +80,7 @@ function ClientInner() {
     return (
       <div className="space-y-4">
         <Link href="/clients" className="btn-ghost">← كل الموكلين</Link>
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>
       </div>
     );
   }
@@ -109,7 +109,7 @@ function ClientInner() {
       </div>
 
       {deleteError ? (
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger" role="alert">
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger" role="alert">
           {deleteError}
         </div>
       ) : null}
@@ -159,7 +159,7 @@ function ClientInner() {
           {data.notes.length === 0 ? <div className="muted">لا توجد ملاحظات.</div> : (
             <ul className="space-y-2 text-sm">
               {data.notes.map((n) => (
-                <li key={n.id} className="border-r-2 border-gold/50 pr-2">
+                <li key={n.id} className="border-r-2 border-[color-mix(in_srgb,var(--brand-gold)_50%,transparent)] pr-2">
                   <div>{n.body}</div>
                   <div className="text-[11px] text-[var(--text-subtle)]">{dt(n.createdAt)}</div>
                 </li>

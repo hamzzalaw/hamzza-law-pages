@@ -89,10 +89,10 @@ function CorrectionForm({ sessionId, decision, onDone, onSuccess }: { sessionId:
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 space-y-2 rounded-lg border border-gold/40 bg-[var(--surface)] p-3">
+    <form onSubmit={submit} className="mt-2 space-y-2 rounded-lg border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-[var(--surface)] p-3">
       <div className="text-xs font-semibold text-[var(--text)]">تصحيح النتيجة</div>
-      {ok ? <div className="rounded border border-ok/30 bg-emerald-50 px-2 py-1 text-xs text-ok">{ok}</div> : null}
-      {error ? <div className="rounded border border-danger/30 bg-red-50 px-2 py-1 text-xs text-danger">{error}</div> : null}
+      {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-2 py-1 text-xs text-ok">{ok}</div> : null}
+      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-2 py-1 text-xs text-danger">{error}</div> : null}
       <div className="grid gap-2 md:grid-cols-2">
         <label className="block">
           <span className="label">نوع النتيجة</span>
@@ -178,7 +178,7 @@ export function CaseDecisions({ sessions, onDone }: { sessions: DecisionSessionR
                     <li
                       key={dec.id}
                       id={`decision-${dec.id}`}
-                      className={`rounded-lg border px-3 py-2 ${superseded ? 'border-[var(--border)] bg-[var(--surface-sunken)]' : 'border-gold/40 bg-white'}`}
+                      className={`rounded-lg border px-3 py-2 ${superseded ? 'border-[var(--border)] bg-[var(--surface-sunken)]' : 'border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-white'}`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className={`text-sm font-semibold ${superseded ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text)]'}`}>

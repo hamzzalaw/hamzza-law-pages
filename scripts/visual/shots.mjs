@@ -26,6 +26,7 @@ const CDP_PORT = 9222;
 
 const SCREENS = [
   'cases',
+  'clients',
   'finance',
   'notifications',
   'admin/channels',

@@ -105,8 +105,8 @@ function WorklistInner() {
         <Link href="/sessions" className="btn-ghost">كل الجلسات</Link>
       </div>
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {flash ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       {rows === null && !error ? <div className="card"><Spinner /></div> : null}
 

@@ -347,9 +347,9 @@ export function GlobalSearch() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-sm font-semibold">{c.label}</span>
                               <span className="flex items-center gap-1">
-                                <span className="rounded-full border border-navy/15 px-2 py-0.5 text-[11px] text-[var(--text)]/70">{TYPE_AR[c.type] ?? c.type}</span>
+                                <span className="rounded-full border border-[color-mix(in_srgb,var(--brand-navy)_15%,transparent)] px-2 py-0.5 text-[11px] text-[var(--text)]/70">{TYPE_AR[c.type] ?? c.type}</span>
                                 <ArchivedChip on={c.archived} />
-                                <span className="rounded-full border border-gold/50 px-2 py-0.5 text-[11px] font-semibold text-ink">{matchLine(c)}</span>
+                                <span className="rounded-full border border-[color-mix(in_srgb,var(--brand-gold)_50%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-ink">{matchLine(c)}</span>
                               </span>
                             </div>
                             {c.secondary ? <div className="muted text-xs">{c.secondary}</div> : null}
@@ -383,7 +383,7 @@ export function GlobalSearch() {
                             </span>
                             <span className="flex items-center gap-1">
                               <ArchivedChip on={hit.archived} />
-                              <span className="rounded-full border border-gold/50 px-2 py-0.5 text-[11px] font-semibold text-ink">
+                              <span className="rounded-full border border-[color-mix(in_srgb,var(--brand-gold)_50%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-ink">
                                 {caseField(hit, term)}
                               </span>
                             </span>
@@ -411,7 +411,7 @@ export function GlobalSearch() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-sm font-semibold">{hit.title ?? hit.fileName ?? 'مستند'}</span>
-                            <span className="rounded-full border border-gold/50 px-2 py-0.5 text-[11px] font-semibold text-ink">
+                            <span className="rounded-full border border-[color-mix(in_srgb,var(--brand-gold)_50%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-ink">
                               {fieldLabel(hit.matchedField)}
                             </span>
                           </div>
@@ -442,7 +442,7 @@ export function GlobalSearch() {
                             <span className="text-sm font-semibold">{hit.fullName}</span>
                             <span className="flex items-center gap-1">
                               <ArchivedChip on={hit.archived} />
-                              <span className="rounded-full border border-gold/50 px-2 py-0.5 text-[11px] font-semibold text-ink">
+                              <span className="rounded-full border border-[color-mix(in_srgb,var(--brand-gold)_50%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-ink">
                                 {clientField(hit, term)}
                               </span>
                             </span>

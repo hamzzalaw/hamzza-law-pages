@@ -116,7 +116,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
         </button>
       </div>
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
 
       {adding ? <NewPowerForm clientId={clientId} onDone={() => { setAdding(false); void load(); }} /> : null}
 
@@ -336,7 +336,7 @@ function NewPowerForm({ clientId, onDone }: { clientId: string; onDone: () => vo
       <label className="block text-xs font-semibold text-[var(--text-muted)]">الرقم القومي للموكّل<input className="input mt-1" value={f.principalNationalId} onChange={(e) => setF({ ...f, principalNationalId: e.target.value })} inputMode="numeric" /></label>
       <label className="block text-xs font-semibold text-[var(--text-muted)]">اسم الوكيل<input className="input mt-1" value={f.agentName} onChange={(e) => setF({ ...f, agentName: e.target.value })} /></label>
       <label className="block text-xs font-semibold text-[var(--text-muted)]">ملاحظات<input className="input mt-1" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
-      {err ? <div className="sm:col-span-2 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{err}</div> : null}
+      {err ? <div className="sm:col-span-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{err}</div> : null}
       <div className="sm:col-span-2">
         <button type="submit" className="btn-primary" disabled={busy || missingExpiry}>{busy ? 'جارٍ الحفظ…' : 'حفظ التوكيل'}</button>
       </div>

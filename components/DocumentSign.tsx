@@ -231,8 +231,8 @@ export function DocumentSign({ documentId, documentName }: { documentId: string;
           التوقيع بيتسجل باسم الحساب اللي داخل دلوقتي، مش باسم مكتوب. المرفق بيتضاف على نسخة من المستند عندك في المتصفح بعد التأكد من بصمتها، والخادم بيحفظ مرجع التوقيع والبصمة.
         </p>
 
-        {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-        {notice ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
+        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+        {notice ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
 
         <div className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">
           <div className="muted">بصمة النسخة المعروضة (SHA-256)</div>

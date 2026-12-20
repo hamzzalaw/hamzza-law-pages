@@ -193,8 +193,8 @@ export function TwoFactor() {
         <p className="muted mt-1">كود من تطبيق المصادقة على موبايلك مع كلمة المرور. من غيره، كلمة المرور لوحدها كفاية لأي حد يعرفها.</p>
       </header>
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {notice ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {notice ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{notice}</div> : null}
 
       <section className="card card-pad space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -220,7 +220,7 @@ export function TwoFactor() {
       </section>
 
       {codes ? (
-        <section className="card card-pad space-y-3 border border-gold/40">
+        <section className="card card-pad space-y-3 border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)]">
           <h2 className="h-title">أكواد الاستعادة</h2>
           <p className="text-sm text-danger">احفظ الأكواد دي. لو ضاع موبايلك، دي الطريقة الوحيدة، أو مدير المكتب يعيد التعيين.</p>
           <p className="text-xs text-[var(--text-subtle)]">دي آخر مرة هتظهر. كل كود بيشتغل مرة واحدة.</p>
@@ -281,7 +281,7 @@ export function TwoFactor() {
                 {qr ? <img src={qr} alt="كود QR للتحقق بخطوتين" width={220} height={220} className="rounded-lg border border-[var(--border)]  p-2" /> : <Spinner label="جارٍ تجهيز الكود…" />}
                 <div className="text-sm">
                   <div className="muted text-xs">لو مش عارف تمسح الكود، اكتب السر ده في التطبيق:</div>
-                  <div className="mt-1 rounded bg-navy/5 px-2 py-1 font-mono text-sm" dir="ltr">{setup.secret}</div>
+                  <div className="mt-1 rounded bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] px-2 py-1 font-mono text-sm" dir="ltr">{setup.secret}</div>
                   {setup.account ? <div className="muted mt-2 text-xs" dir="ltr">{setup.account}{setup.issuer ? ` — ${setup.issuer}` : ''}</div> : null}
                 </div>
               </div>

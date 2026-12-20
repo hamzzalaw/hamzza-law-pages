@@ -64,8 +64,8 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
       </div>
       <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder="عنوان المستند (اختياري)" />
       <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'جارٍ الرفع…' : 'رفع'}</button>
-      {error ? <div className="md:col-span-4 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-xs text-danger">{error}</div> : null}
-      {ok ? <div className="md:col-span-4 rounded-lg border border-ok/30 bg-emerald-50 px-3 py-2 text-xs text-ok">{ok}</div> : null}
+      {error ? <div className="md:col-span-4 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-xs text-danger">{error}</div> : null}
+      {ok ? <div className="md:col-span-4 rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-3 py-2 text-xs text-ok">{ok}</div> : null}
     </form>
   );
 }

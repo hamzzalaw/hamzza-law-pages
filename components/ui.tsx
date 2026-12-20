@@ -34,7 +34,7 @@ export function Section({ title, action, children, id }: { title: string; action
 export function Flash({ ok, error }: { ok?: string | null; error?: string | null }) {
   if (!ok && !error) return null;
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm ${error ? 'border-danger/30 bg-red-50 text-danger' : 'border-ok/30 bg-emerald-50 text-ok'}`}>
+    <div className={`rounded-lg border px-4 py-3 text-sm ${error ? 'border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 text-danger' : 'border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 text-ok'}`}>
       {error ?? ok}
     </div>
   );

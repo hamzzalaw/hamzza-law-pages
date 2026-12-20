@@ -147,8 +147,8 @@ export function PushNotifications() {
 
       {serverEnabled === false ? <p className="text-sm text-amber-900">الإشعارات مقفولة من ناحية السيرفر دلوقتي.</p> : null}
 
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
-      {note ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-3 py-2 text-sm text-ok">{note}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {note ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-3 py-2 text-sm text-ok">{note}</div> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         {state === 'subscribed' ? (

@@ -137,7 +137,7 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
           <span className="label">ملاحظات</span>
           <textarea {...f.bind('notes')} rows={2} className="input" />
         </label>
-        {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>
@@ -412,7 +412,7 @@ export function CaseCreateForm() {
           </div>
         ) : null}
         {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{lawyersErr}</div> : null}
-        {error ? <div className="md:col-span-3 rounded-lg border border-danger/30 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>

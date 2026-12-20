@@ -46,9 +46,9 @@ export default function ChangePasswordPage() {
 
       <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="card card-pad space-y-3">
         {done ? (
-          <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">تم تغيير كلمة المرور. سجّل الدخول من جديد.</div>
+          <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">تم تغيير كلمة المرور. سجّل الدخول من جديد.</div>
         ) : null}
-        {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
 
         <label className="block text-sm">
           <span className="muted">كلمة المرور الحالية</span>

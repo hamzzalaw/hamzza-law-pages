@@ -204,8 +204,8 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           القضية دي في الأرشيف. التعديل مسموح، بس لازم ترجعها من «المحذوفة» لو عايز تشتغل عليها تاني.
         </div>
       ) : null}
-      {error ? <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
-      {flash ? <div className="rounded-lg border border-ok/30 bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
+      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       <form id="case-edit" onSubmit={submit} className="card card-pad grid gap-3 md:grid-cols-3">
         <label className="block">
@@ -298,7 +298,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           الموكل والخصوم مالهمش تعديل من هنا — دول أطراف القضية، وتغييرهم بيتسجل من شاشة القضية نفسها.
         </div>
         {changed.length > 0 ? (
-          <div className="md:col-span-3 rounded-lg border border-navy/15 bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]">
+          <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_15%,transparent)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]">
             هيتغير: {changed.map((k) => FIELDS.find((f) => f.key === k)?.label ?? k).join('، ')}
           </div>
         ) : null}

@@ -148,8 +148,8 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
           {uploading ? 'جارٍ الرفع…' : 'رفع الإصدار'}
         </button>
       </form>
-      {ok ? <div className="rounded border border-ok/30 bg-emerald-50 px-2 py-1 text-xs text-ok">{ok}</div> : null}
-      {error ? <div className="rounded border border-danger/30 bg-red-50 px-2 py-1 text-xs text-danger">{error}</div> : null}
+      {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-emerald-50 px-2 py-1 text-xs text-ok">{ok}</div> : null}
+      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-2 py-1 text-xs text-danger">{error}</div> : null}
       {!rows && !error ? <Spinner label="جارٍ تحميل الإصدارات…" /> : null}
       {rows && rows.length === 0 ? <Empty>مفيش إصدارات مسجلة.</Empty> : null}
       {rows && rows.length > 0 ? (

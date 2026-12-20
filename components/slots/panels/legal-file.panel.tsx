@@ -129,7 +129,7 @@ function tone(phase: string): string {
   if (phase === 'OVERDUE') return 'bg-red-50 text-red-800 border-red-200';
   if (phase === 'DUE_TODAY' || phase === 'DUE_SOON') return 'bg-amber-50 text-amber-900 border-amber-200';
   if (phase === 'DONE') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-  return 'bg-ivory text-navy/70 border-navy/10';
+  return 'bg-ivory text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)] border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)]';
 }
 
 function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
@@ -173,13 +173,13 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
         <Section title="الأحكام">
           <ul className="space-y-2">
             {data.judgments.map((row) => (
-              <li key={row.id} className="rounded-lg border border-navy/10 bg-white/60 p-3">
+              <li key={row.id} className="rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)] bg-white/60 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-navy">{row.type}</span>
-                  <span className="text-sm text-navy/60">{d(row.judgmentDate)}{row.courtName ? ` — ${row.courtName}` : ''}</span>
+                  <span className="text-sm text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">{d(row.judgmentDate)}{row.courtName ? ` — ${row.courtName}` : ''}</span>
                 </div>
-                <p className="mt-1 text-sm text-navy/80">{row.details}</p>
-                {row.appealRoute ? <p className="mt-1 text-xs text-navy/60">طريق الطعن: {row.appealRoute}</p> : null}
+                <p className="mt-1 text-sm text-[color-mix(in_srgb,var(--brand-navy)_80%,transparent)]">{row.details}</p>
+                {row.appealRoute ? <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">طريق الطعن: {row.appealRoute}</p> : null}
                 {row.appealCount ? <p className="mt-1 text-xs text-amber-800">اتطاعن عليه في {row.appealCount} حكم</p> : null}
               </li>
             ))}
@@ -195,9 +195,9 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
               const phase = phaseOf(row);
               const days = daysLeftOf(row);
               return (
-                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy/10 bg-white/60 p-3">
+                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)] bg-white/60 p-3">
                   <span className="font-semibold text-navy">{row.procedureNameAr ?? row.procedureKey}</span>
-                  <span className="flex flex-wrap items-center gap-2 text-sm text-navy/70">
+                  <span className="flex flex-wrap items-center gap-2 text-sm text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)]">
                     <span className={provisional ? 'text-navy/40' : ''}>{row.endDate ? d(row.endDate) : 'لسه مش محسوب'}</span>
                     {provisional ? (
                       <span className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">قاعدة غير معتمدة</span>
@@ -222,16 +222,16 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
         <Section title="الخبراء">
           <ul className="space-y-2">
             {data.experts.map((row) => (
-              <li key={row.id} className="rounded-lg border border-navy/10 bg-white/60 p-3">
+              <li key={row.id} className="rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)] bg-white/60 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-navy">{row.officeName ?? row.expertName ?? 'خبير'}</span>
-                  <span className="text-sm text-navy/60">إحالة {d(row.referredAt)}</span>
+                  <span className="text-sm text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">إحالة {d(row.referredAt)}</span>
                 </div>
-                <p className="mt-1 text-sm text-navy/80">
+                <p className="mt-1 text-sm text-[color-mix(in_srgb,var(--brand-navy)_80%,transparent)]">
                   {row.depositAmount ? `الأمانة: ${row.depositAmount} (${row.depositStatus})` : 'مفيش أمانة مسجلة'}
                   {row.reportSubmittedAt ? ` — التقرير: ${d(row.reportSubmittedAt)}` : ''}
                 </p>
-                {row.nextAction ? <p className="mt-1 text-xs text-navy/70">المطلوب: {row.nextAction}</p> : null}
+                {row.nextAction ? <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)]">المطلوب: {row.nextAction}</p> : null}
               </li>
             ))}
           </ul>
@@ -242,11 +242,11 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
         <Section title="سلسلة الطعون">
           <ul className="space-y-2">
             {others.map((row) => (
-              <li key={row.id} className="flex items-center justify-between rounded-lg border border-navy/10 bg-white/60 p-3">
+              <li key={row.id} className="flex items-center justify-between rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)] bg-white/60 p-3">
                 <Link className="font-semibold text-navy underline-offset-2 hover:underline" href={`/cases/view?id=${row.id}`}>
                   قضية {row.caseNumber}/{row.caseYear}
                 </Link>
-                <span className="text-sm text-navy/60">{row.relationKind ? RELATION_LABEL[row.relationKind] ?? row.relationKind : 'قضية مرتبطة'}</span>
+                <span className="text-sm text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">{row.relationKind ? RELATION_LABEL[row.relationKind] ?? row.relationKind : 'قضية مرتبطة'}</span>
               </li>
             ))}
           </ul>
@@ -257,9 +257,9 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
         <Section title="إثباتات الإيداع">
           <ul className="space-y-2">
             {data.filings.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy/10 bg-white/60 p-3">
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_10%,transparent)] bg-white/60 p-3">
                 <span className="font-semibold text-navy">{row.referenceNo ?? 'بدون رقم'}</span>
-                <span className="text-sm text-navy/70">
+                <span className="text-sm text-[color-mix(in_srgb,var(--brand-navy)_70%,transparent)]">
                   {row.authority ?? ''} — {d(row.filedOn)}
                 </span>
               </li>

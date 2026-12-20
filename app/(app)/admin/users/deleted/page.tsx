@@ -126,7 +126,7 @@ export default function RemovedUsersPage() {
           <div className="kicker">الإدارة</div>
           <h1 className="display mt-2 text-[28px] sm:text-[34px]">المستخدمون المحذوفون</h1>
         </header>
-        <div className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-red-50 px-4 py-3 text-sm text-danger">هذه الصفحة لمدير المكتب فقط.</div>
       </div>
     );
   }
