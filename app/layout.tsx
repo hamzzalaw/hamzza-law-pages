@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: 'HAMZZA LAW — نظام إدارة مكتب المحاماة',
   description: 'كل قضية في مكانها، وكل موعد تحت السيطرة.',
   applicationName: 'HAMZZA LAW',
+  // قفل الوضع الغامق: أندرويد بيعمل force-dark على الصفحات اللي مش معلنة color-scheme
+  // فبيقلب الكحلي والدهبي. الإعلان ده بيمنع القلب.
+  other: { 'color-scheme': 'dark' },
   // المانيفست بيتقرا من نفس المسار النسبي، فبيشتغل تحت مسار المشروع على Pages.
   manifest: asset('/manifest.webmanifest'),
   icons: {
@@ -25,6 +28,7 @@ export const viewport: Viewport = {
   themeColor: '#0B1F3A',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 // سياسة المحتوى. الـorigins دي مسجّلة من الشبكة الفعلية على ٤ راوتس — مفيش

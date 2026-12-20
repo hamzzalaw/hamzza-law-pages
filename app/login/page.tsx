@@ -4,7 +4,6 @@
 // اللوجو الدهبي في النص، حقول بحواف دهبية، وزرار «دخول» دهبي متدرّج.
 // المنطق زي ما هو: دخول عادي، بصمة، ثم كود 2FA جوّه نفس الصفحة.
 
-import { BrandMark } from '@/components/BrandMark';
 import { LoginBackdrop } from '@/components/LoginBackdrop';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -62,7 +61,6 @@ function Ornament({ tone = 'rgba(217,183,102,0.55)' }: { tone?: string }) {
 export default function LoginPage() {
   const { login, completeTwoFactor, completeWebAuthn, openAccessError } = useAuth();
   const router = useRouter();
-  const logoSrc = asset('/logo-gold.png');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -238,6 +236,54 @@ export default function LoginPage() {
         .hl-bg-beam { position: absolute; top: -12%; left: 50%; width: min(72vw, 720px); height: 72vh; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 0%, rgba(212,175,55,.10) 0%, rgba(212,175,55,0) 70%); filter: blur(8px); }
         .hl-bg-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
         .hl-bg-vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+        .hl-seal { position: relative; width: clamp(190px, 53vw, 320px); aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; display: block; }
+        .hl-seal-img { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 10px 28px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(212,175,55,.25)); }
+        .hl-rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,240,200,0) 0deg, rgba(255,240,200,.9) 40deg, rgba(255,240,200,0) 90deg); -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 86%, #000 88%, #000 98%, transparent 100%); mix-blend-mode: screen; animation: hlRim 8s linear infinite; }
+        @keyframes hlRim { to { transform: rotate(360deg); } }
+        /* الشاشات القصيرة: ضغط المسافات عشان الكارت كله يدخل من غير scrollbar (360×640+) */
+        @media (max-height: 820px) {
+          .hl-seal { width: clamp(120px, 20vh, 172px); }
+          .hl-card { padding: 22px 20px 20px !important; }
+          .hl-tag { margin: 10px 0 6px !important; font-size: 14px !important; }
+          .hl-orn { margin-bottom: 12px !important; }
+          .hl-form { gap: 9px !important; }
+        }
+        /* ارتفاع ديناميكي (شريط عنوان الموبايل) + احترام الحواف الآمنة */
+        @supports (min-height: 100dvh) { main { min-height: 100dvh !important; } }
+        @media (max-width: 520px) {
+          main {
+            padding-left: max(14px, env(safe-area-inset-left)) !important;
+            padding-right: max(14px, env(safe-area-inset-right)) !important;
+            padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+          }
+        }
+        .hl-card { forced-color-adjust: none; }
+        html[data-lowend='1'] .hl-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        html[data-lowend='1'] .hl-rim { display: none !important; }
+        html[data-lowend='1'] .hl-bg-beam { filter: none !important; }
+        @media (max-height: 700px) {
+          main { padding: 8px 14px !important; }
+          .hl-seal { width: clamp(96px, 30vw, 130px); }
+          .hl-card { padding: 12px 16px 12px !important; border-radius: 24px !important; }
+          .hl-tag { margin: 6px 0 4px !important; font-size: 12.5px !important; }
+          .hl-orn { display: none !important; }
+          .hl-form { gap: 7px !important; }
+          main input { height: 50px !important; }
+          .hl-remember { margin-top: 0 !important; }
+        }
+        @media (max-height: 720px) { .hl-seal { width: clamp(130px, 38vw, 210px); } }
+        @media (max-height: 600px) { .hl-seal { width: clamp(110px, 30vw, 160px); } }
+        @media (max-height: 480px) {
+          main { padding: 6px 10px !important; }
+          .hl-card { padding: 6px 12px 6px !important; border-radius: 20px !important; }
+          .hl-tag, .hl-foot { display: none !important; }
+          .hl-seal { width: 56px !important; }
+          main input { height: 44px !important; }
+          .hl-form { gap: 4px !important; }
+          .hl-logo { margin-top: -2px !important; }
+          .hl-remember label { min-height: 40px !important; }
+          main button[type='submit'] { height: 48px !important; min-height: 48px !important; }
+        }
         .hl-halo { position: absolute; top: -8%; left: 50%; width: 78%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,.35) 0%, rgba(212,175,55,0) 70%); filter: blur(28px); pointer-events: none; animation: hlHalo 6s ease-in-out infinite; }
         @keyframes hlHalo { 0%, 100% { opacity: .6; transform: translateX(-50%) scale(1); } 50% { opacity: .9; transform: translateX(-50%) scale(1.08); } }
         .hl-remember { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 0; }
@@ -261,12 +307,10 @@ export default function LoginPage() {
         .hl-glow:hover { box-shadow: 0 14px 34px rgba(217,183,102,0.42), 0 1px 0 rgba(255,255,255,0.45) inset; }
         .hl-glow:active { transform: scale(0.985); }
         .hl-shimmer {
-          position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: 0 auto; width: 62%; max-width: 260px;
+          position: absolute; inset: 0; border-radius: 50%;
           background-image: linear-gradient(115deg, rgba(255,246,214,0) 40%, rgba(255,246,214,0.65) 50%, rgba(255,246,214,0) 60%);
           background-size: 260% 100%; background-repeat: no-repeat;
-          mask-size: contain; mask-repeat: no-repeat; mask-position: center;
-          -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
-          mix-blend-mode: screen; pointer-events: none;
+          mix-blend-mode: soft-light; pointer-events: none;
           animation: hlSweep 6s ease-in-out infinite;
         }
         .hl-breathe { animation: hlBreath 26s ease-in-out infinite alternate; }
@@ -315,6 +359,7 @@ export default function LoginPage() {
           .hl-card, .hl-logo, .hl-form, .hl-foot, .hl-err, .hl-shake, .hl-glow, .hl-shimmer, .hl-breathe, .hl-halo { animation: none !important; }
           .hl-glow:active { transform: none; }
           .hl-bg-dust { display: none !important; }
+          .hl-rim { animation: none !important; }
           .hl-draw rect { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
           .hl-wipe { display: none !important; }
           .hl-card, .hl-logo, .hl-tag, .hl-orn, .hl-form .hl-field, .hl-remember, .hl-submit { animation-duration: .15s !important; animation-delay: 0ms !important; }
@@ -341,10 +386,21 @@ export default function LoginPage() {
           </svg>
           <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
             <span aria-hidden className="hl-halo" />
-            <div style={{ width: '62%', maxWidth: 260, filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }}>
-              <BrandMark src="/logo-gold.png" size={212} alt="HAMZZA LAW FIRM" />
+            <div className="hl-seal" role="img" aria-label="شعار مكتب حمزة للمحاماة">
+              <img
+                className="hl-seal-img"
+                src={asset('/logo-gold-512.webp')}
+                srcSet={`${asset('/logo-gold-256.webp')} 256w, ${asset('/logo-gold-512.webp')} 512w`}
+                sizes="(max-width: 480px) 190px, 320px"
+                alt=""
+                width={512}
+                height={512}
+                decoding="async"
+                fetchPriority="high"
+              />
+              <span aria-hidden className="hl-rim" />
+              <span aria-hidden className="hl-shimmer" />
             </div>
-            <span aria-hidden className="hl-shimmer" style={{ WebkitMaskImage: `url(${logoSrc})`, maskImage: `url(${logoSrc})` }} />
           </div>
 
           <p className="hl-tag" style={{ textAlign: 'center', color: 'var(--gold-100)', fontSize: 15.5, letterSpacing: 0.3, margin: '18px 0 10px' }}>

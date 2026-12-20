@@ -23,12 +23,18 @@ export function LoginBackdrop() {
     let w = 0;
     let h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // أجهزة ضعيفة: نص الجزيئات، ومن غير rim light ولا blur (بيتقروا من CSS
+    // عبر data-lowend). التقدير من عدد الأنوية والذاكرة المعلنة.
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 2;
+    if (lowEnd) document.documentElement.dataset.lowend = '1';
 
     type P = { x: number; y: number; r: number; a: number; vy: number; sway: number; phase: number };
     let parts: P[] = [];
 
     function seed() {
-      const count = w < 520 ? 28 : 48;
+      const base = w < 520 ? 28 : 48;
+      const count = lowEnd ? Math.round(base / 2) : base;
       parts = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
