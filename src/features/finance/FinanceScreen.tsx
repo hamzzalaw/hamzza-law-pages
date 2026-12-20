@@ -16,7 +16,14 @@ type Summary = {
   recentPayments?: Payment[];
 };
 
-const KIND_LABEL: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصاريف' };
+// قيم `kind` في البرودكشن أربعة (اتأكدت من عقد /finance/summary على 0882729).
+// الـfallback بيسيب أي قيمة جديدة تظهر بكودها بدل ما تختفي.
+const KIND_LABEL: Record<string, string> = {
+  FEE: 'أتعاب',
+  EXPENSE: 'مصاريف',
+  COURT_FEE: 'رسوم محكمة',
+  EXPERT_DEPOSIT: 'أمانة خبير',
+};
 
 export function FinanceScreen() {
   const load = useCallback(async () => {

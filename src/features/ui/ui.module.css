@@ -168,7 +168,9 @@
 }
 
 .statValue {
-  font-size: clamp(19px, 5vw, 26px);
+  /* على الشاشات الضيقة القيمة ممكن تكون نص («قبل 10 ساعات») مش رقم،
+     وnowrap كان بيقصّها 6px عند 360. 4.8vw بيسيبها تدخل. */
+  font-size: clamp(17px, 4.8vw, 26px);
   white-space: nowrap;
   font-weight: 800;
   line-height: 1.1;

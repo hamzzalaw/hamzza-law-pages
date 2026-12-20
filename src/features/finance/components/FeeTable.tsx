@@ -17,7 +17,13 @@ export type Fee = {
   clientName?: string | null;
 };
 
-const KIND: Record<string, string> = { FEE: 'أتعاب', EXPENSE: 'مصروف' };
+// نفس قيم `kind` الأربعة في البرودكشن — الناقص منها كان بيظهر بكوده الإنجليزي.
+const KIND: Record<string, string> = {
+  FEE: 'أتعاب',
+  EXPENSE: 'مصروف',
+  COURT_FEE: 'رسوم محكمة',
+  EXPERT_DEPOSIT: 'أمانة خبير',
+};
 const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'muted' }> = {
   PAID: { label: 'مدفوع', tone: 'ok' },
   PARTIALLY_PAID: { label: 'مدفوع جزئيًا', tone: 'warn' },
