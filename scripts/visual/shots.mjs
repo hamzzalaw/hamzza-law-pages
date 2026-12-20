@@ -82,6 +82,9 @@ const DRAWER = process.argv.includes('--drawer');
 const QUERY = arg('query', '');
 // --form: بيملّي الحقول ويبعت الفورم قبل اللقطة، عشان حالة النجاح والخطأ تتصوّر.
 const FORM = process.argv.includes('--form');
+// --measure: بيطبع عرض السايدبار وعناوين المجموعات من الـDOM — عشان «العنوان مش
+// موجود» يبقى رقم مش إحساس.
+const MEASURE = process.argv.includes('--measure');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -375,6 +378,31 @@ try {
           await sleep(1500);
         }
 
+        if (MEASURE) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const a = document.querySelector('aside');
+              const ar = a ? a.getBoundingClientRect() : null;
+              const inner = a && a.firstElementChild ? a.firstElementChild.getBoundingClientRect() : null;
+              return JSON.stringify({
+                vw: innerWidth,
+                scrollbar: innerWidth - document.documentElement.clientWidth,
+                aside: ar ? { x: Math.round(ar.left), w: Math.round(ar.width) } : null,
+                innerW: inner ? Math.round(inner.width) : null,
+                collapsedLS: localStorage.getItem('hl_nav_collapsed'),
+                groupsLS: localStorage.getItem('hl_nav_groups_v2'),
+                rows: [...document.querySelectorAll('nav button')].slice(0, 6).map((b) => {
+                  const t = b.querySelector('span');
+                  return { text: (t ? t.textContent : '').trim().slice(0, 24), textW: t ? Math.round(t.getBoundingClientRect().width) : null, btnW: Math.round(b.getBoundingClientRect().width) };
+                }),
+              });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} قياس ${result.value}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (FOCUS) {
           // NO_RING=1 بيشيل كل الحلقات عمدًا: فحص بيعدّي على شاشة بايظة =
           // فحص مش شغال. لازم نشوفه بيفشل الأول.
@@ -686,7 +714,7 @@ try {
         }
         // على الموبايل captureBeyondViewport بيقصّ من ناحية ويطلع صورة مش
         // مطابقة للشاشة، فبنصوّر الفيوپورت نفسه.
-        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: width >= 500 });
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
         writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
         console.log('✓', mode, theme, screen);
         await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
