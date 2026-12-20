@@ -67,7 +67,7 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
 
 const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string>;
 
-export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavigate?: () => void }) {
+export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread: number | null; onNavigate?: () => void; forceExpanded?: boolean }) {
   const pathname = usePathname();
   const { me, logout } = useAuth();
   const isAdmin = (me?.roles ?? []).includes('ADMIN');
@@ -82,7 +82,8 @@ export function Sidebar({ unread, onNavigate }: { unread: number | null; onNavig
     // بتتقري كأنها ناقصة. الطي بيبدأ من 1024 وتحت بس.
     try {
       const stored = localStorage.getItem('hl_nav_collapsed') === '1';
-      setCollapsed(stored && window.innerWidth < 1024);
+      // درج الموبايل بيتفتح بالليبلز دايمًا: قائمة 76px جوّه الدرج بتخفي زرار الخروج.
+      setCollapsed(!forceExpanded && stored && window.innerWidth < 1024);
     } catch {}
     try {
       const raw = localStorage.getItem('hl_nav_groups_v2');

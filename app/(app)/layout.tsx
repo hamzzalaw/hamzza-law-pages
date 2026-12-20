@@ -88,7 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-[90] md:hidden" role="presentation">
           <div className="absolute inset-0 bg-[var(--surface-overlay)]" onClick={() => setMobileNav(false)} />
           <div className="absolute inset-y-0" style={{ insetInlineStart: 0 }}>
-            <Sidebar unread={unread} onNavigate={() => setMobileNav(false)} />
+            <Sidebar unread={unread} onNavigate={() => setMobileNav(false)} forceExpanded />
           </div>
           <button type="button" onClick={() => setMobileNav(false)} aria-label="إغلاق القائمة"
             className="absolute top-3 rounded-full bg-white/10 p-2 text-white" style={{ insetInlineEnd: 12 }}>
