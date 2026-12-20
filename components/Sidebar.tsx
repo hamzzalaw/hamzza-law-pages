@@ -188,7 +188,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
         {!collapsed ? (
           <div className="mb-2 rounded-[10px] bg-white/6 px-2.5 py-2">
             <div className="truncate text-[12px] font-semibold text-white">{me?.name}</div>
-            <div className="mt-0.5 truncate text-[10.5px] text-white/55">{(me?.roles ?? []).map((r) => ROLE_LABEL[r] ?? r).join(' · ')}</div>
+            <div className="mt-0.5 truncate text-[10.5px] text-white/55">{(me?.roles ?? []).map((r) => ROLE_LABEL[r] ?? r).join(' — ')}</div>
           </div>
         ) : null}
         <div className={`flex items-center ${collapsed ? 'flex-col gap-1' : 'gap-1.5'}`}>

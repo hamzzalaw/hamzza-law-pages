@@ -160,7 +160,7 @@ export function RolesScreen() {
                     <span style={{ fontSize: 13, fontWeight: 600 }}>{entry.nameAr}</span>
                     <span style={{ fontSize: 11, color: 'var(--muted)' }}>
                       {entry.description ?? entry.key}
-                      {!entry.assignable ? ' · مش قابلة للمنح' : ''}
+                      {!entry.assignable ? ' — مش قابلة للمنح' : ''}
                     </span>
                   </div>
                   <Toggle
@@ -242,8 +242,8 @@ export function RolesScreen() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div className={s.rowMeta}>
                     <span className={s.mono}>{role.key}</span>
-                    <span>· {num(role.usersCount ?? 0)} مستخدم</span>
-                    {role.isSystem ? <span>· دور أساسي</span> : null}
+                    <span>— {num(role.usersCount ?? 0)} مستخدم</span>
+                    {role.isSystem ? <span>— دور أساسي</span> : null}
                   </div>
 
                   {isAdminRole ? (

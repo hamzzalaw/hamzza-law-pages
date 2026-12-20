@@ -286,7 +286,7 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-[1500px] space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="kicker">لوحة اليوم · {fullDate(new Date())}</div>
+          <div className="kicker">لوحة اليوم — {fullDate(new Date())}</div>
           <h1 className="display mt-1.5 text-[26px] leading-tight text-[var(--text)] sm:text-[32px]">
             {greeting()}{firstName ? `، أستاذ ${firstName}` : ''}
           </h1>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
                   agenda ? phrase(todayRows.length, SESSION_FORMS, 'اليوم', 'لا توجد جلسات اليوم') : null,
                   typeof c.active === 'number' ? phrase(c.active, CASE_FORMS, 'مفتوحة', 'لا توجد قضايا مفتوحة') : null,
                   typeof c.upcoming === 'number' ? phrase(c.upcoming, SESSION_FORMS, 'قادمة', 'لا توجد جلسات قادمة') : null,
-                ].filter(Boolean).join(' · ')}
+                ].filter(Boolean).join(' — ')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -388,7 +388,7 @@ export default function DashboardPage() {
                       قضية <span className="num">{s.caseNumber}/{s.caseYear}</span>{s.subject ? <span className="font-normal text-[var(--text-muted)]"> — {s.subject}</span> : null}
                     </div>
                     <div className="truncate text-[11.5px] text-[var(--text-muted)]">
-                      {[s.clientName, s.courtName, s.lawyerName].filter(Boolean).join(' · ') || '—'}
+                      {[s.clientName, s.courtName, s.lawyerName].filter(Boolean).join(' — ') || '—'}
                     </div>
                   </div>
                   {s.caseId ? (
@@ -414,7 +414,7 @@ export default function DashboardPage() {
                 <li key={s.id} className="flex items-start justify-between gap-2 px-4 py-2.5">
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-semibold text-[var(--text)]">قضية <span className="num">{s.caseNumber}/{s.caseYear}</span></div>
-                    <div className="truncate text-[11px] text-[var(--text-muted)]">{s.clientName ?? '—'}{s.courtName ? ` · ${s.courtName}` : ''}</div>
+                    <div className="truncate text-[11px] text-[var(--text-muted)]">{s.clientName ?? '—'}{s.courtName ? ` — ${s.courtName}` : ''}</div>
                   </div>
                   <div className="num shrink-0 text-[11px] font-semibold text-[var(--accent-ink)]">{d(s.startsAt ?? s.at)}</div>
                 </li>
@@ -442,7 +442,7 @@ export default function DashboardPage() {
                     <div className="min-w-0">
                       <div className="truncate text-[12.5px] font-semibold text-[var(--text)]">{x.title}</div>
                       <div className="truncate text-[10.5px] text-[var(--text-muted)]">
-                        {x.caseNumber ? `قضية ${x.caseNumber}` : 'بدون قضية'}{x.assigneeName ? ` · ${x.assigneeName}` : ''}
+                        {x.caseNumber ? `قضية ${x.caseNumber}` : 'بدون قضية'}{x.assigneeName ? ` — ${x.assigneeName}` : ''}
                       </div>
                     </div>
                     <div className="shrink-0 text-end">
@@ -480,7 +480,7 @@ export default function DashboardPage() {
                 <ul className="mt-2.5 space-y-1.5">
                   {fin.recentPayments.slice(0, 4).map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-2 text-[11.5px]">
-                      <span className="truncate text-[var(--text-muted)]">{p.clientName ?? '—'}{p.caseNumber ? ` · ${p.caseNumber}` : ''}</span>
+                      <span className="truncate text-[var(--text-muted)]">{p.clientName ?? '—'}{p.caseNumber ? ` — ${p.caseNumber}` : ''}</span>
                       <span className="num shrink-0 font-semibold text-[var(--text)]">{moneyText(p.amount)}</span>
                     </li>
                   ))}
@@ -510,7 +510,7 @@ export default function DashboardPage() {
                         <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--chart-${(i % 6) + 1})` }} />
                         <span className="truncate text-[var(--text)]">{label(CASE_STATUS, s.status)}</span>
                       </span>
-                      <span className="num shrink-0 text-[var(--text-muted)]">{arNum(s.n)} · {arNum(pct)}٪</span>
+                      <span className="num shrink-0 text-[var(--text-muted)]">{arNum(s.n)} — {arNum(pct)}٪</span>
                     </li>
                   );
                 })}

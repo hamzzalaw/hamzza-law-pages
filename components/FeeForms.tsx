@@ -102,7 +102,7 @@ export function PaymentForm({ feeId, remaining, onDone }: { feeId: string; remai
   }
 
   if (receipt) {
-    return <div className="text-xs font-semibold text-ok">تم تسجيل الدفعة · إيصال {receipt}</div>;
+    return <div className="text-xs font-semibold text-ok">تم تسجيل الدفعة — إيصال {receipt}</div>;
   }
 
   if (!open) {

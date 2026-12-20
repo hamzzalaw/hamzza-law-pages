@@ -92,11 +92,11 @@ export function CommandPalette() {
         const list: Hit[] = [
           ...(res.cases ?? []).map((c) => ({
             kind: 'case' as const, id: c.id, href: `/cases/view?id=${c.id}`,
-            title: `${c.caseNumber}/${c.caseYear}`, hint: [c.clientName, c.subject].filter(Boolean).join(' · ') || undefined,
+            title: `${c.caseNumber}/${c.caseYear}`, hint: [c.clientName, c.subject].filter(Boolean).join(' — ') || undefined,
           })),
           ...(res.clients ?? []).map((c) => ({
             kind: 'client' as const, id: c.id, href: `/clients/view?id=${c.id}`,
-            title: c.fullName, hint: [c.fileNumber, c.primaryPhone].filter(Boolean).join(' · ') || undefined,
+            title: c.fullName, hint: [c.fileNumber, c.primaryPhone].filter(Boolean).join(' — ') || undefined,
           })),
           ...(res.documents ?? []).map((d) => ({
             kind: 'document' as const, id: d.id, href: d.caseId ? `/cases/view?id=${d.caseId}` : '/documents',
@@ -186,7 +186,7 @@ export function CommandPalette() {
         </ul>
 
         <div className="flex items-center justify-between border-t px-3 py-2 text-[10.5px] text-[var(--text-subtle)]" style={{ borderColor: 'var(--border)' }}>
-          <span>↑ ↓ للتنقل · Enter للفتح</span>
+          <span>↑ ↓ للتنقل — Enter للفتح</span>
           <span>نتائج البحث من الخادم بنطاق صلاحيتك</span>
         </div>
       </div>

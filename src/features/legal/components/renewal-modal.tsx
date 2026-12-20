@@ -148,7 +148,7 @@ export function RenewalModal({
             onChange={(e) => setSessionId(e.target.value)}
             options={sessions.map((s) => ({
               value: s.id,
-              label: [s.startsAt ? dateYMD(s.startsAt) : 'جلسة', s.courtName, s.courtroom, s.statusLabel].filter(Boolean).join(' · '),
+              label: [s.startsAt ? dateYMD(s.startsAt) : 'جلسة', s.courtName, s.courtroom, s.statusLabel].filter(Boolean).join(' — '),
             }))}
           />
         ) : null}

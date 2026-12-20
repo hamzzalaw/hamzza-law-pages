@@ -141,7 +141,7 @@ export function CalendarScreen() {
           {data.anomalies
             .slice(0, 3)
             .map((a) => a.title ?? a.kind ?? a.id)
-            .join(' · ')}
+            .join(' — ')}
         </Alert>
       ) : null}
 
@@ -209,9 +209,9 @@ export function CalendarScreen() {
                             قضية {row.caseNumber}
                           </Link>
                         ) : null}
-                        {row.courtName ? <span>· {row.courtName}</span> : null}
-                        {row.expertName ? <span>· خبير {row.expertName}</span> : null}
-                        {row.assigneeName ? <span>· {row.assigneeName}</span> : null}
+                        {row.courtName ? <span>— {row.courtName}</span> : null}
+                        {row.expertName ? <span>— خبير {row.expertName}</span> : null}
+                        {row.assigneeName ? <span>— {row.assigneeName}</span> : null}
                       </div>
                     </div>
                   </li>

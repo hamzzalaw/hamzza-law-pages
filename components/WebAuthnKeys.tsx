@@ -209,9 +209,9 @@ export function WebAuthnKeys() {
                   </div>
                   <div className="muted mt-1 text-xs">
                     اتسجل: {k.registeredAt ? d(k.registeredAt) : '—'}
-                    {' · آخر استخدام: '}
+                    {' — آخر استخدام: '}
                     {k.lastUsedAt ? dt(k.lastUsedAt) : 'لسه ما استخدمش'}
-                    {k.transports?.length ? ` · ${k.transports.join(' / ')}` : ''}
+                    {k.transports?.length ? ` — ${k.transports.join(' / ')}` : ''}
                   </div>
                 </div>
                 {k.active !== false ? (

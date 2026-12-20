@@ -279,13 +279,13 @@ export function UsersScreen() {
                   </div>
                   <div className={s.rowMeta}>
                     <span className={s.mono}>{u.username}</span>
-                    {u.jobTitle ? <span>· {u.jobTitle}</span> : null}
+                    {u.jobTitle ? <span>— {u.jobTitle}</span> : null}
                     {u.phone ? (
                       <span dir="ltr" className={s.mono}>
-                        · {u.phone}
+                        — {u.phone}
                       </span>
                     ) : null}
-                    <span>· آخر دخول: {u.lastLoginAt ? `${relative(u.lastLoginAt)} (${dateTime(u.lastLoginAt)})` : 'لم يدخل بعد'}</span>
+                    <span>— آخر دخول: {u.lastLoginAt ? `${relative(u.lastLoginAt)} (${dateTime(u.lastLoginAt)})` : 'لم يدخل بعد'}</span>
                   </div>
                 </div>
                 <div className={s.rowActions}>

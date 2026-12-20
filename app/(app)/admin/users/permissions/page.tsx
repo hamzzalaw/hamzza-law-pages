@@ -80,7 +80,7 @@ export default function UserPermissionsPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">صلاحيات المستخدم</h1>
         <p className="muted mt-1">
-          {data ? `${data.user.fullNameAr} · ${data.user.username} · ${(data.user.roles ?? []).join('، ')}` : 'جارٍ التحميل…'} — اضغط الخانة تبدّل بين منح وسحب ورجوع للدور.
+          {data ? `${data.user.fullNameAr} — ${data.user.username} — ${(data.user.roles ?? []).join('، ')}` : 'جارٍ التحميل…'} — اضغط الخانة تبدّل بين منح وسحب ورجوع للدور.
         </p>
       </header>
 
@@ -145,7 +145,7 @@ export default function UserPermissionsPage() {
                       className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${tone}`}
                     >
                       <span>{c.label}</span>
-                      <span className="mr-2 opacity-70">· {state}</span>
+                      <span className="mr-2 opacity-70">— {state}</span>
                     </button>
                   );
                 })}

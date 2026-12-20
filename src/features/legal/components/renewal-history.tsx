@@ -57,8 +57,8 @@ export function RenewalHistory({ deadlineId }: { deadlineId: string }) {
               {rows.map((r) => (
                 <li key={r.id}>
                   <span className="font-semibold">{renewalMethodLabel(r.method)}</span>
-                  {r.notifiedAt ? <span> · إعلان {dateYMD(r.notifiedAt)}</span> : null}
-                  {r.sessionDate ? <span> · جلسة {dateYMD(r.sessionDate)}</span> : null}
+                  {r.notifiedAt ? <span> — إعلان {dateYMD(r.notifiedAt)}</span> : null}
+                  {r.sessionDate ? <span> — جلسة {dateYMD(r.sessionDate)}</span> : null}
                   {r.notes ? <span> — {r.notes}</span> : null}
                 </li>
               ))}

@@ -30,10 +30,10 @@ export function PaymentsFeed({ payments }: { payments: Payment[] }) {
     body: (
       <span title={rawHint(p.method, METHOD)}>
         {p.feeTitle ?? 'دفعة'}
-        {p.caseNumber ? ` · قضية ${p.caseNumber}` : ''}
-        {p.clientName ? ` · ${p.clientName}` : ''}
-        {p.receiptNo ? ` · إيصال ${p.receiptNo}` : ''}
-        {p.method ? ` · ${orUnknown(p.method, METHOD)}` : ''}
+        {p.caseNumber ? ` — قضية ${p.caseNumber}` : ''}
+        {p.clientName ? ` — ${p.clientName}` : ''}
+        {p.receiptNo ? ` — إيصال ${p.receiptNo}` : ''}
+        {p.method ? ` — ${orUnknown(p.method, METHOD)}` : ''}
       </span>
     ),
   }));

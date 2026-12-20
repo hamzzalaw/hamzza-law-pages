@@ -96,7 +96,7 @@ function ClientInner() {
             <h1 className="text-2xl font-bold text-[var(--text)]">{c.fullName}</h1>
             {c.clientTypeLabel || c.clientType ? <span className="pill pill-gold">{c.clientTypeLabel ?? c.clientType}</span> : null}
           </div>
-          <p className="muted mt-1">رقم الملف: {c.fileNumber ?? '—'} · مسجل من {d(c.createdAt)}</p>
+          <p className="muted mt-1">رقم الملف: {c.fileNumber ?? '—'} — مسجل من {d(c.createdAt)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canDelete ? (
@@ -187,7 +187,7 @@ function ClientInner() {
                       <Link href={`/cases/view?id=${cs.id}`} className="text-[var(--text)] hover:text-gold">{cs.caseNumber}/{cs.caseYear}</Link>
                     </td>
                     <td className="max-w-[22rem] truncate">{cs.subject ?? '—'}</td>
-                    <td className="text-xs">{[cs.legalCapacity ?? (cs.role ? PARTY_ROLE[cs.role] ?? cs.role : '—'), cs.isPrimary ? 'أصيل' : null].filter(Boolean).join(' · ')}</td>
+                    <td className="text-xs">{[cs.legalCapacity ?? (cs.role ? PARTY_ROLE[cs.role] ?? cs.role : '—'), cs.isPrimary ? 'أصيل' : null].filter(Boolean).join(' — ')}</td>
                     <td><StatusBadge status={cs.status} /></td>
                   </tr>
                 ))}

@@ -144,7 +144,7 @@ function WorklistInner() {
             autoOpen
             onDone={(result: DecisionResult) => {
               setDeciding(null);
-              setFlash(`تم تسجيل قرار الجلسة · المرحلة الحالية الآن: ${label(CASE_STATUS, result.caseStatus)}` + (result.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''));
+              setFlash(`تم تسجيل قرار الجلسة — المرحلة الحالية الآن: ${label(CASE_STATUS, result.caseStatus)}` + (result.nextSessionId ? ' — الجلسة القادمة اتسجلت في الأجندة' : ''));
               void load();
             }}
           />

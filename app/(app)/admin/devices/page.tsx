@@ -119,7 +119,7 @@ export default function AdminDevicesPage() {
                       <div className="text-xs text-slate-400">{d.username ?? ''}</div>
                     </td>
                     <td className="px-3 py-2">
-                      <div>{[d.browser, d.os].filter(Boolean).join(' · ') || '—'}</div>
+                      <div>{[d.browser, d.os].filter(Boolean).join(' — ') || '—'}</div>
                       <div className="text-xs text-slate-400">{KIND_LABEL[d.kind ?? ''] ?? d.kind ?? ''}</div>
                     </td>
                     <td className="px-3 py-2 text-slate-500" dir="ltr">

@@ -106,7 +106,7 @@ export function FinanceScreen() {
                     <div className={s.rowBetween} style={{ marginBottom: 6 }}>
                       <span style={{ fontSize: 13.5, fontWeight: 700 }}>{feeKindLabel(k.kind)}</span>
                       <span className={s.num} style={{ fontSize: 13, color: 'var(--muted)' }}>
-                        {egp(k.total)} · {num(k.n)} بند
+                        {egp(k.total)} — {num(k.n)} بند
                       </span>
                     </div>
                     <div className={s.bar}>

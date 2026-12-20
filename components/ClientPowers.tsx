@@ -142,7 +142,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
                     </span>
                   </div>
                   <span className="text-[11.5px] text-[var(--text-subtle)]">
-                    {p.issuedAt ? `صدر ${d(p.issuedAt)}` : 'تاريخ الإصدار —'} · {p.expiresAt ? `ينتهي ${d(p.expiresAt)}` : 'بلا مدة'}
+                    {p.issuedAt ? `صدر ${d(p.issuedAt)}` : 'تاريخ الإصدار —'} — {p.expiresAt ? `ينتهي ${d(p.expiresAt)}` : 'بلا مدة'}
                   </span>
                 </div>
 
@@ -168,7 +168,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
                     ) : null}
                   </div>
                   <div>الوكيل: <span className="text-[var(--text)]">{p.agentName ?? '—'}</span></div>
-                  <div>التوثيق: <span className="text-[var(--text)]">{p.notaryOffice ?? '—'}{p.notaryNumber ? ` · ${p.notaryNumber}` : ''}</span></div>
+                  <div>التوثيق: <span className="text-[var(--text)]">{p.notaryOffice ?? '—'}{p.notaryNumber ? ` — ${p.notaryNumber}` : ''}</span></div>
                 </dl>
 
                 {askReveal === p.id ? (

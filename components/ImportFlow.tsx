@@ -74,7 +74,7 @@ function cell(v: any): string {
     const parts = Object.entries(v)
       .filter(([, x]) => x !== null && x !== undefined && x !== '')
       .map(([k, x]) => `${label(k)}: ${String(x)}`);
-    return parts.length ? parts.join(' · ') : '—';
+    return parts.length ? parts.join(' — ') : '—';
   }
   return String(v);
 }

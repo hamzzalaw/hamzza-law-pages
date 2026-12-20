@@ -5,7 +5,7 @@ import { api, errorText } from '@/lib/api';
 import { Button, Input, Modal } from '@/components';
 
 // إضافة خبير على مكتب: `POST /experts/offices/:id/experts` بياخد
-// `name` (إلزامي) · `phone` · `specialty` — الحقول دي من رد الخادم نفسه.
+// `name` (إلزامي) — `phone` — `specialty` — الحقول دي من رد الخادم نفسه.
 export function AddExpertModal({
   open,
   officeId,

@@ -102,7 +102,7 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
                 </div>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-[var(--text-muted)]">
                   {p.recordedByName ? <span>سجّلها {p.recordedByName}</span> : null}
-                  {p.approvedByName ? <span>اعتمدها {p.approvedByName}{p.approvedAt ? ` · ${d(p.approvedAt)}` : ''}</span> : null}
+                  {p.approvedByName ? <span>اعتمدها {p.approvedByName}{p.approvedAt ? ` — ${d(p.approvedAt)}` : ''}</span> : null}
                   {p.rejectedReason ? <span className="text-danger">سبب الرفض: {p.rejectedReason}</span> : null}
                   {reverses ? <span>قيد عكسي للدفعة {reverses.receiptNo ?? reverses.id.slice(0, 6)} بمبلغ {money(reverses.amount)}</span> : null}
                   {reversedBy ? <span className="text-danger">معكوسة بقيد {reversedBy.receiptNo ?? reversedBy.id.slice(0, 6)}</span> : null}

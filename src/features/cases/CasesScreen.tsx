@@ -189,7 +189,7 @@ export function CasesScreen() {
                         </Link>
                       </td>
                       <td>{r.clientName ?? '—'}</td>
-                      <td>{[r.courtName, r.circuitName].filter(Boolean).join(' · ') || '—'}</td>
+                      <td>{[r.courtName, r.circuitName].filter(Boolean).join(' — ') || '—'}</td>
                       <td>
                         <Pill tone="navy">{r.statusLabel}</Pill>
                       </td>

@@ -156,7 +156,7 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
         <div className="mt-2 rounded border px-2 py-1.5 text-[12px]" style={{ borderColor: 'var(--success-border)', background: 'var(--success-bg)' }}>
           <div className="font-semibold">الإعلان الساري: {d(active.notifiedAt)} — {methodLabel(active.method)}</div>
           <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-            {[active.referenceNo ? `مرجع ${active.referenceNo}` : null, active.authority, active.createdByName ? `سجّله ${active.createdByName}` : null].filter(Boolean).join(' · ') || '—'}
+            {[active.referenceNo ? `مرجع ${active.referenceNo}` : null, active.authority, active.createdByName ? `سجّله ${active.createdByName}` : null].filter(Boolean).join(' — ') || '—'}
           </div>
           <div className="mt-1 flex flex-wrap gap-2">
             <button type="button" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-ink)] hover:underline" onClick={() => { setFixId(active.id); setFixDate(active.notifiedAt ?? ''); setFixReason(''); }}>
@@ -191,8 +191,8 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
           {past.map((n) => (
             <li key={n.id} className="rounded border border-[var(--border)] px-2 py-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span className="font-semibold">ملغي:</span> {d(n.notifiedAt)} — {methodLabel(n.method)}
-              {n.cancelReason ? ` · السبب: ${n.cancelReason}` : ''}
-              {n.cancelledAt ? ` · ${dt(n.cancelledAt)}` : ''}
+              {n.cancelReason ? ` — السبب: ${n.cancelReason}` : ''}
+              {n.cancelledAt ? ` — ${dt(n.cancelledAt)}` : ''}
             </li>
           ))}
         </ul>

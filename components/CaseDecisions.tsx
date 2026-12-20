@@ -163,7 +163,7 @@ export function CaseDecisions({ sessions, onDone }: { sessions: DecisionSessionR
               <span className="badge bg-[var(--surface-sunken)] text-[var(--text)]">{sessionStatusLabel(s.status)}</span>
             </div>
             {s.courtName || s.lawyerName ? (
-              <div className="muted text-xs">{[s.courtName, s.lawyerName].filter(Boolean).join(' · ')}</div>
+              <div className="muted text-xs">{[s.courtName, s.lawyerName].filter(Boolean).join(' — ')}</div>
             ) : null}
 
             {chain.length === 0 ? (
@@ -193,7 +193,7 @@ export function CaseDecisions({ sessions, onDone }: { sessions: DecisionSessionR
                           اتلغى{d(dec.supersededAt) ? ` في ${d(dec.supersededAt)}` : ''} — اتحل محله قرار أحدث
                           {dec.supersededByDecisionId ? (
                             <>
-                              {' · '}
+                              {' — '}
                               <Link href={`#decision-${dec.supersededByDecisionId}`} className="text-gold hover:underline">
                                 روح للقرار الجديد
                               </Link>

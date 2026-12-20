@@ -186,7 +186,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <p className="muted">
             قضية {original.caseNumber}/{original.caseYear}
             {original.clientName ? ` — ${original.clientName}` : ''}
-            {original.internalNumber ? ` · ملف ${original.internalNumber}` : ''}
+            {original.internalNumber ? ` — ملف ${original.internalNumber}` : ''}
           </p>
         </div>
         <div className="flex gap-2">

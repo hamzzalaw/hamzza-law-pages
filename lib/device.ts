@@ -107,5 +107,5 @@ export function deviceInfo(): DeviceInfo {
           : /Linux/.test(ua)
             ? 'Linux'
             : '';
-  return { deviceId: deviceId(), deviceFingerprint: deviceFingerprint(), deviceLabel: [browser, os].filter(Boolean).join(' · '), kind };
+  return { deviceId: deviceId(), deviceFingerprint: deviceFingerprint(), deviceLabel: [browser, os].filter(Boolean).join(' — '), kind };
 }

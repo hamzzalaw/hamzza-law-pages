@@ -2,11 +2,11 @@
 //
 // The office writes in Egyptian colloquial, and colloquial Arabic agrees the
 // counted noun with the number:
-//   1        → singular        بعد دقيقة · فاضل يوم
-//   2        → dual            بعد دقيقتين · فاضل يومين
-//   3–10     → plural          بعد ٥ دقايق · فاضل ٣ أيام
-//   11–99    → singular        بعد ١٥ دقيقة · فاضل ٢٠ يوم
-//   100+     → singular        بعد ١٠٠ دقيقة · فاضل ١٠٠ يوم
+//   1        → singular        بعد دقيقة — فاضل يوم
+//   2        → dual            بعد دقيقتين — فاضل يومين
+//   3–10     → plural          بعد ٥ دقايق — فاضل ٣ أيام
+//   11–99    → singular        بعد ١٥ دقيقة — فاضل ٢٠ يوم
+//   100+     → singular        بعد ١٠٠ دقيقة — فاضل ١٠٠ يوم
 //
 // Numbers are Latin with a thousands separator; dates stay Arabic-Indic.
 // The office decided this after «٥٬٠٠٠» was read as «٠,٠٠٠»: the Arabic-Indic zero
@@ -35,7 +35,7 @@ export type CountForms = {
   many: string;
 };
 
-/** «٣ أيام» · «يومين» · «١١ يوم» · «يوم» */
+/** «٣ أيام» — «يومين» — «١١ يوم» — «يوم» */
 export function counted(n: number, forms: CountForms): string {
   const abs = Math.abs(n);
   if (abs === 1) return forms.one;
@@ -53,7 +53,7 @@ export const EVENT_FORMS: CountForms = { one: 'موعد', two: 'موعدين', f
 export const TASK_FORMS: CountForms = { one: 'مهمة', two: 'مهمتين', few: 'مهام', many: 'مهمة' };
 export const NOTIFICATION_FORMS: CountForms = { one: 'تنبيه', two: 'تنبيهين', few: 'تنبيهات', many: 'تنبيه' };
 
-/** «باقي ٣ أيام» · «متأخر يومين» · «النهاردة» — the deadline countdown. */
+/** «باقي ٣ أيام» — «متأخر يومين» — «النهاردة» — the deadline countdown. */
 export function daysLeftText(days: number): string {
   if (days === 0) return 'النهاردة';
   return days < 0 ? `متأخر ${counted(days, DAY_FORMS)}` : `باقي ${counted(days, DAY_FORMS)}`;

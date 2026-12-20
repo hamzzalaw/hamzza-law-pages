@@ -41,7 +41,7 @@ export function timeHM(value?: string | Date | null): string {
 
 export function dateTime(value?: string | Date | null): string {
   if (!value) return '—';
-  return `${dateYMD(value)} · ${timeHM(value)}`;
+  return `${dateYMD(value)} — ${timeHM(value)}`;
 }
 
 export function longDate(value?: string | Date | null): string {

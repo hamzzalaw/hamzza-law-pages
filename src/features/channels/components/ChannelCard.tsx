@@ -41,7 +41,7 @@ export function ChannelCard({ row, onSetup, onRevoke }: { row: ChannelRow; onSet
                 </span>
               ) : null}
               {row.updatedAt ? <span>آخر تحديث {dateTime(row.updatedAt)}</span> : null}
-              {row.updatedByName ? <span>· {row.updatedByName}</span> : null}
+              {row.updatedByName ? <span>— {row.updatedByName}</span> : null}
             </>
           ) : (
             <span>لسه محدش ضبطها. التنبيهات مش هتخرج من القناة دي.</span>

@@ -49,7 +49,7 @@ export function CaseLegalState({ caseId, data, onDone }: { caseId: string; data:
           {data.pronouncementExtendedTo ? (
             <p className="text-[11.5px] text-[var(--text-subtle)]">
               الموعد الأصلي {data.pronouncementDate ? d(data.pronouncementDate) : '—'} — اتمد لـ{d(data.pronouncementExtendedTo)}
-              {data.pronouncementExtensionReason ? ` · السبب: ${data.pronouncementExtensionReason}` : ''}
+              {data.pronouncementExtensionReason ? ` — السبب: ${data.pronouncementExtensionReason}` : ''}
             </p>
           ) : null}
 

@@ -144,7 +144,7 @@ export default function HearingRollPage() {
             <h2 className="text-xl font-bold text-[var(--text)]">رول جلسات يوم {dayLabel(roll.date)}</h2>
             <p className="text-sm text-[var(--text)]/70">
               إجمالي الجلسات: {roll.total}
-              {named.length > 0 ? ` — ${named.map((c) => `${c.courtName}: ${c.count}`).join(' · ')}` : ''}
+              {named.length > 0 ? ` — ${named.map((c) => `${c.courtName}: ${c.count}`).join(' — ')}` : ''}
             </p>
           </header>
 

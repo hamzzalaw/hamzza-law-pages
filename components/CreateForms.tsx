@@ -396,7 +396,7 @@ export function CaseCreateForm() {
           <div className="md:col-span-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
             <div className="font-semibold text-amber-900">{duplicate.message}</div>
             <div className="mt-1 text-xs text-amber-800">
-              {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} · </> : null}
+              {duplicate.internalNumber ? <>رقم الملف الداخلي للقضية القائمة: {duplicate.internalNumber} — </> : null}
               {duplicate.clients && duplicate.clients.length > 0 ? <>موكلوها: {duplicate.clients.join('، ')}</> : null}
             </div>
             {duplicate.caseId ? (

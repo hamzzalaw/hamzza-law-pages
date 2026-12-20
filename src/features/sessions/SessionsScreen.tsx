@@ -221,7 +221,7 @@ export function SessionsScreen() {
                         )}
                       </td>
                       <td>{r.clientName ?? '—'}</td>
-                      <td>{[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</td>
+                      <td>{[r.courtName, r.courtroom].filter(Boolean).join(' — ') || '—'}</td>
                       <td>
                         <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>{r.statusLabel ?? '—'}</Pill>
                       </td>
@@ -271,10 +271,10 @@ export function SessionsScreen() {
                   </div>
                   <div className={s.metaGrid}>
                     <span>
-                      الموعد: {dateYMD(r.startsAt)} · {timeHM(r.startsAt)}
+                      الموعد: {dateYMD(r.startsAt)} — {timeHM(r.startsAt)}
                     </span>
                     <span>الموكل: {r.clientName ?? '—'}</span>
-                    <span>المحكمة: {[r.courtName, r.courtroom].filter(Boolean).join(' · ') || '—'}</span>
+                    <span>المحكمة: {[r.courtName, r.courtroom].filter(Boolean).join(' — ') || '—'}</span>
                   </div>
                   {r.hasDecision ? null : (
                     <button type="button" className={s.rowAction} onClick={() => setDeciding(r)}>
@@ -295,7 +295,7 @@ export function SessionsScreen() {
           </button>
           <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             صفحة {page}
-            {typeof data?.total === 'number' ? ` · ${data.total} جلسة` : ''}
+            {typeof data?.total === 'number' ? ` — ${data.total} جلسة` : ''}
           </span>
           <button type="button" className="btn" disabled={!data?.nextPage || loading} onClick={() => setPage((v) => v + 1)}>
             الصفحة التالية
@@ -328,8 +328,8 @@ export function SessionsScreen() {
             onDone={(result: DecisionResult) => {
               setDeciding(null);
               setFlash(
-                `تم تسجيل قرار الجلسة · المرحلة الحالية الآن: ${label(CASE_STATUS, result.caseStatus)}` +
-                  (result.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''),
+                `تم تسجيل قرار الجلسة — المرحلة الحالية الآن: ${label(CASE_STATUS, result.caseStatus)}` +
+                  (result.nextSessionId ? ' — الجلسة القادمة اتسجلت في الأجندة' : ''),
               );
               void reload();
             }}

@@ -233,7 +233,7 @@ export function DecisionForm({
         <div className="font-semibold">تم تسجيل قرار الجلسة</div>
         <div className="mt-1 text-xs">
           حالة القضية الآن: {STATUS_LABEL[result.caseStatus] ?? result.caseStatus}
-          {result.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''}
+          {result.nextSessionId ? ' — الجلسة القادمة اتسجلت في الأجندة' : ''}
         </div>
       </div>
     );

@@ -28,8 +28,8 @@ const BTN_SIZE: Record<BtnSize, string> = {
   lg: 'h-14 px-6 text-[15px] gap-2',
 };
 
-// حالات الزرار في مكان واحد: عادي · hover · pressed · loading · disabled ·
-// success · error. الحالة نجاح/فشل بتلوّن الزرار وبتغيّر الأيقونة، ومش بتغيّر
+// حالات الزرار في مكان واحد: عادي — hover — pressed — loading — disabled —
+// success — error. الحالة نجاح/فشل بتلوّن الزرار وبتغيّر الأيقونة، ومش بتغيّر
 // اللي بيحصل — التنفيذ مسؤولية الشاشة.
 export type BtnState = 'success' | 'error';
 

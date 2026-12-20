@@ -187,9 +187,9 @@ export default function RemovedUsersPage() {
                   </div>
                   <div className="muted mt-1 text-xs">
                     {u.username}
-                    {u.jobTitle ? ` · ${u.jobTitle}` : ''}
-                    {u.email ? ` · ${u.email}` : ''}
-                    {' · اتحذف: '}
+                    {u.jobTitle ? ` — ${u.jobTitle}` : ''}
+                    {u.email ? ` — ${u.email}` : ''}
+                    {' — اتحذف: '}
                     {u.deletedAt ? dt(u.deletedAt) : '—'}
                   </div>
                 </div>

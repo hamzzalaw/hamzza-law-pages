@@ -99,14 +99,14 @@ function Body() {
           <div className="text-[21px] font-bold text-[var(--text)]">عنوان فرعي بحجم ٢١</div>
           <div className="text-[14px] text-[var(--text)]">نص الواجهة الأساسي ١٤ — جلسة ٩٧٠٠ / ٢٠٢٦ بمحكمة استئناف المنصورة.</div>
           <div className="text-[13px] text-[var(--text-muted)]">نص ثانوي ١٣ — «قضية ٩٧٠٠ / ٢٠٢٦ — محكمة المنصورة الابتدائية».</div>
-          <div className="num text-[13px] text-[var(--text)]" dir="ltr">1,250,000.00 EGP · 2026-12-18 · 14:30</div>
+          <div className="num text-[13px] text-[var(--text)]" dir="ltr">1,250,000.00 EGP — 2026-12-18 — 14:30</div>
         </div>
       </Card>
 
       <Card>
         <CardHeader title="الأزرار" subtitle="خمسة أنواع، ثلاث مقاسات، وسبع حالات" icon={Plus} />
         <div className="space-y-3">
-          {/* الحالات السبع كلها جنب بعض: عادي · hover · pressed · loading · disabled · success · error */}
+          {/* الحالات السبع كلها جنب بعض: عادي — hover — pressed — loading — disabled — success — error */}
           <div className="ds-row" aria-label="حالات الزرار">
             <Button variant="gold" icon={Plus}>عادي</Button>
             <Button variant="gold" className="hl-demo-hover" icon={Plus}>hover</Button>

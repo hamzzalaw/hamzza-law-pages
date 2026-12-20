@@ -107,7 +107,7 @@ export function ImportScreen() {
       if (typeof res?.createdClients === 'number') saved.push(`${num(res.createdClients)} عميل`);
       if (typeof res?.createdCases === 'number') saved.push(`${num(res.createdCases)} قضية`);
       const skipped = typeof res?.skipped === 'number' && res.skipped > 0 ? ` — و${num(res.skipped)} سجل اتخطى` : '';
-      const ref = res?.importId ? ` · رقم الدفعة ${res.importId}` : '';
+      const ref = res?.importId ? ` — رقم الدفعة ${res.importId}` : '';
       setDone(`${saved.length ? `اتحفظ ${saved.join(' و')}` : 'تم التنفيذ'}${skipped}.${ref}`);
       setStep(2);
       setPreview(null);

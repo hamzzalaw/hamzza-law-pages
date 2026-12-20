@@ -216,7 +216,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
                 {ruleOptions.map((rule) => (
                   <option key={rule.procedureKey} value={rule.procedureKey}>
                     {rule.nameAr} — {rule.baseDays} {rule.dayType === 'WORKING' ? 'يوم عمل' : 'يوم'}
-                    {rule.caseCategoryName ? ` · ${rule.caseCategoryName}` : ''}
+                    {rule.caseCategoryName ? ` — ${rule.caseCategoryName}` : ''}
                   </option>
                 ))}
               </select>

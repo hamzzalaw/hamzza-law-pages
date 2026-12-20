@@ -157,7 +157,7 @@ export function FinancialReport() {
               </Card>
             ))}
           </div>
-          {data.net ? <div className="text-xs text-[var(--text-muted)]">الصافي: {money(data.net)} · عدد صفوف الشهور: {arNum(data.months.length)}</div> : null}
+          {data.net ? <div className="text-xs text-[var(--text-muted)]">الصافي: {money(data.net)} — عدد صفوف الشهور: {arNum(data.months.length)}</div> : null}
         </>
       ) : null}
     </div>

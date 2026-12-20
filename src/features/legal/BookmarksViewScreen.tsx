@@ -345,7 +345,7 @@ export function BookmarksViewScreen() {
   const columns = COLUMNS[kind] ?? COLUMNS['needs-action'];
   const title = data?.title || LABELS[kind] || 'علامة مرجعية';
   const remaining = data ? Math.max(data.count - rows.length, 0) : 0;
-  const subtitle = data ? (data.count === data.caseCount ? `${data.count} قضية` : `${data.count} بند · ${data.caseCount} قضية`) : undefined;
+  const subtitle = data ? (data.count === data.caseCount ? `${data.count} قضية` : `${data.count} بند — ${data.caseCount} قضية`) : undefined;
 
   return (
     <div className="flex flex-col gap-5">

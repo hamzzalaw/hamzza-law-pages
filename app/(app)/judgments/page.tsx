@@ -405,8 +405,8 @@ function JudgmentInner() {
                     <span className="text-[var(--text)]/60"> — {preview.rule.nameAr} (نسخة {preview.rule.version})</span>
                   </div>
                   <div className="text-xs text-[var(--text)]/60">
-                    {preview.rule.dayType === 'WORKING' ? 'أيام عمل' : 'أيام تقويمية'} · {preview.rule.baseDays} يوم
-                    {preview.holidayAdjusted ? ' · اتأجل بسبب عطلة' : ''} · من {d(preview.startDate)}
+                    {preview.rule.dayType === 'WORKING' ? 'أيام عمل' : 'أيام تقويمية'} — {preview.rule.baseDays} يوم
+                    {preview.holidayAdjusted ? ' — اتأجل بسبب عطلة' : ''} — من {d(preview.startDate)}
                   </div>
                   {unapproved ? (
                     <div className="mt-2 rounded border border-amber-400 bg-amber-100 px-2 py-1 text-sm font-semibold text-amber-900">
@@ -497,7 +497,7 @@ function JudgmentInner() {
             </li>
             {appeals.map((row) => (
               <li key={row.id} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2">
-                {row.caseNumber}/{row.caseYear} — {RELATIONS.find((r) => r.key === row.relationKind)?.label ?? row.relationKind ?? ''} · {STATUS_LABEL[row.status] ?? row.status}
+                {row.caseNumber}/{row.caseYear} — {RELATIONS.find((r) => r.key === row.relationKind)?.label ?? row.relationKind ?? ''} — {STATUS_LABEL[row.status] ?? row.status}
               </li>
             ))}
           </ul>

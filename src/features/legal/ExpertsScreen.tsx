@@ -269,7 +269,7 @@ export function ExpertsScreen() {
                 الصفحة السابقة
               </Button>
               <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                صفحة {num(page)} · {num(offices.length)} من {num(total)} مكتب
+                صفحة {num(page)} — {num(offices.length)} من {num(total)} مكتب
               </span>
               <Button variant="ghost" onClick={() => setPage((p) => p + 1)} disabled={!hasNext || loading}>
                 الصفحة التالية

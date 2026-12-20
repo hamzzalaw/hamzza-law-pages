@@ -381,11 +381,11 @@ export default function PowersPage() {
                   </div>
                   <div className={s.rowMeta}>
                     {p.principalName || p.clientName ? <span>{p.principalName ?? p.clientName}</span> : null}
-                    {p.notaryOffice ? <span>· {p.notaryOffice}</span> : null}
-                    {p.notaryNumber ? <span>· توثيق {p.notaryNumber}</span> : null}
-                    {p.issuedAt ? <span>· صدر {d(p.issuedAt)}</span> : null}
-                    {p.expiresAt ? <span>· ينتهي {d(p.expiresAt)}</span> : null}
-                    {p.cases?.length ? <span>· {p.cases.length} قضية مربوطة</span> : null}
+                    {p.notaryOffice ? <span>— {p.notaryOffice}</span> : null}
+                    {p.notaryNumber ? <span>— توثيق {p.notaryNumber}</span> : null}
+                    {p.issuedAt ? <span>— صدر {d(p.issuedAt)}</span> : null}
+                    {p.expiresAt ? <span>— ينتهي {d(p.expiresAt)}</span> : null}
+                    {p.cases?.length ? <span>— {p.cases.length} قضية مربوطة</span> : null}
                   </div>
                   {p.expiryNote ? (
                     <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{p.expiryNote}</div>

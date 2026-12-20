@@ -109,7 +109,7 @@ export function LawyersReport() {
               ]
                 .filter(([k]) => data.included?.[k])
                 .map(([, label]) => label)
-                .join(' · ') || '—'}
+                .join(' — ') || '—'}
             </span>
           ) : null}
         </div>
@@ -144,8 +144,8 @@ export function LawyersReport() {
           </div>
           {data.lawyers.length ? (
             <div className="border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--text-muted)]">
-              الإجمالي: قضايا {arNum(data.totals.cases)} · جلسات {arNum(data.totals.sessions)} · حضور {arNum(data.totals.attended)} · قرارات{' '}
-              {arNum(data.totals.decisions)} · مهام متأخرة {arNum(data.totals.tasksOverdue)} · مواعيد فاتت {arNum(data.totals.deadlinesMissed)}
+              الإجمالي: قضايا {arNum(data.totals.cases)} — جلسات {arNum(data.totals.sessions)} — حضور {arNum(data.totals.attended)} — قرارات{' '}
+              {arNum(data.totals.decisions)} — مهام متأخرة {arNum(data.totals.tasksOverdue)} — مواعيد فاتت {arNum(data.totals.deadlinesMissed)}
             </div>
           ) : null}
         </Card>

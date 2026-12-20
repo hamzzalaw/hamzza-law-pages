@@ -281,7 +281,7 @@ function CaseInner() {
             {c.categoryName ? ` — ${c.categoryName}` : ''}
             {c.courtName ? ` — ${c.courtName}` : ''}
           </p>
-          <p className="mt-1 text-xs text-[var(--text-subtle)]">رقم الملف الداخلي: {c.internalNumber ?? '—'} · تاريخ القيد: {d(c.registeredAt)}</p>
+          <p className="mt-1 text-xs text-[var(--text-subtle)]">رقم الملف الداخلي: {c.internalNumber ?? '—'} — تاريخ القيد: {d(c.registeredAt)}</p>
         </div>
         <div className="flex gap-2">
           <Link href="/cases" className="btn-ghost">كل القضايا</Link>
@@ -398,7 +398,7 @@ function CaseInner() {
                           }
                         />
                         <span>{u.name || u.id}</span>
-                        {lead ? <span className="text-[11px] text-[var(--text-subtle)]">· المسؤول</span> : null}
+                        {lead ? <span className="text-[11px] text-[var(--text-subtle)]">— المسؤول</span> : null}
                       </li>
                     );
                   })}
@@ -463,7 +463,7 @@ function CaseInner() {
                   <tr key={doc.id}>
                     <td className="font-semibold">
                       {doc.title}
-                      <span className="block text-xs text-[var(--text-subtle)]">{doc.fileName}{doc.version > 1 ? ` · إصدار ${doc.version}` : ''}</span>
+                      <span className="block text-xs text-[var(--text-subtle)]">{doc.fileName}{doc.version > 1 ? ` — إصدار ${doc.version}` : ''}</span>
                     </td>
                     <td className="whitespace-nowrap text-xs">{Math.max(1, Math.round(doc.byteSize / 1024))} ك.ب</td>
                     <td className="text-xs">{doc.uploadedByName ?? '—'}</td>
@@ -496,7 +496,7 @@ function CaseInner() {
         />
       </Section>
 
-      <Section title="سجل الجلسات" action={<span className="text-xs text-[var(--text-subtle)]">{arNum(scheduled.length)} قادمة · {arNum(history.length)} سابقة</span>}>
+      <Section title="سجل الجلسات" action={<span className="text-xs text-[var(--text-subtle)]">{arNum(scheduled.length)} قادمة — {arNum(history.length)} سابقة</span>}>
         {scheduled.length === 0 && history.length === 0 ? <Empty>لا توجد جلسات مسجلة لهذه القضية.</Empty> : null}
 
         {scheduled.map((s) => (
@@ -506,7 +506,7 @@ function CaseInner() {
                 <div className="font-bold text-[var(--text)]">جلسة قادمة — {dt(s.startsAt)}</div>
                 <div className="text-xs text-[var(--text-muted)]">
                   {s.courtName ?? c.courtName ?? '—'}
-                  {s.lawyerName ? ` · ${s.lawyerName}` : ''}
+                  {s.lawyerName ? ` — ${s.lawyerName}` : ''}
                 </div>
               </div>
               <span className="badge bg-amber-100 text-amber-800">بانتظار النتيجة</span>
@@ -528,8 +528,8 @@ function CaseInner() {
                 const status = res.caseStatus ? label(CASE_STATUS, res.caseStatus) : null;
                 setFlash(
                   `تم تسجيل قرار الجلسة` +
-                    (status ? ` · المرحلة الحالية: ${status}` : '') +
-                    (res.nextSessionId ? ' · الجلسة القادمة اتسجلت في الأجندة' : ''),
+                    (status ? ` — المرحلة الحالية: ${status}` : '') +
+                    (res.nextSessionId ? ' — الجلسة القادمة اتسجلت في الأجندة' : ''),
                 );
                 load();
               }}
@@ -576,7 +576,7 @@ function CaseInner() {
                     defaultAttendance="NOT_ATTENDED"
                     onDone={(res) => {
                       const status = res.caseStatus ? label(CASE_STATUS, res.caseStatus) : null;
-                      setFlash(`تم تسجيل نتيجة الجلسة${status ? ` · حالة القضية: ${status}` : ''}`);
+                      setFlash(`تم تسجيل نتيجة الجلسة${status ? ` — حالة القضية: ${status}` : ''}`);
                       load();
                     }}
                   />
@@ -638,7 +638,7 @@ function CaseInner() {
                     </div>
                     <div className="text-xs text-[var(--text-muted)]">
                       {dl.endDate ? `ينتهي ${d(dl.endDate)}` : 'التاريخ لم يُحسب بعد'}
-                      {!done && typeof dl.daysLeft === 'number' ? ` · ${dl.daysLeft < 0 ? `متأخر ${Math.abs(dl.daysLeft)} يوم` : `باقي ${dl.daysLeft} يوم`}` : ''}
+                      {!done && typeof dl.daysLeft === 'number' ? ` — ${dl.daysLeft < 0 ? `متأخر ${Math.abs(dl.daysLeft)} يوم` : `باقي ${dl.daysLeft} يوم`}` : ''}
                     </div>
                   </div>
                   {done ? (

@@ -122,7 +122,7 @@ export function DocumentsScreen() {
       <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => accept(e.target.files)} />
 
       <Card>
-        <CardHeader title="رفع دفعة" subtitle="PDF · JPG · PNG · DOC · DOCX — ٨ ميجا للملف، ١٢ ميجا للدفعة، ٢٠ ملف" />
+        <CardHeader title="رفع دفعة" subtitle="PDF، JPG، PNG، DOC، DOCX — ٨ ميجا للملف، ١٢ ميجا للدفعة، ٢٠ ملف" />
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -285,7 +285,7 @@ export function DocumentsScreen() {
                         <div className="font-semibold">{d.title}</div>
                         <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                           {d.fileName}
-                          {d.uploadedByName ? ` · ${d.uploadedByName}` : ''}
+                          {d.uploadedByName ? ` — ${d.uploadedByName}` : ''}
                         </div>
                       </td>
                       <td className="px-4 py-3">{d.caseNumber ?? '—'}</td>
@@ -308,7 +308,7 @@ export function DocumentsScreen() {
                     <Badge tone="neutral">v{d.version}</Badge>
                   </div>
                   <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                    {d.caseNumber ?? 'بدون قضية'} · {size(d.byteSize)} · {dateYMD(d.uploadedAt)}
+                    {d.caseNumber ?? 'بدون قضية'} — {size(d.byteSize)} — {dateYMD(d.uploadedAt)}
                   </div>
                 </li>
               ))}

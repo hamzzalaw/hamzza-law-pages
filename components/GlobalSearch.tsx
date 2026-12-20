@@ -112,7 +112,7 @@ function matchLine(c: Choice): string {
   // A prefix match is the ordinary case; naming it on every row only widens the
   // badge, so it is spelled out only when the match is exact or sits mid-text.
   const how = c.matchType === 'exact' || c.matchType === 'contains' ? MATCH_AR[c.matchType] : null;
-  return how ? `اتطابق على ${field} · ${how}` : `اتطابق على ${field}`;
+  return how ? `اتطابق على ${field} — ${how}` : `اتطابق على ${field}`;
 }
 
 // The counter that explains a repeated row, when there is one.
@@ -389,7 +389,7 @@ export function GlobalSearch() {
                             </span>
                           </div>
                           <div className="muted text-xs">
-                            {[hit.subject, hit.courtName, hit.statusLabel].filter(Boolean).join(' · ')}
+                            {[hit.subject, hit.courtName, hit.statusLabel].filter(Boolean).join(' — ')}
                           </div>
                         </Link>
                       </li>
@@ -418,7 +418,7 @@ export function GlobalSearch() {
                           <div className="muted text-xs">
                             {[hit.fileName, hit.caseNumber ? `قضية ${hit.caseNumber}${hit.caseYear ? `/${hit.caseYear}` : ''}` : null]
                               .filter(Boolean)
-                              .join(' · ')}
+                              .join(' — ')}
                           </div>
                         </Link>
                       </li>
@@ -448,7 +448,7 @@ export function GlobalSearch() {
                             </span>
                           </div>
                           <div className="muted text-xs">
-                            {[hit.fileNumber, hit.primaryPhone, hit.governorate].filter(Boolean).join(' · ')}
+                            {[hit.fileNumber, hit.primaryPhone, hit.governorate].filter(Boolean).join(' — ')}
                           </div>
                         </Link>
                       </li>

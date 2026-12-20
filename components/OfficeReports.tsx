@@ -73,7 +73,7 @@ export function OfficeReports() {
       if (answered && answered !== asked) {
         setFinancial(null);
         setLawyers(null);
-        setError(`الخادم حسب فترة مختلفة عن المطلوبة (المطلوب: ${asked} · اللي رجع: ${answered}) — مش هعرض أرقام مش متأكد منها.`);
+        setError(`الخادم حسب فترة مختلفة عن المطلوبة (المطلوب: ${asked} — اللي رجع: ${answered}) — مش هعرض أرقام مش متأكد منها.`);
         return;
       }
       setFinancial(fin);

@@ -243,9 +243,9 @@ export function DeadlinesScreen() {
                       >
                         قضية {d.caseNumber} / {d.caseYear}
                       </Link>
-                      <span>· بدأ {dateYMD(d.startDate)}</span>
-                      {d.endDate ? <span>· ينتهي {dateYMD(d.endDate)}</span> : null}
-                      {d.actionTakenAt ? <span>· اتنفّذ {dateYMD(d.actionTakenAt)}</span> : null}
+                      <span>— بدأ {dateYMD(d.startDate)}</span>
+                      {d.endDate ? <span>— ينتهي {dateYMD(d.endDate)}</span> : null}
+                      {d.actionTakenAt ? <span>— اتنفّذ {dateYMD(d.actionTakenAt)}</span> : null}
                     </div>
                   </div>
                   <details className="max-w-[46ch]">
@@ -289,7 +289,7 @@ export function DeadlinesScreen() {
           </Button>
           <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             صفحة {page}
-            {typeof data?.total === 'number' ? ` · ${data.total} ميعاد` : ''}
+            {typeof data?.total === 'number' ? ` — ${data.total} ميعاد` : ''}
           </span>
           <Button variant="ghost" onClick={() => setPage((v) => v + 1)} disabled={!data?.truncated || loading}>
             الصفحة التالية

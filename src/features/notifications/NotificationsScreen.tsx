@@ -228,11 +228,11 @@ export function NotificationsScreen() {
                       <span className={s.num} title={n.createdAt ?? ''}>
                         {relative(n.createdAt)}
                       </span>
-                      <span aria-hidden="true">·</span>
+                      <span aria-hidden="true">—</span>
                       <span className={s.num}>{n.createdAt ? dateTime(n.createdAt) : ''}</span>
                       {n.caseId && n.caseNumber ? (
                         <>
-                          <span aria-hidden="true">·</span>
+                          <span aria-hidden="true">—</span>
                           <Link
                             href={`/cases/view?id=${n.caseId}`}
                             className={s.link}

@@ -162,8 +162,8 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
                   <span className="font-semibold">إصدار {v.version}</span>
                   {current ? <span className="ms-2 text-ok">الحالي</span> : null}
                   <span className="ms-2 text-[var(--text-muted)]">
-                    {v.fileName} · {size(v.byteSize)} · {dt(v.uploadedAt)}
-                    {v.uploadedBy ? ` · ${v.uploadedBy}` : ''}
+                    {v.fileName} — {size(v.byteSize)} — {dt(v.uploadedAt)}
+                    {v.uploadedBy ? ` — ${v.uploadedBy}` : ''}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">

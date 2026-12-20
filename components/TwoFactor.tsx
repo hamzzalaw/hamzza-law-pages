@@ -282,7 +282,7 @@ export function TwoFactor() {
                 <div className="text-sm">
                   <div className="muted text-xs">لو مش عارف تمسح الكود، اكتب السر ده في التطبيق:</div>
                   <div className="mt-1 rounded bg-navy/5 px-2 py-1 font-mono text-sm" dir="ltr">{setup.secret}</div>
-                  {setup.account ? <div className="muted mt-2 text-xs" dir="ltr">{setup.account}{setup.issuer ? ` · ${setup.issuer}` : ''}</div> : null}
+                  {setup.account ? <div className="muted mt-2 text-xs" dir="ltr">{setup.account}{setup.issuer ? ` — ${setup.issuer}` : ''}</div> : null}
                 </div>
               </div>
               <p className="muted text-xs">لو بدأت الإعداد تاني، السر اللي هنا بيتلغي — استخدم آخر سر ظهر.</p>

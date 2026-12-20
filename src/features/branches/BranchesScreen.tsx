@@ -170,7 +170,7 @@ export function BranchesScreen() {
                   </div>
                   <div className={s.rowMeta}>
                     <span>{num(b.usersCount ?? 0)} مستخدم</span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true">—</span>
                     <span>{num(b.casesCount ?? 0)} قضية</span>
                   </div>
                 </div>

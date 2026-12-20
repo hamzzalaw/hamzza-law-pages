@@ -145,10 +145,10 @@ export function AppealsScreen() {
                             أصل النزاع {row.parentCaseNumber}
                           </Link>
                         ) : null}
-                        {row.courtName ? <span>· {row.courtName}</span> : null}
-                        {row.clientName ? <span>· {row.clientName}</span> : null}
-                        {endDate ? <span>· الميعاد {dateYMD(endDate)}</span> : null}
-                        {row.nextSessionAt ? <span>· جلسة {dateYMD(row.nextSessionAt)}</span> : null}
+                        {row.courtName ? <span>— {row.courtName}</span> : null}
+                        {row.clientName ? <span>— {row.clientName}</span> : null}
+                        {endDate ? <span>— الميعاد {dateYMD(endDate)}</span> : null}
+                        {row.nextSessionAt ? <span>— جلسة {dateYMD(row.nextSessionAt)}</span> : null}
                       </div>
                     </div>
                     <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>

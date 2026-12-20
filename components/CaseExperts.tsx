@@ -58,7 +58,7 @@ export function CaseExperts({ caseId }: { caseId: string }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="font-semibold text-[var(--text)]">
                   {a.expertName ?? 'خبير غير محدد'}
-                  {a.officeName ? <span className="text-xs text-[var(--text-subtle)]"> · {a.officeName}</span> : null}
+                  {a.officeName ? <span className="text-xs text-[var(--text-subtle)]"> — {a.officeName}</span> : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-subtle)]">
                   {a.assignmentNumber ? <span>مأمورية {a.assignmentNumber}</span> : null}
