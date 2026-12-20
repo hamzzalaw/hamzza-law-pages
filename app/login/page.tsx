@@ -85,10 +85,32 @@ export default function LoginPage() {
   // في عنوان الصفحة (?password=...) وده بيتسجل في تاريخ المتصفح وفي لوجات الوسيط.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // زائر رجع في نفس الجلسة: مقدمة قصيرة 600ms بدل 1.8s.
+  const [quick] = useState(() => {
+    try {
+      const seen = window.sessionStorage.getItem('hl_seen');
+      window.sessionStorage.setItem('hl_seen', '1');
+      return Boolean(seen);
+    } catch {
+      return false;
+    }
+  });
   // «تذكرني» هنا معناها تذكّر **اسم المستخدم** على الجهاز ده — مفيش تمديد لجلسة
   // httpOnly لأن التوكن لسه في localStorage والـAPI على دومين تاني. الواجهة مش
   // هتوعد بحاجة السيرفر مش بيعملها.
   const [remember, setRemember] = useState(false);
+  // القفل: بنعدّ المحاولات هنا للعرض، و**المدة بتيجي من الخادم** (`retryAfter*`)
+  // مش من عدّاد من عندنا — عداد من غير مصدر = وقت وهمي.
+  const [failCount, setFailCount] = useState(0);
+  const [lockUntil, setLockUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!lockUntil) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [lockUntil]);
+  const lockedMs = lockUntil ? Math.max(0, lockUntil - now) : 0;
+  const locked = lockedMs > 0;
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem('hl_user');
@@ -127,9 +149,16 @@ export default function LoginPage() {
         else window.localStorage.removeItem('hl_user');
       } catch {}
       setOk(true);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(15);
       window.setTimeout(() => router.replace('/'), 700);
     } catch (err) {
       setError(errorText(err));
+      setFailCount((n) => n + 1);
+      // لو الخادم قال إن الحساب مقفول وحدد مدة، بنعرض عدّاد بالمدة دي بالظبط.
+      const body = (err as { body?: { retryAfterMinutes?: number; retryAfterSeconds?: number } })?.body;
+      const secs = body?.retryAfterSeconds ?? (body?.retryAfterMinutes ? body.retryAfterMinutes * 60 : null);
+      if (secs && secs > 0) setLockUntil(Date.now() + secs * 1000);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate([20, 40, 20]);
     } finally {
       setBusy(false);
     }
@@ -190,7 +219,7 @@ export default function LoginPage() {
   ) : null;
 
   return (
-    <main dir="rtl" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', overflow: 'hidden', background: 'linear-gradient(180deg, #05070D 0%, #0B1020 100%)' }}>
+    <main dir="rtl" className={quick ? 'hl-quick' : undefined} style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', overflow: 'hidden', background: 'linear-gradient(180deg, #05070D 0%, #0B1020 100%)' }}>
       <style>{`
         main input::placeholder { color: rgba(240,232,214,0.62); }
         main input { caret-color: #E4C983; transition: border-color .25s ease, box-shadow .25s ease; }
@@ -258,13 +287,41 @@ export default function LoginPage() {
         @keyframes hlPulse { 0%, 100% { box-shadow: 0 10px 26px rgba(217,183,102,0.20), 0 1px 0 rgba(255,255,255,0.45) inset; } 50% { box-shadow: 0 12px 34px rgba(217,183,102,0.40), 0 1px 0 rgba(255,255,255,0.45) inset; } }
         .hl-ok { background: linear-gradient(180deg,#BFE7B0 0%,#8FD07C 100%) !important; color: #10250B !important; border-color: rgba(160,220,140,0.8) !important; }
 
+        /* ── تايم لاين الدخول (transform/opacity بس) ── */
+        @keyframes hlUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        @keyframes hlCardIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+        @keyframes hlSeal { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+        .hl-card { animation: hlCardIn .62s cubic-bezier(.2,.8,.2,1) 120ms both; position: relative; }
+        .hl-logo { animation: hlSeal .7s cubic-bezier(.16,1,.3,1) 350ms both; }
+        .hl-tag { animation: hlUp .4s ease 800ms both; }
+        .hl-orn { animation: hlUp .4s ease 860ms both; }
+        .hl-form .hl-field:nth-of-type(1) { animation: hlUp .38s ease 950ms both; }
+        .hl-form .hl-field:nth-of-type(2) { animation: hlUp .38s ease 1030ms both; }
+        .hl-form .hl-field:nth-of-type(3) { animation: hlUp .38s ease 1110ms both; }
+        .hl-remember { animation: hlUp .4s ease 1250ms both; }
+        .hl-submit { animation: hlUp .42s ease 1400ms both; }
+        .hl-quick .hl-card { animation-duration: .3s; animation-delay: 0ms; }
+        .hl-quick .hl-logo, .hl-quick .hl-tag, .hl-quick .hl-orn { animation-delay: 60ms; animation-duration: .3s; }
+        .hl-quick .hl-form .hl-field, .hl-quick .hl-remember, .hl-quick .hl-submit { animation-delay: 120ms; animation-duration: .3s; }
+        .hl-draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .hl-draw rect { stroke-dasharray: 100; stroke-dashoffset: 100; animation: hlDraw 1.1s ease 200ms forwards, hlDrawFade .3s ease 1.32s forwards; }
+        @keyframes hlDraw { to { stroke-dashoffset: 0; } }
+        @keyframes hlDrawFade { to { opacity: 0; } }
+        .hl-wipe { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(115deg, rgba(245,217,138,0) 30%, rgba(245,217,138,.55) 50%, rgba(245,217,138,0) 70%); background-size: 260% 100%; animation: hlWipe .45s ease forwards; }
+        @keyframes hlWipe { from { background-position: 180% 0; opacity: 0; } 40% { opacity: 1; } to { background-position: -80% 0; opacity: 0; } }
+        .hl-lock { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: rgba(229,88,79,.08); color: var(--ink); font-size: 13.5px; line-height: 1.8; }
+        .hl-lock b { color: var(--danger); font-variant-numeric: tabular-nums; }
         @media (prefers-reduced-motion: reduce) {
           .hl-card, .hl-logo, .hl-form, .hl-foot, .hl-err, .hl-shake, .hl-glow, .hl-shimmer, .hl-breathe, .hl-halo { animation: none !important; }
           .hl-glow:active { transform: none; }
           .hl-bg-dust { display: none !important; }
+          .hl-draw rect { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+          .hl-wipe { display: none !important; }
+          .hl-card, .hl-logo, .hl-tag, .hl-orn, .hl-form .hl-field, .hl-remember, .hl-submit { animation-duration: .15s !important; animation-delay: 0ms !important; }
         }
       `}</style>
       <LoginBackdrop />
+      {ok ? <div aria-hidden className="hl-wipe" /> : null}
       <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 430 }}>
         <div
           className="hl-card"
@@ -279,6 +336,9 @@ export default function LoginPage() {
             boxShadow: '0 30px 80px rgba(0,0,0,.6), 0 0 80px rgba(212,175,55,.10), inset 0 1px 0 rgba(255,255,255,.06)',
           }}
         >
+          <svg aria-hidden className="hl-draw" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <rect x="0.5" y="0.5" width="99" height="99" rx="6" fill="none" stroke="rgba(245,217,138,.85)" strokeWidth="0.6" pathLength={100} />
+          </svg>
           <div className="hl-logo" style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
             <span aria-hidden className="hl-halo" />
             <div style={{ width: '62%', maxWidth: 260, filter: 'drop-shadow(0 8px 22px rgba(217,183,102,0.28))' }}>
@@ -287,10 +347,10 @@ export default function LoginPage() {
             <span aria-hidden className="hl-shimmer" style={{ WebkitMaskImage: `url(${logoSrc})`, maskImage: `url(${logoSrc})` }} />
           </div>
 
-          <p style={{ textAlign: 'center', color: '#E4C983', fontSize: 15.5, letterSpacing: 0.3, margin: '18px 0 10px' }}>
+          <p className="hl-tag" style={{ textAlign: 'center', color: 'var(--gold-100)', fontSize: 15.5, letterSpacing: 0.3, margin: '18px 0 10px' }}>
             نظام متكامل لإدارة مكاتب المحاماة
           </p>
-          <div style={{ marginBottom: 20 }}>
+          <div className="hl-orn" style={{ marginBottom: 20 }}>
             <Ornament />
           </div>
 
@@ -343,6 +403,7 @@ export default function LoginPage() {
               <div className={identifier ? 'hl-field hl-filled' : 'hl-field'}>
                 <input
                   id="hl-user"
+                  disabled={locked}
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   name="identifier"
@@ -363,6 +424,7 @@ export default function LoginPage() {
               <div className={password ? 'hl-field hl-filled' : 'hl-field'}>
                 <input
                   id="hl-pass"
+                  disabled={locked}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onKeyUp={(e) => setCaps(e.getModifierState && e.getModifierState('CapsLock'))}
@@ -388,6 +450,7 @@ export default function LoginPage() {
               <div className={officeCode ? 'hl-field hl-filled' : 'hl-field'}>
                 <input
                   id="hl-code"
+                  disabled={locked}
                   value={officeCode}
                   onChange={(e) => setOfficeCode(e.target.value)}
                   name="officeCode"
@@ -491,8 +554,23 @@ export default function LoginPage() {
               {openAccessError && !error ? (
                 <div style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.08)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}>{openAccessError}</div>
               ) : null}
+              {locked ? (
+                <div className="hl-lock" role="status">
+                  المحاولات كتير على الحساب ده. جرب تاني بعد{' '}
+                  <b>
+                    {String(Math.floor(lockedMs / 60000)).padStart(2, '0')}:
+                    {String(Math.floor((lockedMs % 60000) / 1000)).padStart(2, '0')}
+                  </b>
+                  .
+                </div>
+              ) : null}
+              {failCount >= 3 && !locked ? (
+                <div style={{ color: 'var(--ink-muted)', fontSize: 12.5, lineHeight: 1.7 }}>
+                  جربت {failCount} مرات. لو نسيت كلمة المرور، استخدم «نسيت كلمة المرور؟» فوق عشان يوصلك رابط.
+                </div>
+              ) : null}
               {errBox}
-              <button type="submit" className={ok ? 'hl-glow hl-ok' : (identifier.trim() && password ? 'hl-glow hl-pulse' : 'hl-glow')} style={goldButton} disabled={!mounted || busy || ok}>
+              <button type="submit" className={`hl-submit ${ok ? 'hl-glow hl-ok' : identifier.trim() && password ? 'hl-glow hl-pulse' : 'hl-glow'}`} style={goldButton} disabled={!mounted || busy || ok || locked}>
                 {ok ? (
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10250B" strokeWidth="2.4" strokeLinecap="round"><path d="m5 13 4.5 4.5L19 6.5" /></svg>
                 ) : busy ? (
