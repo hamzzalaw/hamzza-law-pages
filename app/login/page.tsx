@@ -68,6 +68,9 @@ export default function LoginPage() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [caps, setCaps] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  // رمز المكتب: اختياري. مالك المنصة بيدخل من غيره، وموظف المكتب بياخده من مدير مكتبه.
+  const [officeCode, setOfficeCode] = useState('');
+  const [codeTip, setCodeTip] = useState(false);
   // إعادة التعيين بالايميل: الراوت موجود على الخادم بس مش متظبط في المكتب (بيرجّع 503)،
   // فالرسالة بتيجي من رد الخادم نفسه — مفيش وعد بإيميل مش جاي.
   const [resetNote, setResetNote] = useState<string | null>(null);
@@ -86,7 +89,7 @@ export default function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await login(identifier.trim(), password);
+      const res = await login(identifier.trim(), password, officeCode);
       if (res?.webauthnRequired && res.webauthnOptions) {
         setWebauthn({ challengeId: res.webauthnChallengeId ?? '', options: res.webauthnOptions });
         setChallenge(res.challenge ?? null);
@@ -329,6 +332,65 @@ export default function LoginPage() {
                     : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6Z" /><circle cx="12" cy="12" r="2.6" /></svg>}
                 </button>
               </div>
+              <div className={officeCode ? 'hl-field hl-filled' : 'hl-field'}>
+                <input
+                  id="hl-code"
+                  value={officeCode}
+                  onChange={(e) => setOfficeCode(e.target.value)}
+                  name="officeCode"
+                  type="text"
+                  placeholder=" "
+                  inputMode="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  aria-label="رمز المكتب (اختياري)"
+                  aria-describedby="hl-code-help"
+                  style={inputStyle}
+                />
+                <label className="hl-label" htmlFor="hl-code">رمز المكتب (اختياري)</label>
+                <span className="hl-ico" aria-hidden>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                    <path d="M4 21V8.5L12 3l8 5.5V21" />
+                    <path d="M9.5 21v-6h5v6" />
+                  </svg>
+                </span>
+                <button
+                  type="button"
+                  className="hl-eye"
+                  aria-label="مين محتاج رمز المكتب؟"
+                  aria-expanded={codeTip}
+                  onClick={() => setCodeTip((v) => !v)}
+                  onBlur={() => setCodeTip(false)}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9.6 9.2a2.5 2.5 0 0 1 4.9.6c0 1.6-2.5 1.9-2.5 3.4" />
+                    <path d="M12 16.6h.01" />
+                  </svg>
+                </button>
+              </div>
+              <p id="hl-code-help" style={{ color: 'rgba(234,226,210,0.6)', fontSize: 11.5, lineHeight: 1.7, margin: '-6px 2px 0' }}>
+                رمز المكتب مطلوب لموظفي المكاتب، اطلبه من مدير مكتبك.
+                <br />
+                (يُترك فارغًا لحساب مالك المنصة فقط)
+              </p>
+              {codeTip ? (
+                <div
+                  role="note"
+                  style={{
+                    border: `1px solid ${GOLD_LINE}`,
+                    background: 'rgba(217,183,102,0.08)',
+                    color: '#E7D7AE',
+                    borderRadius: 8,
+                    padding: '8px 11px',
+                    fontSize: 11.5,
+                    lineHeight: 1.8,
+                  }}
+                >
+                  مدير المكتب بيدّي الرمز لكل موظف جديد. مالك المنصة (صاحب النظام) بيدخل من غير رمز. لو مش عارف رمزك، اسأل مدير المكتب — الشاشة مش بتقولك إن الرمز غلط ولا كلمة المرور غلط، عشان مايفرقش.
+                </div>
+              ) : null}
               {caps ? <div className="hl-caps">تحذير: مفتاح الحروف الكبيرة (Caps Lock) شغّال.</div> : null}
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-start', margin: '-4px 2px 0' }}>

@@ -28,7 +28,7 @@ type AuthState = {
   loading: boolean;
   // ليه الدخول التلقائي ماشتغلش — بتتعرض على شاشة الدخول بدل شاشة بيضا.
   openAccessError: string | null;
-  login: (identifier: string, password: string) => Promise<{ twoFactorRequired: boolean; webauthnRequired?: boolean; challenge?: string; webauthnOptions?: any; webauthnChallengeId?: string }>;
+  login: (identifier: string, password: string, officeCode?: string) => Promise<{ twoFactorRequired: boolean; webauthnRequired?: boolean; challenge?: string; webauthnOptions?: any; webauthnChallengeId?: string }>;
   completeTwoFactor: (challenge: string, code: string) => Promise<void>;
   completeWebAuthn: (challengeId: string, options: any) => Promise<void>;
   logout: () => Promise<void>;
@@ -240,13 +240,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [openSession]);
 
-  const login = useCallback(async (identifier: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string, officeCode?: string) => {
     // The device fields are attribution for the sessions screen; an API that does
     // not know them yet ignores them, and nothing about sign-in depends on them.
     const device = deviceInfo();
     // الخادم بيرفض أي حقل مش من دول: identifier, password, deviceFingerprint, deviceLabel, deviceKind.
     // `deviceId` كان بيتبعت هنا والخادم بيرد «حقل غير معروف: deviceId» — شيلناه.
-    const res = await api<any>('/auth/login', { body: { identifier, password, deviceFingerprint: device.deviceFingerprint, deviceLabel: device.deviceLabel, deviceKind: device.kind } });
+    // رمز المكتب اختياري: بيتحط في الجسم بس لو المستخدم كتبه. الحساب اللي من غير
+    // رمز لسه بيدخل، والخادم بيرجّع نفس رسالة 401 لرمز غلط أو باسورد غلط — فالواجهة
+    // مابتفرّقش بينهم في الرسالة.
+    const body: Record<string, unknown> = {
+      identifier,
+      password,
+      deviceFingerprint: device.deviceFingerprint,
+      deviceLabel: device.deviceLabel,
+      deviceKind: device.kind,
+    };
+    const code = (officeCode ?? '').trim();
+    if (code) body.officeCode = code;
+    const res = await api<any>('/auth/login', { body });
     // With two-step verification on, the API answers a challenge and no token.
     // Treating that as a signed-in user would send the visitor into a dead end.
     // الترتيب اللي الخادم بيطلبه: البصمة الأول، ولو المستخدم لغاها بندخل على
