@@ -1140,15 +1140,24 @@
 }
 
 :global(html[data-theme='dark']) .skel {
-  background: linear-gradient(90deg, #16203a, #26324f, #16203a);
+  background: linear-gradient(90deg, #16203a 0%, #3a3218 45%, #6b5a24 50%, #3a3218 55%, #16203a 100%);
+  background-size: 220% 100%;
 }
 
+/* الشيمر دهبي: نفس فكرة الهيكل الرمادي بس بلمسة العلامة، عشان التحميل يبان من النظام مش من فراغ. */
 .skel {
   height: 12px;
   border-radius: 8px;
-  background: linear-gradient(90deg, var(--surface-sunken), var(--line), var(--surface-sunken));
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 0%,
+    color-mix(in srgb, var(--accent) 26%, var(--surface-sunken)) 45%,
+    color-mix(in srgb, var(--accent) 40%, var(--surface-sunken)) 50%,
+    color-mix(in srgb, var(--accent) 26%, var(--surface-sunken)) 55%,
+    var(--surface-sunken) 100%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.6s linear infinite;
 }
 
 .skelRow {
@@ -1172,6 +1181,49 @@
     box-shadow var(--m2) var(--e1),
     transform var(--m2) var(--e1),
     border-color var(--m2) var(--e1);
+}
+
+.rowCard {
+  animation: rowIn 340ms var(--e2) both;
+}
+
+/* ٦٠ms بين الصف والصف: القايمة بتتقرا من فوق لتحت بدل ما تطلع مرة واحدة. */
+.rowCard:nth-child(1) {
+  animation-delay: 0ms;
+}
+.rowCard:nth-child(2) {
+  animation-delay: 60ms;
+}
+.rowCard:nth-child(3) {
+  animation-delay: 120ms;
+}
+.rowCard:nth-child(4) {
+  animation-delay: 180ms;
+}
+.rowCard:nth-child(5) {
+  animation-delay: 240ms;
+}
+.rowCard:nth-child(6) {
+  animation-delay: 300ms;
+}
+.rowCard:nth-child(7) {
+  animation-delay: 360ms;
+}
+.rowCard:nth-child(8) {
+  animation-delay: 420ms;
+}
+.rowCard:nth-child(n + 9) {
+  animation-delay: 480ms;
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .rowCard:hover {

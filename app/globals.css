@@ -1466,6 +1466,9 @@ table.data th {
     animation: none;
     transform: scaleX(1);
   }
+  .rowCard {
+    animation: none !important;
+  }
 }
 
 /* Cinzel — لاتيني سيريف لقوس اللوجو */
