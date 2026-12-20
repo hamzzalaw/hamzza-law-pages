@@ -1,0 +1,114 @@
+[
+  {
+    "screen": "finance",
+    "old": false,
+    "t2d": 563,
+    "rows": 0,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": null,
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  },
+  {
+    "screen": "admin/users",
+    "old": false,
+    "t2d": 474,
+    "rows": 4,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": {
+      "anim": "1e-06s",
+      "delay": "0s",
+      "trans": "0s"
+    },
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  },
+  {
+    "screen": "admin/branches",
+    "old": false,
+    "t2d": 725,
+    "rows": 2,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": {
+      "anim": "1e-06s",
+      "delay": "0s",
+      "trans": "0s"
+    },
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  },
+  {
+    "screen": "finance",
+    "old": false,
+    "t2d": 444,
+    "rows": 0,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": null,
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  },
+  {
+    "screen": "admin/users",
+    "old": false,
+    "t2d": 508,
+    "rows": 4,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": {
+      "anim": "1e-06s",
+      "delay": "0s",
+      "trans": "0s"
+    },
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  },
+  {
+    "screen": "admin/branches",
+    "old": false,
+    "t2d": 736,
+    "rows": 2,
+    "delayed": 0,
+    "page": {
+      "anim": "0s",
+      "delay": "0s",
+      "trans": "1e-06s"
+    },
+    "card": {
+      "anim": "1e-06s",
+      "delay": "0s",
+      "trans": "0s"
+    },
+    "btn": null,
+    "chip": null,
+    "dialog": null
+  }
+]

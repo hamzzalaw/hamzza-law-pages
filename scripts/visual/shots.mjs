@@ -51,6 +51,9 @@ const PROBE = process.argv.includes('--probe');
 // --motion: بيقيس مدة كل انتقال، ووقت أول رقم بيوصل للشاشة — بالحركة الجديدة
 // وبالحركة القديمة (CSS محقون) — عشان المقارنة تبقى رقم مش إحساس.
 const MOTION = process.argv.includes('--motion');
+// --reduced: بيشغّل الصفحة وprefers-reduced-motion: reduce مفعّل، عشان نتأكد
+// إن الحركة بتقف فعلاً مش بس فيه قاعدة في الـCSS.
+const REDUCED = process.argv.includes('--reduced');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -257,26 +260,49 @@ try {
         cdp.on('Page.frameNavigated', ({ frame }) => {
           if (!frame.parentId) log('navigated', frame.url);
         });
+        if (REDUCED) {
+          await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        }
         await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 2400, deviceScaleFactor: 1, mobile: false });
         await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
           source: `try{localStorage.setItem('hl_token','mock-session');localStorage.setItem('hl_theme','${theme}');}catch(e){}`,
         });
         if (MOTION) {
           // أول فريم يكون فيه رقم مقروء جوّه <main>: الشفافية الفعلية ≥ 0.5
-          await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: `window.__t2d=null;(function loop(){try{var m=document.querySelector('main');if(m){var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);var n;while((n=w.nextNode())){if(/[0-9٠-٩]/.test(n.nodeValue||'')){var el=n.parentElement,op=1,cur=el;while(cur){op=Math.min(op,parseFloat(getComputedStyle(cur).opacity)||0);cur=cur.parentElement;}if(op>=0.5){window.__t2d=Math.round(performance.now());return;}}}}catch(e){}requestAnimationFrame(loop);})();`,
-          });
+          const t2d = [
+            'window.__t2d=null;',
+            '(function loop(){',
+            '  try{',
+            "    var m=document.querySelector('main');",
+            '    if(m){',
+            '      var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),n;',
+            '      while((n=w.nextNode())){',
+            "        if(/[0-9\u0660-\u0669]/.test(n.nodeValue||'')){",
+            '          var op=1,cur=n.parentElement;',
+            '          while(cur){op=Math.min(op,parseFloat(getComputedStyle(cur).opacity)||0);cur=cur.parentElement;}',
+            '          if(op>=0.5){window.__t2d=Math.round(performance.now());return;}',
+            '        }',
+            '      }',
+            '    }',
+            '  }catch(e){}',
+            '  requestAnimationFrame(loop);',
+            '})();',
+          ].join('\n');
+          await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: t2d });
           if (OLD) {
-            // الحركة القديمة: .page 380ms + تأخير الصفوف لحد ٤٨٠ms + ٣٤٠ms
+            // الحركة القديمة: .page ٣٨٠ms + تأخير الصفوف لحد ٤٨٠ms + ٣٤٠ms
             const oldCss =
-              `@keyframes _oldFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.page{animation:_oldFadeUp 380ms cubic-bezier(.16,1,.3,1) both !important}.rowCard{animation:_oldFadeUp 340ms cubic-bezier(.16,1,.3,1) both !important}` +
-              Array.from({ length: 9 }, (_, i) => `.rowCard:nth-child(${i + 1}){animation-delay:${i * 60}ms !important}`).join('');
+              '@keyframes _oldFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+              '[class*="ui_page"]{animation:_oldFadeUp 380ms cubic-bezier(.16,1,.3,1) both !important}' +
+              '[class*="ui_rowCard"]{animation:_oldFadeUp 340ms cubic-bezier(.16,1,.3,1) both !important}' +
+              Array.from({ length: 9 }, (_, i) => `[class*="ui_rowCard"]:nth-child(${i + 1}){animation-delay:${i * 60}ms !important}`).join(
+                '',
+              );
             await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
               source: `document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('style');s.textContent=${JSON.stringify(oldCss)};document.head.appendChild(s);});`,
             });
           }
         }
-
         const loaded = new Promise((res) => cdp.on('Page.loadEventFired', res));
         const target_ = PROBE
           ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
@@ -291,10 +317,10 @@ try {
             expression: `(() => {
               const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const s = getComputedStyle(el);
                 return { anim: s.animationDuration, delay: s.animationDelay, trans: s.transitionDuration }; };
-              const rows = [...document.querySelectorAll('.rowCard')];
+              const rows = [...document.querySelectorAll('[class*="ui_rowCard"]')];
               const delayed = rows.filter(r => parseFloat(getComputedStyle(r).animationDelay) > 0).length;
               return JSON.stringify({ t2d: window.__t2d, rows: rows.length, delayed,
-                page: pick('.page'), card: pick('.rowCard'), btn: pick('.btn'), skel: pick('.skel'), chip: pick('.chip') });
+                page: pick('[class*="ui_page"]'), card: pick('[class*="ui_rowCard"]'), btn: pick('.btn'), chip: pick('.chip'), dialog: pick('[role="dialog"]') });
             })()`,
           });
           const d = JSON.parse(result.value);
