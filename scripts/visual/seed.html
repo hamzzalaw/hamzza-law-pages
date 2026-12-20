@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>seed</title>
+<script>
+  // The app keeps its session token in localStorage under hl_token and its
+  // theme under hl_theme. Both must be set on the app's own origin before the
+  // first render, so this page sets them and then jumps to the target.
+  const q = new URLSearchParams(location.search);
+  localStorage.setItem('hl_token', q.get('token') || 'mock-session');
+  localStorage.setItem('hl_theme', q.get('theme') === 'light' ? 'light' : 'dark');
+  const to = q.get('to') || '/';
+  location.replace(to.startsWith('/') ? to : '/' + to);
+</script>

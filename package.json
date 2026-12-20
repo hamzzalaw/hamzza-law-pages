@@ -24,7 +24,8 @@
     "release": "node scripts/release.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "check:error-states": "node scripts/error-states/check.mjs"
+    "check:error-states": "node scripts/error-states/check.mjs",
+    "shots": "node scripts/visual/shots.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

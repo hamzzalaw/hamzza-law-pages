@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+import json, os, ssl, sys, re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(ROOT))
+MODE = os.environ.get('MOCK_MODE', 'data')
+# The fixtures live with the error-state probe so there is one set of server
+# shapes, not two that drift apart.
+FIX = os.environ.get('MOCK_FIXTURES', os.path.join(REPO, 'scripts', 'error-states', 'fixtures'))
+CERT = os.path.join(ROOT, '.cert.pem')
+KEY = os.path.join(ROOT, '.key.pem')
+LOG = os.path.join(ROOT, 'logs', 'requests.log')
+
+def key_for(path):
+    p = path.strip('/').replace('/', '__')
+    p = re.sub(r'[^A-Za-z0-9_.-]', '_', p)
+    return p or 'root'
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a): pass
+    def _cors(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'content-type,authorization')
+        self.send_header('Access-Control-Max-Age', '600')
+    def _json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header('content-type', 'application/json; charset=utf-8')
+        self.send_header('content-length', str(len(body)))
+        self._cors(); self.end_headers(); self.wfile.write(body)
+    def do_OPTIONS(self):
+        self.send_response(204); self._cors(); self.send_header('content-length','0'); self.end_headers()
+    def _handle(self, method):
+        u = urlparse(self.path); path = u.path
+        if not path.startswith('/api'): return self._json(404, {'message':'not api'})
+        sub = path[4:] or '/'
+        with open(LOG,'a') as f: f.write(f'{method} {self.path}\n')
+        if sub.rstrip('/') == '/auth/me':
+            return self._json(200, json.load(open(os.path.join(FIX,'_me.json'))))
+        if MODE == 'partial' and sub.startswith('/holidays/proposed'):
+            return self._json(500, {'message': 'تعذّر تحميل المقترحة'})
+        if MODE == 'error' and not sub.startswith('/auth'):
+            return self._json(500, {'message': 'تعذّر تحميل البيانات — خطأ تجريبي'})
+        f = os.path.join(FIX, key_for(sub) + '.json')
+        if os.path.exists(f):
+            obj = json.load(open(f))
+            if MODE == 'empty' and isinstance(obj, dict) and 'items' in obj:
+                obj = {**obj, 'items': []}
+            return self._json(200, obj)
+        with open(LOG,'a') as fh: fh.write(f'MISS {method} {self.path}\n')
+        return self._json(200, [] if method=='GET' else {'ok':True})
+    def do_GET(self): self._handle('GET')
+    def do_POST(self): self._handle('POST')
+    def do_PATCH(self): self._handle('PATCH')
+    def do_PUT(self): self._handle('PUT')
+    def do_DELETE(self): self._handle('DELETE')
+
+if __name__ == '__main__':
+    port = int(sys.argv[1]) if len(sys.argv)>1 else 8443
+    if not (os.path.exists(CERT) and os.path.exists(KEY)):
+        os.system(
+            f'openssl req -x509 -newkey rsa:2048 -nodes -keyout {KEY} -out {CERT} '
+            f'-days 365 -subj "/CN=hamzza-law.info-hamzzalaw.workers.dev" 2>/dev/null'
+        )
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(CERT, KEY)
+    srv = ThreadingHTTPServer(('127.0.0.1', port), H)
+    srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
+    print('mock api on', port, flush=True); srv.serve_forever()
