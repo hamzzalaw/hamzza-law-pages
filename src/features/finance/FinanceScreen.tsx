@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { Card, LoadingRows, Notice, PageHeader, StatCard, styles as s } from '@/features/ui/kit';
 import { egp, num } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { feeKindLabel } from './kinds';
 import { FeeForm } from './components/FeeForm';
 import { FeeTable, type Fee } from './components/FeeTable';
 import { PaymentsFeed, type Payment } from './components/PaymentsFeed';
@@ -14,15 +15,6 @@ type Summary = {
   totals?: { feesTotal?: string; paidTotal?: string; pendingTotal?: string; pendingCount?: number; remainingTotal?: string };
   byKind?: Array<{ kind: string; total: string; n: number }>;
   recentPayments?: Payment[];
-};
-
-// قيم `kind` في البرودكشن أربعة (اتأكدت من عقد /finance/summary على 0882729).
-// الـfallback بيسيب أي قيمة جديدة تظهر بكودها بدل ما تختفي.
-const KIND_LABEL: Record<string, string> = {
-  FEE: 'أتعاب',
-  EXPENSE: 'مصاريف',
-  COURT_FEE: 'رسوم محكمة',
-  EXPERT_DEPOSIT: 'أمانة خبير',
 };
 
 export function FinanceScreen() {
@@ -110,7 +102,7 @@ export function FinanceScreen() {
                 return (
                   <div key={k.kind}>
                     <div className={s.rowBetween} style={{ marginBottom: 6 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 700 }}>{KIND_LABEL[k.kind] ?? k.kind}</span>
+                      <span style={{ fontSize: 13.5, fontWeight: 700 }}>{feeKindLabel(k.kind)}</span>
                       <span className={s.num} style={{ fontSize: 13, color: 'var(--muted)' }}>
                         {egp(k.total)} · {num(k.n)} بند
                       </span>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { feeKindLabel } from '../kinds';
 import { api, errorText } from '@/lib/api';
 import { Card, ChipBar, Field, Notice, Pill, Sheet, styles as s } from '@/features/ui/kit';
 import { dateYMD, egp, isOverdue, num } from '@/features/ui/format';
@@ -17,13 +18,6 @@ export type Fee = {
   clientName?: string | null;
 };
 
-// نفس قيم `kind` الأربعة في البرودكشن — الناقص منها كان بيظهر بكوده الإنجليزي.
-const KIND: Record<string, string> = {
-  FEE: 'أتعاب',
-  EXPENSE: 'مصروف',
-  COURT_FEE: 'رسوم محكمة',
-  EXPERT_DEPOSIT: 'أمانة خبير',
-};
 const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'muted' }> = {
   PAID: { label: 'مدفوع', tone: 'ok' },
   PARTIALLY_PAID: { label: 'مدفوع جزئيًا', tone: 'warn' },
@@ -125,7 +119,7 @@ export function FeeTable({ fees, loading, onPaid }: { fees: Fee[]; loading: bool
                     <td data-label="البيان">
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <span style={{ fontWeight: 700 }}>{f.title}</span>
-                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{KIND[f.kind] ?? f.kind}</span>
+                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{feeKindLabel(f.kind)}</span>
                       </div>
                     </td>
                     <td data-label="القضية / الموكل">
