@@ -1,0 +1,218 @@
+[
+  {
+    "screen": "admin/users",
+    "total": 30,
+    "bad": [
+      {
+        "tag": "BUTTON",
+        "cls": "mb-1 flex w-full items-center justif",
+        "label": "العمل اليومي5 عناصر",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "mb-1 flex w-full items-center justif",
+        "label": "القضايا والموكلون6 ع",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "mb-1 flex w-full items-center justif",
+        "label": "المواعيد والمتابعة5 ",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "mb-1 flex w-full items-center justif",
+        "label": "المالية والتقارير2 ع",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "mb-1 flex w-full items-center justif",
+        "label": "الإدارة",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "group relative flex items-center rou",
+        "label": "المستخدمون والصلاحيا",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "group relative flex items-center rou",
+        "label": "النسخ الاحتياطي",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "group relative flex items-center rou",
+        "label": "إعدادات الإرسال",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "group relative flex items-center rou",
+        "label": "الاستيراد",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "flex h-11 w-11 items-center justify-",
+        "label": "التحقق بخطوتين",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "flex h-11 w-11 items-center justify-",
+        "label": "طي القائمة",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "flex h-11 items-center justify-cente",
+        "label": "تسجيل الخروج",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "touch flex h-11 w-11 items-center ju",
+        "label": "القائمة",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "INPUT",
+        "cls": "input w-full",
+        "label": "",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "touch relative flex h-11 w-11 items-",
+        "label": "التنبيهات",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-cen",
+        "label": "الوضع النهاري",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "ui_btnGold__fvQ65 ui_btn__gSyJn",
+        "label": "+ مستخدم جديد",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chipOn__zIxbd ui_chip__czRCR",
+        "label": "المستخدمون",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "الأدوار والصلاحيات",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "إعدادات الوصول",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "الفروع",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "العطلات",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "سجل النشاط",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "المراسلة",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "النسخ الاحتياطي",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "A",
+        "cls": "ui_chip__czRCR",
+        "label": "جلسات الدخول",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "ui_chipOn__zIxbd ui_chip__czRCR",
+        "label": "الكل4",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "ui_chip__czRCR",
+        "label": "نشط3",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "ui_chip__czRCR",
+        "label": "موقوف1",
+        "ok": false,
+        "outline": "3px none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "ui_chip__czRCR",
+        "label": "باسورد مؤقت0",
+        "ok": false,
+        "outline": "3px none"
+      }
+    ]
+  }
+]

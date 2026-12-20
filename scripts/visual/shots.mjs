@@ -57,6 +57,9 @@ const REDUCED = process.argv.includes('--reduced');
 // --sheet: بيفتح أول نافذة على الشاشة، بيقيس حركة الفتح، بيقفلها، وبيقيس حركة
 // القفل — وبيتأكد إنها اختفت بعد المدة. القفل اللي مش متحرك = نافذة معلّقة.
 const SHEET = process.argv.includes('--sheet');
+// --focus: بيدوس Tab على الشاشة وبيشوف كل عنصر بياخد تركيز — وبيبلغ عن أي
+// واحد بياخده من غير حلقة باينة. التركيز بالكيبورد مش رفاهية.
+const FOCUS = process.argv.includes('--focus');
 const chrome = process.env.CHROME || 'google-chrome';
 
 if (!existsSync(OUT)) {
@@ -224,6 +227,7 @@ if (!version) {
 const OLD = process.env.OLD_MOTION === '1';
 const motionRows = [];
 const sheetRows = [];
+const focusRows = [];
 try {
   for (const mode of modes) {
     for (const theme of themes) {
@@ -315,6 +319,39 @@ try {
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
 
+        if (FOCUS) {
+          // NO_RING=1 بيشيل كل الحلقات عمدًا: فحص بيعدّي على شاشة بايظة =
+          // فحص مش شغال. لازم نشوفه بيفشل الأول.
+          if (process.env.NO_RING === '1') {
+            await cdp.send('Runtime.evaluate', {
+              expression: `(() => { const s = document.createElement('style'); s.textContent = '*{outline:none !important;box-shadow:none !important}'; document.head.appendChild(s); })()`,
+            });
+          }
+          const seen = [];
+          await cdp.send('Runtime.evaluate', { expression: 'document.body.focus()' });
+          for (let i = 0; i < 30; i++) {
+            await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+            await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+            const { result } = await cdp.send('Runtime.evaluate', {
+              returnByValue: true,
+              expression: `(() => { const a = document.activeElement; if (!a || a === document.body) return null;
+                const s = getComputedStyle(a);
+                const ring = (parseFloat(s.outlineWidth) || 0) > 0 && s.outlineStyle !== 'none';
+                const sh = s.boxShadow && s.boxShadow !== 'none';
+                return { tag: a.tagName, cls: String(a.className || '').slice(0, 36),
+                  label: (a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 20),
+                  ok: !!(ring || sh), outline: s.outlineWidth + ' ' + s.outlineStyle }; })()`,
+            });
+            if (result.value) seen.push(result.value);
+          }
+          const bad = seen.filter((r) => !r.ok);
+          console.log(
+            `${screen.padEnd(16)} تركيز ${String(seen.length).padStart(2)} عنصر · من غير حلقة ${bad.length}${bad.length ? ' ' + JSON.stringify(bad.slice(0, 5)) : ''}`,
+          );
+          focusRows.push({ screen, total: seen.length, bad });
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (SHEET) {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
@@ -394,7 +431,9 @@ try {
   browser.kill();
   web.close();
 }
-if (SHEET) {
+if (FOCUS) {
+  writeFileSync(join(HERE, 'focus-report.json'), JSON.stringify(focusRows, null, 2));
+} else if (SHEET) {
   writeFileSync(join(HERE, 'sheet-motion-report.json'), JSON.stringify(sheetRows, null, 2));
 } else if (MOTION) {
   writeFileSync(join(HERE, 'motion-report.json'), JSON.stringify(motionRows, null, 2));
