@@ -58,7 +58,8 @@ export function FinanceScreen() {
         </Notice>
       ) : null}
 
-      <div className={s.statGrid}>
+      {/* في حالة الخطأ مفيش أرقام خالص. الصفر مش فراغ — المحامي بيقراه كرقم حقيقي. */}
+      <div className={s.statGrid} style={error ? { display: 'none' } : undefined}>
         <StatCard
           label="إجمالي الأتعاب والمصاريف"
           value={loading ? '…' : egp(totals?.feesTotal)}
@@ -130,7 +131,7 @@ export function FinanceScreen() {
         )}
       </div>
 
-      {outstanding > 0 ? (
+      {!error && outstanding > 0 ? (
         <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>
           المتبقي {egp(outstanding)} موزّع على البنود اللي لسه متحصّلتش. تصدير التقرير بيجيب نفس الأرقام في ملف Excel.
         </p>
