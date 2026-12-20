@@ -586,8 +586,19 @@ export function ConfirmSheet({
           <button type="button" className={s.btnGhost} onClick={onClose} disabled={busy}>
             إلغاء
           </button>
-          <button type="button" className={s.btnDanger} onClick={onConfirm} disabled={!ready || busy}>
-            {busy ? 'جارٍ التنفيذ…' : confirmLabel}
+          <button
+            type="button"
+            className={`${s.btnDanger} ${s.btnBusyHost}`}
+            onClick={onConfirm}
+            disabled={!ready || busy}
+            aria-busy={busy || undefined}
+          >
+            <span className={busy ? s.btnBusyLabel : undefined}>{confirmLabel}</span>
+            {busy ? (
+              <span className={s.btnBusyOverlay} aria-hidden="true">
+                <span className={s.btnSpin} />
+              </span>
+            ) : null}
           </button>
         </>
       }

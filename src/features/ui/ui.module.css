@@ -386,6 +386,52 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
+.btnBusyHost {
+  position: relative;
+}
+
+/* الليبل الأصلي بيفضل في مكانه (مخفي) أثناء التنفيذ، فالعرض مبيتغيّرش والقفزة بتختفي. */
+.btnBusyLabel {
+  visibility: hidden;
+}
+
+.btnBusyOverlay {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btnSpin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 999px;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* علامة الصح بتترسم في ٣٥٠ms — مش بتظهر فجأة. */
+.btnCheck path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: btnCheck 350ms var(--e1) forwards;
+}
+
+@keyframes btnCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .btn,
   .btnQuiet {

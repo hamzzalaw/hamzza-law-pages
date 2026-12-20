@@ -1469,6 +1469,10 @@ table.data th {
   .rowCard {
     animation: none !important;
   }
+  .btnCheck path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Cinzel — لاتيني سيريف لقوس اللوجو */
