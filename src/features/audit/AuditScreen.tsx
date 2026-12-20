@@ -7,6 +7,7 @@ import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, styles as s } 
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 import { DateField } from '@/features/ui/date-field';
+import { ACTION_LABEL } from './actions';
 import { orUnknown, rawHint } from '../ui/labels';
 
 type AuditRow = {
@@ -24,50 +25,43 @@ type AuditRow = {
   ip?: string | null;
 };
 
-const ACTION_LABEL: Record<string, string> = {
-  'case.create': 'تسجيل قضية',
-  'case.update': 'تعديل قضية',
-  'case.status': 'تغيير حالة قضية',
-  'case.status_change': 'تغيير حالة قضية',
-  'case.archive': 'أرشفة قضية',
-  'case.restore': 'استرجاع قضية',
-  'client.create': 'إضافة موكل',
-  'client.update': 'تعديل موكل',
-  'document.upload': 'رفع مستند',
-  'document.delete': 'حذف مستند',
-  'fee.create': 'تسجيل بند أتعاب',
-  'payment.create': 'تسجيل دفعة',
-  'task.create': 'إضافة مهمة',
-  'task.update': 'تعديل مهمة',
-  'session.create': 'جدولة جلسة',
-  'session.decision': 'قرار جلسة',
-  'session.mark_missed': 'جلسة بدون نتيجة',
-  'notification.read': 'قراءة تنبيه',
-  'holiday.confirmed': 'تأكيد عطلة',
-  'channel.revoked': 'إلغاء إعداد قناة',
-  'settings.open_access_enabled': 'فتح الباب',
-  USER_ACTIVATE: 'تنشيط مستخدم',
-  USER_DEACTIVATE: 'إيقاف مستخدم',
-  'user.create': 'إضافة مستخدم',
-  'user.update': 'تعديل مستخدم',
-  'auth.login': 'تسجيل دخول',
-  'auth.logout': 'تسجيل خروج',
-};
-
 const ENTITY_LABEL: Record<string, string> = {
+  ArchiveRecord: 'سجل أرشيف',
+  BackupRun: 'نسخة احتياطية',
+  Branch: 'فرع',
   Case: 'قضية',
+  CaseLawyer: 'محامي قضية',
+  CaseParty: 'طرف في قضية',
+  CasePowerOfAttorney: 'توكيل قضية',
+  CaseSession: 'جلسة',
+  CaseStatusHistory: 'تغيير حالة قضية',
+  ChannelSetting: 'قناة إرسال',
   Client: 'موكل',
   ClientPowerOfAttorney: 'توكيل',
+  DeadlineRule: 'قاعدة ميعاد',
   Document: 'مستند',
-  Payment: 'دفعة',
+  DocumentSignature: 'توقيع مستند',
+  ExpertAssignment: 'ندب خبير',
+  ExpertOffice: 'مكتب خبراء',
   Fee: 'أتعاب',
-  Task: 'مهمة',
+  Firm: 'المكتب',
+  Import: 'استيراد',
+  Judgment: 'حكم',
+  JudgmentNotification: 'إخطار حكم',
+  LegalDeadline: 'ميعاد قانوني',
+  LoginSession: 'جلسة دخول',
+  Migration: 'ترحيل بيانات',
   Notification: 'تنبيه',
-  CaseSession: 'جلسة',
+  OutboundMessage: 'رسالة صادرة',
+  Payment: 'دفعة',
+  RetentionRule: 'قاعدة احتفاظ',
+  SessionDecision: 'قرار جلسة',
+  Task: 'مهمة',
+  TwoFactorRecoveryCode: 'رمز استرجاع',
   User: 'مستخدم',
-  ChannelSetting: 'قناة إرسال',
+  UserRole: 'دور مستخدم',
+  WebAuthnCredential: 'مفتاح دخول جهاز',
   OfficialHoliday: 'عطلة',
-  BackupRun: 'نسخة احتياطية',
 };
 
 const ACTION_FAMILIES = [
@@ -84,7 +78,7 @@ const ACTION_FAMILIES = [
 ];
 
 function actionLabel(action: string): string {
-  return ACTION_LABEL[action] ?? action.replace(/[._]/g, ' ');
+  return orUnknown(action, ACTION_LABEL, 'حركة غير مسجّلة') ?? action;
 }
 
 export function AuditScreen() {

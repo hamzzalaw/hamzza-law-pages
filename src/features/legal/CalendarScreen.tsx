@@ -33,12 +33,24 @@ const TYPE_FILTERS = [
   { id: 'TASK', label: 'المهام' },
 ];
 
+const TYPE_LABEL: Record<string, string> = {
+  COURT_SESSION: 'جلسة محكمة',
+  EXPERT_SESSION: 'جلسة خبير',
+  JUDGMENT_ANNOUNCEMENT: 'النطق بالحكم',
+  CLIENT_APPOINTMENT: 'موعد موكل',
+  FILING_DEADLINE: 'ميعاد إيداع',
+  TASK_DEADLINE: 'ميعاد مهمة',
+  OTHER: 'حركة أخرى',
+};
+
 const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutral'> = {
-  SESSION: 'gold',
-  DEADLINE: 'danger',
-  EXPERT: 'info',
-  FILING: 'neutral',
-  TASK: 'warning',
+  COURT_SESSION: 'gold',
+  EXPERT_SESSION: 'info',
+  JUDGMENT_ANNOUNCEMENT: 'danger',
+  CLIENT_APPOINTMENT: 'neutral',
+  FILING_DEADLINE: 'warning',
+  TASK_DEADLINE: 'warning',
+  OTHER: 'neutral',
 };
 
 function isoDaysAhead(days: number): string {
@@ -181,7 +193,9 @@ export function CalendarScreen() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span title={row.typeLabel ? undefined : rawHint(row.type)}>
-                          <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{row.typeLabel ?? orUnknown(row.type, {}, 'نوع غير مسجّل')}</Badge>
+                          <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>
+                            {row.typeLabel ?? orUnknown(row.type, TYPE_LABEL, 'نوع غير مسجّل')}
+                          </Badge>
                         </span>
                         <span className="text-[13.5px] font-semibold">{row.title ?? row.procedureNameAr ?? 'حركة'}</span>
                       </div>

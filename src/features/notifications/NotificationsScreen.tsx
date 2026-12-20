@@ -27,6 +27,7 @@ const TYPE_LABEL: Record<string, string> = {
   DEADLINE_APPROACHING: 'ميعاد قانوني',
   EXPERT_APPOINTMENT: 'موعد خبير',
   TASK_OVERDUE: 'مهمة متأخرة',
+  POWER_OF_ATTORNEY_EXPIRING: 'توكيل قارب على الانتهاء',
   GENERAL: 'تنبيه عام',
 };
 
