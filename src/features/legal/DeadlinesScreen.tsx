@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { ChipBar } from '@/features/ui/kit';
 import { ScreenHeader, countdownTone } from './components/screen-header';
+import { RenewalModal } from './components/renewal-modal';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 
@@ -31,6 +32,9 @@ type Deadline = {
   dateFinalityReason?: string | null;
   lawNotice?: string | null;
   nearEstimatedHolidayName?: string | null;
+  // حالة التجديد بعد الشطب — الخادم بيحسبها وبيرجّع الليبل العربي جاهز.
+  // `urgency: null` معناها الميعاد اتقفل (اتجدد أو اتلغي)، ومفيش إجراء يتعرض.
+  renewalUrgency?: { urgency: string | null; daysLeft: number | null; labelAr: string; warnDays: number } | null;
 };
 type Response = {
   total: number;
@@ -46,6 +50,13 @@ const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'inf
   ESTIMATED: { label: 'تقديري', tone: 'neutral' },
 };
 
+// لون الشارة من حالة الخادم، والنص من `labelAr` زي ما هو — مفيش نسخة تانية من الليبل.
+const URGENCY_TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'> = {
+  OK: 'success',
+  DUE_SOON: 'warning',
+  EXPIRED_NEEDS_DECISION: 'danger',
+};
+
 type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review';
 
 type Rule = { procedureKey: string; nameAr: string };
@@ -55,6 +66,8 @@ export function DeadlinesScreen() {
   // شرائح النوع: المفاتيح من `/deadlines/rules` — نفس المفاتيح اللي الخادم بيفلتر بيها،
   // مفيش قايمة مكتوبة في الواجهة.
   const [procedure, setProcedure] = useState('');
+  const [renewing, setRenewing] = useState<Deadline | null>(null);
+  const [flash, setFlash] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
   const rules = useResource<{ items: Rule[] }>(
     useCallback(async () => api<{ items: Rule[] }>('/deadlines/rules'), []),
     [],
@@ -128,7 +141,38 @@ export function DeadlinesScreen() {
         />
       ) : null}
 
+      {flash ? (
+        <Alert tone={flash.tone === 'warning' ? 'warning' : 'success'} onClose={() => setFlash(null)}>
+          {flash.text}
+        </Alert>
+      ) : null}
+
       {error ? <ErrorState hint={error} onRetry={reload} /> : null}
+
+      {renewing ? (
+        <RenewalModal
+          open
+          onClose={() => setRenewing(null)}
+          deadlineId={renewing.id}
+          caseId={renewing.caseId}
+          caseLabel={`${renewing.caseNumber} / ${renewing.caseYear}`}
+          onDone={({ outsideWindow, methodLabelAr }) => {
+            setRenewing(null);
+            setFlash(
+              outsideWindow
+                ? {
+                    tone: 'warning',
+                    text: 'اتسجل الإعلان بعد الميعاد — القرار للمحامي. الجلسة والإعلان هما اللي اتسجلوا، وحالة القضية زي ما هي.',
+                  }
+                : {
+                    tone: 'success',
+                    text: `اتسجل إعلان التجديد${methodLabelAr ? ` (${methodLabelAr})` : ''} والجلسة. حالة القضية زي ما هي.`,
+                  },
+            );
+            reload();
+          }}
+        />
+      ) : null}
 
       {loading ? (
         <Card>
@@ -165,6 +209,9 @@ export function DeadlinesScreen() {
                         {tone.label}
                       </Badge>
                       <Badge tone={review.tone}>{review.label}</Badge>
+                      {d.renewalUrgency ? (
+                        <Badge tone={URGENCY_TONE[d.renewalUrgency.urgency ?? ''] ?? 'neutral'}>{d.renewalUrgency.labelAr}</Badge>
+                      ) : null}
                       {d.holidayAdjusted ? <Badge tone="info">اتظبط بالعطلات</Badge> : null}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -198,6 +245,13 @@ export function DeadlinesScreen() {
                 {d.lawNotice ? (
                   <div className="mt-3">
                     <Alert tone="warning">{d.lawNotice}</Alert>
+                  </div>
+                ) : null}
+                {d.renewalUrgency && d.renewalUrgency.urgency !== null && d.reviewStatus !== 'CANCELLED' ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                    <Button variant="gold" onClick={() => setRenewing(d)}>
+                      سجّل إعلان التجديد
+                    </Button>
                   </div>
                 ) : null}
               </Card>

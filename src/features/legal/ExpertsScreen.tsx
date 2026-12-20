@@ -6,6 +6,7 @@ import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Skeleto
 import { ScreenHeader } from './components/screen-header';
 import { ReferralModal } from './components/referral-modal';
 import { AddOfficeModal } from './components/add-office-modal';
+import { ArchiveOfficeModal } from './components/archive-office-modal';
 import { useResource } from '@/features/ui/use-resource';
 import { num } from '@/features/ui/format';
 
@@ -35,6 +36,7 @@ export function ExpertsScreen() {
   const [adding, setAdding] = useState(false);
   const [referring, setReferring] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState<Office | null>(null);
 
   const load = useCallback(async () => {
     const res = await api<OfficesPage>(`/experts/offices?limit=${PAGE_SIZE}&page=${page}`);
@@ -95,6 +97,20 @@ export function ExpertsScreen() {
 
       <AddOfficeModal open={adding} onClose={() => setAdding(false)} onDone={added} />
 
+      {archiving ? (
+        <ArchiveOfficeModal
+          open
+          officeId={archiving.id}
+          officeName={archiving.name}
+          onClose={() => setArchiving(null)}
+          onDone={() => {
+            setFlash(`اتأرشف مكتب الخبراء «${archiving.name}».`);
+            setArchiving(null);
+            reload();
+          }}
+        />
+      ) : null}
+
       <ReferralModal
         open={referring}
         onClose={() => setReferring(false)}
@@ -140,7 +156,14 @@ export function ExpertsScreen() {
                 <CardHeader
                   title={office.name}
                   subtitle={office.address ?? undefined}
-                  action={<Badge tone="gold">{num(office.experts.length)} خبير</Badge>}
+                  action={
+                    <div className="flex items-center gap-1.5">
+                      <Badge tone="gold">{num(office.experts.length)} خبير</Badge>
+                      <Button variant="ghost" onClick={() => setArchiving(office)}>
+                        أرشف
+                      </Button>
+                    </div>
+                  }
                 />
                 <div className="mt-2 flex flex-col gap-1.5">
                   {office.experts.length === 0 ? (
