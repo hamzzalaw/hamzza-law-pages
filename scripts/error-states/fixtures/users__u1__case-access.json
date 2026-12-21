@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "caseId": "c1", "caseNumber": "9002", "caseYear": 2026, "subject": "تعويض عن أضرار", "accessLevel": "READ" },
+    { "caseId": "c2", "caseNumber": "9090", "caseYear": 2026, "subject": "نزاع تجاري", "accessLevel": null },
+    { "caseId": "c3", "caseNumber": "7788", "caseYear": 2026, "subject": "قضية أسرة", "accessLevel": null }
+  ],
+  "limit": 50,
+  "offset": 0
+}

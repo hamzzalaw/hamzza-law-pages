@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { Flash, Spinner } from '@/components/ui';
 import { AdminNav } from '@/features/ui/admin-nav';
+import { ar } from '@/src/i18n/ar.ts';
+
+const ROLE_LABEL = ar.enum.role as Record<string, string>;
 
 type Cell = {
   action: string;
@@ -80,7 +83,12 @@ export default function UserPermissionsPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">صلاحيات المستخدم</h1>
         <p className="muted mt-1">
-          {data ? `${data.user.fullNameAr} — ${data.user.username} — ${(data.user.roles ?? []).join('، ')}` : 'جارٍ التحميل…'} — اضغط الخانة تبدّل بين منح وسحب ورجوع للدور.
+          {data
+            ? // أدوار الخادم بأسمائها العربية: «LAWYER» كود، والشاشة مابتعرضش أكواد.
+              `${data.user.fullNameAr} — ${data.user.username} — ${(data.user.roles ?? [])
+                .map((r) => ROLE_LABEL[r] ?? 'دور غير معروف')
+                .join('، ')}`
+            : 'جارٍ التحميل…'} — اضغط الخانة تبدّل بين منح وسحب ورجوع للدور.
         </p>
       </header>
 

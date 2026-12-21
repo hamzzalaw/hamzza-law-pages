@@ -1,0 +1,29 @@
+{
+  "user": { "id": "u1", "fullNameAr": "منى سالم", "username": "mona.lawyer", "roles": ["LAWYER"] },
+  "isAdmin": false,
+  "rolePermissions": ["case:read", "case:write", "client:read"],
+  "overrides": { "document:delete": false },
+  "effectivePermissions": ["case:read", "case:write", "client:read"],
+  "modules": [
+    {
+      "key": "case",
+      "nameAr": "القضايا",
+      "note": null,
+      "cells": [
+        { "action": "read", "label": "قراءة", "key": "case:read", "available": true, "roleGranted": true, "override": null, "effective": true, "locked": false },
+        { "action": "write", "label": "إضافة وتعديل", "key": "case:write", "available": true, "roleGranted": true, "override": null, "effective": true, "locked": false },
+        { "action": "archive", "label": "أرشفة", "key": "case:archive", "available": true, "roleGranted": false, "override": null, "effective": false, "locked": false }
+      ]
+    },
+    {
+      "key": "document",
+      "nameAr": "المستندات",
+      "note": "الحذف بيروح سلة المحذوفات",
+      "cells": [
+        { "action": "read", "label": "قراءة", "key": "document:read", "available": true, "roleGranted": true, "override": null, "effective": true, "locked": false },
+        { "action": "delete", "label": "حذف", "key": "document:delete", "available": true, "roleGranted": true, "override": false, "effective": false, "locked": false },
+        { "action": "audit", "label": "تدقيق", "key": "audit:read", "available": false, "roleGranted": false, "override": null, "effective": false, "locked": true }
+      ]
+    }
+  ]
+}
