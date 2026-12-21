@@ -12,7 +12,28 @@ import { PERMISSION_FORMS, USER_FORMS, counted } from '@/lib/ar';
 type Role = { id: string; key: string; nameAr: string; isSystem?: boolean; usersCount?: number; permissions: string[] };
 type CatalogEntry = { key: string; nameAr: string; description?: string | null; module: string; action: string; assignable: boolean };
 
+// الوحدات بتيجي من الخادم بأسماء جدول `Permission` (مفرد: case · client · session …)،
+// والقايمة القديمة كانت بأسماء تانية (cases · poas · reports · archive) — يعني **ولا وحدة
+// كانت بتتلاقى**، وكل صلاحية في الشاشة كانت بتتعرض «وحدة غير معروفة». المستخدم مش فاهم
+// صلاحياته، والاسم العربي الوحيد اللي شافه هو «غير معروفة».
 const MODULE_LABEL: Record<string, string> = {
+  audit: 'سجل الحركة',
+  calendar: 'الأجندة',
+  case: 'القضايا',
+  client: 'الموكلون',
+  deadline: 'المواعيد القانونية',
+  document: 'المستندات',
+  expert: 'الخبراء',
+  financial: 'المالية',
+  judgment: 'الأحكام',
+  poa: 'التوكيلات',
+  report: 'التقارير',
+  role: 'الأدوار',
+  session: 'الجلسات',
+  settings: 'الإعدادات',
+  task: 'المهام',
+  user: 'المستخدمون',
+  // أسماء قديمة (لو رجع كتالوج بالجمع) — مش بديل عن اللي فوق، بس مش بيكدب.
   cases: 'القضايا',
   poas: 'التوكيلات',
   clients: 'الموكلون',
@@ -22,7 +43,6 @@ const MODULE_LABEL: Record<string, string> = {
   reports: 'التقارير',
   archive: 'الأرشيف',
   users: 'المستخدمون',
-  settings: 'الإعدادات',
 };
 
 export function RolesScreen() {
