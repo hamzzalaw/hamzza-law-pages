@@ -1,0 +1,74 @@
+#!/bin/bash
+# نشر الواجهة: يحتاج TOKFILE (ملف الخزنة اللي فيه التوكن).
+# الترتيب: تحديث main من الريموت → دفع main → بناء → فحص الأصول والاختبارات → gh-pages.
+#
+# كل خطوة بتوقف اللي بعدها لو فشلت. الحالة اللي بتتطبع هي حالة الأمر نفسه،
+# مش حالة `scrub` في آخر الـpipe — ده كان بيطبع main_push_exit=0 ودفع main مرفوض.
+set -uo pipefail
+: "${TOKFILE:?ضع TOKFILE — ملف فيه توكن جيتهاب}"
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+REMOTE_BASE=github.com/hamzzalaw/hamzza-law-pages.git
+BASE_PATH=/hamzza-law-pages
+API_URL=https://hamzza-law.info-hamzzalaw.workers.dev/api
+
+TOK=$(cat "$TOKFILE") || { echo "مش قادر أقرا TOKFILE" >&2; exit 1; }
+[ -n "$TOK" ] || { echo "TOKFILE فاضي" >&2; exit 1; }
+scrub() { sed "s|${TOK}|***|g"; }
+AUTH="https://x-access-token:${TOK}@${REMOTE_BASE}"
+
+cd "$REPO" || exit 1
+export GIT_TERMINAL_PROMPT=0
+
+die() { echo "STOP: $*" >&2; exit 1; }
+
+echo "== 1) تحديث main من الريموت"
+if ! git fetch "$AUTH" main:refs/remotes/auth/main 2>&1 | scrub; then
+  die "fetch فشل"
+fi
+behind=$(git rev-list --count main..refs/remotes/auth/main)
+ahead=$(git rev-list --count refs/remotes/auth/main..main)
+echo "main: ahead=$ahead behind=$behind"
+if [ "$behind" -gt 0 ]; then
+  # دمج عادي بلا force — لو فيه تعارض بنقف وما بنحلّوش لوحدنا.
+  if ! git merge --no-edit refs/remotes/auth/main 2>&1 | scrub; then
+    git merge --abort 2>/dev/null
+    die "main على الريموت فيه كوميتات مش عندي والدمج اتعارض — محتاج قرار"
+  fi
+  echo "merge: تم"
+fi
+
+echo "== 2) دفع main"
+main_out=$(git push "$AUTH" refs/heads/main:refs/heads/main 2>&1); main_st=$?
+printf '%s\n' "$main_out" | scrub
+echo "main_push_exit=$main_st"
+[ "$main_st" -eq 0 ] || die "دفع main مرفوض — مش هنشر gh-pages من مصدر مش مرفوع"
+main_sha=$(git rev-parse --short HEAD)
+echo "main_sha=$main_sha"
+
+echo "== 3) بناء"
+export NEXT_PUBLIC_BASE_PATH="$BASE_PATH" NEXT_PUBLIC_OPEN_ACCESS=true NEXT_PUBLIC_API_URL="$API_URL"
+if ! npm run build > /tmp/pub-build.log 2>&1; then
+  tail -20 /tmp/pub-build.log
+  die "البناء فشل"
+fi
+echo "build_exit=0"
+NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/postbuild.mjs >/dev/null || die "postbuild فشل"
+NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/check-assets.mjs out 2>&1 | tail -2
+[ "${PIPESTATUS[0]}" -eq 0 ] || die "مراجع الأصول فيها ناقص"
+npm test 2>&1 | grep -E "^# (pass|fail)"
+[ "${PIPESTATUS[0]}" -eq 0 ] || die "الاختبارات فشلت"
+
+echo "== 4) gh-pages"
+rm -rf /tmp/ghp && cp -r out /tmp/ghp || die "نسخ out فشل"
+cd /tmp/ghp || die "مش لاقي /tmp/ghp"
+touch .nojekyll
+git init -q -b gh-pages
+git add -A
+git -c user.email=agent@local -c user.name=agent commit -qm "publish ${main_sha} $(date -u +%FT%TZ)"
+pages_out=$(git push -f "$AUTH" refs/heads/gh-pages:refs/heads/gh-pages 2>&1); pages_st=$?
+printf '%s\n' "$pages_out" | scrub
+echo "pages_push_exit=$pages_st"
+[ "$pages_st" -eq 0 ] || die "دفع gh-pages فشل"
+echo "pages_sha=$(git rev-parse --short HEAD)"
+echo "منشور من main=$main_sha"
