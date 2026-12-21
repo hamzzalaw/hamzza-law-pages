@@ -10,7 +10,7 @@ import { useSearchParams } from 'next/navigation';
 import { useResource } from '@/features/ui/use-resource';
 import { Button, Card, EmptyState, LoadingRows, Notice, Pill } from '@/features/ui/kit';
 import { dateYMD, num, timeHM } from '@/features/ui/format';
-import { DOC_FORMS, SESSION_FORMS, arNum, counted } from '@/lib/ar';
+import { DOC_FORMS, SESSION_FORMS, counted } from '@/lib/ar';
 import { STATUS_LABEL } from '@/lib/format';
 import { getPortalToken, portalApi, portalBlob, portalErrorText, portalStatus } from '@/lib/portal-api';
 import s from '../../portal.module.css';
@@ -131,7 +131,7 @@ function CaseDetail() {
         <div className={s.hello}>قضية</div>
         <h1 className={s.h1}>{kase.subject ?? 'قضية بدون موضوع مسجل'}</h1>
         <p className={s.lead}>
-          رقم {kase.caseYear === null ? '—' : arNum(kase.caseYear)}/{kase.caseNumber === null ? '—' : arNum(kase.caseNumber)}
+          رقم {kase.caseYear === null ? '—' : String(kase.caseYear)}/{kase.caseNumber === null ? '—' : String(kase.caseNumber)}
           {kase.status ? ` — ${STATUS_LABEL[kase.status] ?? kase.status}` : ''}
         </p>
       </div>

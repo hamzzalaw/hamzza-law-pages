@@ -9,7 +9,7 @@ import { useCallback } from 'react';
 import { useResource } from '@/features/ui/use-resource';
 import { Button, Card, EmptyState, LoadingRows, Notice, Pill } from '@/features/ui/kit';
 import { dateYMD, timeHM } from '@/features/ui/format';
-import { CASE_FORMS, arNum, counted } from '@/lib/ar';
+import { CASE_FORMS, counted } from '@/lib/ar';
 import { STATUS_LABEL } from '@/lib/format';
 import { getPortalToken, portalApi, portalErrorText, portalStatus } from '@/lib/portal-api';
 import s from '../portal.module.css';
@@ -114,7 +114,7 @@ export default function PortalCasesPage() {
               <Link key={c.id} className={s.row} href={`/portal/cases/view?id=${encodeURIComponent(c.id)}`}>
                 <div className={s.rowTop}>
                   <span className={s.rowNo}>
-                    {c.caseYear === null ? '—' : arNum(c.caseYear)}/{c.caseNumber === null ? '—' : arNum(c.caseNumber)}
+                    {c.caseYear === null ? '—' : String(c.caseYear)}/{c.caseNumber === null ? '—' : String(c.caseNumber)}
                   </span>
                   <Pill tone={c.nextSessionAt ? 'gold' : 'muted'}>
                     {c.status ? (STATUS_LABEL[c.status] ?? c.status) : 'حالة غير محددة'}
