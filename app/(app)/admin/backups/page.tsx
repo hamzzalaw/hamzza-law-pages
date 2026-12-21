@@ -37,6 +37,9 @@ type Response = {
   count: number;
   total: number;
   neverRan: boolean;
+  // الخادم بيرفض النسخة الكاملة لو القاعدة فيها أكتر من مكتب (النسخة بتاخد القاعدة كلها، مش
+  // مكتب واحد). الشاشة لازم تقول ده بدل ما تعرض «آخر نسخة ناجحة» وتطمّن على نسخة مش هتتعمل.
+  archiveBlocked?: { reason: string; firms: number } | null;
   lastSuccessAt?: string | null;
   lastFailureAt?: string | null;
   policy?: { keep?: number; note?: string | null } | null;
@@ -144,6 +147,15 @@ export default function BackupsPage() {
               {data.policy?.note ? <div className="mt-1 text-[11px] text-[var(--text-muted)]">{data.policy.note}</div> : null}
             </Card>
           </div>
+
+          {data.archiveBlocked ? (
+            <div className="rounded-lg border px-3 py-3 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }} role="alert">
+              <div className="font-semibold">النسخ الاحتياطي الكامل متوقف — فيه أكتر من مكتب في القاعدة ({arNum(data.archiveBlocked.firms)}).</div>
+              <div className="mt-1">
+                النسخة الكاملة بتاخد قاعدة البيانات كلها، والمنفّذ بيرفض يشتغل على أكتر من مكتب. النسخ اللي فوق اتعملت قبل كده، لكن مفيش نسخة جديدة هتتعمل غير لما يفضل مكتب واحد.
+              </div>
+            </div>
+          ) : null}
 
           {data.neverRan ? (
             <div className="rounded-lg border px-3 py-3 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>
