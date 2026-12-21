@@ -9,7 +9,7 @@
 // so the result is visible instead of assumed.
 
 import { useCallback, useEffect, useState } from 'react';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { BASE_PATH } from '@/lib/base';
 
 type KeyResponse = { publicKey?: string; enabled?: boolean };
@@ -31,6 +31,7 @@ export function PushNotifications() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [serverEnabled, setServerEnabled] = useState<boolean | null>(null);
+  const [keyFailed, setKeyFailed] = useState(false);
 
   const refresh = useCallback(async () => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -48,9 +49,18 @@ export function PushNotifications() {
 
   useEffect(() => {
     void refresh();
-    apiSafe<KeyResponse>('/push/key').then((res) => {
-      if (res && typeof res.enabled === 'boolean') setServerEnabled(res.enabled);
-    });
+    // فشل الطلب كان بيسيب الحالة `null`، والشاشة بتتكلم بس لما تكون `false` —
+    // يعني «الإشعارات شغالة» و«مش عارف» كانوا بيتشافوا زي بعض. المستخدم بيسيب
+    // المكتب مستني تنبيه مش عارف إنه متوقف.
+    api<KeyResponse>('/push/key')
+      .then((res) => {
+        setServerEnabled(typeof res?.enabled === 'boolean' ? res.enabled : null);
+        setKeyFailed(false);
+      })
+      .catch(() => {
+        setServerEnabled(null);
+        setKeyFailed(true);
+      });
   }, [refresh]);
 
   async function enable() {
@@ -146,6 +156,11 @@ export function PushNotifications() {
       ) : null}
 
       {serverEnabled === false ? <p className="text-sm text-[var(--warning-ink)]">الإشعارات مقفولة من ناحية السيرفر دلوقتي.</p> : null}
+      {keyFailed ? (
+        <p className="text-sm text-[var(--warning-ink)]">
+          تعذّر التحقق من إشعارات السيرفر — الحالة مش معروفة دلوقتي، فمتعتبرهاش شغالة. اقفل وجرّب تاني.
+        </p>
+      ) : null}
 
       {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
       {note ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">{note}</div> : null}

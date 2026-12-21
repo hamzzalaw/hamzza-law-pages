@@ -53,6 +53,9 @@ node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
 node scripts/check-plurals.mjs >/dev/null || die "check:plurals فشل — رقم+اسم من غير counted()"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"
+# فحص وضع الخطأ بيشغّل الـmock والسيرفر بنفسه ويقفلهم (scripts/error-states/run.sh).
+# مكانه هنا مش في التيرمنال: فحص بره البوابة بيتنسى.
+bash scripts/error-states/run.sh >/tmp/error-states.log 2>&1 || die "check:error-states فشل — شوف /tmp/error-states.log"
 
 echo "== 3) بناء"
 export NEXT_PUBLIC_BASE_PATH="$BASE_PATH" NEXT_PUBLIC_OPEN_ACCESS=true NEXT_PUBLIC_API_URL="$API_URL"
