@@ -37,6 +37,9 @@ export function FinanceScreen() {
   const collected = Number(totals?.paidTotal ?? 0);
   const total = Number(totals?.feesTotal ?? 0);
   const collectedPct = total > 0 ? Math.min(100, Math.round((collected / total) * 100)) : 0;
+  // الدفعة بتتسجل بحالة PENDING لحد ما تعتمد، والبند مش بيتحسب مدفوع قبل كده.
+  // من غير السطر ده الشاشة بتقول «دفعة مسجلة» والمستخدم فاكر إن الفلوس اتحصّلت.
+  const pendingPayments = payments.filter((p) => p.status === 'PENDING');
 
   return (
     <div className={s.page}>
@@ -86,11 +89,23 @@ export function FinanceScreen() {
         <StatCard
           label="دفعات مسجلة"
           value={loading ? '…' : num(payments.length)}
-          hint={payments[0]?.paidAt ? `آخر دفعة ${egp(payments[0].amount)}` : 'لسه مفيش دفعات'}
+          hint={
+            pendingPayments.length > 0
+              ? `${num(pendingPayments.length)} مستنية اعتماد`
+              : payments[0]?.paidAt
+                ? `آخر دفعة ${egp(payments[0].amount)}`
+                : 'لسه مفيش دفعات'
+          }
           tone="gold"
           icon="▦"
         />
       </div>
+
+      {pendingPayments.length > 0 ? (
+        <Notice tone="warn">
+          فيه {num(pendingPayments.length)} دفعة مسجّلة مستنية اعتماد — البند مش هيتحسب مدفوع والمتبقي مش هينزل قبل ما تعتمدها.
+        </Notice>
+      ) : null}
 
       {/* صندوق فاضي = ادعاء إن فيه حاجة. في حالة الخطأ الجسم كله بيختفي بعنوانه وإطاره. */}
       <div style={{ display: error ? 'none' : 'grid', gap: 16, gridTemplateColumns: '1fr' }}>
