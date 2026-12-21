@@ -8,6 +8,8 @@ import { d, dt, PARTY_ROLE } from '@/lib/format';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { Modal } from '@/components/ds';
 import { ClientPowers } from '@/components/ClientPowers';
+import { PortalPanel } from '@/features/clients/PortalPanel';
+import { ChipBar } from '@/features/ui/kit';
 import { useAuth } from '@/components/auth';
 import { Trash2 } from 'lucide-react';
 
@@ -44,6 +46,9 @@ function ClientInner() {
   const [deleting, setDeleting] = useState(false);
   // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // تاب البوابة: إعدادات المشاركة والدعوات والمستندات. منفصل عن بيانات الموكل
+  // عشان الشاشة ما تبقاش صفحة طويلة واحدة بلا تقسيم.
+  const [tab, setTab] = useState<'data' | 'portal'>('data');
 
   async function doDelete() {
     setDeleting(true);
@@ -108,6 +113,16 @@ function ClientInner() {
         </div>
       </div>
 
+      <ChipBar
+        label="أقسام ملف الموكل"
+        value={tab}
+        onChange={(v) => setTab(v as 'data' | 'portal')}
+        options={[
+          { value: 'data', label: 'البيانات والتوكيلات' },
+          { value: 'portal', label: 'البوابة' },
+        ]}
+      />
+
       {deleteError ? (
         <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger" role="alert">
           {deleteError}
@@ -133,6 +148,10 @@ function ClientInner() {
         <p className="muted mt-2 text-xs">الموكل اللي عليه قضايا الخادم بيرفض حذفه، والرفض بيظهر هنا بنصه.</p>
       </Modal>
 
+      {tab === 'portal' ? (
+        <PortalPanel clientId={id} />
+      ) : (
+        <>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card card-pad lg:col-span-2">
           <h2 className="h-title mb-3">بيانات الاتصال</h2>
@@ -196,6 +215,8 @@ function ClientInner() {
           </div>
         )}
       </Section>
+        </>
+      )}
     </div>
   );
 }

@@ -61,6 +61,7 @@ export const PAGE_FORMS: CountForms = { one: 'صفحة', two: 'صفحتين', fe
 export const LETTER_FORMS: CountForms = { one: 'حرف', two: 'حرفين', few: 'حروف', many: 'حرف' };
 export const USER_FORMS: CountForms = { one: 'مستخدم', two: 'مستخدمين', few: 'مستخدمين', many: 'مستخدم' };
 export const CLIENT_FORMS: CountForms = { one: 'موكل', two: 'موكلين', few: 'موكلين', many: 'موكل' };
+export const INVITE_FORMS: CountForms = { one: 'دعوة', two: 'دعوتين', few: 'دعوات', many: 'دعوة' };
 export const DOC_FORMS: CountForms = { one: 'مستند', two: 'مستندين', few: 'مستندات', many: 'مستند' };
 export const JUDGMENT_FORMS: CountForms = { one: 'حكم', two: 'حكمين', few: 'أحكام', many: 'حكم' };
 export const REQUEST_FORMS: CountForms = { one: 'طلب', two: 'طلبين', few: 'طلبات', many: 'طلب' };
