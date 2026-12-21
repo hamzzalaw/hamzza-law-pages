@@ -35,6 +35,14 @@
   gap: 12px;
 }
 
+/* شارات الحالة جنب بعضها في كارت الموبايل: الحالة + اللي محتاج انتباه. */
+.rowPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -270,10 +278,13 @@
 :global(html[data-theme='dark']) .pillRed {
   color: #f09a95;
 }
+/* الحالة المحايدة في الوضع الغامق كانت بتاخد دهبي — وده كان بيخلطها بشارة
+   «محتاجة نتيجة» الكهرمانية جنبها على نفس السطر. المحايد يفضل محايد،
+   والدهبي يفضل للحاجة اللي عايزة انتباه أو للتحديد. */
 :global(html[data-theme='dark']) .pillNavy {
-  color: #e2c583;
-  border-color: rgba(226, 197, 131, 0.35);
-  background: rgba(226, 197, 131, 0.1);
+  color: #cbd6e4;
+  border-color: rgba(203, 214, 228, 0.24);
+  background: rgba(203, 214, 228, 0.08);
 }
 
 .dot {

@@ -261,13 +261,16 @@ export function SessionsScreen() {
                     ) : (
                       <span className={s.num}>{caseRef(r)}</span>
                     )}
-                    {r.needsResult ? (
-                      <Pill tone="warn" dot pulse>
-                        محتاجة نتيجة
-                      </Pill>
-                    ) : (
+                    {/* الحالة بتظهر دايمًا، والنتيجة المعلّقة بشارة تانية جنبها —
+                        مش بدالها. الكارت على الموبايل لازم يقول نفس اللي الجدول بيقوله. */}
+                    <div className={s.rowPills}>
                       <Pill tone={r.status === 'MISSED' ? 'red' : r.status === 'COMPLETED' ? 'ok' : 'navy'}>{r.statusLabel ?? '—'}</Pill>
-                    )}
+                      {r.needsResult ? (
+                        <Pill tone="warn" dot pulse>
+                          محتاجة نتيجة
+                        </Pill>
+                      ) : null}
+                    </div>
                   </div>
                   <div className={s.metaGrid}>
                     <span>
@@ -275,6 +278,9 @@ export function SessionsScreen() {
                     </span>
                     <span>الموكل: {r.clientName ?? '—'}</span>
                     <span>المحكمة: {[r.courtName, r.courtroom].filter(Boolean).join(' — ') || '—'}</span>
+                    {!r.needsResult && (r.decisionLabel || r.nextRequiredAction) ? (
+                      <span>النتيجة: {r.decisionLabel ?? r.nextRequiredAction}</span>
+                    ) : null}
                   </div>
                   {r.hasDecision ? null : (
                     <button type="button" className={s.rowAction} onClick={() => setDeciding(r)}>

@@ -606,6 +606,8 @@ html[lang='ar'] body {
 
 .input {
   @apply w-full rounded-lg px-3 py-2 text-sm outline-none;
+  /* نص طويل (زي placeholder البحث) بيتقص بثلاث نقط بدل ما يتقطع في نص كلمة. */
+  text-overflow: ellipsis;
   min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--field-border);
