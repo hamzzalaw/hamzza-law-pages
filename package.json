@@ -29,7 +29,8 @@
     "check:no-claims-on-error": "cp scripts/error-states/probe.html out/__states.html && node scripts/visual/shots.mjs --probe --modes error --themes dark",
     "motion": "node scripts/visual/shots.mjs --motion --screens finance,admin/users,admin/branches,admin/channels",
     "check:classes": "node scripts/check-classes.mjs",
-    "check:silent-catch": "node scripts/check-silent-catch.mjs"
+    "check:silent-catch": "node scripts/check-silent-catch.mjs",
+    "check:plurals": "node scripts/check-plurals.mjs --self-test && node scripts/check-plurals.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

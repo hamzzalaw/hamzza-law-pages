@@ -36,7 +36,10 @@ if [ ! -f "$HERE/cert.pem" ] || [ ! -f "$HERE/key.pem" ]; then
     }
 fi
 
-mkdir -p "$HERE/logs" # الـmock بيكتب logs/requests.log — من غير المجلد بيرمي ويسقط
+mkdir -p "$HERE/logs"
+# الـprobe بيتنسخ هنا كمان، مش بس جوه check.mjs: الاستعداد تحت بيسأل عن
+# __states.html، وكل بناء جديد بيمسح out فالصفحة بتختفي والسيرفر «مبيردّش».
+cp "$HERE/probe.html" "$OUT/__states.html" # الـmock بيكتب logs/requests.log — من غير المجلد بيرمي ويسقط
 
 SITE_PORT=$(free_port)
 MOCK_PORT=$(free_port)

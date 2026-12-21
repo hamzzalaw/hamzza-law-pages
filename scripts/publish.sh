@@ -50,6 +50,7 @@ echo "== 2.5) البوابة"
 node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ بصمت — check:silent-catch"
 node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
 node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
+node scripts/check-plurals.mjs >/dev/null || die "check:plurals فشل — رقم+اسم من غير counted()"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"
 
