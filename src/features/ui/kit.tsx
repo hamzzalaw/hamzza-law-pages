@@ -165,8 +165,12 @@ export function Notice({
   return (
     <div className={map[tone]} role={tone === 'error' ? 'alert' : 'status'}>
       <span className={s.noteMark} aria-hidden="true" />
-      <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
-      {action}
+      {/* الزرار تحت الرسالة مش في آخر السطر: «إعادة المحاولة» كانت بتقع أقصى
+          الشمال في RTL بينما باقي الشاشات بتحطها في النص/البداية. */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {children}
+        {action ? <div style={{ marginTop: 8 }}>{action}</div> : null}
+      </div>
     </div>
   );
 }

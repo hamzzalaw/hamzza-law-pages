@@ -48,6 +48,18 @@ export function d(value?: string | Date | null): string {
   return `${p.year}/${p.month}/${p.day}`;
 }
 
+const LONG_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+/** التاريخ مكتوب بالشهور: 2026-12-01 → «١ ديسمبر ٢٠٢٦».
+ *  حقل التاريخ الأصلي بيرسم بصيغة المتصفح (mm/dd/yyyy)، والسطر ده بيشيل الغموض. */
+export function dLong(value?: string | Date | null): string {
+  if (!value) return '—';
+  const when = new Date(value);
+  if (Number.isNaN(when.getTime())) return '—';
+  const arDigits = (s: string) => s.replace(/[0-9]/g, (c) => LONG_DIGITS[Number(c)]);
+  const month = (ar.months as string[])[when.getMonth()] ?? '';
+  return `${arDigits(String(when.getDate()))} ${month} ${arDigits(String(when.getFullYear()))}`;
+}
+
 export function t(value?: string | Date | null): string {
   if (!value) return '';
   const p = parts(timeParts, new Date(value));

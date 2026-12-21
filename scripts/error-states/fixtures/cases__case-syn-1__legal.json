@@ -1,0 +1,14 @@
+{
+  "_synthetic": true,
+  "_why": "الملف القانوني الصناعي للقضية — الشكل من LegalFile في app/(app)/judgments/page.tsx:43 (today · judgments · deadlines · appealChain).",
+  "today": "2026-12-21",
+  "judgments": [
+    { "id": "j-syn-1", "judgmentDate": "2026-11-18", "type": "حكم ابتدائي", "details": "إلزام المدعى عليه بالمصاريف.", "degree": "ابتدائي", "appealCount": 0 }
+  ],
+  "deadlines": [
+    { "id": "dl-syn-1", "procedureKey": "civil-appeal", "procedureNameAr": "استئناف مدني", "reviewStatus": "OPEN", "endDate": "2026-12-28" }
+  ],
+  "appealChain": [
+    { "id": "case-syn-1", "caseNumber": "1245", "caseYear": 2026, "status": "ACTIVE", "relationKind": null, "parentCaseId": null, "parentCaseNumber": null, "parentCaseYear": null }
+  ]
+}

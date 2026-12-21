@@ -4,7 +4,7 @@
 // English browser shows "mm/dd/yyyy" and an English calendar in the middle of
 // an Arabic screen. The field here shows an Arabic date over the native control,
 // which stays on top, invisible, so tapping still opens the browser's picker.
-import { d } from '@/lib/format';
+import { d, dLong } from '@/lib/format';
 
 type Props = {
   value: string; // yyyy-mm-dd, or '' when empty
@@ -13,9 +13,19 @@ type Props = {
   placeholder?: string;
   required?: boolean;
   label?: string;
+  /** السطر الطويل «١ ديسمبر ٢٠٢٦» تحت الحقل — بيشيل غموض صيغة المتصفح. */
+  long?: boolean;
 };
 
-export function DateField({ value, onChange, className = '', placeholder = 'اختار التاريخ', required, label }: Props) {
+export function DateField({
+  value,
+  onChange,
+  className = '',
+  placeholder = 'اختار التاريخ',
+  required,
+  label,
+  long = true,
+}: Props) {
   return (
     <div className={`relative ${className}`}>
       <div className="input flex items-center justify-between gap-2">
@@ -35,6 +45,11 @@ export function DateField({ value, onChange, className = '', placeholder = 'اخ
         onInput={(e) => e.currentTarget.setCustomValidity('')}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
+      {long && value ? (
+        <span className="mt-1 block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          {dLong(`${value.slice(0, 10)}T12:00:00`)}
+        </span>
+      ) : null}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { CASE_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, apiSafe, errorText, tryApi } from '@/lib/api';
-import { d, dt, t } from '@/lib/format';
+import { d, dt, money, t } from '@/lib/format';
 import { arNum } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { DownloadButton } from '@/components/DownloadButton';
@@ -313,7 +313,7 @@ function CaseInner() {
               ['المبنى', c.courtBuilding ?? '—'],
               ['قاعة الجلسة', c.courtroom ?? '—'],
               ['المحامي المسؤول', lead ?? '—'],
-              ['قيمة المطالبة', c.claimAmount ? `${c.claimAmount} ج.م` : '—'],
+              ['قيمة المطالبة', c.claimAmount ? `${money(c.claimAmount)} ج.م` : '—'],
               ['الجلسة القادمة', nextSession ? dt(nextSession.startsAt) : '—'],
               ['آخر إجراء', lastActionText],
               ['التصنيف', c.categoryName ?? '—'],

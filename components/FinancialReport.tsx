@@ -4,6 +4,7 @@
 // في الشاشة. الفترة بتتغير من فوق، والخادم بيرجّع التجميعات جاهزة (شهور، قضايا،
 // موكلين، محامين). القايمة الفاضية بتقول إن الفترة مالهاش حركة، مش إن مفيش فلوس.
 
+import { DateField } from '@/components/DateField';
 import { useCallback, useEffect, useState } from 'react';
 import { Wallet, RefreshCw } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
@@ -68,11 +69,11 @@ export function FinancialReport() {
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-xs font-semibold text-[var(--text-muted)]">
             من
-            <input type="date" className="input mt-1" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <DateField className="mt-1" value={from} onChange={setFrom} label="من تاريخ" />
           </label>
           <label className="text-xs font-semibold text-[var(--text-muted)]">
             إلى
-            <input type="date" className="input mt-1" value={to} onChange={(e) => setTo(e.target.value)} />
+            <DateField className="mt-1" value={to} onChange={setTo} label="إلى تاريخ" />
           </label>
           <Button variant="secondary" onClick={() => void load()}>
             <RefreshCw size={15} aria-hidden /> تحديث

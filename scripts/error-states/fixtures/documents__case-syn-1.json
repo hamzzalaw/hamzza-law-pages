@@ -1,0 +1,7 @@
+{
+  "_synthetic": true,
+  "_why": "مستندات القضية الصناعية — نفس شكل /documents (items[{id,title,fileName,byteSize,uploadedAt,version,caseId,caseNumber,uploadedByName}]).",
+  "items": [
+    { "id": "d-syn-1", "title": "توكيل خاص بالمرافعة", "fileName": "poa.pdf", "byteSize": 482304, "uploadedAt": "2026-12-18", "version": 2, "caseId": "case-syn-1", "caseNumber": "1245", "uploadedByName": "موظف إداري" }
+  ]
+}

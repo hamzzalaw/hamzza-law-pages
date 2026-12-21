@@ -3,6 +3,7 @@
 // A21 — توكيلات الموكل. كل توكيل ليه رقم وسنة ونوع ومكتب توثيق وتاريخ انتهاء،
 // وقضاياه inline من الخادم (مفيش نداء لكل توكيل).
 // الرقم القومي بيظهر مقنّع دايمًا، والإظهار بيطلب تأكيد ومابيتخزنش في أي مكان.
+import { DateField } from '@/components/DateField';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
@@ -309,7 +310,7 @@ function NewPowerForm({ clientId, onDone }: { clientId: string; onDone: () => vo
         </select>
       </label>
       <label className="block text-xs font-semibold text-[var(--text-muted)]">مكتب التوثيق<input className="input mt-1" value={f.notaryOffice} onChange={(e) => setF({ ...f, notaryOffice: e.target.value })} /></label>
-      <label className="block text-xs font-semibold text-[var(--text-muted)]">تاريخ الإصدار<input type="date" className="input mt-1" value={f.issuedAt} onChange={(e) => setF({ ...f, issuedAt: e.target.value })} /></label>
+      <label className="block text-xs font-semibold text-[var(--text-muted)]">تاريخ الإصدار<DateField className="mt-1" value={f.issuedAt} onChange={(v) => setF({ ...f, issuedAt: v })} label="تاريخ الإصدار" /></label>
       <div className="block text-xs font-semibold text-[var(--text-muted)] sm:col-span-2">
         مدة التوكيل *
         <div className="mt-1 flex flex-wrap items-center gap-3">
@@ -322,7 +323,7 @@ function NewPowerForm({ clientId, onDone }: { clientId: string; onDone: () => vo
             بلا مدة
           </label>
           {noExpiry ? null : (
-            <input type="date" className="input max-w-[190px]" value={f.expiresAt} onChange={(e) => setF({ ...f, expiresAt: e.target.value })} aria-label="تاريخ الانتهاء" />
+            <DateField className="max-w-[190px]" value={f.expiresAt} onChange={(v) => setF({ ...f, expiresAt: v })} label="تاريخ الانتهاء" />
           )}
         </div>
         {noExpiry ? (

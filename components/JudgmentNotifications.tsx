@@ -4,6 +4,7 @@
 // بإيد للميعاد ده، وبيطلب رقم الإعلان — فالاعلان لازم يتسجل هنا الأول، والشاشة
 // بتعرض الساري والملغي، وبتسمح بتصحيح التاريخ أو الإلغاء بسبب مكتوب.
 
+import { DateField } from '@/components/DateField';
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, Pencil, Ban, Plus } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
@@ -168,7 +169,7 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
           </div>
           {fixId === active.id ? (
             <div className="mt-1 flex flex-wrap items-end gap-1">
-              <input type="date" className="input text-xs" value={fixDate} onChange={(e) => setFixDate(e.target.value)} />
+              <DateField className="w-[190px]" value={fixDate} onChange={setFixDate} label="تاريخ الإعلان الصحيح" />
               <input className="input text-xs" placeholder="سبب التصحيح (إجباري)" value={fixReason} onChange={(e) => setFixReason(e.target.value)} />
               <button type="button" className="btn btn-sm" disabled={busy} onClick={() => void correct(active.id)}>احفظ التصحيح</button>
               <button type="button" className="btn-ghost btn-sm" onClick={() => setFixId(null)}>إلغاء</button>
@@ -202,7 +203,7 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <label className="text-[11px] font-semibold text-[var(--text-muted)]">
             تاريخ الإعلان
-            <input type="date" className="input mt-1" value={form.notifiedAt} onChange={(e) => setForm({ ...form, notifiedAt: e.target.value })} />
+            <DateField className="mt-1" value={form.notifiedAt} onChange={(v) => setForm({ ...form, notifiedAt: v })} label="تاريخ الإعلان" />
           </label>
           <label className="text-[11px] font-semibold text-[var(--text-muted)]">
             الطريقة

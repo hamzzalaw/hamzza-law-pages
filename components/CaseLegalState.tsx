@@ -3,6 +3,7 @@
 // A34/A35 — الحجز للحكم والوقف. الحقول بتيجي في GET /cases/:id، فمفيش نداء زيادة.
 // موعد النطق لازم يبان، ومد الأجل بيعرض الأصلي والممتد والسبب مع بعض (مش يستبدل
 // الأصل)، والوقف المفتوح بيقول «مفتوح» مش «—».
+import { DateField } from '@/components/DateField';
 import { useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { d } from '@/lib/format';
@@ -57,7 +58,7 @@ export function CaseLegalState({ caseId, data, onDone }: { caseId: string; data:
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-[11.5px] font-semibold text-[var(--text-muted)]">
                 مد الأجل إلى
-                <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="input mt-1" />
+                <DateField className="mt-1" value={to} onChange={setTo} label="مد الأجل إلى" />
               </label>
               <label className="text-[11.5px] font-semibold text-[var(--text-muted)]">
                 السبب (إلزامي)

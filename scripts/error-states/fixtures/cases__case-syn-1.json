@@ -1,0 +1,69 @@
+{
+  "_synthetic": true,
+  "_why": "قضية صناعية لصفحة ملف القضية — الشكل من CaseDetail في app/(app)/cases/view/page.tsx:81. مفيش seed للقضايا بشكل الملف الكامل.",
+  "case": {
+    "id": "case-syn-1",
+    "caseNumber": "1245",
+    "caseYear": 2026,
+    "internalNumber": "9001",
+    "subject": "نزاع تعاقدي صناعي",
+    "status": "IN_PROGRESS",
+    "statusLabel": "قيد النظر",
+    "claims": "إلزام المدعى عليه بالمبلغ المحدد في العقد.",
+    "claimAmount": "125000.00",
+    "registeredAt": "2026-02-11",
+    "nextRequiredAction": "متابعة بعد الجلسة القادمة",
+    "nextRequiredActionComputed": "متابعة بعد الجلسة القادمة",
+    "lastAction": {
+      "kind": "SESSION",
+      "at": "2026-12-12",
+      "label": "جلسة",
+      "detail": "تأجيل للمرافعة"
+    },
+    "notes": "ملاحظات صناعية للعرض.",
+    "courtName": "محكمة المنصورة الابتدائية",
+    "categoryName": "تجاري",
+    "responsibleLawyerName": "محامي المكتب",
+    "responsibleLawyerId": "u-syn-1",
+    "clientName": "موكل صناعي أ",
+    "courtAddress": "شارع الجمهورية، المنصورة",
+    "circuitName": "الدائرة التجارية",
+    "courtBuilding": "مبنى المحكمة الجديد",
+    "courtroom": "قاعة 4"
+  },
+  "parties": [
+    {
+      "id": "p-syn-1",
+      "name": "موكل صناعي أ",
+      "role": "CLIENT",
+      "legalCapacity": "مدعي",
+      "isPrimary": true
+    },
+    {
+      "id": "p-syn-2",
+      "name": "خصم صناعي ب",
+      "role": "OPPONENT",
+      "legalCapacity": "مدعى عليه"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s-syn-1",
+      "scheduledAt": "2026-12-12T09:30:00",
+      "status": "SCHEDULED",
+      "purpose": "مرافعة",
+      "courtroom": "قاعة 4",
+      "decision": null
+    }
+  ],
+  "lawyers": [
+    {
+      "role": "RESPONSIBLE",
+      "name": "محامي المكتب"
+    },
+    {
+      "role": "ASSISTANT",
+      "name": "محامية المكتب"
+    }
+  ]
+}

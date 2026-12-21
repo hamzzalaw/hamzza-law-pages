@@ -1,10 +1,14 @@
 'use client';
 
+import { DateField } from '@/components/DateField';
 import { useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { STATUS_LABEL } from '@/lib/format';
 
-const ALLOWED = Object.keys(STATUS_LABEL).filter((k) => k !== 'ARCHIVED');
+const KNOWN = Object.keys(STATUS_LABEL).filter((k) => k !== 'ARCHIVED');
+// كود مش في القاموس كان بيخلي السيلكت يقع على أول خيار («جديدة») — حالة غلط
+// معروضة على قضية. بنضيف الكود زي ما هو عشان يبان مش يتخفى.
+const statusLabel = (k: string) => STATUS_LABEL[k] ?? `كود غير معروف: ${k}`;
 
 export function StatusForm({ caseId, current, onDone }: { caseId: string; current: string; onDone?: () => void }) {
   const [status, setStatus] = useState(current);
@@ -33,7 +37,7 @@ export function StatusForm({ caseId, current, onDone }: { caseId: string; curren
         body.resumeCondition = resumeCondition || null;
       }
       await api(`/cases/${caseId}/status`, { body });
-      setOk(`تم تحديث الحالة إلى «${STATUS_LABEL[status] ?? status}»`);
+      setOk(`تم تحديث الحالة إلى «${statusLabel(status)}»`);
       setReason('');
       onDone?.();
     } catch (err) {
@@ -46,14 +50,16 @@ export function StatusForm({ caseId, current, onDone }: { caseId: string; curren
   return (
     <form onSubmit={submit} className="space-y-2">
       <select value={status} onChange={(e) => setStatus(e.target.value)} className="input">
-        {ALLOWED.map((k) => (
-          <option key={k} value={k}>{STATUS_LABEL[k]}</option>
+        {(KNOWN.includes(current) ? KNOWN : [current, ...KNOWN]).map((k) => (
+          <option key={k} value={k}>
+            {statusLabel(k)}
+          </option>
         ))}
       </select>
       {status === 'RESERVED_FOR_JUDGMENT' ? (
         <label className="block text-xs font-semibold text-[var(--text-muted)]">
           موعد النطق (إلزامي مع «محجوزة للحكم»)
-          <input type="date" value={pronouncementDate} onChange={(e) => setPronouncementDate(e.target.value)} className="input mt-1" required />
+          <DateField className="mt-1" value={pronouncementDate} onChange={setPronouncementDate} label="موعد النطق" required />
         </label>
       ) : null}
       {status === 'SUSPENDED' ? (
@@ -64,7 +70,7 @@ export function StatusForm({ caseId, current, onDone }: { caseId: string; curren
           </label>
           <label className="block text-xs font-semibold text-[var(--text-muted)]">
             وقف حتى (اختياري — سيبه فاضي لو الوقف مفتوح)
-            <input type="date" value={suspendedUntil} onChange={(e) => setSuspendedUntil(e.target.value)} className="input mt-1" />
+            <DateField className="mt-1" value={suspendedUntil} onChange={setSuspendedUntil} label="وقف حتى" />
           </label>
           <label className="block text-xs font-semibold text-[var(--text-muted)]">
             شرط التعجيل — المحامي بيستنى إيه؟
