@@ -104,7 +104,7 @@ export function FinanceScreen() {
 
       {pendingPayments.length > 0 ? (
         <Notice tone="warn">
-          فيه {num(pendingPayments.length)} دفعة مسجّلة مستنية اعتماد — البند مش هيتحسب مدفوع والمتبقي مش هينزل قبل ما تعتمدها.
+          فيه {num(pendingPayments.length)} دفعة مسجّلة مستنية اعتماد — البند مش هيتحسب مدفوع والمتبقي مش هينزل قبل الاعتماد.
         </Notice>
       ) : null}
 

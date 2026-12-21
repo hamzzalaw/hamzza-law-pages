@@ -11,6 +11,8 @@ import { RenewalHistory } from './components/renewal-history';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 import { RuleApprovalCompare, type RuleApproval } from '@/components/RuleApprovalCompare';
+import { FilingForm, ReviewDeadlineForm } from '@/components/DeadlineForms';
+import { Modal } from '@/components/ds';
 import { orUnknown, rawHint } from '../ui/labels';
 
 type Deadline = {
@@ -82,6 +84,10 @@ export function DeadlinesScreen() {
   // مفيش قايمة مكتوبة في الواجهة.
   const [procedure, setProcedure] = useState('');
   const [page, setPage] = useState(1);
+  // تسجيل الإيداع ومراجعة الميعاد: الفورمين كانوا مبنيين ومش موصولين، فالمحامي
+  // مكانش عنده طريق يسجل إيداع أو يعتمد مراجعة من الشاشة خالص.
+  const [filing, setFiling] = useState<{ id: string; label: string } | null>(null);
+  const [reviewing, setReviewing] = useState<{ id: string; label: string } | null>(null);
   const [renewing, setRenewing] = useState<Deadline | null>(null);
   const [flash, setFlash] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
   const rules = useResource<{ items: Rule[] }>(
@@ -277,18 +283,64 @@ export function DeadlinesScreen() {
                   </div>
                 ) : null}
                 <RenewalHistory deadlineId={d.id} />
-                {d.renewalUrgency && d.renewalUrgency.urgency !== null && d.reviewStatus !== 'CANCELLED' ? (
-                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                  {d.renewalUrgency && d.renewalUrgency.urgency !== null && d.reviewStatus !== 'CANCELLED' ? (
                     <Button variant="gold" onClick={() => setRenewing(d)}>
                       سجّل إعلان التجديد
                     </Button>
-                  </div>
-                ) : null}
+                  ) : null}
+                  {d.reviewStatus !== 'CANCELLED' ? (
+                    <>
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          setFiling({ id: d.id, label: `${d.caseNumber}/${d.caseYear} — ${d.procedureNameAr ?? d.procedureKey}` })
+                        }
+                      >
+                        سجّل الإيداع
+                      </Button>
+                      {d.reviewStatus === 'PENDING' || d.reviewStatus === 'UNDER_REVIEW' ? (
+                        <Button
+                          variant="ghost"
+                          onClick={() =>
+                            setReviewing({ id: d.id, label: `${d.caseNumber}/${d.caseYear} — ${d.procedureNameAr ?? d.procedureKey}` })
+                          }
+                        >
+                          راجع الميعاد
+                        </Button>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
               </Card>
             );
           })}
         </div>
       )}
+
+      {filing ? (
+        <Modal open onClose={() => setFiling(null)} title={`تسجيل الإيداع — ${filing.label}`}>
+          <FilingForm
+            deadlineId={filing.id}
+            onDone={() => {
+              setFiling(null);
+              reload();
+            }}
+          />
+        </Modal>
+      ) : null}
+
+      {reviewing ? (
+        <Modal open onClose={() => setReviewing(null)} title={`مراجعة الميعاد — ${reviewing.label}`}>
+          <ReviewDeadlineForm
+            deadlineId={reviewing.id}
+            onDone={() => {
+              setReviewing(null);
+              reload();
+            }}
+          />
+        </Modal>
+      ) : null}
 
       {page > 1 || data?.truncated ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
