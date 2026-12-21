@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { api, ApiError, apiBlob, errorText } from '@/lib/api';
-import { arNum } from '@/lib/ar';
+import { CASE_FORMS, CLIENT_FORMS, NOTE_FORMS, NOTIFICATION_FORMS, ROW_FORMS, arNum, counted } from '@/lib/ar';
 
 // Import is three steps and never fewer: preview, a row-by-row account of what will
 // happen, then commit. The CSV sent to commit must be byte-identical to the one that
@@ -204,10 +204,10 @@ export function ImportFlow() {
       const fallback = res?.created ?? res?.count ?? res?.imported;
       setDone(
         (clients || cases || fallback !== undefined
-          ? `تم التنفيذ — ${clients || 0} موكل جديد و${cases || 0} قضية جديدة.`
+          ? `تم التنفيذ — ${counted(clients || 0, CLIENT_FORMS)} جديد و${counted(cases || 0, CASE_FORMS)} جديدة.`
           : 'تم التنفيذ.') +
-          (skipped ? ` و${skipped} صف اتخطى.` : '') +
-          (Array.isArray(res?.errors) && res.errors.length ? ` فيه ${res.errors.length} ملاحظة في الرد.` : ''),
+          (skipped ? ` و${counted(skipped, ROW_FORMS)} اتخطى.` : '') +
+          (Array.isArray(res?.errors) && res.errors.length ? ` فيه ${counted(res.errors.length, NOTE_FORMS)} في الرد.` : ''),
       );
       setPreview(null);
       setConfirmed(false);
@@ -301,7 +301,7 @@ export function ImportFlow() {
             <span className="badge bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] text-[var(--text)]">{arNum(totalRows)} سطر</span>
             <span className="badge bg-[var(--success-bg)] text-ok">{arNum(readyRows)} جاهز</span>
             <span className={`badge ${badRows ? 'bg-[var(--danger-bg)] text-danger' : 'bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] text-[var(--text)]'}`}>{arNum(badRows)} فيهم مشكلة</span>
-            {preview.warnings?.length ? <span className="badge bg-[var(--warning-bg)] text-warn">{arNum(preview.warnings.length)} تنبيه</span> : null}
+            {preview.warnings?.length ? <span className="badge bg-[var(--warning-bg)] text-warn">{counted(preview.warnings.length, NOTIFICATION_FORMS)}</span> : null}
           </div>
           {badRows > 0 ? (
             <p className="text-xs font-semibold text-danger">

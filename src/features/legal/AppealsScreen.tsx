@@ -8,6 +8,7 @@ import { RELATION_LABEL, REVIEW_STATUS, fetchAppeals, type AppealList } from '@/
 import { ScreenHeader, countdownTone } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD, num } from '@/features/ui/format';
+import { APPEAL_FORMS, counted } from '@/lib/ar';
 
 const RELATIONS = [
   { key: '', label: 'كل الطعون' },
@@ -162,7 +163,7 @@ export function AppealsScreen() {
           {pages > 1 ? (
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                صفحة {num(page)} من {num(pages)} — {num(data?.total ?? 0)} طعن
+                صفحة {num(page)} من {num(pages)} — {counted(data?.total ?? 0, APPEAL_FORMS)}
               </span>
               <div className="flex gap-2">
                 <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>

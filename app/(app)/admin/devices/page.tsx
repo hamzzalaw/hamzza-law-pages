@@ -6,6 +6,7 @@ import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminNav } from '@/features/ui/admin-nav';
+import { SESSION_FORMS, arNum, counted } from '@/lib/ar';
 
 type Device = {
   id: string;
@@ -73,7 +74,7 @@ export default function AdminDevicesPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">الجلسات</h1>
         <p className="muted mt-1">
-          {rows ? `${rows.length} جلسة — ${active} مفتوحة` : 'جارٍ التحميل…'} — آخر 30 يومًا، بأسماء المتصفح ونظام التشغيل اللي دخلت منه. الجلسة الحالية معلّمة، وإنهاؤها معناه تسجيل خروج.
+          {rows ? `${counted(rows.length, SESSION_FORMS)} — ${arNum(active)} مفتوحة` : 'جارٍ التحميل…'} — آخر 30 يومًا، بأسماء المتصفح ونظام التشغيل اللي دخلت منه. الجلسة الحالية معلّمة، وإنهاؤها معناه تسجيل خروج.
         </p>
       </header>
 

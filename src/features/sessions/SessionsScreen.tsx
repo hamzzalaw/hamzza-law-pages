@@ -12,6 +12,7 @@ import { Drawer } from '@/components/ds';
 import { DecisionForm, type DecisionResult } from '@/components/DecisionForm';
 import { CASE_STATUS, label } from '@/lib/enums';
 import s from '@/features/ui/ui.module.css';
+import { SESSION_FORMS, counted } from '@/lib/ar';
 
 // عقد /sessions: الحقول دي بالظبط هي اللي بيرجّعها الخادم لكل جلسة.
 type SessionRow = {
@@ -301,7 +302,7 @@ export function SessionsScreen() {
           </button>
           <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
             صفحة {page}
-            {typeof data?.total === 'number' ? ` — ${data.total} جلسة` : ''}
+            {typeof data?.total === 'number' ? ` — ${counted(data.total, SESSION_FORMS)}` : ''}
           </span>
           <button type="button" className="btn" disabled={!data?.nextPage || loading} onClick={() => setPage((v) => v + 1)}>
             الصفحة التالية

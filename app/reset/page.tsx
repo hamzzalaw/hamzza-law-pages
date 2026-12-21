@@ -13,6 +13,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText, setToken } from '@/lib/api';
+import { LETTER_FORMS, counted } from '@/lib/ar';
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 128;
@@ -141,7 +142,7 @@ function Inner() {
                 maxLength={MAX_LENGTH}
                 disabled={done}
               />
-              <span className="muted mt-1 block text-xs">من {MIN_LENGTH} إلى {MAX_LENGTH} حرف.</span>
+              <span className="muted mt-1 block text-xs">من {counted(MIN_LENGTH, LETTER_FORMS)} إلى {counted(MAX_LENGTH, LETTER_FORMS)}.</span>
             </label>
             <label className="block">
               <span className="label">تأكيد كلمة المرور</span>

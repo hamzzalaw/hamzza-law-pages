@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, ApiError, apiBlob, errorText } from '@/lib/api';
 import { Card, Notice, PageHeader, Pill, Stepper, styles as s } from '@/features/ui/kit';
 import { num } from '@/features/ui/format';
+import { CASE_FORMS, NOTIFICATION_FORMS, ROW_FORMS, counted } from '@/lib/ar';
 
 type Kind = 'clients' | 'cases';
 type PreviewError = { row?: number | string; field?: string; message?: string } | string;
@@ -105,7 +106,7 @@ export function ImportScreen() {
       // and a run that saved nothing still answered ok, so the numbers carry the truth.
       const saved: string[] = [];
       if (typeof res?.createdClients === 'number') saved.push(`${num(res.createdClients)} عميل`);
-      if (typeof res?.createdCases === 'number') saved.push(`${num(res.createdCases)} قضية`);
+      if (typeof res?.createdCases === 'number') saved.push(`${counted(res.createdCases, CASE_FORMS)}`);
       const skipped = typeof res?.skipped === 'number' && res.skipped > 0 ? ` — و${num(res.skipped)} سجل اتخطى` : '';
       const ref = res?.importId ? ` — رقم الدفعة ${res.importId}` : '';
       setDone(`${saved.length ? `اتحفظ ${saved.join(' و')}` : 'تم التنفيذ'}${skipped}.${ref}`);
@@ -272,9 +273,9 @@ export function ImportScreen() {
           title="2. اللي هيحصل صف صف"
           aside={
             <div className={s.row} style={{ gap: 6 }}>
-              <Pill tone="navy">{num(preview.count ?? rows.length)} صف</Pill>
+              <Pill tone="navy">{counted(preview.count ?? rows.length, ROW_FORMS)}</Pill>
               <Pill tone={problems.length ? 'red' : 'ok'}>{num(problems.length)} مشكلة</Pill>
-              {preview.warnings?.length ? <Pill tone="warn">{num(preview.warnings.length)} تنبيه</Pill> : null}
+              {preview.warnings?.length ? <Pill tone="warn">{counted(preview.warnings.length, NOTIFICATION_FORMS)}</Pill> : null}
             </div>
           }
         >

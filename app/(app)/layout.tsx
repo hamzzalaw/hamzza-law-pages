@@ -10,7 +10,7 @@ import { useAuth } from '@/components/auth';
 import { Sidebar } from '@/components/Sidebar';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { api, apiSafe, errorText, getToken } from '@/lib/api';
-import { arNum } from '@/lib/ar';
+import { MINUTE_FORMS, arNum, counted } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
 import { IconButton } from '@/components/ds';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -164,7 +164,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {idleLeft !== null && idleLeft < 10 ? (
             <div className="mb-3 rounded-[var(--radius)] border px-3 py-2 text-[12.5px]"
               style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', color: 'var(--warning)' }}>
-              الجلسة هتقفل بعد {arNum(idleLeft)} دقيقة من غير نشاط. احفظ اللي بتعمله.
+              الجلسة هتقفل بعد {counted(idleLeft, MINUTE_FORMS)} من غير نشاط. احفظ اللي بتعمله.
             </div>
           ) : null}
           <div key={pathname} className="page-enter">

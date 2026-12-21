@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DatabaseBackup, RefreshCw, ShieldCheck, AlertTriangle, Clock } from 'lucide-react';
 import { api, errorText } from '@/lib/api';
-import { arNum } from '@/lib/ar';
+import { COPY_FORMS, arNum, counted } from '@/lib/ar';
 import { dt } from '@/lib/format';
 import { Card, CardHeader, Table, Button } from '@/components/ds';
 import { Spinner } from '@/components/ui';
@@ -140,7 +140,7 @@ export default function BackupsPage() {
             </Card>
             <Card>
               <div className="text-[11.5px] font-semibold text-[var(--text-muted)]">السياسة</div>
-              <div className="mt-1 text-[15px] font-bold text-[var(--text)]">آخر {arNum(data.policy?.keep ?? 8)} نسخ</div>
+              <div className="mt-1 text-[15px] font-bold text-[var(--text)]">آخر {counted(data.policy?.keep ?? 8, COPY_FORMS)}</div>
               {data.policy?.note ? <div className="mt-1 text-[11px] text-[var(--text-muted)]">{data.policy.note}</div> : null}
             </Card>
           </div>

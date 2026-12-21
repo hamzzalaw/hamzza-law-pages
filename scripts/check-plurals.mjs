@@ -21,6 +21,7 @@ import ts from 'typescript';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..');
 const BASELINE = join(HERE, 'plurals-debt.json');
+const ALLOW = join(HERE, 'plurals-allow.json');
 const ROOTS = ['app', 'components', 'src', 'lib'];
 
 // وحدات واختصارات مابتتغيّرش مع العدد — «125,000 ج.م» و«٢٠ ميجابايت» مش عدّ.
@@ -242,6 +243,20 @@ if (existsSync(i18n)) {
 }
 
 /* ── الحكم ──────────────────────────────────────────────────────────── */
+// استثناءات مكتوبة بسببها — زي silent-catch-allow. الحالة اللي بقت مش موجودة
+// بتفشل كمان: استثناء قديم بيداري حاجة مش موجودة وبيوهم إن الفحص سايبها بقصد.
+const allow = existsSync(ALLOW) ? JSON.parse(readFileSync(ALLOW, 'utf8')) : [];
+const usedAllow = new Set();
+const kept = hits.filter((h) => {
+  const i = allow.findIndex((a) => a.file === h.file && a.match === h.match);
+  if (i === -1) return true;
+  usedAllow.add(`${h.file}|${h.match}`);
+  return false;
+});
+const stale = allow.filter((a) => !usedAllow.has(`${a.file}|${a.match}`));
+hits.length = 0;
+hits.push(...kept);
+
 hits.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : { count: hits.length };
@@ -253,6 +268,11 @@ if (list) {
   console.log('');
 }
 
+if (stale.length) {
+  console.error(`✗ ${stale.length} استثناء في plurals-allow.json مش لاقي حالته — شيله:`);
+  for (const a of stale) console.error(`  · ${a.file} ${a.match}`);
+  process.exit(1);
+}
 if (hits.length > baseline.count) {
   console.error(`✗ عدد+اسم: ${hits.length} موضع، والأساس ${baseline.count} — زاد ${hits.length - baseline.count}.`);
   console.error('  استخدم counted() من lib/ar.ts بدل ما تكتب الاسم بنفسك.');

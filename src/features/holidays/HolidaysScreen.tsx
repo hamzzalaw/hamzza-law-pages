@@ -6,6 +6,7 @@ import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, StatCard, styles as s } from '@/features/ui/kit';
 import { dateYMD, longDate, monthLabel, num } from '@/features/ui/format';
 import { errorMessage, useResource } from '@/features/ui/use-resource';
+import { DAY_FORMS, counted } from '@/lib/ar';
 
 // Two routes, two envelopes, on purpose: the calendar answers with `days` and the
 // proposal list with `items`. Both carry `nameAr` only.
@@ -106,8 +107,9 @@ export function HolidaysScreen() {
         confirmed.push(...(res?.confirmed ?? []));
         notFound.push(...(res?.notFound ?? []));
       }
-      const parts = [`اتأكد ${num(confirmed.length)} يوم`];
-      if (notFound.length) parts.push(`${num(notFound.length)} يوم الخادم مردش عليه: ${notFound.map((d) => dateYMD(d)).join('، ')}`);
+      const parts = [`اتأكد ${counted(confirmed.length, DAY_FORMS)}`];
+      if (notFound.length)
+        parts.push(`${counted(notFound.length, DAY_FORMS)} الخادم مردش عليه: ${notFound.map((d) => dateYMD(d)).join('، ')}`);
       setOk(`${parts.join(' — ')}.`);
       await reload();
     } catch (e) {
@@ -173,7 +175,7 @@ export function HolidaysScreen() {
         <Card
           title={`عطلات ${year}`}
           bodyless
-          aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} يوم`}</span>}
+          aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${counted(rows.length, DAY_FORMS)}`}</span>}
         >
           {loading ? (
             <LoadingRows rows={3} />

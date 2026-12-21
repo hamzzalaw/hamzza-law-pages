@@ -4,8 +4,8 @@ import { useCallback, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, Field, LoadingRows, Menu, Notice, PageHeader, Pill, Sheet, styles as s } from '@/features/ui/kit';
-import { num } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { BRANCH_FORMS, CASE_FORMS, USER_FORMS, counted } from '@/lib/ar';
 
 type Branch = {
   id: string;
@@ -139,7 +139,7 @@ export function BranchesScreen() {
 
       <Card
         title="الفروع"
-        aside={<span className={s.statHint}>{error ? null : loading ? 'جارٍ التحميل…' : `${num(rows.length)} فرع`}</span>}
+        aside={<span className={s.statHint}>{error ? null : loading ? 'جارٍ التحميل…' : `${counted(rows.length, BRANCH_FORMS)}`}</span>}
         bodyless
       >
         {loading ? (
@@ -169,9 +169,9 @@ export function BranchesScreen() {
                     ) : null}
                   </div>
                   <div className={s.rowMeta}>
-                    <span>{num(b.usersCount ?? 0)} مستخدم</span>
+                    <span>{counted(b.usersCount ?? 0, USER_FORMS)}</span>
                     <span aria-hidden="true">—</span>
-                    <span>{num(b.casesCount ?? 0)} قضية</span>
+                    <span>{counted(b.casesCount ?? 0, CASE_FORMS)}</span>
                   </div>
                 </div>
                 <div className={s.rowActions}>

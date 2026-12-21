@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, Columns3, Trash2, X } from 'lucide-react';
-import { arNum } from '@/lib/ar';
+import { ROW_FORMS, arNum, counted } from '@/lib/ar';
 
 export type Col<T> = {
   id: string;
@@ -278,7 +278,7 @@ export function DataTable<T>({
           </button>
         ) : null}
 
-        <span className="muted mr-auto text-[11.5px]">{arNum(sorted.length)} صف</span>
+        <span className="muted mr-auto text-[11.5px]">{counted(sorted.length, ROW_FORMS)}</span>
 
         {selected.length > 0 ? (
           <div className="hidden flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--surface-sunken)] px-2 py-1 md:flex">

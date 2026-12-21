@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { DAY_FORMS, counted } from '@/lib/ar';
 
 // The shared page pattern for these screens: a thin gold eyebrow, the display
 // face for the title, one sentence, then exactly one gold action.
@@ -43,10 +44,7 @@ export function ScreenHeader({
 
 // Arabic counts: 1 يوم, 2 يومين, 3-10 أيام, 11+ يوم.
 function dayCount(n: number, prefix: string): string {
-  if (n === 1) return `${prefix} يوم`;
-  if (n === 2) return `${prefix} يومين`;
-  if (n >= 3 && n <= 10) return `${prefix} ${n} أيام`;
-  return `${prefix} ${n} يوم`;
+  return `${prefix} ${counted(n, DAY_FORMS)}`;
 }
 
 export function countdownTone(days: number | null | undefined): { tone: 'danger' | 'warning' | 'gold' | 'neutral'; label: string } {

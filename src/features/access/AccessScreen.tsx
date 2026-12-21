@@ -19,6 +19,7 @@ import {
 } from '@/features/ui/kit';
 import { dateTime, num, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { HOUR_FORMS, MINUTE_FORMS, SESSION_FORMS, counted } from '@/lib/ar';
 
 type Access = {
   loginUsername?: boolean;
@@ -124,7 +125,7 @@ export function AccessScreen() {
     try {
       const res = await api<{ revoked?: number }>('/auth/security/logout-others', { method: 'POST', body: {} });
       setLogoutSheet(false);
-      setOk(`اتقفلت ${num(res?.revoked ?? 0)} جلسة تانية. الجلسة اللي انت فيها شغالة زي ما هي.`);
+      setOk(`اتقفلت ${counted(res?.revoked ?? 0, SESSION_FORMS)} تانية. الجلسة اللي انت فيها شغالة زي ما هي.`);
       await sessions.reload();
     } catch (e) {
       setError(errorText(e));
@@ -528,9 +529,9 @@ export function AccessScreen() {
 function idleLabel(minutes?: number): string {
   if (!minutes) return '—';
   if (minutes === 43200) return '30 يوم';
-  if (minutes < 60) return `${num(minutes)} دقيقة`;
+  if (minutes < 60) return counted(minutes, MINUTE_FORMS);
   const hours = Math.round(minutes / 60);
-  return hours === 1 ? 'ساعة' : `${num(hours)} ساعات`;
+  return counted(hours, HOUR_FORMS);
 }
 
 function SettingRow({

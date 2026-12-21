@@ -12,6 +12,7 @@ import { api, errorText } from '@/lib/api';
 import { d } from '@/lib/format';
 import { Empty, Section, Spinner } from '@/components/ui';
 import { registerPanel } from '../registry';
+import { JUDGMENT_FORMS, counted } from '@/lib/ar';
 
 type Judgment = {
   id: string;
@@ -180,7 +181,7 @@ function LegalFilePanel({ caseId }: { caseId: string; case?: unknown }) {
                 </div>
                 <p className="mt-1 text-sm text-[color-mix(in_srgb,var(--brand-navy)_80%,transparent)]">{row.details}</p>
                 {row.appealRoute ? <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--brand-navy)_60%,transparent)]">طريق الطعن: {row.appealRoute}</p> : null}
-                {row.appealCount ? <p className="mt-1 text-xs text-[var(--warning-ink)]">اتطاعن عليه في {row.appealCount} حكم</p> : null}
+                {row.appealCount ? <p className="mt-1 text-xs text-[var(--warning-ink)]">اتطاعن عليه في {counted(row.appealCount, JUDGMENT_FORMS)}</p> : null}
               </li>
             ))}
           </ul>

@@ -23,6 +23,7 @@ import { api, errorText } from '@/lib/api';
 import { d, STATUS_LABEL } from '@/lib/format';
 import { Empty, Field, Section, Spinner } from '@/components/ui';
 import { DateField } from '@/components/DateField';
+import { APPEAL_FORMS, DAY_FORMS, counted } from '@/lib/ar';
 
 type Preview = {
   caseId: string;
@@ -362,7 +363,7 @@ function JudgmentInner() {
                     <span className="text-sm text-[var(--text)]/60">{d(row.judgmentDate)}</span>
                   </div>
                   <p className="mt-1 text-sm text-[var(--text)]/80">{row.details}</p>
-                  {row.appealCount > 0 ? <p className="mt-1 text-xs text-[var(--text)]/50">عليه {row.appealCount} طعن مسجل.</p> : null}
+                  {row.appealCount > 0 ? <p className="mt-1 text-xs text-[var(--text)]/50">عليه {counted(row.appealCount, APPEAL_FORMS)} مسجل.</p> : null}
                   <JudgmentNotifications judgmentId={row.id} onChanged={() => void load()} />
                 </li>
               ))}
@@ -407,7 +408,7 @@ function JudgmentInner() {
                     <span className="text-[var(--text)]/60"> — {preview.rule.nameAr} (نسخة {preview.rule.version})</span>
                   </div>
                   <div className="text-xs text-[var(--text)]/60">
-                    {preview.rule.dayType === 'WORKING' ? 'أيام عمل' : 'أيام تقويمية'} — {preview.rule.baseDays} يوم
+                    {preview.rule.dayType === 'WORKING' ? 'أيام عمل' : 'أيام تقويمية'} — {counted(preview.rule.baseDays, DAY_FORMS)}
                     {preview.holidayAdjusted ? ' — اتأجل بسبب عطلة' : ''} — من {d(preview.startDate)}
                   </div>
                   {unapproved ? (

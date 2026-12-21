@@ -6,6 +6,7 @@ import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, Notice, PageHeader, Pill, StatCard, Timeline, styles as s, type TimelineItem } from '@/features/ui/kit';
 import { dateTime, minutesLeft, num, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { DAY_FORMS, MINUTE_FORMS, REQUEST_FORMS, counted } from '@/lib/ar';
 
 type Run = {
   id: string;
@@ -104,7 +105,7 @@ export function BackupScreen() {
                 <span>
                   خلصت{r.finishedAt ? ` في ${dateTime(r.finishedAt)}` : ''}
                   {r.sizeLabel ? ` — حجمها ${r.sizeLabel}` : ''}
-                  {r.durationMs ? ` — استغرقت ${num(Math.max(1, Math.round(r.durationMs / 60000)))} دقيقة` : ''}
+                  {r.durationMs ? ` — استغرقت ${counted(Math.max(1, Math.round(r.durationMs / 60000)), MINUTE_FORMS)}` : ''}
                   {r.location ? ` — محفوظة في ${r.location}` : ''}.
                 </span>
               ) : null}
@@ -170,14 +171,14 @@ export function BackupScreen() {
 
       {health?.stale ? (
         <Notice tone="warn">
-          مفيش نسخة ناجحة من {num(health.staleAfterDays ?? 8)} أيام. النسخة الاحتياطية اللي مش بتتنفذ بتبان ناجحة في السجل وهي مش موجودة —
-          اطلب نسخة دلوقتي.
+          مفيش نسخة ناجحة من {counted(health.staleAfterDays ?? 8, DAY_FORMS)}. النسخة الاحتياطية اللي مش بتتنفذ بتبان ناجحة في السجل وهي مش
+          موجودة — اطلب نسخة دلوقتي.
         </Notice>
       ) : null}
       {health?.runnerLate ? (
         <Notice tone="error">
-          المنفّذ مش بيرد من أكتر من {num(health.runnerLateAfterMinutes ?? 45)} دقيقة. الطلبات بتفضل مستنية — كلّم مدير النظام عشان يشوف جهاز
-          المكتب.
+          المنفّذ مش بيرد من أكتر من {counted(health.runnerLateAfterMinutes ?? 45, MINUTE_FORMS)}. الطلبات بتفضل مستنية — كلّم مدير النظام
+          عشان يشوف جهاز المكتب.
         </Notice>
       ) : null}
 
@@ -208,7 +209,11 @@ export function BackupScreen() {
 
       {/* السجل والشرح بيعرضوا عدّاد «طلب» وعمر آخر نسخة — الاتنين ادعاء لما الطلب يفشل. */}
       <div style={error ? { display: 'none' } : undefined}>
-        <Card title="سجل النسخ" bodyless aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(runs.length)} طلب`}</span>}>
+        <Card
+          title="سجل النسخ"
+          bodyless
+          aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${counted(runs.length, REQUEST_FORMS)}`}</span>}
+        >
           {loading ? (
             <div style={{ padding: 18 }}>
               <div className={s.skel} style={{ width: '60%' }} />

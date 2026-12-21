@@ -7,6 +7,7 @@
 // الصفحة بتترسم بعرض الحاوية مش بمقاسها الأصلي، وبتتعاد الرسمة لما الدرج يتغيّر
 // مقاسه — وإلا مستند حقيقي يطلع صغير جدًا أو أوسع من الشاشة.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PAGE_FORMS, arNum, counted } from '@/lib/ar';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const MAX_PAGES = 20;
@@ -77,7 +78,7 @@ export function PdfCanvasViewer({ blob }: { blob: Blob }) {
         await paint();
         if (cancelled) return;
         if (doc.numPages > MAX_PAGES) {
-          setMessage(`المعاينة بتعرض أول ${MAX_PAGES} صفحة من ${doc.numPages}. نزّل المستند لو عايز الباقي.`);
+          setMessage(`المعاينة بتعرض أول ${counted(MAX_PAGES, PAGE_FORMS)} من ${arNum(doc.numPages)}. نزّل المستند لو عايز الباقي.`);
         }
         setStatus('done');
       } catch (e) {
@@ -123,7 +124,7 @@ export function PdfCanvasViewer({ blob }: { blob: Blob }) {
           {message ?? 'تعذّرت معاينة الملف.'} — استخدم «تحميل» من الجدول.
         </div>
       ) : null}
-      {status === 'done' && pages > 0 ? <p className="mb-2 text-[11.5px] text-[var(--text-subtle)]">{pages} صفحة</p> : null}
+      {status === 'done' && pages > 0 ? <p className="mb-2 text-[11.5px] text-[var(--text-subtle)]">{counted(pages, PAGE_FORMS)}</p> : null}
       <div ref={holder} className="max-h-[70vh] overflow-y-auto" />
       {message && status === 'done' ? <p className="mt-2 text-[11.5px] text-[var(--text-subtle)]">{message}</p> : null}
     </div>

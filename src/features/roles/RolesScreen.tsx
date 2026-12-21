@@ -7,6 +7,7 @@ import { Accordion, Card, EmptyState, Field, LoadingRows, Notice, PageHeader, Pi
 import { num } from '@/features/ui/format';
 import { orUnknown } from '@/features/ui/labels';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { PERMISSION_FORMS, USER_FORMS, counted } from '@/lib/ar';
 
 type Role = { id: string; key: string; nameAr: string; isSystem?: boolean; usersCount?: number; permissions: string[] };
 type CatalogEntry = { key: string; nameAr: string; description?: string | null; module: string; action: string; assignable: boolean };
@@ -234,7 +235,7 @@ export function RolesScreen() {
                 title={role.nameAr}
                 aside={
                   <div className={s.row} style={{ gap: 6 }}>
-                    <Pill tone={isAdminRole ? 'gold' : 'navy'}>{num(perms.length)} صلاحية</Pill>
+                    <Pill tone={isAdminRole ? 'gold' : 'navy'}>{counted(perms.length, PERMISSION_FORMS)}</Pill>
                     {isAdminRole ? <Pill tone="muted">مقفول</Pill> : null}
                   </div>
                 }
@@ -242,7 +243,7 @@ export function RolesScreen() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div className={s.rowMeta}>
                     <span className={s.mono}>{role.key}</span>
-                    <span>— {num(role.usersCount ?? 0)} مستخدم</span>
+                    <span>— {counted(role.usersCount ?? 0, USER_FORMS)}</span>
                     {role.isSystem ? <span>— دور أساسي</span> : null}
                   </div>
 

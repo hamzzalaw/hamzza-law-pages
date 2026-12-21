@@ -1,0 +1,12 @@
+[
+  {
+    "file": "components/smartForm.tsx",
+    "match": "${label} أرقام",
+    "reason": "`label` اسم الحقل («الرقم القومي») مش عدد — الرسالة بتقول «الرقم القومي أرقام فقط»."
+  },
+  {
+    "file": "components/smartForm.tsx",
+    "match": "${label} سنة",
+    "reason": "`label` اسم الحقل مش عدد — «سنة الميلاد سنة من أربعة أرقام»."
+  }
+]

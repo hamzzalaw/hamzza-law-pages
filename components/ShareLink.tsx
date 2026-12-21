@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
-import { arNum } from '@/lib/ar';
+import { MINUTE_FORMS, arNum, counted } from '@/lib/ar';
 
 // A link that leaves the office. POST /api/documents/:id/share-link takes
 // {expiresInMinutes, reason} and answers {url, tokenId, expiresAt,
@@ -159,8 +159,8 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
             </button>
             <span className="muted text-[11px]">
               ينتهي {made.expiresAt ? dt(made.expiresAt) : '—'}
-              {typeof made.expiresInMinutes === 'number' ? ` — ${arNum(made.expiresInMinutes)} دقيقة` : ''}
-              {typeof made.maxExpiresInMinutes === 'number' && made.expiresInMinutes === made.maxExpiresInMinutes ? ` (السقف ${arNum(made.maxExpiresInMinutes)} دقيقة)` : ''}
+              {typeof made.expiresInMinutes === 'number' ? ` — ${counted(made.expiresInMinutes, MINUTE_FORMS)}` : ''}
+              {typeof made.maxExpiresInMinutes === 'number' && made.expiresInMinutes === made.maxExpiresInMinutes ? ` (السقف ${counted(made.maxExpiresInMinutes, MINUTE_FORMS)})` : ''}
             </span>
           </div>
         </div>

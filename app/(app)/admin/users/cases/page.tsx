@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminNav } from '@/features/ui/admin-nav';
+import { GRANT_FORMS, counted } from '@/lib/ar';
 
 type Row = { caseId: string; caseNumber: string; caseYear: number; subject?: string | null; accessLevel: 'READ' | null };
 
@@ -61,7 +62,7 @@ export default function UserCaseAccessPage() {
         <div className="kicker">الإدارة</div>
         <h1 className="display mt-2 text-[28px] sm:text-[34px]">القضايا المسموحة</h1>
         <p className="muted mt-1">
-          {rows ? `${granted} منحة في النتائج الحالية` : 'جارٍ التحميل…'} — المنحة تجعل المستخدم يرى القضية في القوائم والبحث والعدادات، زي ما لو كان محاميًا عليها.
+          {rows ? `${counted(granted, GRANT_FORMS)} في النتائج الحالية` : 'جارٍ التحميل…'} — المنحة تجعل المستخدم يرى القضية في القوائم والبحث والعدادات، زي ما لو كان محاميًا عليها.
         </p>
       </header>
 

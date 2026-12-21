@@ -16,6 +16,7 @@ import { CASE_STATUS, REVIEW_STATUS, label } from '@/lib/enums';
 import { d, dt } from '@/lib/format';
 import { Badge, Button, Card, EmptyState, ErrorState, Select, Skeleton, Table } from '@/components';
 import { ScreenHeader } from './components/screen-header';
+import { CASE_FORMS, DAY_FORMS, arNum, counted, daysLeftText } from '@/lib/ar';
 
 type Row = Record<string, unknown>;
 
@@ -121,7 +122,8 @@ function Remaining({ row }: { row: Row }) {
   const days = row.daysRemaining;
   if (typeof days !== 'number') return <span style={MUTED}>—</span>;
   const color = days < 0 ? 'var(--danger)' : days <= 7 ? 'var(--warning)' : 'var(--text-muted)';
-  const text = days === 0 ? 'النهاردة' : days === 1 ? 'بكرة' : days > 0 ? `${days} يوم` : `فات من ${Math.abs(days)} يوم`;
+  const text =
+    days === 0 ? 'النهاردة' : days === 1 ? 'بكرة' : days > 0 ? daysLeftText(days) : `فات من ${counted(Math.abs(days), DAY_FORMS)}`;
   return (
     <span className="font-semibold" style={{ color }}>
       {text}
@@ -345,7 +347,11 @@ export function BookmarksViewScreen() {
   const columns = COLUMNS[kind] ?? COLUMNS['needs-action'];
   const title = data?.title || LABELS[kind] || 'علامة مرجعية';
   const remaining = data ? Math.max(data.count - rows.length, 0) : 0;
-  const subtitle = data ? (data.count === data.caseCount ? `${data.count} قضية` : `${data.count} بند — ${data.caseCount} قضية`) : undefined;
+  const subtitle = data
+    ? data.count === data.caseCount
+      ? `${counted(data.count, CASE_FORMS)}`
+      : `${arNum(data.count)} بند — ${counted(data.caseCount, CASE_FORMS)}`
+    : undefined;
 
   return (
     <div className="flex flex-col gap-5">

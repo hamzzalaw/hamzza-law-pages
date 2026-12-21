@@ -52,6 +52,22 @@ export const SESSION_FORMS: CountForms = { one: 'جلسة', two: 'جلستين',
 export const EVENT_FORMS: CountForms = { one: 'موعد', two: 'موعدين', few: 'مواعيد', many: 'موعد' };
 export const TASK_FORMS: CountForms = { one: 'مهمة', two: 'مهمتين', few: 'مهام', many: 'مهمة' };
 export const NOTIFICATION_FORMS: CountForms = { one: 'تنبيه', two: 'تنبيهين', few: 'تنبيهات', many: 'تنبيه' };
+export const COPY_FORMS: CountForms = { one: 'نسخة', two: 'نسختين', few: 'نسخ', many: 'نسخة' };
+export const ROW_FORMS: CountForms = { one: 'صف', two: 'صفين', few: 'صفوف', many: 'صف' };
+export const GRANT_FORMS: CountForms = { one: 'منحة', two: 'منحتين', few: 'منح', many: 'منحة' };
+export const APPEAL_FORMS: CountForms = { one: 'طعن', two: 'طعنين', few: 'طعون', many: 'طعن' };
+export const NOTE_FORMS: CountForms = { one: 'ملاحظة', two: 'ملاحظتين', few: 'ملاحظات', many: 'ملاحظة' };
+export const PAGE_FORMS: CountForms = { one: 'صفحة', two: 'صفحتين', few: 'صفحات', many: 'صفحة' };
+export const LETTER_FORMS: CountForms = { one: 'حرف', two: 'حرفين', few: 'حروف', many: 'حرف' };
+export const USER_FORMS: CountForms = { one: 'مستخدم', two: 'مستخدمين', few: 'مستخدمين', many: 'مستخدم' };
+export const CLIENT_FORMS: CountForms = { one: 'موكل', two: 'موكلين', few: 'موكلين', many: 'موكل' };
+export const DOC_FORMS: CountForms = { one: 'مستند', two: 'مستندين', few: 'مستندات', many: 'مستند' };
+export const JUDGMENT_FORMS: CountForms = { one: 'حكم', two: 'حكمين', few: 'أحكام', many: 'حكم' };
+export const REQUEST_FORMS: CountForms = { one: 'طلب', two: 'طلبين', few: 'طلبات', many: 'طلب' };
+export const BRANCH_FORMS: CountForms = { one: 'فرع', two: 'فرعين', few: 'فروع', many: 'فرع' };
+export const PERMISSION_FORMS: CountForms = { one: 'صلاحية', two: 'صلاحيتين', few: 'صلاحيات', many: 'صلاحية' };
+export const POWER_FORMS: CountForms = { one: 'توكيل', two: 'توكيلين', few: 'توكيلات', many: 'توكيل' };
+export const NUMBER_FORMS: CountForms = { one: 'رقم', two: 'رقمين', few: 'أرقام', many: 'رقم' };
 
 /** «باقي ٣ أيام» — «متأخر يومين» — «النهاردة» — the deadline countdown. */
 export function daysLeftText(days: number): string {

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, apiSafe, errorText, tryApi } from '@/lib/api';
 import { d, dt, money, t } from '@/lib/format';
-import { arNum } from '@/lib/ar';
+import { arNum, daysLeftText } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
 import { DownloadButton } from '@/components/DownloadButton';
 import { CancelSession } from '@/components/CancelSession';
@@ -654,7 +654,7 @@ function CaseInner() {
                     </div>
                     <div className="text-xs text-[var(--text-muted)]">
                       {dl.endDate ? `ينتهي ${d(dl.endDate)}` : 'التاريخ لم يُحسب بعد'}
-                      {!done && typeof dl.daysLeft === 'number' ? ` — ${dl.daysLeft < 0 ? `متأخر ${Math.abs(dl.daysLeft)} يوم` : `باقي ${dl.daysLeft} يوم`}` : ''}
+                      {!done && typeof dl.daysLeft === 'number' ? ` — ${daysLeftText(dl.daysLeft)}` : ''}
                     </div>
                   </div>
                   {done ? (

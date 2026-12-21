@@ -8,6 +8,7 @@ import { dateYMD } from '@/features/ui/format';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
 import { ErrorState } from '@/components';
 import s from '@/features/ui/ui.module.css';
+import { CASE_FORMS, counted } from '@/lib/ar';
 
 // عقد /clients: الحقول دي بالظبط هي اللي بيرجّعها الخادم لكل موكل.
 type ClientRow = {
@@ -159,7 +160,7 @@ export function ClientsScreen() {
                       <span>{c.fullName}</span>
                       {c.fileNumber ? <span className={s.sub}>ملف {c.fileNumber}</span> : null}
                     </Link>
-                    <Pill tone="navy">{c.caseCount ?? 0} قضية</Pill>
+                    <Pill tone="navy">{counted(c.caseCount ?? 0, CASE_FORMS)}</Pill>
                   </div>
                   <div className={s.metaGrid}>
                     <span>التليفون: {c.primaryPhone ?? '—'}</span>

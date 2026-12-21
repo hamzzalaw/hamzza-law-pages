@@ -8,6 +8,7 @@ import { ScreenHeader } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
 import { orUnknown, rawHint } from '../ui/labels';
+import { DAY_FORMS, counted } from '@/lib/ar';
 
 type AgendaRow = {
   id: string;
@@ -156,7 +157,7 @@ export function CalendarScreen() {
       ) : rows.length === 0 ? (
         <Card>
           <EmptyState
-            title={`مفيش حركة في ${range} يوم`}
+            title={`مفيش حركة في ${counted(Number(range), DAY_FORMS)}`}
             hint="المدى ده فاضي من الجلسات والمواعيد والمهام. جرّب مدى أطول."
             action={
               <Button variant="ghost" onClick={() => setRange('90')}>

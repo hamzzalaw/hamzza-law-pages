@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { toast } from '@/components/Toast';
 import { d } from '@/lib/format';
-import { arNum } from '@/lib/ar';
+import { POWER_FORMS, counted } from '@/lib/ar';
 import { Empty, Spinner } from '@/components/ui';
 
 type PowerCase = { id: string; caseNumber?: string | null; caseYear?: number | null; subject?: string | null };
@@ -110,7 +110,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[var(--text-subtle)]">
-          {rows ? `${arNum(rows.length)} توكيل` : 'جارٍ التحميل…'} — الرقم القومي مقنّع، وإظهاره بيطلب تأكيد.
+          {rows ? `${counted(rows.length, POWER_FORMS)}` : 'جارٍ التحميل…'} — الرقم القومي مقنّع، وإظهاره بيطلب تأكيد.
         </p>
         <button type="button" className="btn-ghost" onClick={() => setAdding((v) => !v)}>
           {adding ? 'إغلاق' : 'توكيل جديد'}

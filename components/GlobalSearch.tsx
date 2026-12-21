@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, errorText } from '@/lib/api';
+import { CASE_FORMS, CLIENT_FORMS, DOC_FORMS, counted } from '@/lib/ar';
 
 type CaseHit = {
   id: string;
@@ -117,8 +118,8 @@ function matchLine(c: Choice): string {
 
 // The counter that explains a repeated row, when there is one.
 function repeatLine(c: Choice): string | null {
-  if (c.type === 'case' && (c.sameNumberCount ?? 0) > 1) return `نفس الرقم على ${c.sameNumberCount} قضايا`;
-  if (c.type === 'client' && (c.sameNameCount ?? 0) > 1) return `الاسم ده على ${c.sameNameCount} موكلين`;
+  if (c.type === 'case' && (c.sameNumberCount ?? 0) > 1) return `نفس الرقم على ${counted(c.sameNumberCount ?? 0, CASE_FORMS)}`;
+  if (c.type === 'client' && (c.sameNameCount ?? 0) > 1) return `الاسم ده على ${counted(c.sameNameCount ?? 0, CLIENT_FORMS)}`;
   return null;
 }
 
@@ -313,9 +314,9 @@ export function GlobalSearch() {
                   />
                   <span>اعرض المؤرشف</span>
                 </label>
-                <span className="badge border border-[var(--border)]">{(counts.cases ?? 0)} قضية</span>
-                <span className="badge border border-[var(--border)]">{(counts.clients ?? 0)} موكل</span>
-                {documents.length > 0 || counts.documents ? <span className="badge border border-[var(--border)]">{(counts.documents ?? 0)} مستند</span> : null}
+                <span className="badge border border-[var(--border)]">{counted(counts.cases ?? 0, CASE_FORMS)}</span>
+                <span className="badge border border-[var(--border)]">{counted(counts.clients ?? 0, CLIENT_FORMS)}</span>
+                {documents.length > 0 || counts.documents ? <span className="badge border border-[var(--border)]">{counted(counts.documents ?? 0, DOC_FORMS)}</span> : null}
                 {result.normalized && result.normalized !== result.q ? (
                   <span className="rounded bg-[var(--warning-bg)] px-2 py-0.5 text-[var(--warning-ink)]">اتبحث كمان عن: {result.normalized}</span>
                 ) : null}

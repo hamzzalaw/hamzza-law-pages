@@ -13,7 +13,7 @@ import {
 import { api, apiSafe } from '@/lib/api';
 import { d, fullDate, t } from '@/lib/format';
 import { useAuth } from '@/components/auth';
-import { arNum, CASE_FORMS, counted, SESSION_FORMS } from '@/lib/ar';
+import { CASE_FORMS, SESSION_FORMS, arNum, counted } from '@/lib/ar';
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, Skeleton } from '@/components/ds';
 
 type AgendaRow = {
@@ -162,7 +162,7 @@ function Donut({ data, total }: { data: { status: string; n: number }[]; total: 
   const C = 2 * Math.PI * R;
   let offset = 0;
   return (
-    <svg viewBox="0 0 110 110" width={132} height={132} role="img" aria-label={`توزيع ${arNum(total)} قضية على الحالات`} className="shrink-0">
+    <svg viewBox="0 0 110 110" width={132} height={132} role="img" aria-label={`توزيع ${counted(total, CASE_FORMS)} على الحالات`} className="shrink-0">
       <circle cx="55" cy="55" r={R} fill="none" stroke="var(--bg-subtle)" strokeWidth="12" />
       {data.slice(0, 6).map((s, i) => {
         const len = total > 0 ? (s.n / total) * C : 0;

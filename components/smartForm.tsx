@@ -4,17 +4,18 @@
 // المتصفح، وتحذير قبل الخروج من فورم فيه تعديلات مش محفوظة.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LETTER_FORMS, NUMBER_FORMS, counted } from '@/lib/ar';
 
 type Values = Record<string, string>;
 
 export const rules = {
   required: (label: string) => (v: string) => (v.trim() ? null : `${label} مطلوب`),
-  minLen: (label: string, n: number) => (v: string) => (!v.trim() || v.trim().length >= n ? null : `${label} لازم ${n} حروف على الأقل`),
+  minLen: (label: string, n: number) => (v: string) => (!v.trim() || v.trim().length >= n ? null : `${label} لازم ${counted(n, LETTER_FORMS)} على الأقل`),
   digits: (label: string, n?: number) => (v: string) => {
     const t = v.trim();
     if (!t) return null;
     if (!/^\d+$/.test(t)) return `${label} أرقام فقط`;
-    if (n && t.length !== n) return `${label} لازم ${n} أرقام`;
+    if (n && t.length !== n) return `${label} لازم ${counted(n, NUMBER_FORMS)}`;
     return null;
   },
   year: (label: string) => (v: string) => {
