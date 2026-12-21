@@ -61,9 +61,20 @@ for (const route of ROUTES) {
   const claims = CLAIMS ? d.nums > 0 || d.boxes > 0 : false;
   // شاشة مبتجيبش بيانات على الفتح مستحيل يكون عندها وضع خطأ — بنسألها عن الفراغ بس.
   const fetches = !NO_FETCH_ON_OPEN.includes(route) && route !== 'portal/';
-  const why = fetches && !d.err ? 'مفيش رسالة خطأ' : d.emptyState ? 'نص فاضي مع خطأ' : claims ? 'ادعاء مع خطأ' : '';
+  const why = d.onLogin
+    ? 'الفحص واقف على شاشة الدخول — البناء مش مبني بـNEXT_PUBLIC_OPEN_ACCESS=true'
+    : fetches && !d.err
+      ? 'مفيش رسالة خطأ'
+      : d.emptyState
+        ? 'نص فاضي مع خطأ'
+        : claims
+          ? 'ادعاء مع خطأ'
+          : '';
   if (why) failed++;
-  const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes}` : '';
+  // لما الشاشة تفشل، السطر لازم يقول إيه اللي اتشاف فعلاً: نص بطول كام،
+  // وفيه سبينر لسه شغال؟ «مفيش رسالة خطأ» لوحدها مش بتقول إذا كانت الشاشة
+  // لسه بتحمّل ولا فعلاً بتعرض فراغ.
+  const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes} len=${d.len} load=${d.loadingEls}` : ` len=${d.len} load=${d.loadingEls}`;
   console.log(
     `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)}${detail} ${why ? `❌ ${why}` : '✓'}`,
   );

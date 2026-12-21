@@ -34,6 +34,10 @@ f.addEventListener('load',function(){setTimeout(function(){
    emptyState:(function(){var root=d.querySelector('main')||d.body;var hit=0;
      root.querySelectorAll('[data-empty-state]').forEach(function(el){if(vis(el))hit++;});
      return hit>0;})(),
+   // لو الشل وقف على شاشة الدخول، الفحص بيقيس صفحة الدخول مش الشاشة. البناء
+   // من غير NEXT_PUBLIC_OPEN_ACCESS=true بيعمل كده بالظبط، وكان بيطلع «21 شاشة
+   // مفيش رسالة خطأ» — كلها شاشة دخول واحدة.
+   onLogin:(function(){try{return /\/login/.test(f.contentWindow.location.pathname);}catch(e){return false;}})(),
    len:txt.length,
    samples:[],
    nums:(function(){var n=0,samples=window.__s=[];var root=d.querySelector('main')||d.body;root.querySelectorAll('*').forEach(function(el){

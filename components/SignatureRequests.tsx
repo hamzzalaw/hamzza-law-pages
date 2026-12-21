@@ -40,11 +40,18 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
     }
   }, [documentId]);
 
+  const [peopleErr, setPeopleErr] = useState<string | null>(null);
+
   useEffect(() => {
     void load();
     api<Array<{ id: string; fullNameAr?: string; name?: string; isActive?: boolean }>>('/users?limit=200')
       .then((list) => setPeople((Array.isArray(list) ? list : []).filter((u) => u.isActive !== false).map((u) => ({ id: u.id, name: u.fullNameAr ?? u.name ?? '' }))))
-      .catch(() => setPeople([]));
+      .catch(() => {
+        // القايمة الفاضية كانت بتتقري «مفيش مستخدمين في المكتب». المستخدم يقدر
+        // يبعت بالبريد برضه، فبنقول الفشل بدل ما نمنع.
+        setPeople([]);
+        setPeopleErr('تعذّر تحميل قايمة المستخدمين — تقدر تبعت الطلب بالبريد، أو اقفل وجرّب تاني عشان تختار من القايمة.');
+      });
   }, [load]);
 
   async function create() {
@@ -88,6 +95,7 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
 
       {error ? <p className="mt-2 text-sm text-danger" role="alert">{error}</p> : null}
 
+      {peopleErr ? <p className="mt-2 rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-xs text-[var(--warning-ink)]">{peopleErr}</p> : null}
       <div className="mt-3 flex flex-wrap items-end gap-2">
         <div>
           <label className="block text-xs font-semibold" htmlFor="signer">اللي هيوقّع</label>

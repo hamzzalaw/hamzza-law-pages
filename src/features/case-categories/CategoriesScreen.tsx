@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Card, EmptyState, LoadingRows, PageHeader, Pill } from '@/features/ui/kit';
 import { api, errorText } from '@/lib/api';
+import { CASE_FORMS, counted } from '@/lib/ar';
 
 type Category = {
   id: string;
@@ -68,7 +69,9 @@ export function CategoriesScreen() {
       });
       // التعطيل على تصنيف عليه قضايا مسموح، بس المكتب لازم يشوف الرقم قبل ما يمشي.
       if (updated && updated.isActive === false && updated.caseCount > 0) {
-        setNotice(`«${updated.nameAr}» اتعطّل. ${updated.caseCount} قضية عليه ولسه شغالة زي ما هي — هو بس مش هيظهر في «قضية جديدة».`);
+        setNotice(
+          `«${updated.nameAr}» اتعطّل. عليه ${counted(updated.caseCount, CASE_FORMS)} ولسه شغالة زي ما هي — هو بس مش هيظهر في «قضية جديدة».`,
+        );
       }
       setEditing(null);
       await load();
@@ -210,7 +213,7 @@ export function CategoriesScreen() {
                                 حذف
                               </button>
                             ) : (
-                              <span className="muted text-xs">عليه {c.caseCount} قضية — يتعطّل مش يتحذف</span>
+                              <span className="muted text-xs">عليه {counted(c.caseCount, CASE_FORMS)} — يتعطّل مش يتحذف</span>
                             )}
                           </>
                         )}
