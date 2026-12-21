@@ -49,9 +49,15 @@ export function UploadForm({ caseId, onDone }: { caseId: string; onDone?: () => 
   return (
     <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="mb-4 grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-sunken)] p-3 md:grid-cols-4">
       <div className="md:col-span-2">
-        <label htmlFor="doc-file" className="btn-ghost w-full cursor-pointer justify-center">
+        {/* اللابل مش في ترتيب الـtab، والإنبوت المخفي مش قابل للفوكس — فمستخدم
+            الكيبورد مكانش يقدر يرفع ملف خالص. الزرار ده بديل بيشتغل بالكيبورد. */}
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="btn-ghost w-full justify-center"
+        >
           اختار ملف ({DOC_ALLOWED_LABEL})
-        </label>
+        </button>
         <input
           ref={inputRef}
           id="doc-file"

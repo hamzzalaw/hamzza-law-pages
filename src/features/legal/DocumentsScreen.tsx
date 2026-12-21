@@ -11,6 +11,7 @@ import { DownloadButton } from '@/components/DownloadButton';
 import { DocumentPreview } from '@/components/DocumentPreview';
 import { DocumentVersions } from '@/components/DocumentVersions';
 import { ShareLinkButton } from '@/components/ShareLink';
+import { COPY_FORMS, counted } from '@/lib/ar';
 import { Modal } from '@/components/ds';
 import { signState } from '@/lib/doc-sign';
 
@@ -435,7 +436,7 @@ export function DocumentsScreen() {
       ) : null}
 
       {versionsFor ? (
-        <Modal open onClose={() => setVersionsFor(null)} title={`نسخ المستند — ${versionsFor.version} نسخة`} width={620}>
+        <Modal open onClose={() => setVersionsFor(null)} title={`نسخ المستند — ${counted(versionsFor.version, COPY_FORMS)}`} width={620}>
           <DocumentVersions documentId={versionsFor.id} currentVersion={versionsFor.version} onDone={() => reload()} />
         </Modal>
       ) : null}

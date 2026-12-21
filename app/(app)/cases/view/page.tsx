@@ -5,6 +5,7 @@ import { CASE_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, errorText, tryApi } from '@/lib/api';
+import { asset } from '@/lib/base';
 import { d, dt, money, t } from '@/lib/format';
 import { arNum, daysLeftText } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
@@ -522,7 +523,7 @@ function CaseInner() {
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <DownloadButton documentId={doc.id} fileName={doc.fileName} />
-                        <a className="btn-ghost" href={`/documents/sign/?id=${encodeURIComponent(doc.id)}&name=${encodeURIComponent(doc.fileName ?? '')}`}>
+                        <a className="btn-ghost" href={asset(`/documents/sign/?id=${encodeURIComponent(doc.id)}&name=${encodeURIComponent(doc.fileName ?? '')}`)}>
                           توقيع
                         </a>
                       </div>

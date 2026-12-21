@@ -110,6 +110,11 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
           ) : (
             <>
               <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="رقم القضية أو اسم الموكل…" />
+              {error === 'اختار القضية الأول.' ? (
+                <span role="alert" className="mt-1 block text-[11px] font-semibold text-danger">
+                  كتبت «{q}» بس لسه مختارتش — دوس على القضية من القايمة تحت.
+                </span>
+              ) : null}
               {options.length > 0 ? (
                 <ul className="mt-1 space-y-1">
                   {options.map((c) => (
