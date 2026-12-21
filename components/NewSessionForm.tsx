@@ -1,6 +1,8 @@
 'use client';
 
-// «جلسة جديدة». POST /api/sessions writes the calendar event and the session in
+// «جلسة جديدة». الزرار مش بيتطفّي على نقص بيانات: زرار مطفّي من غير سبب =
+// المستخدم بيدوس ومفيش أي حاجة بتحصل ومش عارف ليه. التحقق في submit ورسالته ظاهرة.
+// POST /api/sessions writes the calendar event and the session in
 // one transaction, takes `date` and `time` (not `startsAt`), and defaults the
 // court, circuit and lawyer from the case. A clash is a 409 that writes nothing,
 // so the retry after an override leaves exactly one hearing.
@@ -175,7 +177,7 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
           </button>
         </div>
       ) : (
-        <button type="submit" className="btn-gold" disabled={busy || !picked || !date}>
+                <button type="submit" className="btn-gold" disabled={busy}>
           {busy ? 'جارٍ التسجيل…' : 'تسجيل الجلسة'}
         </button>
       )}
