@@ -105,7 +105,9 @@ export function TasksScreen() {
           options={STATUS_FILTERS.map((f) => ({
             value: f.value,
             label: f.label,
-            count: f.value === 'all' ? rows.length : counts[f.value],
+            // في وضع الخطأ مفيش عدّ — «0» معناها «مفيش مهام»، وده ادعاء
+            // والبيانات ماوصلتش. الشريحة بتفضل من غير رقم.
+            count: error || loading ? undefined : f.value === 'all' ? rows.length : counts[f.value],
           }))}
         />
         {/* فلتر مدعوم على الخادم (mine=1) — مش تصفية محلية */}
