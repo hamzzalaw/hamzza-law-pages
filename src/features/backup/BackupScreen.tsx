@@ -21,6 +21,18 @@ type Run = {
   note?: string | null;
   error?: string | null;
   durationMs?: number | null;
+  trigger?: string | null;
+  triggerLabel?: string | null;
+};
+
+// الجدولة بتيجي من الخادم (`schedule`) — مفيش أي رقم مكتوب هنا. `dailyHour`
+// و`label` من الـAPI، والواجهة بتعرضهم زي ما هما.
+type Schedule = {
+  cron?: string | null;
+  timezone?: string | null;
+  dailyHour?: number | null;
+  label?: string | null;
+  nextRunAt?: string | null;
 };
 
 type Health = {
@@ -42,12 +54,17 @@ const STALE_MINUTES = 60;
 export function BackupScreen() {
   const load = useCallback(async () => {
     const res = await api<unknown>('/admin/backups');
-    const envelope = (res ?? {}) as { health?: Health; backupHealth?: Health };
-    return { runs: listOf<Run>(res), health: envelope.health ?? envelope.backupHealth ?? null };
+    const envelope = (res ?? {}) as { health?: Health; backupHealth?: Health; schedule?: Schedule | null };
+    return {
+      runs: listOf<Run>(res),
+      health: envelope.health ?? envelope.backupHealth ?? null,
+      schedule: envelope.schedule ?? null,
+    };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
   const health = data?.health ?? null;
+  const schedule = data?.schedule ?? null;
   const [requesting, setRequesting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -95,6 +112,8 @@ export function BackupScreen() {
           title: (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <Pill tone={st.tone}>{st.label}</Pill>
+              {/* مين طلب النسخة: الجدولة ولا المكتب ولا المنفّذ — الليبل من الخادم. */}
+              {r.triggerLabel ? <span style={{ fontSize: 11.5, color: 'var(--text-subtle)' }}>({r.triggerLabel})</span> : null}
               <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>{r.fileName ?? 'نسخة احتياطية'}</span>
             </span>
           ),
@@ -168,6 +187,22 @@ export function BackupScreen() {
         </Notice>
       ) : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
+
+      {schedule ? (
+        <Card title="جدولة النسخ">
+          <div className="space-y-1 text-sm">
+            <div className="font-semibold">{schedule.label ?? 'جدولة النسخ التلقائي'}</div>
+            <div style={{ color: 'var(--text-muted)' }}>
+              التالي:{' '}
+              {schedule.nextRunAt ? `${relative(schedule.nextRunAt)} (${dateTime(schedule.nextRunAt)})` : 'الخادم مش راجع ميعاد تالي'}
+            </div>
+            <div className="text-[11.5px]" style={{ color: 'var(--text-subtle)' }} dir="ltr">
+              {schedule.cron ?? '—'}
+              {schedule.timezone ? ` · ${schedule.timezone}` : ''}
+            </div>
+          </div>
+        </Card>
+      ) : null}
 
       {health?.stale ? (
         <Notice tone="warn">

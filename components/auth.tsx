@@ -413,7 +413,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // كان بيرميه على /login قبل ما الصفحة تترسم — فالتوكن مكانه فين؟ ده كان
     // بيقفل الشاشة تمامًا وصلاح ما كانش يقدر يدخل نظامه.
     const isReset = pathname === '/reset' || pathname === '/reset/';
-    if (!me && !isLogin && !isReset && !isPortal) router.replace('/login');
+    // /register مفتوحة للزائر: اللي بيسجّل مكتب جديد مش داخل أصلًا، والحارس كان
+    // هيرميه على /login قبل ما يشوف الشاشة.
+    const isRegister = pathname === '/register' || pathname === '/register/';
+    if (!me && !isLogin && !isReset && !isRegister && !isPortal) router.replace('/login');
     if (me && isLogin) router.replace('/');
     // Forced password change: nothing else opens until the temporary one is replaced.
     if (me && me.mustChangePassword && !isChange) router.replace('/change-password');
