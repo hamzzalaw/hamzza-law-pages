@@ -304,7 +304,9 @@ function JudgmentInner() {
           <h1 className="display mt-2 text-[28px] sm:text-[34px]">سجل الأحكام والطعون</h1>
           <p className="muted mt-1">من هنا تقدر تسجل حكم على قضية، وتشوف مواعيد الطعن المحسوبة.</p>
         </header>
-        {register === null ? (
+        {loadError ? (
+          <Empty>{loadError}</Empty>
+        ) : register === null ? (
           <Empty>جارٍ تحميل الأحكام…</Empty>
         ) : register.length === 0 ? (
           <Empty>مفيش أحكام مسجلة في القضايا المتاحة لك. افتح قضية وسجّل حكمها من «الأحكام» جواها.</Empty>

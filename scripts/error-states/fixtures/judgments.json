@@ -1,0 +1,36 @@
+{
+  "_synthetic": true,
+  "_why": "بيانات صناعية — المكتب مالوش seed للأحكام. الحقول اللي الشاشة بتقراها من الكود (app/(app)/judgments/page.tsx:213): id · caseId · caseNumber · caseYear · judgmentDate · type · details · status.",
+  "items": [
+    {
+      "id": "j-syn-1",
+      "caseId": "case-syn-1",
+      "caseNumber": "1245",
+      "caseYear": 2026,
+      "judgmentDate": "2026-11-18",
+      "type": "حكم ابتدائي",
+      "details": "إلزام المدعى عليه بالمصاريف ومبلغ التعويض المحدد في منطوق الحكم.",
+      "status": "FINAL"
+    },
+    {
+      "id": "j-syn-2",
+      "caseId": "case-syn-2",
+      "caseNumber": "1102",
+      "caseYear": 2026,
+      "judgmentDate": "2026-10-02",
+      "type": "حكم استئناف",
+      "details": "تأييد الحكم المستأنف مع تعديل المصاريف.",
+      "status": "APPEALED"
+    },
+    {
+      "id": "j-syn-3",
+      "caseId": "case-syn-3",
+      "caseNumber": "1301",
+      "caseYear": 2025,
+      "judgmentDate": "2026-09-14",
+      "type": "حكم جنح",
+      "details": "براءة لعدم كفاية الأدلة.",
+      "status": "FINAL"
+    }
+  ]
+}

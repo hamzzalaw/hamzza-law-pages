@@ -1,0 +1,19 @@
+{
+  "_synthetic": true,
+  "_why": "إعلان الحكم الصناعي لـj-syn-2 — الشكل من components/JudgmentNotifications.tsx (judgmentId · activeNotificationId · items[]).",
+  "judgmentId": "j-syn-2",
+  "activeNotificationId": "n-j-syn-2-1",
+  "items": [
+    {
+      "id": "n-j-syn-2-1",
+      "notifiedAt": "2026-11-25",
+      "method": "BAILIFF",
+      "referenceNo": "4412",
+      "authority": "محضرين المنصورة",
+      "notes": null,
+      "active": true,
+      "cancelled": false,
+      "createdAt": "2026-11-25"
+    }
+  ]
+}
