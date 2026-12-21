@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { DocumentSign } from '@/components/DocumentSign';
+import { SignatureRequests } from '@/components/SignatureRequests';
 import { Empty, Spinner } from '@/components/ui';
 
 function SignInner() {
@@ -28,6 +29,7 @@ function SignInner() {
         </Link>
       </div>
       <DocumentSign documentId={id} documentName={name} />
+      <SignatureRequests documentId={id} />
     </div>
   );
 }
