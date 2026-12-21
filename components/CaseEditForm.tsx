@@ -7,7 +7,7 @@
 // assuming the save did what it was asked.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { DateField } from '@/components/DateField';
 import { Spinner } from '@/components/ui';
 
@@ -96,6 +96,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
   const [lawyers, setLawyers] = useState<Array<{ id: string; name: string }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [refsFailed, setRefsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -110,9 +111,19 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
       } catch (e) {
         if (alive) setError(errorText(e));
       }
-      const r = await apiSafe<Ref>('/reference/bootstrap');
+      // فشل التحميل هنا بيخلي قوايم المحاكم/المحامين فاضية، والمستخدم يفتكر
+      // إن المكتب مالوش محاكم أو إن مفيش محامين — بنقولها صريحة بدل الفراغ.
+      let failed = false;
+      const r = await api<Ref>('/reference/bootstrap').catch(() => {
+        failed = true;
+        return null as Ref | null;
+      });
       if (alive) setRef({ courts: r?.courts ?? [], categories: r?.categories ?? [] });
-      const users = await apiSafe<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500');
+      const users = await api<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500').catch(() => {
+        failed = true;
+        return null;
+      });
+      if (alive) setRefsFailed(failed);
       if (alive) {
         const rows = Array.isArray(users) ? users : [];
         setLawyers(
@@ -202,6 +213,11 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
       {original.archivedAt ? (
         <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning-ink)]">
           القضية دي في الأرشيف. التعديل مسموح، بس لازم ترجعها من «المحذوفة» لو عايز تشتغل عليها تاني.
+        </div>
+      ) : null}
+      {refsFailed ? (
+        <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning-ink)]">
+          تعذّر تحميل المحاكم أو المحامين — القوايم ناقصة عشان الطلب فشل، مش عشان مفيش بيانات. القيم الحالية للقضية محفوظة زي ما هي.
         </div>
       ) : null}
       {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}

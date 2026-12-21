@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { Field, Notice, styles as s } from '@/features/ui/kit';
 import { DateField } from '@/features/ui/date-field';
 
@@ -15,9 +15,17 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  // القايمة الفاضية كانت بتتقري «مفيش قضايا» حتى لما الطلب نفسه يفشل، فالبند
+  // بيتحفظ على المكتب والمستخدم فاكر إنه ربطه بقضية. الفشل بقى حالة صريحة.
+  const [casesFailed, setCasesFailed] = useState(false);
 
   useEffect(() => {
-    apiSafe<{ items: CaseOption[] }>('/cases?limit=200').then((res) => setCases(res?.items ?? []));
+    api<{ items: CaseOption[] }>('/cases?limit=200')
+      .then((res) => setCases(res?.items ?? []))
+      .catch(() => {
+        setCases([]);
+        setCasesFailed(true);
+      });
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -101,6 +109,9 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
         </Field>
       </div>
 
+      {casesFailed ? (
+        <Notice tone="warn">تعذّر تحميل قضايا المكتب — مش هينفع تربط البند بقضية دلوقتي. البند هيتحفظ على المكتب، أو اقفل وجرّب تاني.</Notice>
+      ) : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 

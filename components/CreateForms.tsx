@@ -158,6 +158,7 @@ export function CaseCreateForm() {
   // فالقايمة دي شرط للحفظ مش تحسين. لو رجعت فاضية أو فشلت، الحفظ بيتقفل بسبب.
   const [lawyers, setLawyers] = useState<LawyerOption[]>([]);
   const [lawyersErr, setLawyersErr] = useState<string | null>(null);
+  const [listsErr, setListsErr] = useState<string | null>(null);
   // رسالة الخادم بتروح على الحقل نفسه، مش على البانر العام.
   const [lawyerError, setLawyerError] = useState<string | null>(null);
   const [opponents, setOpponents] = useState<string[]>(['']);
@@ -200,8 +201,20 @@ export function CaseCreateForm() {
   const { dialog } = useLeaveGuard(f.dirty);
 
   useEffect(() => {
-    apiSafe<Ref>('/reference/bootstrap').then((r) => setRef({ courts: r?.courts ?? [], categories: r?.categories ?? [] }));
-    apiSafe<{ items: ClientOption[] }>('/clients').then((r) => setClients(r?.items ?? []));
+    // نفس قاعدة المحامين: قايمة فاضية بعد فشل طلب ≠ «مفيش محاكم/تصنيفات/موكلين».
+    // من غير اللافتة دي المستخدم بيدوّر على محكمة مش موجودة ويفتكرها اتشالت.
+    api<Ref>('/reference/bootstrap')
+      .then((r) => setRef({ courts: r?.courts ?? [], categories: r?.categories ?? [] }))
+      .catch(() => {
+        setRef({ courts: [], categories: [] });
+        setListsErr('تعذّر تحميل المحاكم والتصنيفات — القوايم فاضية عشان الطلب فشل، مش عشان مفيش بيانات.');
+      });
+    api<{ items: ClientOption[] }>('/clients')
+      .then((r) => setClients(r?.items ?? []))
+      .catch(() => {
+        setClients([]);
+        setListsErr('تعذّر تحميل قايمة الموكلين — مش هينفع تسجّل قضية بموكل دلوقتي. اقفل وجرّب تاني.');
+      });
     // نفس مصدر الأجندة: /users هو اللي فيه المحامون. الفلتر على الدور والنشاط،
     // والقايمة الفاضية بتتقري كـ«مفيش محامي متاح» مش كـ«اختياري».
     apiSafe<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500')
@@ -411,6 +424,7 @@ export function CaseCreateForm() {
             ) : null}
           </div>
         ) : null}
+        {listsErr ? <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{listsErr}</div> : null}
         {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{lawyersErr}</div> : null}
         {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">

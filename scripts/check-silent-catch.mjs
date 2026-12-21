@@ -97,7 +97,9 @@ for (const file of files) {
       used.add(hit);
       continue;
     }
-    bad.push({ file: rel, line, text: text.slice(0, 110) });
+    // اسم الستيت اللي بيتملى بفراغ: هو اللي المستخدم بيشوف نتيجته على الشاشة.
+    const target = (text.match(/set[A-Za-z0-9_]+/) || [''])[0];
+    bad.push({ file: rel, line, text: text.slice(0, 110), target });
   }
 }
 
@@ -138,12 +140,24 @@ if (safeSites.length > debt.baseline) {
 }
 
 const stale = allow.filter((a) => !used.has(a));
-for (const b of bad) console.log(`❌ ${b.file}:${b.line}  ${b.text}`);
+for (const b of bad) {
+  // السطر لوحده («سطر ٤٧») مش بيقول ليه. اللي بيصلحه لازم يعرف المستخدم
+  // هيشوف إيه: شاشة بتقول «مفيش بيانات» وهو مش عارف إن الطلب فشل.
+  const what = b.target ? `«${b.target}» هتفضل فاضية` : 'القيمة هتفضل فاضية';
+  console.log(`❌ ${b.file}:${b.line}`);
+  console.log(`   ${what}، والمستخدم هيفتكر «مفيش بيانات» — مش إن الطلب فشل.`);
+  console.log(`   الكود: ${b.text}`);
+  console.log(
+    '   الإصلاح: سجّل الفشل (set*Error / set*Failed) أو اعرض لافتة. لو الفراغ مش بيضر، ضيفه في scripts/silent-catch-allow.json بسبب مكتوب.',
+  );
+}
 for (const a of stale) console.log(`❌ مدخل قديم في القايمة مش لاقي اللي بيوصفه: ${a.file} — «${a.match}»`);
 
 if (bad.length || stale.length || debtFailed) {
-  console.error(`\n${bad.length} catch بيحوّل فشل لفراغ من غير ما يسجّله${stale.length ? ` · ${stale.length} مدخل قديم` : ''}`);
-  console.error('سجّل الفشل في ستيت (set*Error / set*Failed) أو اعرض لافتة. لو مش بيضر، ضيفه في scripts/silent-catch-allow.json بسبب.');
+  console.error(
+    `\n${bad.length} مكان بيقول للمستخدم «مفيش حاجة» وهو مش عارف إن الطلب فشل${stale.length ? ` · ${stale.length} مدخل قديم` : ''}`,
+  );
+  console.error('كل سطر فوق = شاشة هتكدب على اللي بيستخدمها. سجّل الفشل في ستيت أو اعرض لافتة.');
   process.exit(1);
 }
 console.log(
