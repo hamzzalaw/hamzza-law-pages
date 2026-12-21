@@ -49,7 +49,9 @@ type Response = {
 };
 
 const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'info' | 'neutral' }> = {
-  PENDING: { label: 'محتاج مراجعة', tone: 'warning' },
+  // «محتاج مراجعة» حالة إجرائية مش وقت. الكهرماني في النظام معناه «الوقت
+  // بيضغط» — ولما الشارتين يبقوا كهرماني جنب بعض، بيقولوا نفس الحاجة بصوت أعلى.
+  PENDING: { label: 'محتاج مراجعة', tone: 'neutral' },
   UNDER_REVIEW: { label: 'تحت المراجعة', tone: 'info' },
   REVIEWED: { label: 'اتراجع', tone: 'info' },
   APPROVED: { label: 'معتمد', tone: 'success' },

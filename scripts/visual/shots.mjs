@@ -22,6 +22,7 @@ const OUT = join(REPO, 'out');
 const SHOTS = join(HERE, 'shots');
 const FIXTURES = join(REPO, 'scripts', 'error-states', 'fixtures');
 const missingFixtures = [];
+let refusedShots = 0;
 const WEB_PORT = 8099;
 const CDP_PORT = 9222;
 
@@ -371,6 +372,7 @@ try {
           : PROBE
             ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
             : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/${QUERY ? `?${QUERY}` : ''}`;
+        const missingBefore = missingFixtures.length;
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
@@ -734,8 +736,16 @@ try {
         // على الموبايل captureBeyondViewport بيقصّ من ناحية ويطلع صورة مش
         // مطابقة للشاشة، فبنصوّر الفيوپورت نفسه.
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
-        writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
-        console.log('✓', mode, theme, screen);
+        // مسار من غير fixture = الهارنس رد [] مكان الخادم. اللقطة دي بتقول
+        // «شوفت الشاشة» وهي شافت رد مخترع، فمابتتكتبش خالص.
+        if (missingFixtures.length > missingBefore) {
+          refusedShots++;
+          const miss = [...new Set(missingFixtures.slice(missingBefore))].join(' · ');
+          console.error(`✗ ${mode} ${theme} ${screen} — اللقطة مااتكتبتش: مسار من غير fixture (${miss})`);
+        } else {
+          writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
+          console.log('✓', mode, theme, screen);
+        }
         await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
       }
     }
@@ -743,6 +753,10 @@ try {
 } finally {
   browser.kill();
   web.close();
+}
+if (refusedShots > 0) {
+  console.error(`\n${refusedShots} لقطة اترفضت — الشاشات دي مش متفقّدة لحد ما يبقى لمساراتها fixture.`);
+  process.exitCode = 1;
 }
 if (missingFixtures.length > 0) {
   const uniq = [...new Set(missingFixtures)];

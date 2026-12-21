@@ -168,12 +168,16 @@ export function TasksScreen() {
                           {r.description ? <span className={s.sub}>{r.description}</span> : null}
                         </span>
                       </td>
+                      {/* شارة بلون حالة واسمها «—» بتقول حاجة وتنفيها في نفس الوقت.
+                          من غير ليبل من الخادم مفيش شارة — شرطة محايدة بس. */}
                       <td>
-                        <Pill tone={priorityTone(r.priority)}>{r.priorityLabel ?? '—'}</Pill>
+                        {r.priorityLabel ? (
+                          <Pill tone={priorityTone(r.priority)}>{r.priorityLabel}</Pill>
+                        ) : (
+                          <span className={s.sub}>—</span>
+                        )}
                       </td>
-                      <td>
-                        <Pill tone={statusTone(r.status)}>{r.statusLabel ?? '—'}</Pill>
-                      </td>
+                      <td>{r.statusLabel ? <Pill tone={statusTone(r.status)}>{r.statusLabel}</Pill> : <span className={s.sub}>—</span>}</td>
                       <td>{r.assigneeName ?? '—'}</td>
                       <td className={s.num}>{r.dueDate ? dateYMD(r.dueDate) : '—'}</td>
                       <td>
@@ -202,7 +206,7 @@ export function TasksScreen() {
                       <span>{r.title}</span>
                       {r.description ? <span className={s.sub}>{r.description}</span> : null}
                     </span>
-                    <Pill tone={statusTone(r.status)}>{r.statusLabel ?? '—'}</Pill>
+                    {r.statusLabel ? <Pill tone={statusTone(r.status)}>{r.statusLabel}</Pill> : <span className={s.sub}>—</span>}
                   </div>
                   <div className={s.metaGrid}>
                     <span>الأولوية: {r.priorityLabel ?? '—'}</span>
