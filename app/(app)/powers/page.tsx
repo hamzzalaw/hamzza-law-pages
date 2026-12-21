@@ -161,6 +161,7 @@ export default function PowersPage() {
   const [confirmingExpiry, setConfirmingExpiry] = useState<Power | null>(null);
   const [docsFor, setDocsFor] = useState<Power | null>(null);
   const [docs, setDocs] = useState<Doc[] | null>(null);
+  const [docsFailed, setDocsFailed] = useState(false);
   const [docsBusy, setDocsBusy] = useState(false);
   const [linking, setLinking] = useState<Power | null>(null);
   const [linkCaseId, setLinkCaseId] = useState('');
@@ -169,7 +170,8 @@ export default function PowersPage() {
 
   const counts = useMemo(
     () => ({
-      all: powers.length,
+      // «الكل» كان بيعدّ المؤرشف والقايمة بتخفيه — رقم مش مطابق للي تحته.
+      all: powers.filter((p) => statusOf(p) !== 'ARCHIVED').length,
       active: powers.filter((p) => ['ACTIVE', 'EFFECTIVE'].includes(statusOf(p))).length,
       soon: powers.filter((p) => statusOf(p) === 'EXPIRING_SOON').length,
       passed: powers.filter((p) => statusOf(p) === 'END_DATE_PASSED').length,
@@ -207,12 +209,15 @@ export default function PowersPage() {
     }
     let alive = true;
     setDocsBusy(true);
+    setDocsFailed(false);
     api<unknown>(`/powers-of-attorney/${docsFor.id}/documents`)
       .then((res) => {
         if (alive) setDocs(listOf<Doc>(res));
       })
       .catch(() => {
-        if (alive) setDocs([]);
+        // فشل التحميل كان بيبقى setDocs([]) والشيت يقول «مفيش مستندات على
+        // التوكيل» — فراغ بيدّعي حقيقة. دلوقتي الفشل بيتسجّل وبيتعرض.
+        if (alive) setDocsFailed(true);
       })
       .finally(() => {
         if (alive) setDocsBusy(false);
@@ -327,6 +332,7 @@ export default function PowersPage() {
 
       <Card bodyless>
         <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {error ? null : (
           <ChipBar<Filter>
             label="تصفية التوكيلات"
             value={filter}
@@ -341,6 +347,7 @@ export default function PowersPage() {
               { value: 'archived', label: 'مؤرشف', count: counts.archived },
             ]}
           />
+          )}
           <input
             className={s.input}
             value={q}
@@ -352,7 +359,7 @@ export default function PowersPage() {
 
         {loading ? (
           <LoadingRows rows={4} />
-        ) : rows.length === 0 ? (
+        ) : error ? null : rows.length === 0 ? (
           <EmptyState
             title="مفيش توكيلات مطابقة"
             body="التوكيل بيتسجل من ملف الموكل. افتح الموكل وسجّل توكيله، وهيظهر هنا على طول."
@@ -509,6 +516,17 @@ export default function PowersPage() {
       >
         {docsBusy ? (
           <LoadingRows rows={2} />
+        ) : docsFailed ? (
+          <Notice
+            tone="error"
+            action={
+              <button type="button" className={s.btnGhost} onClick={() => setDocsFor(docsFor)}>
+                إعادة المحاولة
+              </button>
+            }
+          >
+            تعذّر تحميل مستندات التوكيل.
+          </Notice>
         ) : !docs || docs.length === 0 ? (
           <EmptyState title="مفيش مستندات على التوكيل" body="ارفع صورة التوكيل من ملف الموكل، وهتظهر هنا." />
         ) : (

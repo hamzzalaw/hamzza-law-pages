@@ -46,6 +46,13 @@ echo "main_push_exit=$main_st"
 main_sha=$(git rev-parse --short HEAD)
 echo "main_sha=$main_sha"
 
+echo "== 2.5) البوابة"
+node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ بصمت — check:silent-catch"
+node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
+node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
+npx tsc --noEmit || die "tsc فشل"
+npx prettier --check . >/dev/null || die "format:check فشل"
+
 echo "== 3) بناء"
 export NEXT_PUBLIC_BASE_PATH="$BASE_PATH" NEXT_PUBLIC_OPEN_ACCESS=true NEXT_PUBLIC_API_URL="$API_URL"
 if ! npm run build > /tmp/pub-build.log 2>&1; then
