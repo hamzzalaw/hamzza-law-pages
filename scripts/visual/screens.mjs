@@ -13,6 +13,7 @@ export const SCREENS = [
   'clients',
   'sessions',
   'documents',
+  'powers',
   'finance',
   'notifications',
   'admin/channels',
