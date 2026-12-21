@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useAuth } from '@/components/auth';
 import { feeKindLabel } from '../kinds';
 import { api, errorText } from '@/lib/api';
 import { Card, ChipBar, Field, Notice, Pill, Sheet, styles as s } from '@/features/ui/kit';
@@ -48,6 +49,28 @@ export function FeeTable({
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('open');
   const [paying, setPaying] = useState<Fee | null>(null);
+  // إلغاء البند مش حذف: الخادم بيحوّل الحالة CANCELLED وبيسيب أثر. والزرار
+  // بيظهر لصاحب `financial:approve` بس — نفس اللي الخادم بيحرس بيه.
+  const { me } = useAuth();
+  const canCancel = (me?.permissions ?? []).includes('financial:approve');
+  const [canceling, setCanceling] = useState<Fee | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  async function cancelFee(fee: Fee) {
+    setCancelBusy(true);
+    setCancelError(null);
+    try {
+      await api(`/fees/${fee.id}`, { method: 'DELETE' });
+      setCanceling(null);
+      onPaid();
+    } catch (err) {
+      // رسالة الخادم العربية زي ما هي (409 = عليه دفعات أو ملغي أصلًا).
+      setCancelError(errorText(err));
+    } finally {
+      setCancelBusy(false);
+    }
+  }
 
   const counts = useMemo(() => {
     const open = fees.filter((f) => f.status !== 'PAID' && f.status !== 'CANCELLED');
@@ -178,14 +201,29 @@ export function FeeTable({
                       {f.status === 'PAID' || f.status === 'CANCELLED' ? (
                         <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
                       ) : (
-                        <button
-                          type="button"
-                          className={s.btnGhost}
-                          style={{ padding: '0 12px', fontSize: 12.5 }}
-                          onClick={() => setPaying(f)}
-                        >
-                          تسجيل دفعة
-                        </button>
+                        <div className={s.row} style={{ gap: 6 }}>
+                          <button
+                            type="button"
+                            className={s.btnGhost}
+                            style={{ padding: '0 12px', fontSize: 12.5 }}
+                            onClick={() => setPaying(f)}
+                          >
+                            تسجيل دفعة
+                          </button>
+                          {canCancel ? (
+                            <button
+                              type="button"
+                              className={s.btnGhost}
+                              style={{ padding: '0 12px', fontSize: 12.5 }}
+                              onClick={() => {
+                                setCancelError(null);
+                                setCanceling(f);
+                              }}
+                            >
+                              إلغاء البند
+                            </button>
+                          ) : null}
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -195,6 +233,38 @@ export function FeeTable({
           </table>
         </div>
       )}
+
+      {canceling ? (
+        <SheetShell
+          title="إلغاء البند المالي"
+          description="ده مش حذف: البند بيفضل في السجل بحالة «ملغي»، ومش بيتشال من القاعدة."
+          onClose={() => setCanceling(null)}
+        >
+          <div className="space-y-3">
+            <p className="text-sm">
+              هيتلغي البند <strong>{canceling.title}</strong> بمبلغ <strong>{egp(canceling.amount)}</strong>. لو عليه أي دفعة معتمدة أو
+              معلّقة، الخادم هيرفض الإلغاء وهيطلب منك تعتمدها أو ترفضها الأول.
+            </p>
+            {cancelError ? (
+              <div
+                role="alert"
+                className="rounded-lg border px-3 py-2 text-sm text-danger"
+                style={{ borderColor: 'var(--danger)', background: 'var(--danger-bg)' }}
+              >
+                {cancelError}
+              </div>
+            ) : null}
+            <div className={s.row} style={{ gap: 8, justifyContent: 'flex-end' }}>
+              <button type="button" className={s.btnGhost} onClick={() => setCanceling(null)} disabled={cancelBusy}>
+                رجوع
+              </button>
+              <button type="button" className="btn-gold" onClick={() => void cancelFee(canceling)} disabled={cancelBusy}>
+                {cancelBusy ? 'جارٍ الإلغاء…' : 'أكّد إلغاء البند'}
+              </button>
+            </div>
+          </div>
+        </SheetShell>
+      ) : null}
 
       {paying ? (
         <PaymentSheet

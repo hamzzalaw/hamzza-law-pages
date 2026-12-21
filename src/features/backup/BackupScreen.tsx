@@ -194,7 +194,9 @@ export function BackupScreen() {
             <div className="font-semibold">{schedule.label ?? 'جدولة النسخ التلقائي'}</div>
             <div style={{ color: 'var(--text-muted)' }}>
               التالي:{' '}
-              {schedule.nextRunAt ? `${relative(schedule.nextRunAt)} (${dateTime(schedule.nextRunAt)})` : 'الخادم مش راجع ميعاد تالي'}
+              {/* relative() بتحسب الفرق من دلوقتي للورا، فميعاد جاي كانت بتطلع «الآن».
+                للميعاد الجاي بنكتب التاريخ نفسه. */}
+              {schedule.nextRunAt ? dateTime(schedule.nextRunAt) : 'الخادم مش راجع ميعاد تالي'}
             </div>
             <div className="text-[11.5px]" style={{ color: 'var(--text-subtle)' }} dir="ltr">
               {schedule.cron ?? '—'}
