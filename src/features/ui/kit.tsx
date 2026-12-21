@@ -511,6 +511,7 @@ export function Sheet({
   children,
   footer,
   labelledBy,
+  error,
 }: {
   open: boolean;
   onClose: () => void;
@@ -519,6 +520,8 @@ export function Sheet({
   children?: React.ReactNode;
   footer?: React.ReactNode;
   labelledBy?: string;
+  /** رفض من الخادم أو تحقق محلي: بيتعرض جوّه الشيت، مش على الصفحة ورا المودال. */
+  error?: string | null;
 }) {
   const titleId = useId();
   return (
@@ -541,7 +544,10 @@ export function Sheet({
           ×
         </button>
       </div>
-      <div className={s.sheetBody}>{children}</div>
+      <div className={s.sheetBody}>
+        {children}
+        {error ? <Notice tone="error">{error}</Notice> : null}
+      </div>
       {footer ? <div className={s.sheetFoot}>{footer}</div> : null}
     </Dialog>
   );

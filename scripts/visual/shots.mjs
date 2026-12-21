@@ -68,7 +68,13 @@ const SHOT_DIALOG = process.argv.includes('--shot-dialog');
 const NAV = process.argv.includes('--nav');
 // --click "نص الزرار": بيدوس على أول عنصر نصّه مطابق قبل اللقطة، عشان الحالات
 // اللي ورا تابي أو شيت (تقارير مالية، شيت مستخدم جديد) تتشوف بدل ما تفضل «غير مقاسة».
-const CLICK = arg('click', '');
+// --click "أ|ب": سلسلة دوسات بالترتيب. حالة زي «افتح الشيت ثم ابعت الفورم فاضي»
+// مكانتش تتشوف بضغطة واحدة، وأي رسالة تحقق بتظهر ورا المودال كانت هتفضل مخفية.
+const CLICKS = arg('click', '')
+  .split('|')
+  .map((x) => x.trim())
+  .filter(Boolean);
+const CLICK = CLICKS.join(' · ');
 // اسم اللقطة مش ممكن يكون النص العربي نفسه (بيتشال كله في التنضيف)، فبيتاخد
 // من --click-name، ولو مفيش بيبقى hash قصير عشان اللقطات ما تدوسش على بعض.
 const CLICK_NAME = (() => {
@@ -768,25 +774,28 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
-        if (CLICK) {
-          const clicked = await cdp.send('Runtime.evaluate', {
-            returnByValue: true,
-            expression: `(() => {
-              const t = ${JSON.stringify(CLICK)};
-              const els = Array.from(document.querySelectorAll('button,a,[role=tab],[role=button],label,li'));
-              const el = els.find((e) => (e.textContent || '').trim() === t) || els.find((e) => (e.textContent || '').includes(t));
-              if (!el) return 'not-found';
-              el.click();
-              return 'clicked';
-            })()`,
-          });
+        let clickFailed = false;
+        for (const label of CLICKS) {
+          const expr = `(() => {
+            const t = ${JSON.stringify(label)};
+            const els = Array.from(document.querySelectorAll('button,a,[role=tab],[role=button],label,li'));
+            const el = els.find((e) => (e.textContent || '').trim() === t) || els.find((e) => (e.textContent || '').includes(t));
+            if (!el) return 'not-found';
+            el.click();
+            return 'clicked';
+          })()`;
+          const clicked = await cdp.send('Runtime.evaluate', { returnByValue: true, expression: expr });
           if (clicked.result?.value !== 'clicked') {
             clickMissed++;
-            console.error(`✗ ${mode} ${theme} ${screen} — مفيش عنصر نصّه «${CLICK}»: اللقطة مااتكتبتش`);
-            await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
-            continue;
+            console.error(`✗ ${mode} ${theme} ${screen} — مفيش عنصر نصّه «${label}»: اللقطة مااتكتبتش`);
+            clickFailed = true;
+            break;
           }
           await sleep(900);
+        }
+        if (clickFailed) {
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
         }
         if (SCROLL_TO) {
           const scrolled = await cdp.send('Runtime.evaluate', {

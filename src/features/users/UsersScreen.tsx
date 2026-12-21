@@ -297,6 +297,7 @@ export function UsersScreen() {
                     style={{ padding: '0 12px', fontSize: 12.5 }}
                     onClick={() => {
                       setEditing(u);
+                      setActionError(null);
                       setEditDraft({
                         fullNameAr: u.fullNameAr,
                         jobTitle: u.jobTitle ?? '',
@@ -317,6 +318,7 @@ export function UsersScreen() {
                         label: 'تعديل البيانات',
                         onSelect: () => {
                           setEditing(u);
+                          setActionError(null);
                           setEditDraft({
                             fullNameAr: u.fullNameAr,
                             jobTitle: u.jobTitle ?? '',
@@ -331,6 +333,7 @@ export function UsersScreen() {
                         label: 'تصفير كلمة السر',
                         onSelect: () => {
                           setResetting(u);
+                          setActionError(null);
                           setNewPassword('');
                         },
                       },
@@ -384,6 +387,7 @@ export function UsersScreen() {
         open={creating}
         onClose={() => setCreating(false)}
         title="مستخدم جديد"
+        error={actionError}
         description="بيبدأ بكلمة مرور مؤقتة، وبيتطلب منه يغيّرها أول دخول."
         footer={
           <>
@@ -470,6 +474,7 @@ export function UsersScreen() {
       <Sheet
         open={editing !== null}
         onClose={() => setEditing(null)}
+        error={actionError}
         title={editing ? `تعديل ${editing.fullNameAr}` : 'تعديل مستخدم'}
         footer={
           <>
@@ -554,6 +559,7 @@ export function UsersScreen() {
         open={resetting !== null}
         onClose={() => setResetting(null)}
         title="تصفير كلمة السر"
+        error={actionError}
         description={resetting ? `${resetting.fullNameAr} هيدخل بالكلمة الجديدة مرة واحدة، وبيتطلب منه يغيّرها.` : ''}
         footer={
           <>
