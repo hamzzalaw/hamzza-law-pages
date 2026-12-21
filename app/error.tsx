@@ -20,7 +20,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-6" dir="rtl">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-6" dir="rtl">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
         <h1 className="text-lg font-extrabold text-[var(--text)]">الصفحة دي محتاجة تحميل من جديد</h1>
         <p className="mt-2 text-sm text-[var(--text-muted)]">
