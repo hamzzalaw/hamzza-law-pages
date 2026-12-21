@@ -22,6 +22,8 @@ const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'mut
   PAID: { label: 'مدفوع', tone: 'ok' },
   PARTIALLY_PAID: { label: 'مدفوع جزئيًا', tone: 'warn' },
   UNPAID: { label: 'مستحق', tone: 'red' },
+  // الخادم بيبعت PARTIAL كمان، والشاشة كانت بتطبع الكود الخام في الجدول.
+  PARTIAL: { label: 'مسددة جزئيًا', tone: 'warn' },
   CANCELLED: { label: 'ملغي', tone: 'muted' },
 };
 
@@ -135,7 +137,8 @@ export function FeeTable({
             </thead>
             <tbody>
               {rows.map((f) => {
-                const st = STATUS[f.status] ?? { label: f.status, tone: 'muted' as const };
+                // مفيش كود خام في الشاشة: الحالة اللي مش معروفة بتتقال كده، مش بتتطبع.
+                const st = STATUS[f.status] ?? { label: 'حالة مش معروفة', tone: 'muted' as const };
                 const late = f.status !== 'PAID' && isOverdue(f.dueDate);
                 return (
                   <tr key={f.id}>

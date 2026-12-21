@@ -53,7 +53,11 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
       return;
     }
     if (!date) {
-      setError('تاريخ الجلسة مطلوب');
+      setError('اختار تاريخ الجلسة — من التقويم أو اكتبه زي 21/12/2026.');
+      return;
+    }
+    if (!time) {
+      setError('اختار وقت الجلسة.');
       return;
     }
     setBusy(true);
@@ -88,8 +92,10 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
     }
   }
 
+  // noValidate: التحقق بتاع المتصفح كان بيوقف الإرسال ويعرض فقاعته على حقل
+  // مش في الشاشة، فالمستخدم بيدوس «تسجيل الجلسة» ومفيش أي حاجة بتحصل.
   return (
-    <form onSubmit={(e) => submit(e)} className="card card-pad space-y-3">
+    <form noValidate onSubmit={(e) => submit(e)} className="card card-pad space-y-3">
       <h2 className="h-title">جلسة جديدة</h2>
       {ok ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">{ok}</div> : null}
       {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}

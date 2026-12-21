@@ -24,6 +24,25 @@ type Props = {
   long?: boolean;
 };
 
+// تقويم عربي بيتفتح من زرار الحقل. المتصفح بيرسم منتقي التاريخ بلغته هو،
+// فطالع في وسط شاشة عربية بأسماء أيام إنجليزية وأزرار Clear / Today.
+// ده بديل مبني بالتوكنز نفسها، من غير مكتبة جديدة.
+const MONTHS = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+// الأسبوع يبدأ بالأحد زي ما الناس بتقراه هنا.
+const WEEKDAYS = ['ح', 'إ', 'ث', 'ر', 'خ', 'ج', 'س'];
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** أول يوم في الشهر (٠ = الأحد) وعدد أيامه — بالحساب مش بالتقويم المحلي. */
+function monthGrid(year: number, month: number) {
+  const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return { first, days };
+}
+
 export function DateField({
   value,
   onChange,
@@ -33,15 +52,39 @@ export function DateField({
   label,
   long = true,
 }: Props) {
-  const picker = useRef<HTMLInputElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
   const [text, setText] = useState(() => display(value));
   const [bad, setBad] = useState(false);
+  const [open, setOpen] = useState(false);
+  const today = new Date();
+  const [view, setView] = useState(() => {
+    const m = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? { y: Number(m[1]), m: Number(m[2]) - 1 } : { y: today.getFullYear(), m: today.getMonth() };
+  });
 
-  // لو القيمة اتغيّرت من برّه (مسودة مسترجعة، أو الحفظ رجّع تاريخ)، الحقل يتبعها.
   useEffect(() => {
     setText((cur) => (parseDate(cur) === value ? cur : display(value)));
     setBad(false);
+    const m = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) setView({ y: Number(m[1]), m: Number(m[2]) - 1 });
   }, [value]);
+
+  // قفل التقويم بالدوسة برّه أو بـEscape.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   const commit = () => {
     const parsed = parseDate(text);
@@ -53,9 +96,27 @@ export function DateField({
     if (parsed !== value) onChange(parsed);
   };
 
+  const pick = (iso: string) => {
+    setBad(false);
+    setText(display(iso));
+    onChange(iso);
+    setOpen(false);
+  };
+
+  const { first, days } = monthGrid(view.y, view.m);
+  const cells: Array<number | null> = [
+    ...Array.from({ length: first }, () => null),
+    ...Array.from({ length: days }, (_, i) => i + 1),
+  ];
+  const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const shift = (delta: number) => {
+    const next = new Date(Date.UTC(view.y, view.m + delta, 1));
+    setView({ y: next.getUTCFullYear(), m: next.getUTCMonth() });
+  };
+
   return (
     <div className={className}>
-      <div className="relative">
+      <div className="relative" ref={box}>
         <input
           type="text"
           inputMode="numeric"
@@ -68,33 +129,26 @@ export function DateField({
           onChange={(e) => {
             setText(e.target.value);
             setBad(false);
-            // الكتابة الكاملة بتتحوّل على طول، من غير ما تستنى الخروج من الحقل.
             const parsed = parseDate(e.target.value);
             if (parsed) onChange(parsed);
           }}
           onBlur={commit}
-          onInvalid={(e) => e.currentTarget.setCustomValidity('اختار التاريخ — مثال 21/12/2026')}
-          onInput={(e) => e.currentTarget.setCustomValidity('')}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
               commit();
             }
           }}
+          onInvalid={(e) => e.currentTarget.setCustomValidity('اختار التاريخ — مثال 21/12/2026')}
+          onInput={(e) => e.currentTarget.setCustomValidity('')}
           className={`input pe-10 ${bad ? 'border-danger' : ''}`}
         />
         <button
           type="button"
           aria-label="افتح التقويم"
           title="افتح التقويم"
-          onClick={() => {
-            const el = picker.current as (HTMLInputElement & { showPicker?: () => void }) | null;
-            try {
-              el?.showPicker?.();
-            } catch {
-              el?.focus();
-            }
-          }}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
           className="absolute end-1 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--text-subtle)] hover:text-[var(--text)]"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -102,20 +156,64 @@ export function DateField({
             <path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" />
           </svg>
         </button>
-        {/* تقويم المتصفح نفسه — مخفي بصريًا بس موجود، وبيتفتح من الزرار فوق. */}
-        <input
-          ref={picker}
-          type="date"
-          tabIndex={-1}
-          aria-hidden="true"
-          value={value}
-          onChange={(e) => {
-            setBad(false);
-            setText(display(e.target.value));
-            onChange(e.target.value);
-          }}
-          className="pointer-events-none absolute bottom-0 end-0 h-0 w-0 opacity-0"
-        />
+
+        {open ? (
+          <div
+            role="dialog"
+            aria-label="تقويم"
+            className="absolute z-30 mt-1 w-[268px] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg"
+          >
+            <div className="mb-1 flex items-center justify-between gap-1">
+              <button type="button" aria-label="الشهر اللي فات" onClick={() => shift(-1)} className="rounded-md px-2 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
+                ›
+              </button>
+              <span className="text-sm font-semibold text-[var(--text)]">
+                {MONTHS[view.m]} {view.y}
+              </span>
+              <button type="button" aria-label="الشهر الجاي" onClick={() => shift(1)} className="rounded-md px-2 py-1 text-sm text-[var(--text-muted)] hover:bg-[var(--surface-hover)]">
+                ‹
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-0.5 text-center">
+              {WEEKDAYS.map((w) => (
+                <span key={w} className="py-1 text-[11px] text-[var(--text-subtle)]">
+                  {w}
+                </span>
+              ))}
+              {cells.map((day, i) => {
+                if (!day) return <span key={`x${i}`} />;
+                const iso = `${view.y}-${pad(view.m + 1)}-${pad(day)}`;
+                const selected = iso === value;
+                const isToday = iso === todayIso;
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => pick(iso)}
+                    aria-current={selected ? 'date' : undefined}
+                    className={`rounded-md py-1 text-[13px] ${
+                      selected
+                        ? 'bg-[var(--brand-navy)] font-semibold text-white'
+                        : isToday
+                          ? 'font-semibold text-gold hover:bg-[var(--surface-hover)]'
+                          : 'text-[var(--text)] hover:bg-[var(--surface-hover)]'
+                    }`}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-2">
+              <button type="button" onClick={() => { onChange(''); setText(''); setOpen(false); }} className="btn-ghost text-xs">
+                مسح
+              </button>
+              <button type="button" onClick={() => pick(todayIso)} className="btn-ghost text-xs">
+                النهاردة
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
       {bad ? (
         <span className="mt-1 block text-[11px] font-semibold text-danger">
