@@ -11,7 +11,7 @@ import { ClientPowers } from '@/components/ClientPowers';
 import { PortalPanel } from '@/features/clients/PortalPanel';
 import { ChipBar } from '@/features/ui/kit';
 import { useAuth } from '@/components/auth';
-import { Trash2 } from 'lucide-react';
+import { Archive, Trash2 } from 'lucide-react';
 
 type ClientDetail = {
   client: {
@@ -46,9 +46,30 @@ function ClientInner() {
   const [deleting, setDeleting] = useState(false);
   // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // الأرشفة هي الحذف الشكلي لموكل عنده تاريخ: بتشيله من القوايم وبتسيب قضاياه وفلوسه.
+  // الخادم بيقبلها للمدير بس، وبيرجّع {message} عند الرفض — مفيش blockers ولا forceable هنا.
+  const [askArchive, setAskArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [archiveReason, setArchiveReason] = useState('');
+  const [archiveError, setArchiveError] = useState<string | null>(null);
   // تاب البوابة: إعدادات المشاركة والدعوات والمستندات. منفصل عن بيانات الموكل
   // عشان الشاشة ما تبقاش صفحة طويلة واحدة بلا تقسيم.
   const [tab, setTab] = useState<'data' | 'portal'>('data');
+
+  async function doArchive() {
+    const reason = archiveReason.trim();
+    if (!reason) { setArchiveError('اكتب سبب الأرشفة الأول.'); return; }
+    setArchiving(true);
+    setArchiveError(null);
+    try {
+      await api(`/clients/${id}/archive`, { method: 'POST', body: { reason } });
+      router.push('/clients?archived=1');
+    } catch (e) {
+      setArchiveError(errorText(e));
+    } finally {
+      setArchiving(false);
+    }
+  }
 
   async function doDelete() {
     setDeleting(true);
@@ -105,6 +126,11 @@ function ClientInner() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canDelete ? (
+            <button type="button" className="btn-ghost" onClick={() => { setArchiveError(null); setArchiveReason(''); setAskArchive(true); }}>
+              <Archive size={15} className="inline-block" aria-hidden /> أرشفة الموكل
+            </button>
+          ) : null}
+          {canDelete ? (
             <button type="button" className="btn-ghost" onClick={() => { setDeleteError(null); setAskDelete(true); }}>
               <Trash2 size={15} className="inline-block" aria-hidden /> حذف الموكل
             </button>
@@ -128,6 +154,37 @@ function ClientInner() {
           {deleteError}
         </div>
       ) : null}
+
+      <Modal
+        open={askArchive}
+        onClose={() => setAskArchive(false)}
+        title="أرشفة الموكل"
+        footer={
+          <>
+            <button type="button" className="btn-ghost" onClick={() => setAskArchive(false)}>إلغاء</button>
+            <button type="button" className="btn-primary" disabled={archiving || !archiveReason.trim()} onClick={doArchive}>
+              {archiving ? 'بتتأرشف…' : 'أرشف'}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-[var(--text)]">
+          «{c.fullName}» هيخرج من قايمة الموكلين النشطين. قضاياه وتوكيلاته وفلوسه هتفضل زي ما هي — الأرشفة مش حذف.
+        </p>
+        <label className="mt-3 block text-sm font-semibold" htmlFor="archive-reason">سبب الأرشفة</label>
+        <textarea
+          id="archive-reason"
+          className="input mt-1 w-full"
+          rows={3}
+          maxLength={500}
+          value={archiveReason}
+          onChange={(e) => setArchiveReason(e.target.value)}
+          placeholder="مثال: الموكل طلب إغلاق الملف"
+        />
+        {archiveError ? (
+          <p className="mt-2 text-sm text-danger" role="alert">{archiveError}</p>
+        ) : null}
+      </Modal>
 
       <Modal
         open={askDelete}
