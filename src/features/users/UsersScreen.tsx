@@ -546,11 +546,54 @@ export function UsersScreen() {
           </Field>
         ) : null}
         {editing ? (
-          <div className={s.row} style={{ gap: 8 }}>
-            <Link href={`/admin/users/permissions/?id=${editing.id}`} className={s.btnGhost} style={{ textDecoration: 'none' }}>
+          // زرارين حقيقيين، مش نص رمادي وسط الفورم: إطار وخلفية وسهم، ومفصولين بخط فوقهم
+          // عشان يبان إنهم بيفتحوا صفحة تانية مش بيحفظوا الفورم.
+          <div
+            style={{
+              marginTop: 16,
+              paddingTop: 14,
+              borderTop: '1px solid var(--border)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 10,
+            }}
+          >
+            <Link
+              href={`/admin/users/permissions/?id=${editing.id}`}
+              style={{
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 44,
+                padding: '0 16px',
+                borderRadius: 10,
+                border: '1px solid var(--border)',
+                background: 'var(--surface-sunken)',
+                color: 'var(--text)',
+                fontWeight: 700,
+                fontSize: 14,
+              }}
+            >
               صلاحيات الحساب ←
             </Link>
-            <Link href={`/admin/users/cases/?id=${editing.id}`} className={s.btnGhost} style={{ textDecoration: 'none' }}>
+            <Link
+              href={`/admin/users/cases/?id=${editing.id}`}
+              style={{
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 44,
+                padding: '0 16px',
+                borderRadius: 10,
+                border: '1px solid var(--border)',
+                background: 'var(--surface-sunken)',
+                color: 'var(--text)',
+                fontWeight: 700,
+                fontSize: 14,
+              }}
+            >
               القضايا المسموحة ←
             </Link>
           </div>
