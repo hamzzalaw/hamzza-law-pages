@@ -14,6 +14,7 @@ export const ADMIN_TABS = [
   { href: '/admin/access', label: 'إعدادات الوصول' },
   { href: '/admin/branches', label: 'الفروع' },
   { href: '/admin/holidays', label: 'العطلات' },
+  { href: '/admin/categories', label: 'تصنيفات القضايا' },
   { href: '/admin/audit', label: 'سجل النشاط' },
   { href: '/admin/channels', label: 'المراسلة' },
   { href: '/admin/backup', label: 'النسخ الاحتياطي' },

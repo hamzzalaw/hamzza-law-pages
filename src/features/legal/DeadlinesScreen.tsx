@@ -10,6 +10,7 @@ import { RenewalModal } from './components/renewal-modal';
 import { RenewalHistory } from './components/renewal-history';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
+import { RuleApprovalCompare, type RuleApproval } from '@/components/RuleApprovalCompare';
 import { orUnknown, rawHint } from '../ui/labels';
 
 type Deadline = {
@@ -37,6 +38,8 @@ type Deadline = {
   // حالة التجديد بعد الشطب — الخادم بيحسبها وبيرجّع الليبل العربي جاهز.
   // `urgency: null` معناها الميعاد اتقفل (اتجدد أو اتلغي)، ومفيش إجراء يتعرض.
   renewalUrgency?: { urgency: string | null; daysLeft: number | null; labelAr: string; warnDays: number } | null;
+  // اعتماد نص القاعدة: النص المعتمد مقابل النص الحالي، والحالة اللي الخادم بيحسبها.
+  ruleApproval?: RuleApproval | null;
 };
 type Response = {
   total: number;
@@ -264,6 +267,7 @@ export function DeadlinesScreen() {
                         <div>قريب من عطلة تقديرية{d.holidayAdjustment.note ? ` — ${d.holidayAdjustment.note}` : ''}</div>
                       ) : null}
                       {d.legalNotes ? <div>{d.legalNotes}</div> : null}
+                      <RuleApprovalCompare rule={d.ruleApproval} />
                     </div>
                   </details>
                 </div>
