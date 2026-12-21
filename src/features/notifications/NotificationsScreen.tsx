@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, ChipBar, EmptyState, LoadingRows, Notice, PageHeader, Pill, styles as s } from '@/features/ui/kit';
+import { PushToggle } from '@/components/PushToggle';
 import { dateTime, num, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
@@ -135,6 +136,10 @@ export function NotificationsScreen() {
           ) : null
         }
       />
+
+      <Card>
+        <PushToggle />
+      </Card>
 
       {error ? (
         <Notice
