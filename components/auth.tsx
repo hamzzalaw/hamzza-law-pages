@@ -10,6 +10,9 @@ export type Me = {
   name: string;
   firm: string;
   roles: string[];
+  // الصلاحيات المحسوبة من الخادم (الدور + التعديلات الشخصية). أي إجراء في
+  // الواجهة بيتقرر بيها، مش بالدور: «ADMIN» مش نفس حاجة «عنده financial:approve».
+  permissions: string[];
   mustChangePassword?: boolean;
   // The office's policy for this account, when the API sends it on the user.
   twoFactorSetupRequired?: boolean;
@@ -59,6 +62,7 @@ function normalizeUser(raw: any, prev?: Me | null): Me | null {
     // Roles decide the admin nav, so they come from this response only: a demoted
     // user must not keep a menu that a cached answer says they still have.
     roles: Array.isArray(u.roles) ? u.roles : [],
+    permissions: Array.isArray(u.permissions) ? u.permissions : (prev?.permissions ?? []),
     mustChangePassword: typeof u.mustChangePassword === 'boolean' ? u.mustChangePassword : prev?.mustChangePassword ?? false,
     twoFactorSetupRequired:
       typeof u.twoFactorSetupRequired === 'boolean'

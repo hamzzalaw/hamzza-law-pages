@@ -54,7 +54,8 @@ function suggestPassword(): string {
 
 export default function RemovedUsersPage() {
   const { me } = useAuth();
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
+  // المحذوفين جزء من إدارة المستخدمين: `user:manage`.
+  const isAdmin = (me?.permissions ?? []).includes('user:manage');
 
   const [rows, setRows] = useState<Removed[] | null>(null);
   const [error, setError] = useState<string | null>(null);

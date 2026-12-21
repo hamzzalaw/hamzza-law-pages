@@ -41,7 +41,8 @@ function ClientInner() {
   const [error, setError] = useState<string | null>(null);
   // حذف الموكل للمدير بس (الخادم بيرفض لغير المدير برضه — الإخفاء راحة مش حماية).
   const { me } = useAuth();
-  const canDelete = (me?.roles ?? []).includes('ADMIN');
+  // الحذف صلاحية مش دور: `client:update` هو اللي الخادم بيحرس بيه التعديل/الحذف.
+  const canDelete = (me?.permissions ?? []).includes('client:update');
   const [askDelete, setAskDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.

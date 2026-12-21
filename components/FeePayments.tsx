@@ -31,7 +31,8 @@ export const PAY_STATUS: Record<string, { label: string; cls: string }> = {
 
 export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: () => void }) {
   const { me } = useAuth();
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
+  // الاعتماد صلاحية، مش دور: `financial:approve` من `/auth/me.permissions`.
+  const isAdmin = (me?.permissions ?? []).includes('financial:approve');
   const [data, setData] = useState<{ fee: { amount: string; paid: string }; items: Payment[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);

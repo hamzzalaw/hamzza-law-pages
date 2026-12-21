@@ -56,6 +56,10 @@ type Response = {
 const REVIEW: Record<string, { label: string; tone: 'warning' | 'success' | 'info' | 'neutral' }> = {
   // «محتاج مراجعة» حالة إجرائية مش وقت. الكهرماني في النظام معناه «الوقت
   // بيضغط» — ولما الشارتين يبقوا كهرماني جنب بعض، بيقولوا نفس الحاجة بصوت أعلى.
+  // القيم اللي الخادم بيبعتها فعلًا (مقاسة على `/api/deadlines`): CALCULATED
+  // وACTION_TAKEN. PENDING/UNDER_REVIEW كانوا تخمين، فالميعاد المحسوب مكانش
+  // بياخد شارة ولا بيظهر عليه زرار المراجعة.
+  CALCULATED: { label: 'محتاج مراجعة', tone: 'neutral' },
   PENDING: { label: 'محتاج مراجعة', tone: 'neutral' },
   UNDER_REVIEW: { label: 'تحت المراجعة', tone: 'info' },
   REVIEWED: { label: 'اتراجع', tone: 'info' },
@@ -307,7 +311,7 @@ export function DeadlinesScreen() {
                       >
                         سجّل الإيداع
                       </Button>
-                      {d.reviewStatus === 'PENDING' || d.reviewStatus === 'UNDER_REVIEW' ? (
+                      {d.reviewStatus === 'CALCULATED' || d.reviewStatus === 'PENDING' || d.reviewStatus === 'UNDER_REVIEW' ? (
                         <Button
                           variant="ghost"
                           onClick={() =>

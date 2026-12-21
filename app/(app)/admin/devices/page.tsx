@@ -29,7 +29,8 @@ const KIND_LABEL: Record<string, string> = { desktop: 'كمبيوتر', mobile: 
 
 export default function AdminDevicesPage() {
   const { me } = useAuth();
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
+  // إدارة الأجهزة صلاحية `settings:manage` — نفس اللي الخادم بيحرس بيه.
+  const isAdmin = (me?.permissions ?? []).includes('settings:manage');
   const [rows, setRows] = useState<Device[] | null>(null);
   const [all, setAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
