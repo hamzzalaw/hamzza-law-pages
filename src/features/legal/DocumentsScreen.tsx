@@ -8,6 +8,7 @@ import { ScreenHeader } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 import { DownloadButton } from '@/components/DownloadButton';
+import { signState } from '@/lib/doc-sign';
 
 type Doc = {
   id: string;
@@ -20,10 +21,10 @@ type Doc = {
   caseId?: string | null;
   caseNumber?: string | null;
   uploadedByName?: string | null;
-  // ملاحظة: `GET /api/documents` **مبيرجّعش** حالة توقيع (شوف
-  // `apps/api/src/documents/documents.service.ts:listForCase` — مفيش `isSigned`
-  // ولا `pendingSigner`). فالأرشيف بيعرض الإجراءين الحقيقيين (تحميل + توقيع)
-  // وبيفتح طلبات التوقيع، ومش بيدّعي حالة مش عارفها.
+  // حالة التوقيع من صف الـAPI نفسه: isSigned / signedAt / pendingSigner.
+  isSigned?: boolean | null;
+  signedAt?: string | null;
+  pendingSigner?: string | null;
 };
 type CaseOpt = { id: string; caseNumber: string; caseYear: number; clientName?: string | null };
 
@@ -315,6 +316,7 @@ export function DocumentsScreen() {
                     <th className="px-4 py-2 text-start text-[11.5px]">الحجم</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">النسخة</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">التاريخ</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]">التوقيع</th>
                     <th className="px-4 py-2 text-start text-[11.5px]" aria-label="إجراءات" />
                   </tr>
                 </thead>
@@ -334,6 +336,29 @@ export function DocumentsScreen() {
                         <Badge tone="neutral">v{d.version}</Badge>
                       </td>
                       <td className="px-4 py-3">{dateYMD(d.uploadedAt)}</td>
+                      <td className="px-4 py-3">
+                        {(() => {
+                          const st = signState(d);
+                          if (st.kind === 'unknown') return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+                          if (st.kind === 'signed')
+                            return (
+                              <span className="font-semibold text-ok">
+                                موقّع
+                                {st.at ? (
+                                  <span className="block text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>
+                                    {dateYMD(st.at)}
+                                  </span>
+                                ) : null}
+                              </span>
+                            );
+                          if (st.kind === 'pending') return <span className="text-[12px]">{st.label}</span>;
+                          return (
+                            <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                              مفيش توقيع
+                            </span>
+                          );
+                        })()}
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <DownloadButton documentId={d.id} fileName={d.fileName} className="text-xs font-semibold text-gold" />
@@ -362,6 +387,7 @@ export function DocumentsScreen() {
                     {d.caseNumber ?? 'بدون قضية'} — {size(d.byteSize)} — {dateYMD(d.uploadedAt)}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <span className="text-[11.5px]">{signState(d).label}</span>
                     <DownloadButton documentId={d.id} fileName={d.fileName} className="text-xs font-semibold text-gold" />
                     <Link
                       className="btn-ghost text-xs"

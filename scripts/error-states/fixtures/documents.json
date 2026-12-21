@@ -17,7 +17,10 @@
       "scanStatus": "CLEAN",
       "ocrStatus": "DONE",
       "uploadedByName": "موظف إداري",
-      "visibleToClient": true
+      "visibleToClient": true,
+      "isSigned": true,
+      "signedAt": "2026-12-18T14:20:00Z",
+      "pendingSigner": null
     },
     {
       "id": "d2",
@@ -30,7 +33,10 @@
       "caseId": "c2",
       "caseNumber": "1102",
       "uploadedByName": "محامي أول",
-      "visibleToClient": false
+      "visibleToClient": false,
+      "isSigned": false,
+      "signedAt": null,
+      "pendingSigner": "حساب تفتيش مؤقت"
     },
     {
       "id": "d3",
@@ -42,8 +48,12 @@
       "version": 1,
       "caseId": null,
       "caseNumber": null,
-      "uploadedByName": "محاسب المكتب"
+      "uploadedByName": "محاسب المكتب",
+      "isSigned": false,
+      "signedAt": null,
+      "pendingSigner": null
     }
   ],
-  "_synthetic": true
+  "_synthetic": true,
+  "_source": "حالة التوقيع: isSigned/signedAt/pendingSigner من GET /api/documents (شكل الرد أكده وكيل الـWorker على بيانات حقيقية)"
 }

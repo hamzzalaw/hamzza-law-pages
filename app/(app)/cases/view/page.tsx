@@ -23,6 +23,7 @@ import { CaseArchive } from '@/components/CaseArchive';
 import { CaseExportButton } from '@/components/CaseExportButton';
 import { CaseDecisions, type CaseDecision } from '@/components/CaseDecisions';
 import { Slot } from '@/components/slots';
+import { signState, type SignFields } from '@/lib/doc-sign';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 
@@ -502,23 +503,21 @@ function CaseInner() {
                     <td className="whitespace-nowrap text-xs">{d(doc.uploadedAt)}</td>
                     <td className="whitespace-nowrap text-xs">
                       {/* حالة التوقيع من نفس صف القايمة: مفيش توقيع / مستني فلان / موقّع. */}
-                      {/* الخادم مش بيرجّع حالة التوقيع في قايمة المستندات
-                          (`documents.service.ts:listForCase`). «مفيش توقيع» كانت
-                          ادعاء على بيانات مش موجودة — بنقول «—» لحد ما الـAPI
-                          يبعت `isSigned` / `pendingSigner`. */}
-                      {typeof (doc as { isSigned?: boolean }).isSigned === 'boolean' ? (
-                        (doc as { isSigned?: boolean }).isSigned ? (
-                          <span className="font-semibold text-ok">موقّع</span>
-                        ) : (doc as { pendingSigner?: string | null }).pendingSigner ? (
-                          <span>مستني توقيع {(doc as { pendingSigner?: string | null }).pendingSigner}</span>
-                        ) : (
-                          <span className="text-[var(--text-subtle)]">مفيش توقيع</span>
-                        )
-                      ) : (
-                        <span className="text-[var(--text-subtle)]" title="الخادم مش بيرجّع حالة التوقيع في قايمة المستندات لسه">
-                          —
-                        </span>
-                      )}
+                      {/* الحالة من صف الـAPI: isSigned / signedAt / pendingSigner.
+                          لو الحقل مش موجود تبقى «—»، مش «مفيش توقيع». */}
+                      {(() => {
+                        const st = signState(doc as SignFields);
+                        if (st.kind === 'unknown') return <span className="text-[var(--text-subtle)]">—</span>;
+                        if (st.kind === 'signed')
+                          return (
+                            <span className="font-semibold text-ok">
+                              موقّع
+                              {st.at ? <span className="block text-[11px] font-normal text-[var(--text-subtle)]">{d(st.at)}</span> : null}
+                            </span>
+                          );
+                        if (st.kind === 'pending') return <span>{st.label}</span>;
+                        return <span className="text-[var(--text-subtle)]">مفيش توقيع</span>;
+                      })()}
                     </td>
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-2">
