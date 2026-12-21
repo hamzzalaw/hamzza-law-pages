@@ -126,6 +126,13 @@ function CaseInner() {
   const [data, setData] = useState<CaseDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   // تعديل فريق القضية: قايمة المحامين النشطين، والاختيار، وحالة الحفظ.
+  // الطعن قضية تانية مربوطة بالأصل (`Case.parentCaseId`). الـAPI بيعملها في خطوة واحدة
+  // (`POST /api/cases/:id/legal/appeal-link` بالوضع create)، والشاشة دي ماكانتش بتستدعيه خالص —
+  // فصفحة الطعون كانت بتقول «الطعن بيتسجل من صفحة القضية» والقضية مفيهاش أي زرار.
+  const [appealNumber, setAppealNumber] = useState('');
+  const [appealYear, setAppealYear] = useState('');
+  const [appealBusy, setAppealBusy] = useState(false);
+  const [appealMsg, setAppealMsg] = useState<string | null>(null);
   const [teamOpen, setTeamOpen] = useState(false);
   const [teamUsers, setTeamUsers] = useState<Array<{ id: string; name: string }>>([]);
   const [teamPick, setTeamPick] = useState<string[]>([]);
@@ -637,6 +644,68 @@ function CaseInner() {
             ))}
           </div>
         )}
+      </Section>
+
+      <Section title="تسجيل طعن" action={<Link className="text-xs font-semibold text-gold" href="/appeals">كل الطعون ←</Link>}>
+        <p className="muted mb-2 text-xs">
+          الطعن بيتسجل كقضية جديدة مربوطة بالقضية دي، وبياخد محكمتها وتصنيفها والمحامي المسؤول عنها.
+        </p>
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <label className="block text-xs font-semibold" htmlFor="appeal-number">رقم قضية الطعن</label>
+            <input
+              id="appeal-number"
+              className="input mt-1"
+              value={appealNumber}
+              onChange={(e) => setAppealNumber(e.target.value)}
+              placeholder="مثال: 1234"
+              maxLength={40}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold" htmlFor="appeal-year">السنة</label>
+            <input
+              id="appeal-year"
+              className="input mt-1"
+              style={{ maxWidth: 110 }}
+              value={appealYear}
+              onChange={(e) => setAppealYear(e.target.value)}
+              placeholder="2026"
+              inputMode="numeric"
+              maxLength={4}
+            />
+          </div>
+          <button
+            type="button"
+            className="btn btn-gold"
+            disabled={appealBusy || !appealNumber.trim()}
+            onClick={async () => {
+              setAppealBusy(true);
+              setAppealMsg(null);
+              try {
+                const res = await api<{ childCaseId?: string }>(`/cases/${id}/legal/appeal-link`, {
+                  method: 'POST',
+                  body: {
+                    mode: 'create',
+                    caseNumber: appealNumber.trim(),
+                    ...(appealYear.trim() ? { caseYear: Number(appealYear.trim()) } : {}),
+                  },
+                });
+                setAppealNumber('');
+                setAppealYear('');
+                setFlash(`تم تسجيل الطعن${res?.childCaseId ? '' : ''} — القضية اتقررت في سجل الطعون.`);
+                load();
+              } catch (e) {
+                setAppealMsg(errorText(e));
+              } finally {
+                setAppealBusy(false);
+              }
+            }}
+          >
+            {appealBusy ? 'بيتسجل…' : 'سجّل الطعن'}
+          </button>
+        </div>
+        {appealMsg ? <p className="mt-2 text-sm text-danger" role="alert">{appealMsg}</p> : null}
       </Section>
 
       <Section
