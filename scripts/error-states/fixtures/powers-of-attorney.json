@@ -1,6 +1,6 @@
 {
   "_synthetic": true,
-  "_why": "بيانات صناعية للعرض بس — المكتب مالوش seed للتوكيلات. الشكل من كود الشاشة ورسالة الـ400 بتاعت الخادم، والقيم مخترعة للعرض. حقل `cases` مش موجود في إسقاط الـAPI، فمش موجود هنا كمان: الصف بيرجّع زي ما الخادم بيرجّع.",
+  "_why": "بيانات صناعية للعرض بس — المكتب مالوش seed للتوكيلات. الشكل من كود الشاشة ورسالة الـ400 بتاعت الخادم وrecords/powers.ts (اللي بيحط cases في القايمة)، والقيم مخترعة للعرض.",
   "items": [
     {
       "id": "poa-syn-1",
@@ -20,7 +20,15 @@
       "stateLabel": "ساري",
       "effectiveStatus": "EFFECTIVE",
       "effectiveStatusLabel": "ساري",
-      "expiresInDays": 21
+      "expiresInDays": 21,
+      "cases": [
+        {
+          "id": "case-syn-1",
+          "caseNumber": "1245",
+          "caseYear": 2026,
+          "subject": "قضية صناعية"
+        }
+      ]
     },
     {
       "id": "poa-syn-2",
@@ -41,7 +49,15 @@
       "effectiveStatus": "EFFECTIVE",
       "effectiveStatusLabel": "ساري",
       "expiresInDays": 9,
-      "expiryNote": "ينتهي خلال أسبوعين — راجع التجديد."
+      "expiryNote": "ينتهي خلال أسبوعين — راجع التجديد.",
+      "cases": [
+        {
+          "id": "case-syn-2",
+          "caseNumber": "1102",
+          "caseYear": 2026,
+          "subject": "قضية صناعية تانية"
+        }
+      ]
     },
     {
       "id": "poa-syn-3",

@@ -28,7 +28,7 @@ import {
   styles as s,
 } from '@/features/ui/kit';
 import { d } from '@/lib/format';
-import { counted, CASE_FORMS, DAY_FORMS } from '@/lib/ar';
+import { counted, DAY_FORMS } from '@/lib/ar';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type PowerCase = { id: string; caseNumber?: string | null; caseYear?: number | null; subject?: string | null };
@@ -396,7 +396,8 @@ export default function PowersPage() {
                     {p.notaryNumber ? <span>— توثيق {p.notaryNumber}</span> : null}
                     {p.issuedAt ? <span>— صدر {d(p.issuedAt)}</span> : null}
                     {p.expiresAt ? <span>— ينتهي {d(p.expiresAt)}</span> : null}
-                    {p.cases?.length ? <span>— {counted(p.cases.length, CASE_FORMS)} مربوطة</span> : null}
+                    {/* الـAPI بيفلتر الربط بنطاق القارئ، فالعدد مش الرقم الكامل — بنقول فيه ربط، مش كم ربط. */}
+                    {p.cases?.length ? <span>— قضايا مربوطة</span> : null}
                   </div>
                   {p.expiryNote ? (
                     <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{p.expiryNote}</div>
