@@ -243,9 +243,11 @@ export function ImportScreen() {
                   onChange={(e) => onFile(e.target.files?.[0] ?? null)}
                 />
                 <div className={s.row}>
-                  <label htmlFor="import-file" className={s.btnGhost} style={{ cursor: 'pointer' }}>
+                  {/* لابل مش في ترتيب الـtab والإنبوت المخفي مش قابل للفوكس، فمستخدم
+                      الكيبورد مكانش يقدر يرفع ملف. الزرار بيشتغل بالكيبورد وبيفتح نفس الحقل. */}
+                  <button type="button" className={s.btnGhost} onClick={() => fileRef.current?.click()}>
                     اختار ملف
-                  </label>
+                  </button>
                   <span style={{ fontSize: 12.5, color: fileName ? 'var(--ink)' : 'var(--muted)' }}>
                     {fileName ? `${fileName}${csv ? ` — ${num(csv.split('\n').filter(Boolean).length)} سطر` : ''}` : 'مفيش ملف مختار'}
                   </span>

@@ -33,7 +33,8 @@
     "check:plurals": "node scripts/check-plurals.mjs --self-test && node scripts/check-plurals.mjs",
     "check:xlsx": "node --experimental-strip-types scripts/check-xlsx.ts",
     "check:orphans": "node scripts/check-orphans.mjs",
-    "check:audit-labels": "node scripts/check-audit-labels.mjs"
+    "check:audit-labels": "node scripts/check-audit-labels.mjs",
+    "check:file-inputs": "node scripts/check-file-inputs.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

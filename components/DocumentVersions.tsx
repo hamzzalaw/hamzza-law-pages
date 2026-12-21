@@ -132,9 +132,11 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
     <div className="mt-3 space-y-2 border-t border-[var(--border)] pt-3">
       <div className="text-xs font-semibold text-[var(--text)]">الإصدارات</div>
       <form onSubmit={uploadVersion} className="flex flex-wrap items-center gap-2">
-        <label htmlFor={`new-version-${documentId}`} className="btn-ghost cursor-pointer text-xs">
+        {/* زرار حقيقي بدل لابل: اللابل مش قابل للفوكس، فاللي على الكيبورد مكانش
+            يقدر يرفع إصدار. */}
+        <button type="button" className="btn-ghost text-xs" onClick={() => fileRef.current?.click()}>
           ارفع إصدار جديد
-        </label>
+        </button>
         <input
           ref={fileRef}
           id={`new-version-${documentId}`}
