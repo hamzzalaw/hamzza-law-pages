@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { api, ApiError, apiSafe, errorText } from '@/lib/api';
+import { api, ApiError, errorText } from '@/lib/api';
 import { DateField } from '@/components/DateField';
 import { DraftNote, rules, useLeaveGuard, useSmartForm } from '@/components/smartForm';
 
@@ -217,7 +217,10 @@ export function CaseCreateForm() {
       });
     // نفس مصدر الأجندة: /users هو اللي فيه المحامون. الفلتر على الدور والنشاط،
     // والقايمة الفاضية بتتقري كـ«مفيش محامي متاح» مش كـ«اختياري».
-    apiSafe<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500')
+    // api() مش apiSafe: apiSafe بيرجّع null بدل ما يرمي، فالـcatch تحت مكانه ما بيتنفّذش
+    // أبداً — والفشل كان بيتقري «قايمة محامين فاضية»، وهي جملة بتقول للمستخدم إن الخادم
+    // ردّ بقايمة فاضية وهو مردّش خالص.
+    api<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500')
       .then((list) => {
         const rows = Array.isArray(list) ? list : [];
         const active = rows.filter((u) => u.isActive !== false && (u.roles ?? []).some((r) => r === 'LAWYER' || r === 'ADMIN'));
