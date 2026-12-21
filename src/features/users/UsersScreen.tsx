@@ -288,7 +288,16 @@ export function UsersScreen() {
                         — {u.phone}
                       </span>
                     ) : null}
-                    <span>— آخر دخول: {u.lastLoginAt ? `${relative(u.lastLoginAt)} (${dateTime(u.lastLoginAt)})` : 'لم يدخل بعد'}</span>
+                    {/* على ٣٦٠ السطر ده كان بيتقصّ عند حد الكارت. النص الكامل في
+                        سطرين: «منذ كام» و«التاريخ بالظبط» — مش قصّ ولا نقاط. */}
+                    <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      — آخر دخول: {u.lastLoginAt ? relative(u.lastLoginAt) : 'لم يدخل بعد'}
+                    </span>
+                    {u.lastLoginAt ? (
+                      <span dir="ltr" className={s.mono} style={{ minWidth: 0 }}>
+                        {dateTime(u.lastLoginAt)}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
                 <div className={s.rowActions}>
