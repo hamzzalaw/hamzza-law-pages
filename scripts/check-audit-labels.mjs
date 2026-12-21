@@ -9,9 +9,21 @@ const keys = readFileSync('scripts/audit-keys.txt', 'utf8')
   .split('\n')
   .map((l) => l.trim())
   .filter(Boolean);
+// أكواد تانية بتيجي من fixtures الشاشة (مش من آخر ٢٠٠ صف على الحي) — لو الكود
+// مش في القايمة، السجل بيطبع «حركة غير مسجّلة» على صفوف أقدم.
+const fromFixtures = (() => {
+  try {
+    const raw = readFileSync('scripts/error-states/fixtures/admin__audit.json', 'utf8');
+    const items = JSON.parse(raw).items ?? [];
+    return items.map((r) => r.action).filter(Boolean);
+  } catch {
+    return [];
+  }
+})();
+const allKeys = [...new Set([...keys, ...fromFixtures])];
 const src = readFileSync('src/features/audit/actions.ts', 'utf8');
 const mapped = new Set([...src.matchAll(/^\s*'?([A-Za-z0-9_.]+)'?\s*:/gm)].map((m) => m[1]));
-const missing = keys.filter((k) => !mapped.has(k));
+const missing = allKeys.filter((k) => !mapped.has(k));
 
 if (missing.length) {
   console.error(`✗ ${missing.length} حركة في السجل الحي من غير اسم عربي:`);
@@ -19,4 +31,4 @@ if (missing.length) {
   console.error('ضيف الترجمة في src/features/audit/actions.ts');
   process.exit(1);
 }
-console.log(`✓ كل حركات السجل الحي ليها اسم (${keys.length} حركة)`);
+console.log(`✓ كل حركات السجل ليها اسم (${allKeys.length} حركة)`);

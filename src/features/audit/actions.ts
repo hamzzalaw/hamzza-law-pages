@@ -183,4 +183,5 @@ export const ACTION_LABEL: Record<string, string> = {
   USER_CREATE: 'إضافة مستخدم',
   USER_DEACTIVATE: 'إيقاف مستخدم',
   USER_DELETE: 'حذف مستخدم',
+  'document.download': 'تنزيل مستند',
 };
