@@ -13,17 +13,21 @@ export type Fee = {
   amount: string;
   dueDate?: string | null;
   status: string;
+  /** الليبل العربي من الخادم — نفس كلمة الـAPI، والشاشة تطبعها قبل أي خريطة محلية. */
+  statusLabel?: string | null;
   caseId?: string | null;
   caseNumber?: string | null;
   clientName?: string | null;
 };
 
+// القيم دي هي اللي الـAPI بيرجّعها فعلًا (FeeStatus في status.ts): PARTIAL وPENDING.
+// الخريطة كانت مكتوبة PARTIALLY_PAID — قيمة موجودة في أمانة الخبير، مش في البند المالي —
+// فالبند اللي دفع نصه كان بيتطبع «PARTIAL» إنجليزي وسط شاشة عربية.
 const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'muted' }> = {
   PAID: { label: 'مدفوع', tone: 'ok' },
-  PARTIALLY_PAID: { label: 'مدفوع جزئيًا', tone: 'warn' },
+  PARTIAL: { label: 'مدفوع جزئيًا', tone: 'warn' },
+  PENDING: { label: 'مستني موافقة', tone: 'warn' },
   UNPAID: { label: 'مستحق', tone: 'red' },
-  // الخادم بيبعت PARTIAL كمان، والشاشة كانت بتطبع الكود الخام في الجدول.
-  PARTIAL: { label: 'مسددة جزئيًا', tone: 'warn' },
   CANCELLED: { label: 'ملغي', tone: 'muted' },
 };
 
@@ -137,8 +141,8 @@ export function FeeTable({
             </thead>
             <tbody>
               {rows.map((f) => {
-                // مفيش كود خام في الشاشة: الحالة اللي مش معروفة بتتقال كده، مش بتتطبع.
-                const st = STATUS[f.status] ?? { label: 'حالة مش معروفة', tone: 'muted' as const };
+                // الليبل من الخادم الأول؛ ولو مش موجود مفيش كود خام في الشاشة.
+                const st = STATUS[f.status] ?? { label: f.statusLabel ?? 'حالة مش معروفة', tone: 'muted' as const };
                 const late = f.status !== 'PAID' && isOverdue(f.dueDate);
                 return (
                   <tr key={f.id}>

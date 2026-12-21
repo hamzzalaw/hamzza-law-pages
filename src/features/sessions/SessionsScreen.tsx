@@ -247,8 +247,10 @@ export function SessionsScreen() {
                   {rows.map((r) => (
                     <tr key={r.id}>
                       <td>
-                        <span className={s.num}>{dateYMD(r.startsAt)}</span>
-                        <span className={s.sub}>{timeHM(r.startsAt)}</span>
+                        {/* عنصرين سطر واحد جنب بعض بيلزقوا التاريخ في الوقت: «2026/12/2209:00 ص».
+                            الاتنين بلوك، فالسطر بيتكسر حتى لو الـCSS ماكانش بيقول كده. */}
+                        <div className={s.num}>{dateYMD(r.startsAt)}</div>
+                        <div className={s.sub}>{timeHM(r.startsAt)}</div>
                       </td>
                       <td>
                         {r.caseId ? (

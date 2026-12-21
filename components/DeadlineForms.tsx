@@ -53,7 +53,9 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
   const [rulesUnavailable, setRulesUnavailable] = useState(false);
   const [procedureKey, setProcedureKey] = useState('');
   const [startDate, setStartDate] = useState(today());
-  const [startEvent, setStartEvent] = useState('PRONOUNCEMENT');
+  // من غير اختيار مسبق: «حدث البداية» و«نوع الإجراء» قرار المحامي، مش افتراضي الشاشة.
+  // النطق بالحكم أو إجراء إداري بيتحسبوا لوحدهم لو سبناهم — والميعاد يطلع غلط في صمت.
+  const [startEvent, setStartEvent] = useState('');
   // The server's four values, and it refuses the first three without the judgment
   // they came from (400). So the judgment is part of the form, not an assumption.
   // OTHER is the only one that is not a judgment: a newspaper notice, a hand
@@ -93,7 +95,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         const res = await api<{ items: DeadlineRule[] }>('/deadlines/rules');
         if (!alive) return;
         setRules(res.items ?? []);
-        if ((res.items ?? []).length > 0) setProcedureKey(pickRules(res.items ?? [])[0].procedureKey);
+        // مفيش اختيار تلقائي لأول قاعدة: قضية مدنية كانت بتفتح على إجراء إداري، والمحامي يدوس حفظ.
       } catch {
         if (alive) setRulesUnavailable(true);
       }
@@ -154,9 +156,13 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
   const submit = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
-      setBusy(true);
       setError(null);
       setOk(null);
+      // الحقلين دول كان ليهم قيمة جاهزة، فمحدش كان بيتأكد إن المحامي اختارهم. من غير اختيار
+      // مفيش ميعاد يتحسب: الرفض هنا بيمنع ميعاد بإجراء غلط، مش بيرفض حفظ.
+      if (!procedureKey) { setError('اختار نوع الإجراء الأول — الميعاد بيتحسب من القاعدة اللي بتختارها'); return; }
+      if (!startEvent) { setError('اختار حدث البداية — العدّ بيبدأ من اليوم اللي بتحدده'); return; }
+      setBusy(true);
       try {
         const res = await api<{ deadline: { endDate?: string | null }; calculation: { endDate: string; holidayAdjusted: boolean } }>('/deadlines', {
           method: 'POST',
@@ -213,6 +219,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
           ) : (
             <>
               <select className="input" value={procedureKey} onChange={(e) => setProcedureKey(e.target.value)}>
+                <option value="">اختار نوع الإجراء</option>
                 {ruleOptions.map((rule) => (
                   <option key={rule.procedureKey} value={rule.procedureKey}>
                     {rule.nameAr} — {rule.baseDays} {rule.dayType === 'WORKING' ? 'يوم عمل' : 'يوم'}
@@ -231,6 +238,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         </Field>
         <Field label="حدث البداية">
           <select className="input" value={startEvent} onChange={(e) => setStartEvent(e.target.value)}>
+            <option value="">اختار حدث البداية</option>
             <option value="PRONOUNCEMENT">النطق بالحكم — من حكم</option>
             <option value="JUDGMENT_NOTIFICATION">إعلان الحكم — من حكم</option>
             <option value="JUDGMENT_KNOWLEDGE">العلم بالحكم — من حكم</option>
