@@ -8,6 +8,10 @@ import { ScreenHeader } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 import { DownloadButton } from '@/components/DownloadButton';
+import { DocumentPreview } from '@/components/DocumentPreview';
+import { DocumentVersions } from '@/components/DocumentVersions';
+import { ShareLinkButton } from '@/components/ShareLink';
+import { Modal } from '@/components/ds';
 import { signState } from '@/lib/doc-sign';
 
 type Doc = {
@@ -64,6 +68,10 @@ export function DocumentsScreen() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
+  // المعاينة والنسخ كانوا مبنيين ومش موصولين: المحامي كان لازم ينزّل الملف عشان
+  // يشوفه، ومكانش يقدر يشوف نسخة قديمة خالص.
+  const [previewing, setPreviewing] = useState<{ id: string; fileName: string; mimeType?: string | null } | null>(null);
+  const [versionsFor, setVersionsFor] = useState<{ id: string; version: number } | null>(null);
 
   const docs = data?.docs ?? [];
   const cases = data?.cases ?? [];
@@ -361,6 +369,21 @@ export function DocumentsScreen() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="btn-ghost text-xs"
+                            onClick={() => setPreviewing({ id: d.id, fileName: d.fileName, mimeType: d.mimeType })}
+                          >
+                            معاينة
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-ghost text-xs"
+                            onClick={() => setVersionsFor({ id: d.id, version: d.version })}
+                          >
+                            النسخ
+                          </button>
+                          <ShareLinkButton documentId={d.id} />
                           <DownloadButton documentId={d.id} fileName={d.fileName} className="text-xs font-semibold text-gold" />
                           <Link
                             className="btn-ghost text-xs"
@@ -402,6 +425,20 @@ export function DocumentsScreen() {
           </>
         )}
       </Card>
+      {previewing ? (
+        <DocumentPreview
+          documentId={previewing.id}
+          fileName={previewing.fileName}
+          mimeType={previewing.mimeType}
+          onClose={() => setPreviewing(null)}
+        />
+      ) : null}
+
+      {versionsFor ? (
+        <Modal open onClose={() => setVersionsFor(null)} title={`نسخ المستند — ${versionsFor.version} نسخة`} width={620}>
+          <DocumentVersions documentId={versionsFor.id} currentVersion={versionsFor.version} onDone={() => reload()} />
+        </Modal>
+      ) : null}
     </div>
   );
 }
