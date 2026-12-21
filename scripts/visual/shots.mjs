@@ -91,6 +91,7 @@ const CLICK_NAME = (() => {
 // الطية (زي لوحة أرشفة القضية في آخر cases/view) مكانتش تتشوف خالص، واللقطة
 // اللي بتاخد أعلى الصفحة بتقول «شفت الشاشة» وهي ما شافتش الحالة.
 const SCROLL_TO = arg('scroll-to', '');
+const SCROLL_Y = Number(arg('scroll-y', '0')) || 0;
 const SCROLL_NAME = (() => {
   if (!SCROLL_TO) return '';
   const named = arg('scroll-name', '');
@@ -805,13 +806,40 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (SCROLL_Y) {
+          // السكرول لمستوى معيّن: الشاشات الطويلة (صفحة القضية) بتحط محتواها في
+          // حاوية جوه الصفحة، فسكرول الـdocument لوحده مبيحركش حاجة.
+          await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              let moved = 0;
+              const y = ${SCROLL_Y};
+              if (document.scrollingElement) { document.scrollingElement.scrollTop = y; moved++; }
+              document.querySelectorAll('*').forEach((el) => {
+                if (el.scrollHeight > el.clientHeight + 40 && getComputedStyle(el).overflowY !== 'visible') {
+                  el.scrollTop = y; moved++;
+                }
+              });
+              window.scrollTo(0, y);
+              return moved;
+            })()`,
+          });
+          await sleep(600);
+        }
         if (SCROLL_TO) {
           const scrolled = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
             expression: `(() => {
               const t = ${JSON.stringify(SCROLL_TO)};
               const els = Array.from(document.querySelectorAll('h1,h2,h3,h4,section,div,li,p'));
-              const hits = els.filter((e) => (e.textContent || '').trim().includes(t) && e.getBoundingClientRect().height < 1400);
+              // عناصر التنقل (سايدبار/هيدر) بتفضل ثابتة، فالسكرول لآخر مطابقة فيها
+              // بيرجع لأول الصفحة — وده اللي كان بيخلي قسم المستندات مستحيل يتصوّر.
+              const hits = els.filter(
+                (e) =>
+                  (e.textContent || '').trim().includes(t) &&
+                  e.getBoundingClientRect().height < 1400 &&
+                  !e.closest('nav,aside,header,[role=navigation]'),
+              );
               const el = hits[hits.length - 1];
               if (!el) return 'not-found';
               el.scrollIntoView({ block: 'center' });
@@ -858,7 +886,7 @@ try {
           const widthSuffix = width === 1440 ? '' : `-${width}`;
           const failSuffix = FAIL.length ? `-${FAIL.map((p) => p.replace(/^\/api\//, '').replace(/\W+/g, '')).join('_')}down` : '';
           const clickSuffix = CLICK ? `-click-${CLICK_NAME}` : '';
-          const scrollSuffix = SCROLL_TO ? `-scroll-${SCROLL_NAME}` : '';
+          const scrollSuffix = SCROLL_TO ? `-scroll-${SCROLL_NAME}` : SCROLL_Y ? `-y${SCROLL_Y}` : '';
           // `--page` بيحوّل كل الشاشات لنفس العنوان، فالاسم لازم يقول الصفحة
           // اللي اتشافت فعلاً. من غير كده لقطة اسمها `tasks` وهي `/cases/new`.
           const label = PAGE ? `page-${PAGE.replace(/^\//, '').replace(/\//g, '_')}` : screen.replace(/\//g, '_');
