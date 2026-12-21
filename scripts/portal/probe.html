@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>P</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0b1f3a;
+      }
+      iframe {
+        border: 0;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // نفس أصل الموقع، فالجلسة اللي بنكتبها هنا بتوصل للـiframe.
+      // التوكن صناعي بالكامل — الـmock بيقبل أي توكن، ومفيش أي بيانات موكل حقيقي.
+      var q = new URLSearchParams(location.search);
+      var W = +q.get('w') || 390,
+        H = +q.get('h') || 900;
+      var r = q.get('r') || '';
+      try {
+        if (q.get('notok')) sessionStorage.removeItem('hl_portal_token');
+        else sessionStorage.setItem('hl_portal_token', 'portal-synthetic-token');
+      } catch (e) {}
+      var extra = [];
+      if (q.get('id')) extra.push('id=' + encodeURIComponent(q.get('id')));
+      if (q.get('t')) extra.push('t=' + encodeURIComponent(q.get('t')));
+      var f = document.createElement('iframe');
+      f.width = W;
+      f.height = H;
+      f.src = '/hamzza-law-pages/portal/' + r + (extra.length ? '?' + extra.join('&') : '');
+      document.body.appendChild(f);
+    </script>
+  </body>
+</html>

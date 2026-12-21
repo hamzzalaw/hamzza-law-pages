@@ -1,7 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8"><title>S</title></head><body style="margin:0">
 <script>
 var q=new URLSearchParams(location.search); var W=+q.get('w')||360, H=+q.get('h')||800;
-var f=document.createElement('iframe'); f.width=W; f.height=H; f.src='/hamzza-law-pages/'+q.get('r')+'/?t='+Date.now();
+// شاشات البوابة محتاجة جلسة قبل ما تفتح، وإلا بترجّع لصفحة الدخول بدل ما تقيس.
+// التوكن صناعي: الـmock بيرد 500 على كل حاجة، فمفيش أي بيانات بتوصل.
+if((q.get('r')||'').indexOf('portal/cases')===0){try{sessionStorage.setItem('hl_portal_token','probe-synthetic');}catch(e){}}
+var R=q.get('r')||'';
+var SRC='/hamzza-law-pages/'+R+(R.indexOf('?')>=0?'&':'/?')+'t='+Date.now();
+var f=document.createElement('iframe'); f.width=W; f.height=H; f.src=SRC;
 document.body.appendChild(f);
 f.addEventListener('load',function(){setTimeout(function(){
  var d=f.contentDocument;

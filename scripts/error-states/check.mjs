@@ -12,7 +12,11 @@ const outProbe = join(here, '..', '..', 'out', '__states.html');
 if (existsSync(join(here, '..', '..', 'out'))) copyFileSync(join(here, 'probe.html'), outProbe);
 
 // نفس قايمة اللقطات — قايمة تانية كانت بتخلي الشاشات الجديدة تفوت الفحص.
-const ROUTES = SCREENS;
+// شاشات البوابة بتتقاس بنفس الأمر والـmock، بس بقايمة منفصلة: `scripts/visual/screens.mjs`
+// قايمة لقطات المكتب وليها فيكستشرز هناك، وخلطهم كان بيخلّي اللقطات تدوّر على
+// فيكستشر بوابة مش موجود. المشترك بينهم هو نفس الفحص ونفس الـmock.
+const PORTAL_SCREENS = ['portal/', 'portal/cases', 'portal/cases/view?id=probe-case'];
+const ROUTES = [...SCREENS, ...PORTAL_SCREENS];
 const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
 const MOCK_PORT = process.env.MOCK_PORT ?? '8444';
 const CHROME = process.env.CHROME ?? 'google-chrome';
@@ -56,7 +60,7 @@ for (const route of ROUTES) {
   // في وضع الخطأ: صفر ظاهر = ادعاء برقم، وصندوق فاضي = ادعاء بحاوية.
   const claims = CLAIMS ? d.nums > 0 || d.boxes > 0 : false;
   // شاشة مبتجيبش بيانات على الفتح مستحيل يكون عندها وضع خطأ — بنسألها عن الفراغ بس.
-  const fetches = !NO_FETCH_ON_OPEN.includes(route);
+  const fetches = !NO_FETCH_ON_OPEN.includes(route) && route !== 'portal/';
   const why = fetches && !d.err ? 'مفيش رسالة خطأ' : d.emptyState ? 'نص فاضي مع خطأ' : claims ? 'ادعاء مع خطأ' : '';
   if (why) failed++;
   const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes}` : '';

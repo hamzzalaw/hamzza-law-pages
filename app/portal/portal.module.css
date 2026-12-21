@@ -1,0 +1,235 @@
+/* بوابة الموكل — تنسيق محلي لمساحة منفصلة عن مساحة المكتب.
+   الألوان من توكنات الموقع نفسها، والفرق في الهيكل: هيدر بسيط بلا تنقّل إداري. */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  color: #1a1204;
+  background: linear-gradient(180deg, #f5d98a 0%, #d4af37 55%, #b8902f 100%);
+  flex: none;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.logout {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+
+.logout:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+/* ── رأس الصفحة ─────────────────────────────────────────────── */
+.hello {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 2px 0 0;
+}
+
+.lead {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-muted);
+  margin: 6px 0 0;
+}
+
+/* ── قايمة القضايا ──────────────────────────────────────────── */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+}
+
+.row:hover {
+  border-color: var(--accent);
+}
+
+.rowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rowNo {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.rowSubject {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.rowMeta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ── مستندات ────────────────────────────────────────────────── */
+.doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.docName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.docBtn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+
+.docBtn:hover {
+  border-color: var(--accent);
+}
+
+/* ── جلسات ──────────────────────────────────────────────────── */
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sessionWhen {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.sessionMeta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 430px) {
+  .header {
+    padding: 12px 14px;
+  }
+  .main {
+    padding: 16px 12px 32px;
+  }
+  .h1 {
+    font-size: 19px;
+  }
+}

@@ -29,7 +29,7 @@ function assertAbsolute(url: string): string {
   return url;
 }
 
-async function resolveApiUrl(): Promise<string> {
+export async function resolveApiUrl(): Promise<string> {
   if (typeof window === 'undefined') return clean(process.env.NEXT_PUBLIC_API_URL);
   if (configPromise) return configPromise;
   configPromise = (async () => {

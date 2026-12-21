@@ -110,6 +110,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
   const router = useRouter();
   const pathname = usePathname();
+  // البوابة مساحة الموكل، مش مساحة الموظف. الحارس هنا بيحمي شاشات المكتب
+  // بس: من غير السطر ده، أي موكل بيفتح بوابته بيترمي على /login بتاع المكتب
+  // — وده تسريب شكل النظام للي مش موظف.
+  const isPortal = pathname === '/portal' || pathname.startsWith('/portal/');
 
   // الاختيار المحفوظ وحده بيغيّر الافتراضي؛ إعداد النظام مابيتدخلش.
   // الافتراضي غامق دايمًا، حتى لو نظام التشغيل فاتح.
@@ -135,6 +139,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    // في البوابة مفيش جلسة مكتب تُقرأ أصلًا: مبنبعتش /auth/me خالص.
+    if (isPortal) {
+      setMe(null);
+      setLoading(false);
+      return null;
+    }
     if (!getToken()) {
       // شاشة الدخول مش مكانها فتح جلسة تلقائيًا: الباب المفتوح بيخلي الوصول
       // لشاشة الدخول مستحيل (الحارس بيرجّع أي حد داخل)، وده بيمنع حد إنه يدخل
@@ -205,7 +215,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     cacheMe(next);
     setLoading(false);
     return next;
-  }, [openSession]);
+  }, [openSession, isPortal]);
 
   useEffect(() => {
     refresh();
@@ -399,11 +409,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // كان بيرميه على /login قبل ما الصفحة تترسم — فالتوكن مكانه فين؟ ده كان
     // بيقفل الشاشة تمامًا وصلاح ما كانش يقدر يدخل نظامه.
     const isReset = pathname === '/reset' || pathname === '/reset/';
-    if (!me && !isLogin && !isReset) router.replace('/login');
+    if (!me && !isLogin && !isReset && !isPortal) router.replace('/login');
     if (me && isLogin) router.replace('/');
     // Forced password change: nothing else opens until the temporary one is replaced.
     if (me && me.mustChangePassword && !isChange) router.replace('/change-password');
-  }, [loading, me, pathname, router]);
+  }, [loading, me, pathname, isPortal, router]);
 
   const value = useMemo<AuthState>(() => ({ me, loading, openAccessError, login, completeTwoFactor, completeWebAuthn, logout, refresh, theme, setTheme }), [me, loading, openAccessError, login, completeTwoFactor, completeWebAuthn, logout, refresh, theme, setTheme]);
 
