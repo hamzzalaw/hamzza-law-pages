@@ -188,7 +188,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className={s.empty}>
+    // data-empty-state: الفحص بيعدّ «مفيش بيانات» من العنصر نفسه، مش من نص حر —
+    // «مفيش ملف مختار» جوه زر اختيار ملف كانت بتتحسب ادعاء فراغ وهي وصف حقل.
+    <div className={s.empty} data-empty-state="">
       <span className={s.emptyIcon} aria-hidden="true">
         {icon ?? (
           /* رسمة خطية دهبية بدل دايرة فاضية: تعني «مفيش حاجة هنا» مش «عطل». */

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCREENS } from '../visual/screens.mjs';
+import { NO_FETCH_ON_OPEN, SCREENS } from '../visual/screens.mjs';
 
 // الـprobe لازم يتقدّم من نفس أصل الموقع عشان يقدر يقرأ الـiframe (same-origin).
 const here = dirname(fileURLToPath(import.meta.url));
@@ -55,7 +55,9 @@ for (const route of ROUTES) {
   // كانت بتعدّي ✓ — يعني إخفاء ErrorState بالكامل كان بيسيب الفحص «سليم».
   // في وضع الخطأ: صفر ظاهر = ادعاء برقم، وصندوق فاضي = ادعاء بحاوية.
   const claims = CLAIMS ? d.nums > 0 || d.boxes > 0 : false;
-  const why = !d.err ? 'مفيش رسالة خطأ' : d.emptyState ? 'نص فاضي مع خطأ' : claims ? 'ادعاء مع خطأ' : '';
+  // شاشة مبتجيبش بيانات على الفتح مستحيل يكون عندها وضع خطأ — بنسألها عن الفراغ بس.
+  const fetches = !NO_FETCH_ON_OPEN.includes(route);
+  const why = fetches && !d.err ? 'مفيش رسالة خطأ' : d.emptyState ? 'نص فاضي مع خطأ' : claims ? 'ادعاء مع خطأ' : '';
   if (why) failed++;
   const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes}` : '';
   console.log(

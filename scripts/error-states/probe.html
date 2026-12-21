@@ -4,23 +4,30 @@ var q=new URLSearchParams(location.search); var W=+q.get('w')||360, H=+q.get('h'
 var f=document.createElement('iframe'); f.width=W; f.height=H; f.src='/hamzza-law-pages/'+q.get('r')+'/?t='+Date.now();
 document.body.appendChild(f);
 f.addEventListener('load',function(){setTimeout(function(){
- var d=f.contentDocument; d.getAnimations().forEach(function(a){try{a.finish()}catch(e){}});
+ var d=f.contentDocument;
+ var vis=function(el){var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none';};
+ d.getAnimations().forEach(function(a){try{a.finish()}catch(e){}});
  var txt=d.body.innerText||'';
  var emptyEls=d.querySelectorAll('[class*="empty" i]').length;
  var noticeEls=d.querySelectorAll('[class*="notice" i]').length;
  var loadingEls=d.querySelectorAll('[class*="loading" i],[class*="skeleton" i]').length;
  document.title='S'+JSON.stringify({r:q.get('r'),emptyEls:emptyEls,noticeEls:noticeEls,loadingEls:loadingEls,
-   err:(txt.indexOf('تعذّر')>=0)||(txt.indexOf('مش عندك صلاحية')>=0),
-   // قايمة الجمل المكتوبة بالإيد كانت بتسيب أي شاشة جديدة (زي deadlines) —
-   // بقى أي «مفيش/لا توجد/لا يوجد» في عنصر نصّي جوه main بيتحسب ادعاء فراغ.
+   // إشارة الخطأ: كلمات الخطأ اللي errorText بيرجّعها فعلاً («حدث خطأ في الخادم»
+   // لخطأ 500) أو زرار «إعادة المحاولة». قبل كده كانت «تعذّر» بس، فشاشة بتعرض
+   // خطأ واضح كانت بتتحسب «مفيش رسالة خطأ».
+   err:(function(){var root=d.querySelector('main')||d.body;var hit=false;
+     var RE=/تعذّر|حدث خطأ|مش عندك صلاحية/;
+     root.querySelectorAll('*').forEach(function(el){ if(hit||!vis(el))return;
+       var own=''; for(var i=0;i<el.childNodes.length;i++){if(el.childNodes[i].nodeType===3)own+=el.childNodes[i].nodeValue;}
+       own=own.trim(); if(own&&RE.test(own))hit=true;});
+     if(!hit)root.querySelectorAll('button,a').forEach(function(b){if(hit||!vis(b))return;
+       if((b.textContent||'').trim()==='إعادة المحاولة')hit=true;});
+     return hit;})(),
+   // «مفيش بيانات» بتتقرأ من عنصر EmptyState نفسه (data-empty-state) وهو ظاهر —
+   // مش من أي نص حر. النص الحر كان بيعدّ «مفيش ملف مختار» (وصف حقل) و«مفيش قناة
+   // جاهزة» جوه شبكة مخفية بـdisplay:none كأنهم ادعاء إن المكتب مالوش بيانات.
    emptyState:(function(){var root=d.querySelector('main')||d.body;var hit=0;
-     root.querySelectorAll('*').forEach(function(el){
-       if(el.children.length)return;
-       var s=(el.textContent||'').trim();
-       if(!s||s.length>60)return;
-       // بدون \b: حدود الكلمة في JS مش بتشتغل على حروف عربية، فالتعبير كان
-       // بيعدّي على الحالة الوحيدة اللي المفروض يمسكها.
-       if(/^(مفيش|لا توجد|لا يوجد|مافيش)/.test(s))hit++;});
+     root.querySelectorAll('[data-empty-state]').forEach(function(el){if(vis(el))hit++;});
      return hit>0;})(),
    len:txt.length,
    samples:[],
