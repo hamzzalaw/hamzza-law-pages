@@ -1,6 +1,6 @@
 {
   "_synthetic": true,
-  "_why": "بيانات صناعية للعرض بس — المكتب مالوش seed للتوكيلات. الشكل من كود الشاشة ورسالة الـ400 بتاعت الخادم، والقيم مخترعة للعرض.",
+  "_why": "بيانات صناعية للعرض بس — المكتب مالوش seed للتوكيلات. الشكل من كود الشاشة ورسالة الـ400 بتاعت الخادم، والقيم مخترعة للعرض. حقل `cases` مش موجود في إسقاط الـAPI، فمش موجود هنا كمان: الصف بيرجّع زي ما الخادم بيرجّع.",
   "items": [
     {
       "id": "poa-syn-1",
@@ -20,8 +20,7 @@
       "stateLabel": "ساري",
       "effectiveStatus": "EFFECTIVE",
       "effectiveStatusLabel": "ساري",
-      "expiresInDays": 21,
-      "cases": [{ "id": "case-syn-1", "caseNumber": "1245", "caseYear": 2026, "subject": "قضية صناعية" }]
+      "expiresInDays": 21
     },
     {
       "id": "poa-syn-2",
@@ -42,8 +41,7 @@
       "effectiveStatus": "EFFECTIVE",
       "effectiveStatusLabel": "ساري",
       "expiresInDays": 9,
-      "expiryNote": "ينتهي خلال أسبوعين — راجع التجديد.",
-      "cases": []
+      "expiryNote": "ينتهي خلال أسبوعين — راجع التجديد."
     },
     {
       "id": "poa-syn-3",
@@ -63,8 +61,7 @@
       "stateLabel": "عدّى تاريخه",
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "منتهي",
-      "expiresInDays": -191,
-      "cases": []
+      "expiresInDays": -191
     },
     {
       "id": "poa-syn-4",
@@ -85,8 +82,7 @@
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "ملغي",
       "expiresInDays": null,
-      "revokedAt": "2026-05-04",
-      "cases": []
+      "revokedAt": "2026-05-04"
     },
     {
       "id": "poa-syn-5",
@@ -107,8 +103,7 @@
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "مؤرشف",
       "expiresInDays": null,
-      "archivedAt": "2026-02-20",
-      "cases": []
+      "archivedAt": "2026-02-20"
     }
   ],
   "page": 1,
@@ -120,6 +115,20 @@
   "hasMore": false,
   "nextCursor": null,
   "nextPage": null,
-  "states": ["ACTIVE", "EXPIRING_SOON", "END_DATE_PASSED", "EXPIRED_CONFIRMED", "REVOKED", "ARCHIVED"],
-  "types": ["GENERAL", "SPECIAL", "COURT", "BANK", "TAX", "OTHER"]
+  "states": [
+    "ACTIVE",
+    "EXPIRING_SOON",
+    "END_DATE_PASSED",
+    "EXPIRED_CONFIRMED",
+    "REVOKED",
+    "ARCHIVED"
+  ],
+  "types": [
+    "GENERAL",
+    "SPECIAL",
+    "COURT",
+    "BANK",
+    "TAX",
+    "OTHER"
+  ]
 }
