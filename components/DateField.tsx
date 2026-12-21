@@ -10,7 +10,7 @@
 // القيمة اللي بتخرج من الحقل هنا دايمًا `yyyy-mm-dd`، وبتتحسب من الأجزاء
 // نفسها — مش من `new Date(...)` بالساعة المحلية، عشان مفيش يوم يتزحزح.
 import { useEffect, useRef, useState } from 'react';
-import { d, dLong } from '@/lib/format';
+import { dLong } from '@/lib/format';
 import { AR_DIGITS, displayDate as display, parseDate } from '@/lib/date-input';
 
 type Props = {
