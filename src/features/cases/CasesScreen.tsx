@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { SavedViewsBar, type CaseColumn } from '@/components/SavedViewsBar';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { useResource } from '@/features/ui/use-resource';
@@ -55,6 +56,8 @@ export function CasesScreen() {
   const [q, setQ] = useState('');
   const [confirmFor, setConfirmFor] = useState<CaseRow | null>(null);
   const [busy, setBusy] = useState(false);
+  // الأعمدة اللي بتظهر: بتتغيّر من العرض المحفوظ، والافتراضي كل الأعمدة.
+  const [cols, setCols] = useState<CaseColumn[]>(['client', 'court', 'status', 'nextSession']);
   const [err, setErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -130,6 +133,19 @@ export function CasesScreen() {
         />
       </div>
 
+      <div className="mt-3">
+        <SavedViewsBar
+          status={status}
+          q={q}
+          columns={cols}
+          onApply={(v) => {
+            setStatus(v.status);
+            setQ(v.q);
+            setCols(v.columns);
+          }}
+        />
+      </div>
+
       {limited ? <Notice tone="info">قايمة القضايا مش متاحة لدورك. الأرقام بتظهر لمدير المكتب فقط.</Notice> : null}
 
       <Card>
@@ -170,10 +186,10 @@ export function CasesScreen() {
                 <thead>
                   <tr>
                     <th>القضية</th>
-                    <th>الموكل</th>
-                    <th>المحكمة</th>
-                    <th>الحالة</th>
-                    <th>الجلسة القادمة</th>
+                    {cols.includes('client') ? <th>الموكل</th> : null}
+                    {cols.includes('court') ? <th>المحكمة</th> : null}
+                    {cols.includes('status') ? <th>الحالة</th> : null}
+                    {cols.includes('nextSession') ? <th>الجلسة القادمة</th> : null}
                     <th aria-label="خيارات" />
                   </tr>
                 </thead>
@@ -188,12 +204,14 @@ export function CasesScreen() {
                           <span className={s.sub}>{r.subject}</span>
                         </Link>
                       </td>
-                      <td>{r.clientName ?? '—'}</td>
-                      <td>{[r.courtName, r.circuitName].filter(Boolean).join(' — ') || '—'}</td>
-                      <td>
-                        <Pill tone="navy">{r.statusLabel}</Pill>
-                      </td>
-                      <td className={s.num}>{r.nextSessionAt ? dateYMD(r.nextSessionAt) : '—'}</td>
+                      {cols.includes('client') ? <td>{r.clientName ?? '—'}</td> : null}
+                      {cols.includes('court') ? <td>{[r.courtName, r.circuitName].filter(Boolean).join(' — ') || '—'}</td> : null}
+                      {cols.includes('status') ? (
+                        <td>
+                          <Pill tone="navy">{r.statusLabel}</Pill>
+                        </td>
+                      ) : null}
+                      {cols.includes('nextSession') ? <td className={s.num}>{r.nextSessionAt ? dateYMD(r.nextSessionAt) : '—'}</td> : null}
                       <td>
                         {/* القضية المؤرشفة مفيهاش زرار أرشفة: الإجراء مش موجود أصلاً،
                             وزرار بيعمل حاجة مش موجودة أسوأ من مفيش زرار. */}
