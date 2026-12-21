@@ -6,6 +6,11 @@
 #
 # كل خطوة بتوقف اللي بعدها لو فشلت. الحالة اللي بتتطبع هي حالة الأمر نفسه،
 # مش حالة `scrub` في آخر الـpipe — ده كان بيطبع main_push_exit=0 ودفع main مرفوض.
+#
+# استكمال بين النداءات: الجولة الكاملة بتاخد أكتر من مهلة النداء الواحد، فكل مرحلة
+# بتتسجّل في /tmp/pub-state بمفتاح = كوميت HEAD + شجرة نضيفة. إعادة النداء بتكمّل من
+# أول مرحلة مش مسجّلة، ومفيش مرحلة بتتخطى إلا لو خلصت فعلًا على نفس الكوميت.
+# الدفع آخر حاجة زي ما هو، ومش بيحصل غير لما كل المراحل تكون مسجّلة.
 set -uo pipefail
 : "${TOKFILE:?ضع TOKFILE — ملف فيه توكن جيتهاب}"
 
@@ -24,6 +29,16 @@ export GIT_TERMINAL_PROMPT=0
 
 die() { echo "STOP: $*" >&2; exit 1; }
 
+STATE=/tmp/pub-state
+stamp_now() {
+  [ -z "$(git status --porcelain)" ] || return 1
+  printf '%s' "$(git rev-parse HEAD)"
+}
+STAMP=$(stamp_now) || die "الشجرة مش نضيفة — الكوميت الأول"
+done_stage() { [ -f "$STATE" ] && grep -qx "$STAMP:$1" "$STATE"; }
+mark() { printf '%s:%s\n' "$STAMP" "$1" >> "$STATE"; echo "== مرحلة $1 خلصت"; }
+if [ -f "$STATE" ] && ! grep -q "^$STAMP:" "$STATE"; then rm -f "$STATE"; fi
+
 echo "== 1) تحديث main من الريموت"
 if ! git fetch "$AUTH" main:refs/remotes/auth/main 2>&1 | scrub; then
   die "fetch فشل"
@@ -40,6 +55,7 @@ if [ "$behind" -gt 0 ]; then
   echo "merge: تم"
 fi
 
+if done_stage gate; then echo "== 2) البوابة (خلصت قبل كده)"; else
 echo "== 2) البوابة"
 node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ بصمت — check:silent-catch"
 node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
@@ -50,7 +66,10 @@ node --experimental-strip-types scripts/check-xlsx.ts >/dev/null || die "check:x
 node scripts/check-orphans.mjs >/dev/null || die "check:orphans فشل — كومبوننت مش موصول"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"
+mark gate
+fi
 
+if done_stage build; then echo "== 3) بناء (خلص قبل كده)"; else
 echo "== 3) بناء"
 export NEXT_PUBLIC_BASE_PATH="$BASE_PATH" NEXT_PUBLIC_OPEN_ACCESS=true NEXT_PUBLIC_API_URL="$API_URL"
 if ! npm run build > /tmp/pub-build.log 2>&1; then
@@ -59,15 +78,20 @@ if ! npm run build > /tmp/pub-build.log 2>&1; then
 fi
 echo "build_exit=0"
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/postbuild.mjs >/dev/null || die "postbuild فشل"
+mark build
+fi
 
 # فحص وضع الخطأ بيقيس ./out — فمكانه بعد البناء مش قبله. قبل كده كان بيشتغل قبل
 # البناء، فكان بيقيس بناء قديم (أو بيموت على شجرة نضيفة مفيهاش out خالص)، وده كان
 # بيخلي البوابة تقول «سليم» عن كود مش هو اللي بيتنشر.
 # الفحص بيشغّل الـmock والسيرفر بنفسه ويقفلهم (scripts/error-states/run.sh).
+if done_stage errors; then echo "== 4) فحص وضع الخطأ (خلص قبل كده)"; else
 echo "== 4) فحص وضع الخطأ"
 if ! bash scripts/error-states/run.sh >/tmp/error-states.log 2>&1; then
   grep -vE 'dbus|ERROR:' /tmp/error-states.log | tail -25
   die "check:error-states فشل — التفاصيل في /tmp/error-states.log"
+fi
+mark errors
 fi
 
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/check-assets.mjs out 2>&1 | tail -2
