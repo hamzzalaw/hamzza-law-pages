@@ -547,11 +547,11 @@ export function UsersScreen() {
         ) : null}
         {editing ? (
           <div className={s.row} style={{ gap: 8 }}>
-            <Link href={`/admin/users/permissions/?id=${editing.id}`} className={s.btnQuiet} style={{ textDecoration: 'none' }}>
-              صلاحيات الحساب
+            <Link href={`/admin/users/permissions/?id=${editing.id}`} className={s.btnGhost} style={{ textDecoration: 'none' }}>
+              صلاحيات الحساب ←
             </Link>
-            <Link href={`/admin/users/cases/?id=${editing.id}`} className={s.btnQuiet} style={{ textDecoration: 'none' }}>
-              القضايا المسموحة
+            <Link href={`/admin/users/cases/?id=${editing.id}`} className={s.btnGhost} style={{ textDecoration: 'none' }}>
+              القضايا المسموحة ←
             </Link>
           </div>
         ) : null}
