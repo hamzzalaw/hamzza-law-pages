@@ -123,19 +123,15 @@ function Kpi({ label, value, hint, href, icon: Icon, tone = 'neutral' }: {
       {/* A real zero is written ٠ and shown at full strength; «—» only ever means the number could not be read. */}
       {/* نفس الحجم والوزن لكل كروت اللوحة: الرقم هو اللي بيتقرا من نظرة واحدة،
           والفرق بين كارت وكارت في اللون بس — مش في الحجم. */}
-      {num === 0 ? (
-        <div className="mt-2 text-[12.5px] font-semibold leading-tight" style={{ color: 'var(--text-muted)' }}>
-          مفيش بيانات
-        </div>
-      ) : (
-        <div
-          className={`num mt-2 font-extrabold leading-none tracking-tight ${value.length > 4 ? 'text-[15px] leading-tight' : 'text-[30px]'}`}
-          style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
-          title={value === '—' ? 'الرقم غير متاح الآن' : undefined}
-        >
-          {num !== null ? <CountUp value={num} format={(n) => KPI_NUM.format(n)} /> : value}
-        </div>
-      )}
+      {/* صفر من الخادم رقم حقيقي، مش غياب بيانات. «مفيش بيانات» هنا كانت بتخلّي
+          «قضايا نشطة = 0» و«الرقم مجاش» شكل واحد — والاتنين مش حاجة واحدة. */}
+      <div
+        className={`num mt-2 font-extrabold leading-none tracking-tight ${value.length > 4 ? 'text-[15px] leading-tight' : 'text-[30px]'}`}
+        style={{ color: empty || value === '—' ? 'var(--text-subtle)' : ink[tone] }}
+        title={value === '—' ? 'الرقم غير متاح الآن' : undefined}
+      >
+        {num !== null ? <CountUp value={num} format={(n) => KPI_NUM.format(n)} /> : value}
+      </div>
       {hint ? <div className="mt-1.5 text-[10.5px] leading-4 text-[var(--text-subtle)]">{hint}</div> : null}
     </Link>
   );
