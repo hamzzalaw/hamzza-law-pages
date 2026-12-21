@@ -76,6 +76,7 @@ export const ACTION_LABEL: Record<string, string> = {
 
   // ── الدخول والأمان ─────────────────────────────────────────────
   'auth.login': 'تسجيل دخول',
+  'auth.session_created': 'تسجيل دخول',
   'auth.logout': 'تسجيل خروج',
   'auth.logout_all': 'خروج من كل الأجهزة',
   'auth.logout_all_devices': 'خروج من كل الأجهزة',
