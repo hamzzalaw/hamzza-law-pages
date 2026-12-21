@@ -136,21 +136,14 @@ export function CategoriesScreen() {
         ) : items.length === 0 ? (
           <EmptyState title="مفيش تصنيفات" body="أضف تصنيف واحد على الأقل عشان تقدر تسجل قضية." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-right">
-                  <th className="p-2">التصنيف</th>
-                  <th className="p-2">الترتيب</th>
-                  <th className="p-2">الحالة</th>
-                  <th className="p-2">القضايا</th>
-                  <th className="p-2" aria-label="خيارات" />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((c) => (
-                  <tr key={c.id} className="border-t border-[var(--border)]">
-                    <td className="p-2">
+          <>
+            {/* على ٣٦٠ عمود الأزرار كان بره الشاشة: المستخدم بيشوف الصف ومش شايف
+                «تعديل» ولا «تعطيل» ولا «حذف». الكارت بيحط الأزرار تحت البيانات. */}
+            <ul className="space-y-2 md:hidden">
+              {items.map((c) => (
+                <li key={c.id} className="rounded-xl border border-[var(--border)] p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
                       {editing?.id === c.id ? (
                         <input
                           className="input"
@@ -160,17 +153,21 @@ export function CategoriesScreen() {
                         />
                       ) : (
                         <>
-                          <strong>{c.nameAr}</strong>
+                          <strong className="block">{c.nameAr}</strong>
                           <span className="muted block text-xs" dir="ltr">
                             {c.key}
                           </span>
                         </>
                       )}
-                    </td>
-                    <td className="p-2">
+                    </div>
+                    <Pill tone={c.isActive ? 'navy' : 'muted'}>{c.isActive ? 'مفعّل' : 'معطّل'}</Pill>
+                  </div>
+                  <div className="muted mt-1 flex flex-wrap items-center gap-3 text-[11.5px]">
+                    <span>
+                      الترتيب:{' '}
                       {editing?.id === c.id ? (
                         <input
-                          className="input"
+                          className="input inline-block w-16"
                           type="number"
                           value={editing.sortOrder}
                           onChange={(e) => setEditing({ ...editing, sortOrder: Number(e.target.value) })}
@@ -179,51 +176,142 @@ export function CategoriesScreen() {
                       ) : (
                         c.sortOrder
                       )}
-                    </td>
-                    <td className="p-2">
-                      <Pill tone={c.isActive ? 'navy' : 'muted'}>{c.isActive ? 'مفعّل' : 'معطّل'}</Pill>
-                    </td>
-                    <td className="p-2">{c.caseCount}</td>
-                    <td className="p-2">
-                      <div className="flex flex-wrap gap-2">
-                        {editing?.id === c.id ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn-ghost"
-                              disabled={busy}
-                              onClick={() => save(c, { nameAr: editing.nameAr, sortOrder: editing.sortOrder })}
-                            >
-                              حفظ
-                            </button>
-                            <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>
-                              إلغاء
-                            </button>
-                          </>
+                    </span>
+                    <span>القضايا: {c.caseCount}</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {editing?.id === c.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          disabled={busy}
+                          onClick={() => save(c, { nameAr: editing.nameAr, sortOrder: editing.sortOrder })}
+                        >
+                          حفظ
+                        </button>
+                        <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>
+                          إلغاء
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" className="btn-ghost" onClick={() => setEditing(c)}>
+                          تعديل
+                        </button>
+                        <button type="button" className="btn-ghost" disabled={busy} onClick={() => save(c, { isActive: !c.isActive })}>
+                          {c.isActive ? 'تعطيل' : 'تفعيل'}
+                        </button>
+                        {c.caseCount === 0 ? (
+                          <button type="button" className="btn-ghost" disabled={busy} onClick={() => remove(c)}>
+                            حذف
+                          </button>
                         ) : (
-                          <>
-                            <button type="button" className="btn-ghost" onClick={() => setEditing(c)}>
-                              تعديل
-                            </button>
-                            <button type="button" className="btn-ghost" disabled={busy} onClick={() => save(c, { isActive: !c.isActive })}>
-                              {c.isActive ? 'تعطيل' : 'تفعيل'}
-                            </button>
-                            {c.caseCount === 0 ? (
-                              <button type="button" className="btn-ghost" disabled={busy} onClick={() => remove(c)}>
-                                حذف
-                              </button>
-                            ) : (
-                              <span className="muted text-xs">عليه {counted(c.caseCount, CASE_FORMS)} — يتعطّل مش يتحذف</span>
-                            )}
-                          </>
+                          <span className="muted text-xs">عليه {counted(c.caseCount, CASE_FORMS)} — يتعطّل مش يتحذف</span>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden overflow-x-auto md:block">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-right">
+                      <th className="p-2">التصنيف</th>
+                      <th className="p-2">الترتيب</th>
+                      <th className="p-2">الحالة</th>
+                      <th className="p-2">القضايا</th>
+                      <th className="p-2" aria-label="خيارات" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((c) => (
+                      <tr key={c.id} className="border-t border-[var(--border)]">
+                        <td className="p-2">
+                          {editing?.id === c.id ? (
+                            <input
+                              className="input"
+                              value={editing.nameAr}
+                              onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })}
+                              aria-label={`اسم ${c.nameAr}`}
+                            />
+                          ) : (
+                            <>
+                              <strong>{c.nameAr}</strong>
+                              <span className="muted block text-xs" dir="ltr">
+                                {c.key}
+                              </span>
+                            </>
+                          )}
+                        </td>
+                        <td className="p-2">
+                          {editing?.id === c.id ? (
+                            <input
+                              className="input"
+                              type="number"
+                              value={editing.sortOrder}
+                              onChange={(e) => setEditing({ ...editing, sortOrder: Number(e.target.value) })}
+                              aria-label={`ترتيب ${c.nameAr}`}
+                            />
+                          ) : (
+                            c.sortOrder
+                          )}
+                        </td>
+                        <td className="p-2">
+                          <Pill tone={c.isActive ? 'navy' : 'muted'}>{c.isActive ? 'مفعّل' : 'معطّل'}</Pill>
+                        </td>
+                        <td className="p-2">{c.caseCount}</td>
+                        <td className="p-2">
+                          <div className="flex flex-wrap gap-2">
+                            {editing?.id === c.id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn-ghost"
+                                  disabled={busy}
+                                  onClick={() => save(c, { nameAr: editing.nameAr, sortOrder: editing.sortOrder })}
+                                >
+                                  حفظ
+                                </button>
+                                <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>
+                                  إلغاء
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button type="button" className="btn-ghost" onClick={() => setEditing(c)}>
+                                  تعديل
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-ghost"
+                                  disabled={busy}
+                                  onClick={() => save(c, { isActive: !c.isActive })}
+                                >
+                                  {c.isActive ? 'تعطيل' : 'تفعيل'}
+                                </button>
+                                {c.caseCount === 0 ? (
+                                  <button type="button" className="btn-ghost" disabled={busy} onClick={() => remove(c)}>
+                                    حذف
+                                  </button>
+                                ) : (
+                                  <span className="muted text-xs">عليه {counted(c.caseCount, CASE_FORMS)} — يتعطّل مش يتحذف</span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
         )}
       </Card>
     </div>
