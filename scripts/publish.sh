@@ -1,6 +1,8 @@
 #!/bin/bash
 # نشر الواجهة: يحتاج TOKFILE (ملف الخزنة اللي فيه التوكن).
-# الترتيب: تحديث main من الريموت → دفع main → بناء → فحص الأصول والاختبارات → gh-pages.
+# الترتيب: تحديث main من الريموت → البوابة (فحوص ثابتة) → بناء → فحص وضع الخطأ →
+# فحص الأصول والاختبارات → دفع main → gh-pages. الدفع آخر حاجة: قبل كده كان main
+# بيتبعت قبل أي فحص، وفحص وضع الخطأ كان بيشتغل على بناء قديم.
 #
 # كل خطوة بتوقف اللي بعدها لو فشلت. الحالة اللي بتتطبع هي حالة الأمر نفسه،
 # مش حالة `scrub` في آخر الـpipe — ده كان بيطبع main_push_exit=0 ودفع main مرفوض.
@@ -38,24 +40,13 @@ if [ "$behind" -gt 0 ]; then
   echo "merge: تم"
 fi
 
-echo "== 2) دفع main"
-main_out=$(git push "$AUTH" refs/heads/main:refs/heads/main 2>&1); main_st=$?
-printf '%s\n' "$main_out" | scrub
-echo "main_push_exit=$main_st"
-[ "$main_st" -eq 0 ] || die "دفع main مرفوض — مش هنشر gh-pages من مصدر مش مرفوع"
-main_sha=$(git rev-parse --short HEAD)
-echo "main_sha=$main_sha"
-
-echo "== 2.5) البوابة"
+echo "== 2) البوابة"
 node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ بصمت — check:silent-catch"
 node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
 node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
 node scripts/check-plurals.mjs >/dev/null || die "check:plurals فشل — رقم+اسم من غير counted()"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"
-# فحص وضع الخطأ بيشغّل الـmock والسيرفر بنفسه ويقفلهم (scripts/error-states/run.sh).
-# مكانه هنا مش في التيرمنال: فحص بره البوابة بيتنسى.
-bash scripts/error-states/run.sh >/tmp/error-states.log 2>&1 || die "check:error-states فشل — شوف /tmp/error-states.log"
 
 echo "== 3) بناء"
 export NEXT_PUBLIC_BASE_PATH="$BASE_PATH" NEXT_PUBLIC_OPEN_ACCESS=true NEXT_PUBLIC_API_URL="$API_URL"
@@ -65,12 +56,33 @@ if ! npm run build > /tmp/pub-build.log 2>&1; then
 fi
 echo "build_exit=0"
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/postbuild.mjs >/dev/null || die "postbuild فشل"
+
+# فحص وضع الخطأ بيقيس ./out — فمكانه بعد البناء مش قبله. قبل كده كان بيشتغل قبل
+# البناء، فكان بيقيس بناء قديم (أو بيموت على شجرة نضيفة مفيهاش out خالص)، وده كان
+# بيخلي البوابة تقول «سليم» عن كود مش هو اللي بيتنشر.
+# الفحص بيشغّل الـmock والسيرفر بنفسه ويقفلهم (scripts/error-states/run.sh).
+echo "== 4) فحص وضع الخطأ"
+if ! bash scripts/error-states/run.sh >/tmp/error-states.log 2>&1; then
+  grep -vE 'dbus|ERROR:' /tmp/error-states.log | tail -25
+  die "check:error-states فشل — التفاصيل في /tmp/error-states.log"
+fi
+
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/check-assets.mjs out 2>&1 | tail -2
 [ "${PIPESTATUS[0]}" -eq 0 ] || die "مراجع الأصول فيها ناقص"
 npm test 2>&1 | grep -E "^# (pass|fail)"
 [ "${PIPESTATUS[0]}" -eq 0 ] || die "الاختبارات فشلت"
 
-echo "== 4) gh-pages"
+# دفع main بعد البوابة: قبل كده كان بيتبعت قبل أي فحص، فكود مكسور بيوصل الريموت
+# قبل ما حد يشوف إنه مكسور.
+echo "== 5) دفع main"
+main_out=$(git push "$AUTH" refs/heads/main:refs/heads/main 2>&1); main_st=$?
+printf '%s\n' "$main_out" | scrub
+echo "main_push_exit=$main_st"
+[ "$main_st" -eq 0 ] || die "دفع main مرفوض — مش هنشر gh-pages من مصدر مش مرفوع"
+main_sha=$(git rev-parse --short HEAD)
+echo "main_sha=$main_sha"
+
+echo "== 6) gh-pages"
 rm -rf /tmp/ghp && cp -r out /tmp/ghp || die "نسخ out فشل"
 cd /tmp/ghp || die "مش لاقي /tmp/ghp"
 touch .nojekyll

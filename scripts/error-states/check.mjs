@@ -50,12 +50,16 @@ for (const route of ROUTES) {
     continue;
   }
   const d = JSON.parse(m[1]);
+  // النجاح شرطين مع بعض: رسالة خطأ ظاهرة، وصفر نص «فاضي».
+  // قبل كده كان الشرط `d.err && …`: شاشة مخفية فيها الخطأ (صفر خطأ وصفر فراغ)
+  // كانت بتعدّي ✓ — يعني إخفاء ErrorState بالكامل كان بيسيب الفحص «سليم».
   // في وضع الخطأ: صفر ظاهر = ادعاء برقم، وصندوق فاضي = ادعاء بحاوية.
-  const bad = d.err && (d.emptyState || CLAIMS ? d.nums > 0 || d.boxes > 0 : false);
-  if (bad) failed++;
+  const claims = CLAIMS ? d.nums > 0 || d.boxes > 0 : false;
+  const why = !d.err ? 'مفيش رسالة خطأ' : d.emptyState ? 'نص فاضي مع خطأ' : claims ? 'ادعاء مع خطأ' : '';
+  if (why) failed++;
   const detail = CLAIMS ? ` nums=${d.nums} boxes=${d.boxes}` : '';
   console.log(
-    `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)}${detail} ${bad ? (CLAIMS ? '❌ ادعاء مع خطأ' : '❌ نص فاضي مع خطأ') : '✓'}`,
+    `${route.padEnd(18)} err=${String(d.err).padEnd(5)} empty=${String(d.emptyState).padEnd(5)}${detail} ${why ? `❌ ${why}` : '✓'}`,
   );
 }
 if (failed) {
