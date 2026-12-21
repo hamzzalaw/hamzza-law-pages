@@ -35,5 +35,6 @@
       "action": "manage",
       "assignable": true
     }
-  ]
+  ],
+  "_synthetic": true
 }

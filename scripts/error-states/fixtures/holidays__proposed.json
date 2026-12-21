@@ -1,18 +1,19 @@
 {
- "items": [
-  {
-   "date": "2027-04-25",
-   "nameAr": "عيد تحرير سيناء",
-   "recurring": true,
-   "confidence": "DECREE",
-   "status": "PROPOSED"
-  },
-  {
-   "date": "2027-05-01",
-   "nameAr": "عيد العمال",
-   "recurring": true,
-   "confidence": "ESTIMATED",
-   "status": "PROPOSED"
-  }
- ]
+  "items": [
+    {
+      "date": "2027-04-25",
+      "nameAr": "عيد تحرير سيناء",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "PROPOSED"
+    },
+    {
+      "date": "2027-05-01",
+      "nameAr": "عيد العمال",
+      "recurring": true,
+      "confidence": "ESTIMATED",
+      "status": "PROPOSED"
+    }
+  ],
+  "_synthetic": true
 }

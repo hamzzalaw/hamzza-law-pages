@@ -12,7 +12,7 @@
 //   npm run shots -- --modes data,empty,error
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync, statSync, rmSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +23,7 @@ const SHOTS = join(HERE, 'shots');
 const FIXTURES = join(REPO, 'scripts', 'error-states', 'fixtures');
 const missingFixtures = [];
 let refusedShots = 0;
+const syntheticPaths = [];
 const WEB_PORT = 8099;
 const CDP_PORT = 9222;
 
@@ -129,6 +130,7 @@ function respond(mode, method, url) {
   const f = join(FIXTURES, keyFor(path) + '.json');
   if (existsSync(f)) {
     let obj = JSON.parse(readFileSync(f, 'utf8'));
+    if (obj && obj._synthetic === true) syntheticPaths.push(path);
     if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) {
       // «فاضي» لازم يفضّي العدادات كمان، وإلا الشريحة بتقول ٣ والقايمة فاضية.
       obj = { ...obj, items: [] };
@@ -373,6 +375,7 @@ try {
             ? `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/__states.html?r=${encodeURIComponent(screen)}&w=${width}&h=800`
             : `http://127.0.0.1:${WEB_PORT}/hamzza-law-pages/${screen}/${QUERY ? `?${QUERY}` : ''}`;
         const missingBefore = missingFixtures.length;
+        const synthBefore = syntheticPaths.length;
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
@@ -743,8 +746,17 @@ try {
           const miss = [...new Set(missingFixtures.slice(missingBefore))].join(' · ');
           console.error(`✗ ${mode} ${theme} ${screen} — اللقطة مااتكتبتش: مسار من غير fixture (${miss})`);
         } else {
-          writeFileSync(join(SHOTS, `${mode}-${theme}-${screen.replace(/\//g, '_')}.png`), Buffer.from(shot.data, 'base64'));
-          console.log('✓', mode, theme, screen);
+          // اسم الملف نفسه بيقول إن البيانات صناعية — اللي بيبص على صورة مش
+          // بيبص على log، واللقطة لازم تفضل محمولة بمصدرها.
+          const synth = syntheticPaths.length > synthBefore;
+          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}`;
+          const name = `${base}${synth ? '-synthetic' : ''}.png`;
+          // اللقطة القديمة بالاسم التاني بتفضل على الديسك وبتكدب على اللي بيقرا
+          // اسمها، فبتتشال مع كل لقطة جديدة.
+          const other = join(SHOTS, `${base}${synth ? '' : '-synthetic'}.png`);
+          if (existsSync(other)) rmSync(other);
+          writeFileSync(join(SHOTS, name), Buffer.from(shot.data, 'base64'));
+          console.log('✓', mode, theme, screen, synth ? '· بيانات صناعية' : '');
         }
         await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
       }
@@ -753,6 +765,11 @@ try {
 } finally {
   browser.kill();
   web.close();
+}
+if (syntheticPaths.length > 0) {
+  const uniq = [...new Set(syntheticPaths)];
+  console.log(`\nبيانات صناعية (مش من قاعدة المكتب) من ${uniq.length} مسار — اللقطات دي اسمها فيه -synthetic:`);
+  for (const u of uniq) console.log(`  · ${u}`);
 }
 if (refusedShots > 0) {
   console.error(`\n${refusedShots} لقطة اترفضت — الشاشات دي مش متفقّدة لحد ما يبقى لمساراتها fixture.`);

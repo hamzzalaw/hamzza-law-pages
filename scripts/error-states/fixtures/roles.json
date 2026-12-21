@@ -1,44 +1,45 @@
 {
- "items": [
-  {
-   "id": "r1",
-   "key": "ADMIN",
-   "nameAr": "مدير المكتب",
-   "isSystem": true,
-   "usersCount": 1,
-   "permissions": [
-    "case.read"
-   ]
-  },
-  {
-   "id": "r2",
-   "key": "LAWYER",
-   "nameAr": "محامي",
-   "isSystem": true,
-   "usersCount": 1,
-   "permissions": [
-    "case.read"
-   ]
-  },
-  {
-   "id": "r3",
-   "key": "SECRETARY",
-   "nameAr": "موظف إداري",
-   "isSystem": true,
-   "usersCount": 1,
-   "permissions": [
-    "case.read"
-   ]
-  },
-  {
-   "id": "r4",
-   "key": "ACCOUNTANT",
-   "nameAr": "محاسب",
-   "isSystem": true,
-   "usersCount": 1,
-   "permissions": [
-    "case.read"
-   ]
-  }
- ]
+  "items": [
+    {
+      "id": "r1",
+      "key": "ADMIN",
+      "nameAr": "مدير المكتب",
+      "isSystem": true,
+      "usersCount": 1,
+      "permissions": [
+        "case.read"
+      ]
+    },
+    {
+      "id": "r2",
+      "key": "LAWYER",
+      "nameAr": "محامي",
+      "isSystem": true,
+      "usersCount": 1,
+      "permissions": [
+        "case.read"
+      ]
+    },
+    {
+      "id": "r3",
+      "key": "SECRETARY",
+      "nameAr": "موظف إداري",
+      "isSystem": true,
+      "usersCount": 1,
+      "permissions": [
+        "case.read"
+      ]
+    },
+    {
+      "id": "r4",
+      "key": "ACCOUNTANT",
+      "nameAr": "محاسب",
+      "isSystem": true,
+      "usersCount": 1,
+      "permissions": [
+        "case.read"
+      ]
+    }
+  ],
+  "_synthetic": true
 }

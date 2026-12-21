@@ -1,13 +1,14 @@
 {
- "loginUsername": true,
- "loginEmail": true,
- "loginPhoneOtp": false,
- "allowSelfRegistration": false,
- "forcePasswordChange": true,
- "requireTwoFactorForAdmin": true,
- "requireTwoFactorAll": false,
- "poaExpiryWarningDays": 30,
- "sessionIdleMinutes": 45,
- "openAccess": false,
- "openAccessRole": null
+  "loginUsername": true,
+  "loginEmail": true,
+  "loginPhoneOtp": false,
+  "allowSelfRegistration": false,
+  "forcePasswordChange": true,
+  "requireTwoFactorForAdmin": true,
+  "requireTwoFactorAll": false,
+  "poaExpiryWarningDays": 30,
+  "sessionIdleMinutes": 45,
+  "openAccess": false,
+  "openAccessRole": null,
+  "_synthetic": true
 }

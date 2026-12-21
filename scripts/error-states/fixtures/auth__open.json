@@ -1,13 +1,14 @@
 {
- "token": "fixture-token",
- "user": {
-  "id": "u-1",
-  "fullNameAr": "مستخدم تجريبي",
-  "firmNameAr": "مكتب حمزة للمحاماة",
-  "roles": [
-   "ADMIN"
-  ],
-  "mustChangePassword": false,
-  "twoFactorSetupRequired": false
- }
+  "token": "fixture-token",
+  "user": {
+    "id": "u-1",
+    "fullNameAr": "مستخدم تجريبي",
+    "firmNameAr": "مكتب حمزة للمحاماة",
+    "roles": [
+      "ADMIN"
+    ],
+    "mustChangePassword": false,
+    "twoFactorSetupRequired": false
+  },
+  "_synthetic": true
 }

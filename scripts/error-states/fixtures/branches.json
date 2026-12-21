@@ -1,24 +1,25 @@
 {
- "items": [
-  {
-   "id": "b1",
-   "nameAr": "الفرع الرئيسي — المنصورة",
-   "address": "شارع الجمهورية، المنصورة",
-   "phone": "0502222222",
-   "isMain": true,
-   "isActive": true,
-   "usersCount": 3,
-   "casesCount": 42
-  },
-  {
-   "id": "b2",
-   "nameAr": "فرع طلخا",
-   "address": "شارع البحر، طلخا",
-   "phone": "0503333333",
-   "isMain": false,
-   "isActive": true,
-   "usersCount": 1,
-   "casesCount": 11
-  }
- ]
+  "items": [
+    {
+      "id": "b1",
+      "nameAr": "الفرع الرئيسي — المنصورة",
+      "address": "شارع الجمهورية، المنصورة",
+      "phone": "0502222222",
+      "isMain": true,
+      "isActive": true,
+      "usersCount": 3,
+      "casesCount": 42
+    },
+    {
+      "id": "b2",
+      "nameAr": "فرع طلخا",
+      "address": "شارع البحر، طلخا",
+      "phone": "0503333333",
+      "isMain": false,
+      "isActive": true,
+      "usersCount": 1,
+      "casesCount": 11
+    }
+  ],
+  "_synthetic": true
 }

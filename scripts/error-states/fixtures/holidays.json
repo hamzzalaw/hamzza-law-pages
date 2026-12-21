@@ -1,28 +1,29 @@
 {
- "days": [
-  {
-   "id": "h1",
-   "date": "2027-01-07",
-   "nameAr": "عيد الميلاد المجيد",
-   "recurring": true,
-   "confidence": "DECREE",
-   "status": "CONFIRMED"
-  },
-  {
-   "id": "h2",
-   "date": "2027-01-25",
-   "nameAr": "عيد الشرطة",
-   "recurring": true,
-   "confidence": "DECREE",
-   "status": "CONFIRMED"
-  },
-  {
-   "id": "h3",
-   "date": "2027-03-20",
-   "nameAr": "عيد الأم",
-   "recurring": false,
-   "confidence": "COMPUTED",
-   "status": "PROPOSED"
-  }
- ]
+  "days": [
+    {
+      "id": "h1",
+      "date": "2027-01-07",
+      "nameAr": "عيد الميلاد المجيد",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "h2",
+      "date": "2027-01-25",
+      "nameAr": "عيد الشرطة",
+      "recurring": true,
+      "confidence": "DECREE",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "h3",
+      "date": "2027-03-20",
+      "nameAr": "عيد الأم",
+      "recurring": false,
+      "confidence": "COMPUTED",
+      "status": "PROPOSED"
+    }
+  ],
+  "_synthetic": true
 }
