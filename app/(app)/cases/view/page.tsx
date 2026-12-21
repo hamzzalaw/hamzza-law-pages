@@ -683,10 +683,13 @@ function CaseInner() {
               setAppealBusy(true);
               setAppealMsg(null);
               try {
-                const res = await api<{ childCaseId?: string }>(`/cases/${id}/legal/appeal-link`, {
+                // المسار الحقيقي `/legal/link` مش `appeal-link` — و`relationKind` إلزامي،
+                // الـAPI بيرفض من غيره «نوع الطعن غير صالح».
+                const res = await api<{ childCaseId?: string }>(`/cases/${id}/legal/link`, {
                   method: 'POST',
                   body: {
                     mode: 'create',
+                    relationKind: 'APPEAL',
                     caseNumber: appealNumber.trim(),
                     ...(appealYear.trim() ? { caseYear: Number(appealYear.trim()) } : {}),
                   },
