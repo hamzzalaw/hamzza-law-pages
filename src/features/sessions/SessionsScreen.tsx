@@ -94,6 +94,14 @@ export function SessionsScreen() {
     return onlyNeedsResult ? all.filter((r) => r.needsResult === true) : all;
   }, [data, onlyNeedsResult]);
 
+  // النص الفاضي بيوصف حالة المكتب الحقيقية: لو فيه قضايا، الفورم هو الحل والزرار يفتحه؛
+  // ولو مفيش قضايا، الزرار يروّح للقضايا. جملة ثابتة «سجّل قضية الأول» كانت بتودّي محامي
+  // عنده ٥٠ قضية يدور على قضية ناقصة بدل ما يشوف الزرار اللي فوقه.
+  const { data: caseCount } = useResource(
+    useCallback(() => api<{ items: unknown[]; total?: number }>('/cases?limit=1'), []),
+    [],
+  );
+  const officeHasCases = (caseCount?.total ?? caseCount?.items?.length ?? 0) > 0;
   const limited = data?.limited === true;
   const hasRows = rows.length > 0;
   const filtered = Boolean(q.trim()) || status !== 'all' || onlyNeedsResult;
@@ -189,7 +197,13 @@ export function SessionsScreen() {
         ) : rows.length === 0 ? (
           <EmptyState
             title={filtered ? 'مفيش جلسات بالفلتر ده' : 'مفيش جلسات مسجلة بعد'}
-            body={filtered ? 'جرّب حالة تانية أو امسح الفلاتر.' : 'الجلسة بتتسجل على قضية. سجّل قضية الأول، وبعدها مواعيد الجلسات هتظهر هنا.'}
+            body={
+              filtered
+                ? 'جرّب حالة تانية أو امسح الفلاتر.'
+                : officeHasCases
+                  ? 'سجّل أول جلسة من الزرار اللي فوق، وهتلاقي مواعيدها هنا.'
+                  : 'مفيش قضايا مسجلة — سجّل قضية الأول، وبعدها الجلسات بتتسجل عليها.'
+            }
             action={
               filtered ? (
                 <button
@@ -202,6 +216,10 @@ export function SessionsScreen() {
                   }}
                 >
                   مسح الفلاتر
+                </button>
+              ) : officeHasCases ? (
+                <button type="button" className="btn btn-gold" onClick={() => setAdding(true)}>
+                  سجّل أول جلسة
                 </button>
               ) : (
                 <Link href="/cases" className="btn btn-gold">
