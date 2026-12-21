@@ -21,6 +21,7 @@ import {
 } from '@/features/ui/kit';
 import { dateTime, relative } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
+import { asset } from '@/lib/base';
 
 type User = {
   id: string;
@@ -341,14 +342,14 @@ export function UsersScreen() {
                         key: 'perms',
                         label: 'صلاحيات الحساب',
                         onSelect: () => {
-                          window.location.href = `/admin/users/permissions/?id=${u.id}`;
+                          window.location.href = asset(`/admin/users/permissions/?id=${u.id}`);
                         },
                       },
                       {
                         key: 'cases',
                         label: 'القضايا المسموحة',
                         onSelect: () => {
-                          window.location.href = `/admin/users/cases/?id=${u.id}`;
+                          window.location.href = asset(`/admin/users/cases/?id=${u.id}`);
                         },
                       },
                       u.isActive

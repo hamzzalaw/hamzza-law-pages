@@ -55,7 +55,7 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
     title: 'الإدارة',
     items: [
       { href: '/admin/users', label: 'المستخدمون والصلاحيات', icon: Settings, adminOnly: true },
-      { href: '/admin/backups', label: 'النسخ الاحتياطي', icon: DatabaseBackup, adminOnly: true },
+      { href: '/admin/backup', label: 'النسخ الاحتياطي', icon: DatabaseBackup, adminOnly: true },
       { href: '/admin/channels', label: 'إعدادات الإرسال', icon: Mail, adminOnly: true },
       { href: '/import', label: 'الاستيراد', icon: Upload },
     ],

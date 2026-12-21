@@ -45,6 +45,7 @@ node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ ب�
 node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
 node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
 node scripts/check-plurals.mjs >/dev/null || die "check:plurals فشل — رقم+اسم من غير counted()"
+node --experimental-strip-types scripts/check-xlsx.ts >/dev/null || die "check:xlsx فشل — مسار Excel"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"
 

@@ -174,6 +174,10 @@ export default function PowersPage() {
   const [docsBusy, setDocsBusy] = useState(false);
   const [linking, setLinking] = useState<Power | null>(null);
   const [linkCaseId, setLinkCaseId] = useState('');
+  // الربط كان بيطلب معرّف UUID نصًا — محدش عارف UUID بالعين. القايمة بتيجي من
+  // نفس `/cases` اللي الشاشات التانية بتقرا منه، والفشل بيبان مش بيتحوّل لفراغ.
+  const [linkCases, setLinkCases] = useState<Array<{ id: string; caseNumber?: number | string; caseYear?: number | string; subject?: string | null }>>([]);
+  const [linkCasesErr, setLinkCasesErr] = useState<string | null>(null);
 
   const powers = data?.powers ?? [];
 
@@ -210,6 +214,23 @@ export default function PowersPage() {
       return hay.includes(needle.toLowerCase());
     });
   }, [powers, filter, q]);
+
+  // قايمة القضايا لربط التوكيل: بتتحمّل أول ما الشيت يتفتح، والفشل بيقول
+  // «مش هينفع تربط دلوقتي» بدل قايمة فاضية بتتقري «مفيش قضايا».
+  useEffect(() => {
+    if (!linking || linkCases.length > 0 || linkCasesErr) return;
+    let alive = true;
+    api<{ items?: Array<{ id: string; caseNumber?: number | string; caseYear?: number | string; subject?: string | null }> }>('/cases?limit=200')
+      .then((res) => {
+        if (alive) setLinkCases(res?.items ?? []);
+      })
+      .catch(() => {
+        if (alive) setLinkCasesErr('تعذّر تحميل قضايا المكتب — مش هينفع تربط التوكيل دلوقتي. اقفل وجرّب تاني.');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [linking, linkCases.length, linkCasesErr]);
 
   useEffect(() => {
     if (!docsFor) {
@@ -287,7 +308,7 @@ export default function PowersPage() {
     if (!linking) return;
     const caseId = linkCaseId.trim();
     if (!caseId) {
-      setActionError('اكتب رقم القضية أو الصق معرّفها.');
+      setActionError('اختار القضية من القايمة الأول.');
       return;
     }
     const ok = await run(async () => {
@@ -573,20 +594,26 @@ export default function PowersPage() {
             <button type="button" className={s.btnGhost} onClick={() => setLinking(null)} disabled={busy}>
               إلغاء
             </button>
-            <button type="button" className={s.btnGold} onClick={linkCase} disabled={busy}>
+            <button type="button" className={s.btnGold} onClick={linkCase} disabled={busy || !linkCaseId || !!linkCasesErr}>
               {busy ? 'جارٍ الربط…' : 'اربط'}
             </button>
           </>
         }
       >
-        <Field label="معرّف القضية" id="link-case" hint="من صفحة القضية. الربط بيظهر في التوكيل والقضية.">
-          <input
-            id="link-case"
-            className={s.input}
-            dir="ltr"
-            value={linkCaseId}
-            onChange={(e) => setLinkCaseId(e.target.value)}
-          />
+        <Field label="القضية" id="link-case" hint="الربط بيظهر في التوكيل والقضية.">
+          {linkCasesErr ? (
+            <Notice tone="warn">{linkCasesErr}</Notice>
+          ) : (
+            <select id="link-case" className={s.select} value={linkCaseId} onChange={(e) => setLinkCaseId(e.target.value)}>
+              <option value="">اختار قضية</option>
+              {linkCases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.caseNumber ?? '—'}/{c.caseYear ?? ''}
+                  {c.subject ? ` — ${c.subject}` : ''}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
         {actionError ? <Notice tone="error">{actionError}</Notice> : null}
       </Sheet>

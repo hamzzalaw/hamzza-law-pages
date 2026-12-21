@@ -3,10 +3,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, ApiError, apiBlob, errorText } from '@/lib/api';
-import { SheetError, sheetToCsv } from '@/lib/sheet';
 import { Card, Notice, PageHeader, Pill, Stepper, styles as s } from '@/features/ui/kit';
 import { num } from '@/features/ui/format';
 import { CASE_FORMS, NOTIFICATION_FORMS, ROW_FORMS, counted } from '@/lib/ar';
+import { xlsxToCsv } from '@/lib/xlsx';
 
 type Kind = 'clients' | 'cases';
 type PreviewError = { row?: number | string; field?: string; message?: string } | string;
@@ -52,14 +52,15 @@ export function ImportScreen() {
     if (!file) return;
     setFileName(file.name);
     try {
-      // CSV على مسار النص (عشان العربي)، وxlsx على القارئ الجدولي في lib/sheet.
-      // .xls القديم بيمر على sheetToCsv عشان يترفض برسالة واضحة، مش يتقرا كنص.
+      // CSV على مسار النص (عشان العربي)، وxlsx على القارئ في lib/xlsx.
+      // .xls القديم بيترفض برسالة واضحة من xlsxToCsv، مش يتقرا كنص.
       const isSheet = /\.xlsx?$/i.test(file.name);
-      setCsv(isSheet ? await sheetToCsv(file) : await file.text());
+      setCsv(isSheet ? await xlsxToCsv(file) : await file.text());
     } catch (e) {
+      // رسايل `lib/xlsx` عربية ومقصودة (ملف تالف / مفيش ورقات).
+      const msg = e instanceof Error && /[\u0600-\u06FF]/.test(e.message) ? e.message : '';
       setCsv(null);
-      // رسالة lib/sheet بتقول السبب (حجم، صيغة، ورقة فاضية) — مش رسالة عامة.
-      setError(e instanceof SheetError ? e.message : 'مش قادر أقرا الملف. لو Excel، خلي أول ورقة فيها نفس أعمدة القالب.');
+      setError(msg || 'مش قادر أقرا الملف. لو Excel، خلي أول ورقة فيها نفس أعمدة القالب.');
     }
   }, []);
 
