@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "procedureKey": "appeal-40",
+      "nameAr": "ميعاد استئناف — ٤٠ يوم"
+    },
+    {
+      "procedureKey": "cassation-60",
+      "nameAr": "ميعاد نقض — ٦٠ يوم"
+    },
+    {
+      "procedureKey": "objection-10",
+      "nameAr": "اعتراض — ١٠ أيام"
+    }
+  ]
+}

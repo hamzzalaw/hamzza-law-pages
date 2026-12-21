@@ -1,0 +1,76 @@
+{
+  "total": 3,
+  "today": "2026-12-19",
+  "counters": {
+    "overdue": 1,
+    "dueToday": 0,
+    "dueSoon": 1,
+    "awaitingReview": 2
+  },
+  "items": [
+    {
+      "id": "dl1",
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "caseYear": 2026,
+      "procedureKey": "appeal-40",
+      "procedureNameAr": "ميعاد استئناف — ٤٠ يوم",
+      "startDate": "2026-11-12",
+      "endDate": "2026-12-21",
+      "reviewStatus": "PENDING",
+      "phase": "APPEAL",
+      "daysLeft": 2,
+      "holidayAdjusted": true,
+      "actionTakenAt": null,
+      "dateFinality": "PROVISIONAL",
+      "dateFinalityLabel": "تقديري لحد الاعتماد",
+      "dateFinalityReason": "القاعدة معتمدة والميعاد محسوب على العطلات الرسمية المؤكدة",
+      "ruleName": "قانون المرافعات ٤٠ يوم",
+      "lawNotice": "قانون ١٧٤/٢٠٢٥ بيمد الميعاد في حالات معينة — راجع القاعدة قبل الاعتماد.",
+      "holidayAdjustment": {
+        "adjusted": true,
+        "nearEstimatedHoliday": true,
+        "note": "قريب من عطلة تقديرية (وقفة عيد الفطر)"
+      }
+    },
+    {
+      "id": "dl2",
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "caseYear": 2026,
+      "procedureKey": "cassation-60",
+      "procedureNameAr": "ميعاد نقض — ٦٠ يوم",
+      "startDate": "2026-10-01",
+      "endDate": "2026-12-05",
+      "reviewStatus": "PENDING",
+      "phase": "CASSATION",
+      "daysLeft": -14,
+      "holidayAdjusted": false,
+      "actionTakenAt": null,
+      "dateFinality": "FINAL",
+      "dateFinalityLabel": "نهائي",
+      "ruleApproval": {
+        "approvedAtCalculation": true,
+        "approvedNow": true,
+        "stale": false
+      }
+    },
+    {
+      "id": "dl3",
+      "caseId": "c3",
+      "caseNumber": "1188",
+      "caseYear": 2026,
+      "procedureKey": "objection-10",
+      "procedureNameAr": "اعتراض — ١٠ أيام",
+      "startDate": "2026-12-15",
+      "endDate": "2026-12-25",
+      "reviewStatus": "APPROVED",
+      "phase": "OBJECTION",
+      "daysLeft": 6,
+      "holidayAdjusted": false,
+      "actionTakenAt": null,
+      "dateFinality": "FINAL",
+      "dateFinalityLabel": "معتمد من المكتب"
+    }
+  ]
+}

@@ -193,7 +193,9 @@ export function DeadlinesScreen() {
         />
       ) : null}
 
-      {loading ? (
+      {/* الخطأ بيقفل القايمة والفاضي: `error` بيغلب `empty` — الشاشة ماينفعش
+          تقول «مفيش مواعيد» والبيانات ماوصلتش أصلاً. */}
+      {error ? null : loading ? (
         <Card>
           <div className="flex flex-col gap-2">
             <Skeleton h={46} />

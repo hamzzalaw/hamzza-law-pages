@@ -11,7 +11,17 @@ f.addEventListener('load',function(){setTimeout(function(){
  var loadingEls=d.querySelectorAll('[class*="loading" i],[class*="skeleton" i]').length;
  document.title='S'+JSON.stringify({r:q.get('r'),emptyEls:emptyEls,noticeEls:noticeEls,loadingEls:loadingEls,
    err:(txt.indexOf('تعذّر')>=0)||(txt.indexOf('مش عندك صلاحية')>=0),
-   emptyState:(txt.indexOf('مفيش بنود مسجلة')>=0)||(txt.indexOf('مفيش مستخدمين مطابقين')>=0)||(txt.indexOf('مفيش عطلات مسجلة')>=0)||(txt.indexOf('مفيش جلسات مسجلة')>=0)||(txt.indexOf('مفيش أدوار')>=0)||(txt.indexOf('مفيش فروع مسجلة')>=0)||(txt.indexOf('مفيش حركات مطابقة')>=0)||(txt.indexOf('مفيش نسخ لسه')>=0)||(txt.indexOf('مفيش تنبيهات')>=0)||(txt.indexOf('مفيش دفعات مسجلة')>=0),
+   // قايمة الجمل المكتوبة بالإيد كانت بتسيب أي شاشة جديدة (زي deadlines) —
+   // بقى أي «مفيش/لا توجد/لا يوجد» في عنصر نصّي جوه main بيتحسب ادعاء فراغ.
+   emptyState:(function(){var root=d.querySelector('main')||d.body;var hit=0;
+     root.querySelectorAll('*').forEach(function(el){
+       if(el.children.length)return;
+       var s=(el.textContent||'').trim();
+       if(!s||s.length>60)return;
+       // بدون \b: حدود الكلمة في JS مش بتشتغل على حروف عربية، فالتعبير كان
+       // بيعدّي على الحالة الوحيدة اللي المفروض يمسكها.
+       if(/^(مفيش|لا توجد|لا يوجد|مافيش)/.test(s))hit++;});
+     return hit>0;})(),
    len:txt.length,
    samples:[],
    nums:(function(){var n=0,samples=window.__s=[];var root=d.querySelector('main')||d.body;root.querySelectorAll('*').forEach(function(el){

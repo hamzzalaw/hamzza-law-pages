@@ -21,6 +21,7 @@ const REPO = join(HERE, '..', '..');
 const OUT = join(REPO, 'out');
 const SHOTS = join(HERE, 'shots');
 const FIXTURES = join(REPO, 'scripts', 'error-states', 'fixtures');
+const missingFixtures = [];
 const WEB_PORT = 8099;
 const CDP_PORT = 9222;
 
@@ -39,6 +40,10 @@ const SCREENS = [
   'admin/holidays',
   'admin/audit',
   'import',
+  // الشاشات اللي برّه القايمة دي مكانت بتتفحص خالص — `deadlines` كان فيها
+  // خطأ + «مفيش مواعيد» مع بعض والفحص ما زارهاش.
+  'deadlines',
+  'tasks',
 ];
 
 const arg = (name, fallback) => {
@@ -123,9 +128,21 @@ function respond(mode, method, url) {
   const f = join(FIXTURES, keyFor(path) + '.json');
   if (existsSync(f)) {
     let obj = JSON.parse(readFileSync(f, 'utf8'));
-    if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) obj = { ...obj, items: [] };
+    if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) {
+      // «فاضي» لازم يفضّي العدادات كمان، وإلا الشريحة بتقول ٣ والقايمة فاضية.
+      obj = { ...obj, items: [] };
+      if (typeof obj.total === 'number') obj.total = 0;
+      if (obj.counters && typeof obj.counters === 'object') {
+        obj.counters = Object.fromEntries(Object.entries(obj.counters).map(([k, v]) => [k, typeof v === 'number' ? 0 : v]));
+      }
+    }
     return { status: 200, body: obj };
   }
+  // مسار من غير fixture: الهارنس بيرد [] عشان الشاشة تفضل شغالة، لكن الرد ده
+  // مش من الخادم — وشاشة بتقرا `items` هتعرض «مفيش بيانات» وهي مش عارفة حاجة.
+  // السطر ده بيفضل في اللوج عشان الرد الكداب ما يعديش صامت.
+  missingFixtures.push(`${method} ${path}`);
+  console.log(`[api] ${method} ${path} -> NO FIXTURE (الهارنس رد [] مكان الخادم)`);
   return { status: 200, body: method === 'GET' ? [] : { ok: true } };
 }
 
@@ -703,10 +720,12 @@ try {
             probeFailed++;
           } else {
             const d = JSON.parse(m[1]);
-            const bad = d.err && (d.nums > 0 || d.boxes > 0);
+            // ادعاء مع خطأ = رقم، أو إطار فاضي، أو رسالة «مفيش …» — التالت ده
+            // كان بيتحسب ومش بيدخل الحكم، فشاشة بتقول «مفيش مواعيد» فوق الخطأ عدّت.
+            const bad = d.err && (d.nums > 0 || d.boxes > 0 || d.emptyState);
             if (bad) probeFailed++;
             console.log(
-              `${screen.padEnd(18)} err=${String(d.err).padEnd(5)} nums=${String(d.nums).padEnd(3)} boxes=${String(d.boxes).padEnd(3)} ${bad ? '❌ ادعاء مع خطأ' : '✓'} ${d.nums ? JSON.stringify(d.samplesOut ?? []) : ''}`,
+              `${screen.padEnd(18)} err=${String(d.err).padEnd(5)} nums=${String(d.nums).padEnd(3)} boxes=${String(d.boxes).padEnd(3)} empty=${String(d.emptyState).padEnd(5)} ${bad ? '❌ ادعاء مع خطأ' : '✓'} ${d.nums ? JSON.stringify(d.samplesOut ?? []) : ''}`,
             );
           }
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
@@ -724,6 +743,12 @@ try {
 } finally {
   browser.kill();
   web.close();
+}
+if (missingFixtures.length > 0) {
+  const uniq = [...new Set(missingFixtures)];
+  console.log(`\nتنبيه: ${uniq.length} مسار من غير fixture — الهارنس رد [] مكان الخادم:`);
+  for (const u of uniq) console.log(`  · ${u}`);
+  console.log('  أي «مفيش بيانات» على شاشة بتقرا من المسارات دي مش دليل — الخادم مااتسألش.');
 }
 if (PALETTE) {
   writeFileSync(join(HERE, 'sheet-motion-report.json'), JSON.stringify(sheetRows, null, 2));
