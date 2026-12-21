@@ -39,7 +39,9 @@ export function CommandPalette() {
   const [busy, setBusy] = useState(false);
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
+  // نفس قاعدة القائمة الجانبية: الظهور بالصلاحية، وكل بند بصلاحيته.
+  const perms = me?.permissions ?? [];
+  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && perms.includes(item.perm));
 
   const actions: Command[] = useMemo(() => ([
     { id: 'new-case', label: 'قضية جديدة', group: 'إجراءات', icon: Plus, href: '/cases/new' },
@@ -51,9 +53,9 @@ export function CommandPalette() {
   // التنقل: نفس مجموعات القائمة الجانبية، ومفلتر بالصلاحية زيها بالحرف.
   const nav: Command[] = useMemo(() => NAV_GROUPS.flatMap((g) =>
     g.items
-      .filter((i) => !i.adminOnly || isAdmin)
+      .filter(can)
       .map((i) => ({ id: `nav-${i.href}`, label: i.label, group: g.title, icon: i.icon, href: i.href }))
-  ), [isAdmin]);
+  ), [perms]);
 
   const commands = useMemo(() => [...actions, ...nav], [actions, nav]);
   const filtered = useMemo(() => {

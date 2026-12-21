@@ -6,13 +6,13 @@ import { BrandMark } from './BrandMark';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { Home, CalendarDays, ListChecks, Bell, Briefcase, Users, FileText, UserCheck, AlarmClock, Flag, Gavel, PauseCircle, Bookmark, Wallet, BarChart3, Settings, Upload, PanelRightClose, PanelRightOpen, LogOut, ShieldCheck, ChevronDown, DatabaseBackup, Mail, ScrollText } from 'lucide-react';
+import { Home, CalendarDays, ListChecks, Bell, Briefcase, Users, FileText, UserCheck, AlarmClock, Flag, Gavel, PauseCircle, Bookmark, Wallet, BarChart3, Settings, Upload, PanelRightClose, PanelRightOpen, LogOut, ShieldCheck, ChevronDown, DatabaseBackup, Mail, ScrollText, KeyRound, Smartphone } from 'lucide-react';
 import { useAuth } from '@/components/auth';
 
 import { arNum } from '@/lib/ar';
 import { ar } from '../src/i18n/ar.ts';
 
-export const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: React.ElementType; adminOnly?: boolean; badge?: 'unread' }[] }[] = [
+export const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: React.ElementType; adminOnly?: boolean; perm?: string; badge?: 'unread' }[] }[] = [
   {
     title: 'العمل اليومي',
     items: [
@@ -54,9 +54,13 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
   {
     title: 'الإدارة',
     items: [
-      { href: '/admin/users', label: 'المستخدمون والصلاحيات', icon: Settings, adminOnly: true },
-      { href: '/admin/backup', label: 'النسخ الاحتياطي', icon: DatabaseBackup, adminOnly: true },
-      { href: '/admin/channels', label: 'إعدادات الإرسال', icon: Mail, adminOnly: true },
+      // كل بند بيظهر بصلاحيته، مش بدور واحد: موظف عنده `settings:manage` بس
+      // لازم يشوف إعدادات الوصول والأجهزة والنسخ، وميشوفش المستخدمين.
+      { href: '/admin/users', label: 'المستخدمون والصلاحيات', icon: Settings, adminOnly: true, perm: 'user:manage' },
+      { href: '/admin/access', label: 'إعدادات الوصول', icon: KeyRound, adminOnly: true, perm: 'settings:manage' },
+      { href: '/admin/devices', label: 'الأجهزة', icon: Smartphone, adminOnly: true, perm: 'settings:manage' },
+      { href: '/admin/backup', label: 'النسخ الاحتياطي', icon: DatabaseBackup, adminOnly: true, perm: 'settings:manage' },
+      { href: '/admin/channels', label: 'إعدادات الإرسال', icon: Mail, adminOnly: true, perm: 'settings:manage' },
       { href: '/import', label: 'الاستيراد', icon: Upload },
     ],
   },
@@ -67,7 +71,9 @@ const ROLE_LABEL: Record<string, string> = ar.enum.role as Record<string, string
 export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread: number | null; onNavigate?: () => void; forceExpanded?: boolean }) {
   const pathname = usePathname();
   const { me, logout } = useAuth();
-  const isAdmin = (me?.roles ?? []).includes('ADMIN');
+  // الظهور بالصلاحية مش بالدور: «ADMIN» مش نفس حاجة «عنده settings:manage».
+  const perms = me?.permissions ?? [];
+  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && perms.includes(item.perm));
   const [collapsed, setCollapsed] = useState(false);
   // كل مجموعة مطوية على عنوانها وعدّاد عناصرها، ومفيش مجموعة فاضية بتترسم.
   // اللي بتفتح لوحدها هي مجموعة الصفحة اللي إنت واقف عليها بس، وأي فتح أو قفل
@@ -136,7 +142,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
 
       <nav className={`flex-1 overflow-y-auto pb-3 ${collapsed ? 'px-2' : 'px-3'}`} aria-label="القائمة الرئيسية">
         {NAV_GROUPS.map((g) => {
-          const items = g.items.filter((i) => !i.adminOnly || isAdmin);
+          const items = g.items.filter(can);
           if (!items.length) return null;
           const isClosed = !collapsed && !isOpen(g.title);
           return (
