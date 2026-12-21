@@ -83,7 +83,11 @@ export function CaseArchive({ caseId, status, onDone }: { caseId: string; status
       </div>
       <div className="card-pad space-y-3">
         {ok ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">{ok}</div> : null}
-        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {/* رفض الأرشفة (409) جاي بموانعه: سطر 409 العام في ar.errors بيقول
+            «تعارض مع بيانات مسجلة — راجع وأعد المحاولة»، وده مش اللي حصل. الصندوق
+            الكهرماني تحت بيقول السبب الحقيقي، فالسطر العام بيتشال عشان الرسالتين
+            ما يتناقضوش على نفس الكارت. */}
+        {error && blockers.length === 0 ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
         {blockers.length > 0 ? (
           <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">

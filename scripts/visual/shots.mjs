@@ -81,6 +81,20 @@ const CLICK_NAME = (() => {
   for (const ch of CLICK) h = (h * 31 + ch.codePointAt(0)) % 99991;
   return `c${h}`;
 })();
+// --scroll-to "نص": بينزّل العنصر ده لنص الشاشة قبل اللقطة. الحالات اللي تحت
+// الطية (زي لوحة أرشفة القضية في آخر cases/view) مكانتش تتشوف خالص، واللقطة
+// اللي بتاخد أعلى الصفحة بتقول «شفت الشاشة» وهي ما شافتش الحالة.
+const SCROLL_TO = arg('scroll-to', '');
+const SCROLL_NAME = (() => {
+  if (!SCROLL_TO) return '';
+  const named = arg('scroll-name', '');
+  if (named) return named.replace(/[^A-Za-z0-9_-]/g, '-');
+  const latin = SCROLL_TO.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (latin) return latin;
+  let h = 0;
+  for (const ch of SCROLL_TO) h = (h * 31 + ch.codePointAt(0)) % 99991;
+  return `s${h}`;
+})();
 // --hover: hover حقيقي بفأرة مش تخمين من CSS — بيقيس اللي بيتغيّر فعلاً ومدة
 // الانتقال. عنصر بيقول «قابل للضغط» ومش بيبان إنه كده = عيب.
 const HOVER = process.argv.includes('--hover');
@@ -107,6 +121,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let probeFailed = 0;
 let notFoundShots = 0;
 let clickMissed = 0;
+let scrollMissed = 0;
 
 const keyFor = (path) =>
   path
@@ -139,6 +154,15 @@ function respond(mode, method, url) {
   if (existsSync(f)) {
     let obj = JSON.parse(readFileSync(f, 'utf8'));
     if (obj && obj._synthetic === true) syntheticPaths.push(path);
+    // الـfixture ممكن يقول حالة HTTP غير 200: رد خطأ من الخادم (زي 409 أرشفة قضية)
+    // ليه جسم معروف، ورد 500 عام مش بيعيده. `_status` بيتشال قبل ما الجسم يوصل للتطبيق.
+    let status = 200;
+    if (obj && typeof obj === 'object' && typeof obj._status === 'number') {
+      status = obj._status;
+      const { _status, ...rest } = obj;
+      obj = rest;
+    }
+    if (status !== 200) return { status, body: obj };
     if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) {
       // «فاضي» لازم يفضّي العدادات كمان، وإلا الشريحة بتقول ٣ والقايمة فاضية.
       obj = { ...obj, items: [] };
@@ -764,6 +788,27 @@ try {
           }
           await sleep(900);
         }
+        if (SCROLL_TO) {
+          const scrolled = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const t = ${JSON.stringify(SCROLL_TO)};
+              const els = Array.from(document.querySelectorAll('h1,h2,h3,h4,section,div,li,p'));
+              const hits = els.filter((e) => (e.textContent || '').trim().includes(t) && e.getBoundingClientRect().height < 1400);
+              const el = hits[hits.length - 1];
+              if (!el) return 'not-found';
+              el.scrollIntoView({ block: 'center' });
+              return 'scrolled';
+            })()`,
+          });
+          if (scrolled.result?.value !== 'scrolled') {
+            scrollMissed++;
+            console.error(`✗ ${mode} ${theme} ${screen} — مفيش عنصر نصّه «${SCROLL_TO}»: اللقطة مااتكتبتش`);
+            await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+            continue;
+          }
+          await sleep(400);
+        }
         // مسار مش موجود = صفحة «not found» بلقطة اسمها اسم الشاشة — أسوأ من
         // مفيش لقطة: بتقول «شوفت الشاشة» وهي شافت 404. (`users` بدل `admin/users`
         // طلعت كده.) بنرفض اللقطة ونخرج بـ1.
@@ -796,7 +841,8 @@ try {
           const widthSuffix = width === 1440 ? '' : `-${width}`;
           const failSuffix = FAIL.length ? `-${FAIL.map((p) => p.replace(/^\/api\//, '').replace(/\W+/g, '')).join('_')}down` : '';
           const clickSuffix = CLICK ? `-click-${CLICK_NAME}` : '';
-          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}${clickSuffix}`;
+          const scrollSuffix = SCROLL_TO ? `-scroll-${SCROLL_NAME}` : '';
+          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}${clickSuffix}${scrollSuffix}`;
           const name = `${base}${synth ? '-synthetic' : ''}.png`;
           // اللقطة القديمة بالاسم التاني بتفضل على الديسك وبتكدب على اللي بيقرا
           // اسمها، فبتتشال مع كل لقطة جديدة.
@@ -820,6 +866,10 @@ if (syntheticPaths.length > 0) {
 }
 if (clickMissed > 0) {
   console.error(`\n${clickMissed} لقطة اترفضت — مفيش عنصر بالنص المطلوب في --click.`);
+  process.exitCode = 1;
+}
+if (scrollMissed > 0) {
+  console.error(`\n${scrollMissed} لقطة اترفضت — مفيش عنصر بالنص المطلوب في --scroll-to.`);
   process.exitCode = 1;
 }
 if (notFoundShots > 0) {
