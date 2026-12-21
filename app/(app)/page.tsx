@@ -50,6 +50,7 @@ type Finance = {
   recentPayments: { id: string; amount: string; paidAt: string; clientName?: string | null; caseNumber?: string | null }[];
 };
 
+const ACCOUNT_WORDS = new Set(['حساب', 'تفتيش', 'مؤقت', 'مؤقتة', 'تجربة', 'اختبار', 'تجريبي', 'مستخدم', 'مستخدمة']);
 const PLACEHOLDER_NAMES = new Set(['مستخدم', 'مستخدم النظام', 'مستخدم جديد', 'مستخدم تجربة', 'user', 'admin', 'administrator']);
 
 function greeting(): string {
@@ -249,11 +250,14 @@ export default function DashboardPage() {
     return () => { alive = false; };
   }, [reloadKey]);
 
+  // الترحيب بينادي الاسم كامل. أول كلمة لوحدها بتطلع «أستاذ حساب» لحساب اسمه
+  // «حساب تفتيش مؤقت» — يعني بتنادي وصف الحساب كأنه اسم حد.
   const firstName = useMemo(() => {
     const raw = (me?.name ?? '').replace(/\(.*?\)/g, '').trim();
-    const first = raw.split(/\s+/)[0] ?? '';
-    if (!first || first.includes('.') || PLACEHOLDER_NAMES.has(first) || PLACEHOLDER_NAMES.has(raw)) return '';
-    return first;
+    if (!raw || raw.includes('.') || PLACEHOLDER_NAMES.has(raw)) return '';
+    const words = raw.split(/\s+/);
+    if (words.some((w) => ACCOUNT_WORDS.has(w))) return '';
+    return raw;
   }, [me?.name]);
 
   const today = todayKey();
