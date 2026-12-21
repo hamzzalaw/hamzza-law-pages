@@ -28,7 +28,7 @@ import {
   styles as s,
 } from '@/features/ui/kit';
 import { d } from '@/lib/format';
-import { counted, DAY_FORMS } from '@/lib/ar';
+import { counted, CASE_FORMS, DAY_FORMS } from '@/lib/ar';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type PowerCase = { id: string; caseNumber?: string | null; caseYear?: number | null; subject?: string | null };
@@ -136,6 +136,13 @@ function daysOf(p: Power): number | null {
 
 function typeText(p: Power): string {
   return (p.typeLabel ?? '').trim() || TYPE_LABEL[(p.type ?? '').toUpperCase()] || '—';
+}
+
+function casesText(n: number): string {
+  if (n === 0) return 'مش مربوط بقضية';
+  if (n === 1) return 'قضية واحدة مربوطة';
+  if (n === 2) return 'قضيتين مربوطتين';
+  return `${counted(n, CASE_FORMS)} مربوطة`;
 }
 
 function powerNumber(p: Power): string {
@@ -396,8 +403,8 @@ export default function PowersPage() {
                     {p.notaryNumber ? <span>— توثيق {p.notaryNumber}</span> : null}
                     {p.issuedAt ? <span>— صدر {d(p.issuedAt)}</span> : null}
                     {p.expiresAt ? <span>— ينتهي {d(p.expiresAt)}</span> : null}
-                    {/* الـAPI بيفلتر الربط بنطاق القارئ، فالعدد مش الرقم الكامل — بنقول فيه ربط، مش كم ربط. */}
-                    {p.cases?.length ? <span>— قضايا مربوطة</span> : null}
+                    {/* عدد اللي القارئ شايفه — ده الرقم الصح من نطاقه، مش رقم ناقص. */}
+                    {Array.isArray(p.cases) ? <span>— {casesText(p.cases.length)}</span> : null}
                   </div>
                   {p.expiryNote ? (
                     <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{p.expiryNote}</div>

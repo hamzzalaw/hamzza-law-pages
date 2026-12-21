@@ -77,7 +77,8 @@
       "stateLabel": "عدّى تاريخه",
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "منتهي",
-      "expiresInDays": -191
+      "expiresInDays": -191,
+      "cases": []
     },
     {
       "id": "poa-syn-4",
@@ -98,7 +99,27 @@
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "ملغي",
       "expiresInDays": null,
-      "revokedAt": "2026-05-04"
+      "revokedAt": "2026-05-04",
+      "cases": [
+        {
+          "id": "case-syn-0",
+          "caseNumber": "1300",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-1",
+          "caseNumber": "1301",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-2",
+          "caseNumber": "1302",
+          "caseYear": 2026,
+          "subject": "قضية"
+        }
+      ]
     },
     {
       "id": "poa-syn-5",
@@ -119,7 +140,81 @@
       "effectiveStatus": "EXPIRED",
       "effectiveStatusLabel": "مؤرشف",
       "expiresInDays": null,
-      "archivedAt": "2026-02-20"
+      "archivedAt": "2026-02-20",
+      "cases": [
+        {
+          "id": "case-syn-b0",
+          "caseNumber": "1400",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b1",
+          "caseNumber": "1401",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b2",
+          "caseNumber": "1402",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b3",
+          "caseNumber": "1403",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b4",
+          "caseNumber": "1404",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b5",
+          "caseNumber": "1405",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b6",
+          "caseNumber": "1406",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b7",
+          "caseNumber": "1407",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b8",
+          "caseNumber": "1408",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b9",
+          "caseNumber": "1409",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b10",
+          "caseNumber": "1410",
+          "caseYear": 2026,
+          "subject": "قضية"
+        },
+        {
+          "id": "case-syn-b11",
+          "caseNumber": "1411",
+          "caseYear": 2026,
+          "subject": "قضية"
+        }
+      ]
     }
   ],
   "page": 1,
