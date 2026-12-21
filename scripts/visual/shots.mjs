@@ -779,7 +779,15 @@ try {
           const expr = `(() => {
             const t = ${JSON.stringify(label)};
             const els = Array.from(document.querySelectorAll('button,a,[role=tab],[role=button],label,li'));
-            const el = els.find((e) => (e.textContent || '').trim() === t) || els.find((e) => (e.textContent || '').includes(t));
+            // زرار أيقونة (⋯) مالوش نص — اسمه في aria-label. من غير كده أي قايمة
+            // ورا زرار أيقونة مستحيل تتصوّر.
+            const name = (e) => (e.textContent || '').trim();
+            const label = (e) => (e.getAttribute('aria-label') || e.getAttribute('title') || '').trim();
+            const el =
+              els.find((e) => name(e) === t) ||
+              els.find((e) => label(e) === t) ||
+              els.find((e) => name(e).includes(t)) ||
+              els.find((e) => label(e).includes(t));
             if (!el) return 'not-found';
             el.click();
             return 'clicked';

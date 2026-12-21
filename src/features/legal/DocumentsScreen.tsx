@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Card, CardHeader, EmptyState, ErrorState, SearchI
 import { ScreenHeader } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
+import { DownloadButton } from '@/components/DownloadButton';
 
 type Doc = {
   id: string;
@@ -19,6 +20,10 @@ type Doc = {
   caseId?: string | null;
   caseNumber?: string | null;
   uploadedByName?: string | null;
+  // ملاحظة: `GET /api/documents` **مبيرجّعش** حالة توقيع (شوف
+  // `apps/api/src/documents/documents.service.ts:listForCase` — مفيش `isSigned`
+  // ولا `pendingSigner`). فالأرشيف بيعرض الإجراءين الحقيقيين (تحميل + توقيع)
+  // وبيفتح طلبات التوقيع، ومش بيدّعي حالة مش عارفها.
 };
 type CaseOpt = { id: string; caseNumber: string; caseYear: number; clientName?: string | null };
 
@@ -310,6 +315,7 @@ export function DocumentsScreen() {
                     <th className="px-4 py-2 text-start text-[11.5px]">الحجم</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">النسخة</th>
                     <th className="px-4 py-2 text-start text-[11.5px]">التاريخ</th>
+                    <th className="px-4 py-2 text-start text-[11.5px]" aria-label="إجراءات" />
                   </tr>
                 </thead>
                 <tbody>
@@ -328,6 +334,17 @@ export function DocumentsScreen() {
                         <Badge tone="neutral">v{d.version}</Badge>
                       </td>
                       <td className="px-4 py-3">{dateYMD(d.uploadedAt)}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <DownloadButton documentId={d.id} fileName={d.fileName} className="text-xs font-semibold text-gold" />
+                          <Link
+                            className="btn-ghost text-xs"
+                            href={`/documents/sign/?id=${encodeURIComponent(d.id)}&name=${encodeURIComponent(d.fileName ?? '')}`}
+                          >
+                            توقيع
+                          </Link>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -343,6 +360,15 @@ export function DocumentsScreen() {
                   </div>
                   <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                     {d.caseNumber ?? 'بدون قضية'} — {size(d.byteSize)} — {dateYMD(d.uploadedAt)}
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <DownloadButton documentId={d.id} fileName={d.fileName} className="text-xs font-semibold text-gold" />
+                    <Link
+                      className="btn-ghost text-xs"
+                      href={`/documents/sign/?id=${encodeURIComponent(d.id)}&name=${encodeURIComponent(d.fileName ?? '')}`}
+                    >
+                      توقيع
+                    </Link>
                   </div>
                 </li>
               ))}

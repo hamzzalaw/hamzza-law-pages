@@ -502,12 +502,22 @@ function CaseInner() {
                     <td className="whitespace-nowrap text-xs">{d(doc.uploadedAt)}</td>
                     <td className="whitespace-nowrap text-xs">
                       {/* حالة التوقيع من نفس صف القايمة: مفيش توقيع / مستني فلان / موقّع. */}
-                      {(doc as { isSigned?: boolean; pendingSigner?: string | null }).isSigned ? (
-                        <span className="font-semibold text-ok">موقّع</span>
-                      ) : (doc as { pendingSigner?: string | null }).pendingSigner ? (
-                        <span>مستني توقيع {(doc as { pendingSigner?: string | null }).pendingSigner}</span>
+                      {/* الخادم مش بيرجّع حالة التوقيع في قايمة المستندات
+                          (`documents.service.ts:listForCase`). «مفيش توقيع» كانت
+                          ادعاء على بيانات مش موجودة — بنقول «—» لحد ما الـAPI
+                          يبعت `isSigned` / `pendingSigner`. */}
+                      {typeof (doc as { isSigned?: boolean }).isSigned === 'boolean' ? (
+                        (doc as { isSigned?: boolean }).isSigned ? (
+                          <span className="font-semibold text-ok">موقّع</span>
+                        ) : (doc as { pendingSigner?: string | null }).pendingSigner ? (
+                          <span>مستني توقيع {(doc as { pendingSigner?: string | null }).pendingSigner}</span>
+                        ) : (
+                          <span className="text-[var(--text-subtle)]">مفيش توقيع</span>
+                        )
                       ) : (
-                        <span className="text-[var(--text-subtle)]">مفيش توقيع</span>
+                        <span className="text-[var(--text-subtle)]" title="الخادم مش بيرجّع حالة التوقيع في قايمة المستندات لسه">
+                          —
+                        </span>
                       )}
                     </td>
                     <td className="whitespace-nowrap">
