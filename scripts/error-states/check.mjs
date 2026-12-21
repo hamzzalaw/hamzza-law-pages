@@ -4,25 +4,15 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SCREENS } from '../visual/screens.mjs';
 
 // الـprobe لازم يتقدّم من نفس أصل الموقع عشان يقدر يقرأ الـiframe (same-origin).
 const here = dirname(fileURLToPath(import.meta.url));
 const outProbe = join(here, '..', '..', 'out', '__states.html');
 if (existsSync(join(here, '..', '..', 'out'))) copyFileSync(join(here, 'probe.html'), outProbe);
 
-const ROUTES = [
-  'finance',
-  'notifications',
-  'admin/channels',
-  'admin/backup',
-  'import',
-  'admin/users',
-  'admin/roles',
-  'admin/access',
-  'admin/branches',
-  'admin/holidays',
-  'admin/audit',
-];
+// نفس قايمة اللقطات — قايمة تانية كانت بتخلي الشاشات الجديدة تفوت الفحص.
+const ROUTES = SCREENS;
 const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
 const MOCK_PORT = process.env.MOCK_PORT ?? '8444';
 const CHROME = process.env.CHROME ?? 'google-chrome';

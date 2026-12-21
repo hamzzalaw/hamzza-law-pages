@@ -1,0 +1,49 @@
+{
+  "count": 3,
+  "limit": 200,
+  "truncated": false,
+  "storage": "R2",
+  "items": [
+    {
+      "id": "d1",
+      "title": "توكيل خاص بالمرافعة",
+      "fileName": "poa.pdf",
+      "mimeType": "application/pdf",
+      "byteSize": 482311,
+      "uploadedAt": "2026-12-18T10:12:00Z",
+      "version": 2,
+      "caseId": "c1",
+      "caseNumber": "1245",
+      "scanStatus": "CLEAN",
+      "ocrStatus": "DONE",
+      "uploadedByName": "موظف إداري",
+      "visibleToClient": true
+    },
+    {
+      "id": "d2",
+      "title": "محضر جلسة 2026/12/12",
+      "fileName": "minutes.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "byteSize": 88213,
+      "uploadedAt": "2026-12-14T09:30:00Z",
+      "version": 1,
+      "caseId": "c2",
+      "caseNumber": "1102",
+      "uploadedByName": "محامي أول",
+      "visibleToClient": false
+    },
+    {
+      "id": "d3",
+      "title": "إيصال رسوم قضائية",
+      "fileName": "receipt.jpg",
+      "mimeType": "image/jpeg",
+      "byteSize": 1204412,
+      "uploadedAt": "2026-12-11T13:05:00Z",
+      "version": 1,
+      "caseId": null,
+      "caseNumber": null,
+      "uploadedByName": "محاسب المكتب"
+    }
+  ],
+  "_synthetic": true
+}

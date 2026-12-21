@@ -27,32 +27,20 @@ const syntheticPaths = [];
 const WEB_PORT = 8099;
 const CDP_PORT = 9222;
 
-const SCREENS = [
-  'cases',
-  'clients',
-  'sessions',
-  'finance',
-  'notifications',
-  'admin/channels',
-  'admin/backup',
-  'admin/users',
-  'admin/roles',
-  'admin/access',
-  'admin/branches',
-  'admin/holidays',
-  'admin/audit',
-  'import',
-  // الشاشات اللي برّه القايمة دي مكانت بتتفحص خالص — `deadlines` كان فيها
-  // خطأ + «مفيش مواعيد» مع بعض والفحص ما زارهاش.
-  'deadlines',
-  'tasks',
-];
+import { SCREENS } from './screens.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i === -1 ? fallback : (process.argv[i + 1] ?? fallback);
 };
 const screens = arg('screens', SCREENS.join(',')).split(',').filter(Boolean);
+// --fail /api/cases: المسار ده بس بيرجّع 500 والباقي شغال. الوضع `partial`
+// كان مربوط بـholidays/proposed، فحالة «القضايا ماجتش والمستندات جت» مكانتش
+// تتشاف خالص — وهي الحالة اللي الشاشة بتخترع فيها «مفيش قضايا».
+const FAIL = (arg('fail', '') || '')
+  .split(',')
+  .map((x) => x.trim())
+  .filter(Boolean);
 const themes = arg('themes', 'dark,light').split(',');
 const modes = arg('modes', 'data').split(',');
 const width = Number(arg('width', '1440'));
@@ -125,6 +113,9 @@ function respond(mode, method, url) {
       : { status: 200, body: { ok: true } };
   }
   if (path === '/api/auth/me') return { status: 200, body: JSON.parse(readFileSync(join(FIXTURES, '_me.json'), 'utf8')) };
+  if (FAIL.some((p) => path === p || path.startsWith(`${p}?`))) {
+    return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
+  }
   if (mode === 'partial' && path.startsWith('/api/holidays/proposed')) return { status: 500, body: { message: 'تعذّر تحميل المقترحة' } };
   if (mode === 'error' && !path.startsWith('/api/auth')) return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
   const f = join(FIXTURES, keyFor(path) + '.json');
@@ -749,7 +740,12 @@ try {
           // اسم الملف نفسه بيقول إن البيانات صناعية — اللي بيبص على صورة مش
           // بيبص على log، واللقطة لازم تفضل محمولة بمصدرها.
           const synth = syntheticPaths.length > synthBefore;
-          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}`;
+          // اسم اللقطة بيقول إن فيه مسار نازل، مش بس إن فيه بيانات.
+          // عرض غير الـ1440 لازم يبان في الاسم، وإلا لقطة 390 بتكتب فوق لقطة
+          // الديسكتوب بنفس الاسم وتفضل ساكتة.
+          const widthSuffix = width === 1440 ? '' : `-${width}`;
+          const failSuffix = FAIL.length ? `-${FAIL.map((p) => p.replace(/^\/api\//, '').replace(/\W+/g, '')).join('_')}down` : '';
+          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}`;
           const name = `${base}${synth ? '-synthetic' : ''}.png`;
           // اللقطة القديمة بالاسم التاني بتفضل على الديسك وبتكدب على اللي بيقرا
           // اسمها، فبتتشال مع كل لقطة جديدة.

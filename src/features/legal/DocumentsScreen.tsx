@@ -39,11 +39,15 @@ type Queued = { file: File; state: 'waiting' | 'sending' | 'done' | 'failed'; me
 
 export function DocumentsScreen() {
   const load = useCallback(async () => {
+    // فشل تحميل القضايا مكانش بيتسجّل: الـcatch كان بيرجّع [] فالقايمة تقول
+    // «بدون قضية» كأن المكتب مفيهوش قضايا، والملف يترفع مش مربوط وهو ساكت.
     const [docs, cases] = await Promise.all([
       api<{ items: Doc[]; storage?: string }>('/documents'),
-      api<{ items: CaseOpt[] }>('/cases?limit=200').catch(() => ({ items: [] })),
+      api<{ items: CaseOpt[] }>('/cases?limit=200')
+        .then((r) => ({ ok: true as const, items: r.items ?? [] }))
+        .catch(() => ({ ok: false as const, items: [] as CaseOpt[] })),
     ]);
-    return { docs: docs.items ?? [], storage: docs.storage ?? null, cases: cases.items ?? [] };
+    return { docs: docs.items ?? [], storage: docs.storage ?? null, cases: cases.items, casesFailed: !cases.ok };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
@@ -57,6 +61,7 @@ export function DocumentsScreen() {
 
   const docs = data?.docs ?? [];
   const cases = data?.cases ?? [];
+  const casesFailed = data?.casesFailed ?? false;
 
   const rows = useMemo(() => {
     const needle = q.trim();
@@ -154,15 +159,24 @@ export function DocumentsScreen() {
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
-          <Select
-            label="القضية"
-            value={caseId}
-            onChange={(e) => setCaseId(e.target.value)}
-            options={[
-              { value: '', label: 'بدون قضية' },
-              ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}${c.clientName ? ` — ${c.clientName}` : ''}` })),
-            ]}
-          />
+          {casesFailed ? (
+            <div className="rounded-xl px-3 py-2 text-[12px]" style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
+              تعذّر تحميل قضايا المكتب — الرفع هيتسجّل من غير ربط بقضية.{' '}
+              <button type="button" onClick={reload} className="font-semibold underline" style={{ color: 'var(--accent-ink)' }}>
+                جرّب تاني
+              </button>
+            </div>
+          ) : (
+            <Select
+              label="القضية"
+              value={caseId}
+              onChange={(e) => setCaseId(e.target.value)}
+              options={[
+                { value: '', label: 'بدون قضية' },
+                ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}${c.clientName ? ` — ${c.clientName}` : ''}` })),
+              ]}
+            />
+          )}
           <Button variant="primary" onClick={upload} disabled={queue.length === 0} loading={uploading}>
             {uploading ? 'جارٍ الرفع…' : `ارفع ${queue.length || ''}`.trim()}
           </Button>
@@ -230,24 +244,32 @@ export function DocumentsScreen() {
       </Card>
 
       <Card pad={false}>
-        <div className="flex flex-wrap items-end gap-3 p-4">
+        {/* في وضع الخطأ مفيش قايمة قضايا، ففلتر «كل القضايا» بيدّعي قايمة كاملة. */}
+        <div className={error ? 'hidden' : 'flex flex-wrap items-end gap-3 p-4'}>
           <div className="min-w-[220px] flex-1">
             <SearchInput value={q} onChange={setQ} placeholder="ابحث باسم المستند أو الملف أو القضية" />
           </div>
-          <div className="min-w-[200px]">
-            <Select
-              value={caseId}
-              onChange={(e) => setCaseId(e.target.value)}
-              options={[
-                { value: '', label: 'كل القضايا' },
-                ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}` })),
-              ]}
-            />
-          </div>
+          {casesFailed ? (
+            <div className="min-w-[200px] text-[12px]" style={{ color: 'var(--text-muted)' }}>
+              فلتر القضايا مش متاح — القضايا ماجتش من الخادم.
+            </div>
+          ) : (
+            <div className="min-w-[200px]">
+              <Select
+                value={caseId}
+                onChange={(e) => setCaseId(e.target.value)}
+                options={[
+                  { value: '', label: 'كل القضايا' },
+                  ...cases.map((c) => ({ value: c.id, label: `${c.caseNumber} / ${c.caseYear}` })),
+                ]}
+              />
+            </div>
+          )}
         </div>
 
-        {error ? <ErrorState hint={error} onRetry={reload} /> : null}
-        {loading ? (
+        {error ? (
+          <ErrorState hint={error} onRetry={reload} />
+        ) : loading ? (
           <div className="flex flex-col gap-2 p-4">
             <Skeleton h={44} />
             <Skeleton h={44} />
@@ -260,9 +282,21 @@ export function DocumentsScreen() {
               docs.length === 0 ? 'أول ملف ترفعه بيظهر هنا بنسخته وتاريخه، ومقدر تفتح نسخه القديمة.' : 'جرّب بحث أوسع أو امسح فلتر القضية.'
             }
             action={
-              <Button variant="gold" onClick={() => input.current?.click()}>
-                ارفع أول مستند
-              </Button>
+              docs.length === 0 ? (
+                <Button variant="gold" onClick={() => input.current?.click()}>
+                  ارفع أول مستند
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setQ('');
+                    setCaseId('');
+                  }}
+                >
+                  امسح البحث والفلتر
+                </Button>
+              )
             }
           />
         ) : (
