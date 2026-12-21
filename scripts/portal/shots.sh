@@ -59,6 +59,7 @@ done
 # شاشة الدخول
 shot badinvite portal-login-failed "" 390 900 "t=pt_synthetic_used&notok=1"
 shot data portal-login-nolink "" 390 900 "notok=1"
+shot notdeployed portal-login-unavailable "" 390 900 "t=pt_synthetic&notok=1"
 # القضايا
 shot data portal-cases-data cases 390 900
 shot empty portal-cases-empty cases 390 900

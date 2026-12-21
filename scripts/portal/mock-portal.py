@@ -11,6 +11,7 @@
   noshare  المكتب لسه ما شاركش أي حاجة (nothingShared)
   gated    القضايا مقفولة (casesEnabled=false)
   badinvite  الدعوة مستخدمة/منتهية (401 من /session)
+  notdeployed  الخدمة مش منشورة (404 من /session، زي الإنتاج الحالي)
 """
 
 import json
@@ -117,6 +118,9 @@ class H(BaseHTTPRequestHandler):
         sub = path[len('/api/portal'):] or '/'
 
         if sub.rstrip('/') == '/session':
+            if MODE == 'notdeployed':
+                # زي الـWorker الحي بالظبط قبل نشر البوابة.
+                return self._json(404, {'message': 'not found'})
             if MODE == 'badinvite':
                 return self._json(401, {'message': 'الرابط ده مستخدم قبل كده أو انتهت صلاحيته. اطلب رابط جديد من المكتب'})
             if MODE == 'error':

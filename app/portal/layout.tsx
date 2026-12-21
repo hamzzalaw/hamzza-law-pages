@@ -1,4 +1,6 @@
-'use client';
+import type { Metadata } from 'next';
+import { PortalHeader } from './PortalHeader';
+import s from './portal.module.css';
 
 // بوابة الموكل — مساحة منفصلة عن مساحة المكتب.
 //
@@ -6,48 +8,32 @@
 // خروج. مفيش سايدبار، مفيش توب بار موظف، ومفيش أي لينك بيوصل لشاشة إدارة.
 // الموكل مش موظف: أي لينك مكتب هنا يبقى ثغرة مش غلطة تصميم.
 
-import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { getPortalToken, portalApi, setPortalToken } from '@/lib/portal-api';
-import s from './portal.module.css';
+export const metadata: Metadata = {
+  title: 'بوابة الموكل — HAMZZA LAW',
+  // التوكن بييجي في الرابط، فلازم ما يتسرّبش في Referer لأي طلب خارج الصفحة.
+  referrer: 'no-referrer',
+};
+
+// أول حاجة بتحصل في الصفحة: نشيل توكن الدعوة من العنوان قبل أي طلب.
+//
+// الرابط بيوصل `?t=…`، والـquery بتتحفظ في تاريخ المتصفح وبتتبعت في Referer
+// لأي مورد بيتحمّل من الصفحة. السكربت ده بيشتغل قبل أي حاجة تانية (وقبل ما
+// React يقوم)، بينقل التوكن لمتغير في الـwindow، وبيشيله من العنوان فورًا.
+// وبيقرا `#t=` كمان: الـfragment مش بيتبعت للسيرفر ولا في Referer أصلًا، فده
+// الشكل اللي المفروض الـAPI يبعته بعد كده — والشاشة بتقبل الاتنين عشان التحويل
+// ما يكسرش حاجة.
+const stripInvite = `(function(){try{
+  var q=new URLSearchParams(location.search),t=q.get('t'),h=location.hash||'',m=/[#&]t=([^&]+)/.exec(h);
+  if(!t&&m)t=decodeURIComponent(m[1]);
+  if(t)window.__HL_PORTAL_INVITE__=t;
+  if(q.has('t')||m){var keep=m?'':h;history.replaceState(null,'',location.pathname+keep);}
+}catch(e){}})();`;
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [hasSession, setHasSession] = useState(false);
-
-  useEffect(() => {
-    setHasSession(Boolean(getPortalToken()));
-  }, [pathname]);
-
-  const logout = async () => {
-    try {
-      await portalApi('/portal/logout', { method: 'POST' });
-    } catch {
-      // الخروج المحلي مش محتاج موافقة الخادم: بنمسح التوكن في كل الأحوال.
-    }
-    setPortalToken(null);
-    router.replace('/portal/');
-  };
-
   return (
     <div className={s.shell}>
-      <header className={s.header}>
-        <div className={s.brand}>
-          <span className={s.mark} aria-hidden="true">
-            ح
-          </span>
-          <div>
-            <div className={s.name}>HAMZZA LAW</div>
-            <div className={s.sub}>بوابة الموكل</div>
-          </div>
-        </div>
-        {hasSession ? (
-          <button type="button" className={s.logout} onClick={logout}>
-            خروج
-          </button>
-        ) : null}
-      </header>
+      <script dangerouslySetInnerHTML={{ __html: stripInvite }} />
+      <PortalHeader />
       <main className={s.main}>{children}</main>
       <footer className={s.footer}>مساحة الموكل — بتشوف فيها اللي المكتب شاركه معاك بس.</footer>
     </div>
