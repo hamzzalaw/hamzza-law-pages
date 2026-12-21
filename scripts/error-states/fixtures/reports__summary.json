@@ -1,0 +1,10 @@
+{
+  "_synthetic": true,
+  "_why": "بيانات صناعية — الشكل من app/(app)/reports/page.tsx (casesByStatus[] · thisMonth{})، والمبالغ نص زي ما الـAPI بيبعتها.",
+  "casesByStatus": [
+    { "status": "ACTIVE", "n": 7, "label": "متداولة" },
+    { "status": "APPEALED", "n": 2, "label": "مستأنفة" },
+    { "status": "CLOSED", "n": 3, "label": "منتهية" }
+  ],
+  "thisMonth": { "sessionsThisMonth": 12, "eventsThisMonth": 9, "collectedThisMonth": "48000.00", "openTasks": 4 }
+}

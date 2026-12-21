@@ -66,6 +66,21 @@ const SHOT_DIALOG = process.argv.includes('--shot-dialog');
 // --nav: تنقّل حقيقي بين شاشتين (push) — انتقال الصفحة لازم يلعب مع كل تنقّل،
 // مش مع أول تحميل بس.
 const NAV = process.argv.includes('--nav');
+// --click "نص الزرار": بيدوس على أول عنصر نصّه مطابق قبل اللقطة، عشان الحالات
+// اللي ورا تابي أو شيت (تقارير مالية، شيت مستخدم جديد) تتشوف بدل ما تفضل «غير مقاسة».
+const CLICK = arg('click', '');
+// اسم اللقطة مش ممكن يكون النص العربي نفسه (بيتشال كله في التنضيف)، فبيتاخد
+// من --click-name، ولو مفيش بيبقى hash قصير عشان اللقطات ما تدوسش على بعض.
+const CLICK_NAME = (() => {
+  if (!CLICK) return '';
+  const named = arg('click-name', '');
+  if (named) return named.replace(/[^A-Za-z0-9_-]/g, '-');
+  const latin = CLICK.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (latin) return latin;
+  let h = 0;
+  for (const ch of CLICK) h = (h * 31 + ch.codePointAt(0)) % 99991;
+  return `c${h}`;
+})();
 // --hover: hover حقيقي بفأرة مش تخمين من CSS — بيقيس اللي بيتغيّر فعلاً ومدة
 // الانتقال. عنصر بيقول «قابل للضغط» ومش بيبان إنه كده = عيب.
 const HOVER = process.argv.includes('--hover');
@@ -91,6 +106,7 @@ mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let probeFailed = 0;
 let notFoundShots = 0;
+let clickMissed = 0;
 
 const keyFor = (path) =>
   path
@@ -728,6 +744,26 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (CLICK) {
+          const clicked = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const t = ${JSON.stringify(CLICK)};
+              const els = Array.from(document.querySelectorAll('button,a,[role=tab],[role=button],label,li'));
+              const el = els.find((e) => (e.textContent || '').trim() === t) || els.find((e) => (e.textContent || '').includes(t));
+              if (!el) return 'not-found';
+              el.click();
+              return 'clicked';
+            })()`,
+          });
+          if (clicked.result?.value !== 'clicked') {
+            clickMissed++;
+            console.error(`✗ ${mode} ${theme} ${screen} — مفيش عنصر نصّه «${CLICK}»: اللقطة مااتكتبتش`);
+            await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+            continue;
+          }
+          await sleep(900);
+        }
         // مسار مش موجود = صفحة «not found» بلقطة اسمها اسم الشاشة — أسوأ من
         // مفيش لقطة: بتقول «شوفت الشاشة» وهي شافت 404. (`users` بدل `admin/users`
         // طلعت كده.) بنرفض اللقطة ونخرج بـ1.
@@ -759,7 +795,8 @@ try {
           // الديسكتوب بنفس الاسم وتفضل ساكتة.
           const widthSuffix = width === 1440 ? '' : `-${width}`;
           const failSuffix = FAIL.length ? `-${FAIL.map((p) => p.replace(/^\/api\//, '').replace(/\W+/g, '')).join('_')}down` : '';
-          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}`;
+          const clickSuffix = CLICK ? `-click-${CLICK_NAME}` : '';
+          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}${clickSuffix}`;
           const name = `${base}${synth ? '-synthetic' : ''}.png`;
           // اللقطة القديمة بالاسم التاني بتفضل على الديسك وبتكدب على اللي بيقرا
           // اسمها، فبتتشال مع كل لقطة جديدة.
@@ -780,6 +817,10 @@ if (syntheticPaths.length > 0) {
   const uniq = [...new Set(syntheticPaths)];
   console.log(`\nبيانات صناعية (مش من قاعدة المكتب) من ${uniq.length} مسار — اللقطات دي اسمها فيه -synthetic:`);
   for (const u of uniq) console.log(`  · ${u}`);
+}
+if (clickMissed > 0) {
+  console.error(`\n${clickMissed} لقطة اترفضت — مفيش عنصر بالنص المطلوب في --click.`);
+  process.exitCode = 1;
 }
 if (notFoundShots > 0) {
   console.error(`\n${notFoundShots} لقطة اترفضت — المسار بيرجّع «not found» (اسم الشاشة غلط؟).`);

@@ -15,6 +15,7 @@ export const SCREENS = [
   'documents',
   'powers',
   'judgments',
+  'reports',
   'finance',
   'notifications',
   'admin/channels',

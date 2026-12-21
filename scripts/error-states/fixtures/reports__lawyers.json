@@ -1,0 +1,11 @@
+{
+  "_synthetic": true,
+  "_why": "بيانات صناعية — الشكل من components/LawyersReport.tsx (range · included · lawyers[] · totals{}).",
+  "range": { "from": "2026-12-01", "to": "2026-12-21" },
+  "included": { "sessions": true, "tasks": true, "deadlines": true },
+  "lawyers": [
+    { "id": "u-syn-1", "name": "محامي المكتب", "cases": 7, "sessions": 9, "attended": 8, "delegated": 1, "absent": 0, "decisions": 3, "adjourned": 2, "tasks": 11, "tasksDone": 9, "tasksOverdue": 1, "deadlinesMet": 5, "deadlinesMissed": 0 },
+    { "id": "u-syn-2", "name": "محامية المكتب", "cases": 5, "sessions": 6, "attended": 5, "delegated": 0, "absent": 1, "decisions": 2, "adjourned": 1, "tasks": 8, "tasksDone": 7, "tasksOverdue": 0, "deadlinesMet": 4, "deadlinesMissed": 1 }
+  ],
+  "totals": { "lawyers": 2, "cases": 12, "sessions": 15, "attended": 13, "decisions": 5, "tasksOverdue": 1, "deadlinesMissed": 1 }
+}

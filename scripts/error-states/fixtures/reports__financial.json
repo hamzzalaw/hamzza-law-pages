@@ -1,0 +1,21 @@
+{
+  "_synthetic": true,
+  "_why": "بيانات صناعية — الشكل من components/FinancialReport.tsx (Money كله نص). مفيش seed للتقرير المالي.",
+  "range": { "from": "2026-12-01", "to": "2026-12-21" },
+  "currency": "EGP",
+  "totals": { "fees": "74000.00", "paid": "31500.00", "overdue": "9000.00", "expenses": "56000.00", "disbursed": "21000.00", "outstanding": "42500.00" },
+  "net": "16500.00",
+  "months": [
+    { "month": "2026-12", "fees": "74000.00", "paid": "31500.00", "expenses": "56000.00", "disbursed": "21000.00" }
+  ],
+  "byCase": [
+    { "id": "case-syn-1", "label": "1245 / 2026", "money": { "fees": "24000.00", "paid": "12000.00", "overdue": "0.00", "expenses": "9000.00", "disbursed": "4000.00", "outstanding": "12000.00" } },
+    { "id": "case-syn-2", "label": "1102 / 2026", "money": { "fees": "18000.00", "paid": "8000.00", "overdue": "9000.00", "expenses": "5000.00", "disbursed": "2000.00", "outstanding": "10000.00" } }
+  ],
+  "byClient": [
+    { "id": "cl-syn-1", "label": "موكل صناعي أ", "money": { "fees": "24000.00", "paid": "12000.00", "overdue": "0.00", "expenses": "9000.00", "disbursed": "4000.00", "outstanding": "12000.00" } }
+  ],
+  "byLawyer": [
+    { "id": "u-syn-1", "label": "محامي المكتب", "money": { "fees": "42000.00", "paid": "20000.00", "overdue": "9000.00", "expenses": "14000.00", "disbursed": "6000.00", "outstanding": "22000.00" } }
+  ]
+}

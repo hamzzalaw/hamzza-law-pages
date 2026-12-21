@@ -1,0 +1,13 @@
+{
+  "_synthetic": true,
+  "_why": "بيانات صناعية — الشكل من GroupData في app/(app)/reports/page.tsx: {group · includeArchived · total · returned · rows[{key,label,n,share}]}.",
+  "group": "court",
+  "includeArchived": false,
+  "total": 12,
+  "returned": 3,
+  "rows": [
+    { "key": "mansoura", "label": "محكمة المنصورة", "n": 6, "share": 50 },
+    { "key": "talkha", "label": "محكمة طلخا", "n": 4, "share": 33.3 },
+    { "key": "mit-ghamr", "label": "محكمة ميت غمر", "n": 2, "share": 16.7 }
+  ]
+}
