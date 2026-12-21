@@ -9,7 +9,7 @@ import { Bell, Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '@/components/auth';
 import { Sidebar } from '@/components/Sidebar';
 import { GlobalSearch } from '@/components/GlobalSearch';
-import { api, apiSafe, errorText, getToken } from '@/lib/api';
+import { api, errorText, getToken } from '@/lib/api';
 import { MINUTE_FORMS, arNum, counted } from '@/lib/ar';
 import { Spinner } from '@/components/ui';
 import { IconButton } from '@/components/ds';
@@ -53,6 +53,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [unread, setUnread] = useState<number | null>(null);
+  // العدّاد الغايب والعدّاد اللي فشل بيتشافوا زي بعض («مفيش تنبيهات»). لما
+  // الطلب يفشل بنحط «؟» بلون هادي مع شرح، بدل ما الشاشة تدّعي إن مفيش حاجة.
+  const [unreadFailed, setUnreadFailed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
@@ -61,9 +64,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    apiSafe<{ unread?: number }>('/notifications').then((res) => {
-      if (alive && typeof res?.unread === 'number') setUnread(res.unread);
-    });
+    api<{ unread?: number }>('/notifications')
+      .then((res) => {
+        if (alive && typeof res?.unread === 'number') {
+          setUnread(res.unread);
+          setUnreadFailed(false);
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setUnread(null);
+          setUnreadFailed(true);
+        }
+      });
     return () => { alive = false; };
   }, [pathname]);
 
@@ -120,6 +133,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 {unread ? (
                   <span className="absolute -top-1.5 rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-bold text-white" style={{ insetInlineEnd: -4 }}>
                     {arNum(unread)}
+                  </span>
+                ) : unreadFailed ? (
+                  <span
+                    title="تعذّر تحميل عدّاد التنبيهات — العدد مش معروف دلوقتي"
+                    className="absolute -top-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-1.5 text-[10px] font-bold text-[var(--text-muted)]"
+                    style={{ insetInlineEnd: -4 }}
+                  >
+                    ؟
                   </span>
                 ) : null}
               </Link>

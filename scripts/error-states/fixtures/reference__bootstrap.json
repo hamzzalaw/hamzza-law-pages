@@ -1,0 +1,133 @@
+{
+  "_synthetic": true,
+  "_source": "شكل الرد من apps/api/src/reference/reference.service.ts:bootstrap · الأسماء من database/seeds/seed.ts (COURTS وCATEGORIES)",
+  "courts": [
+    {
+      "id": "court-syn-1",
+      "name": "محكمة المنصورة الابتدائية",
+      "governorate": "الدقهلية",
+      "address": "شارع الجمهورية، المنصورة",
+      "isActive": true,
+      "circuits": []
+    },
+    {
+      "id": "court-syn-2",
+      "name": "محكمة استئناف المنصورة",
+      "governorate": "الدقهلية",
+      "address": "شارع عبد السلام عارف، المنصورة",
+      "isActive": true,
+      "circuits": []
+    },
+    {
+      "id": "court-syn-3",
+      "name": "محكمة القضاء الإداري بالمنصورة",
+      "governorate": "الدقهلية",
+      "address": "مجمع المحاكم، المنصورة",
+      "isActive": true,
+      "circuits": []
+    },
+    {
+      "id": "court-syn-4",
+      "name": "محكمة الأسرة بالمنصورة",
+      "governorate": "الدقهلية",
+      "address": "شارع الجيش، المنصورة",
+      "isActive": true,
+      "circuits": []
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-syn-1",
+      "key": "civil",
+      "nameAr": "مدني",
+      "sortOrder": 10,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-2",
+      "key": "misdemeanor",
+      "nameAr": "جنح",
+      "sortOrder": 20,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-3",
+      "key": "felony",
+      "nameAr": "جنايات",
+      "sortOrder": 30,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-4",
+      "key": "administrative",
+      "nameAr": "قضاء إداري",
+      "sortOrder": 40,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-5",
+      "key": "state-council",
+      "nameAr": "مجلس الدولة",
+      "sortOrder": 50,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-6",
+      "key": "family",
+      "nameAr": "أسرة",
+      "sortOrder": 60,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-7",
+      "key": "labor",
+      "nameAr": "عمالي",
+      "sortOrder": 70,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-8",
+      "key": "economic",
+      "nameAr": "اقتصادي",
+      "sortOrder": 80,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-9",
+      "key": "commercial",
+      "nameAr": "تجاري",
+      "sortOrder": 90,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-10",
+      "key": "execution",
+      "nameAr": "تنفيذ",
+      "sortOrder": 100,
+      "isActive": true,
+      "subcategories": []
+    },
+    {
+      "id": "cat-syn-11",
+      "key": "other",
+      "nameAr": "أخرى",
+      "sortOrder": 110,
+      "isActive": true,
+      "subcategories": []
+    }
+  ],
+  "documentCategories": [],
+  "users": [],
+  "roles": [],
+  "deadlineRules": [],
+  "expertOffices": []
+}

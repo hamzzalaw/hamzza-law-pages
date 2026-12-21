@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { CASE_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { api, apiSafe, errorText, tryApi } from '@/lib/api';
+import { api, errorText, tryApi } from '@/lib/api';
 import { d, dt, money, t } from '@/lib/format';
 import { arNum, daysLeftText } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
@@ -131,6 +131,9 @@ function CaseInner() {
   const [teamPick, setTeamPick] = useState<string[]>([]);
   const [teamBusy, setTeamBusy] = useState(false);
   const [teamMsg, setTeamMsg] = useState<string | null>(null);
+  // قايمة الفريق فاضية بعد فشل طلب = شيت مالوش لازمة، والمستخدم فاكر إن المكتب
+  // مالوش محامين. بنقولها، وبنقفل الحفظ لأنه مش هيعمل اللي اتفتح عشانه.
+  const [teamUsersErr, setTeamUsersErr] = useState<string | null>(null);
   const [docs, setDocs] = useState<Doc[] | null>(null);
   // فشل قسم واحد في القضية مش «مفيش»: كل قسم بيسجّل فشله ويعرضه.
   const [docsFailed, setDocsFailed] = useState(false);
@@ -198,7 +201,12 @@ function CaseInner() {
     setTeamMsg(null);
     setTeamOpen(true);
     if (teamUsers.length === 0) {
-      const users = await apiSafe<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500');
+      const users = await api<Array<{ id: string; fullNameAr?: string; name?: string; roles?: string[]; isActive?: boolean }>>('/users?limit=500').catch(() => {
+        setTeamUsersErr('تعذّر تحميل قايمة المحامين — مش هينفع تعدّل الفريق دلوقتي. اقفل وجرّب تاني.');
+        return null;
+      });
+      if (users === null) return;
+      setTeamUsersErr(null);
       const rows = Array.isArray(users) ? users : [];
       setTeamUsers(
         rows
@@ -393,6 +401,11 @@ function CaseInner() {
             {teamOpen ? (
               <div className="mb-3 space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs">
                 <p className="text-[var(--text-muted)]">اختار المحامين اللي شغالين على القضية. المسؤول بيفضل موجود دايمًا.</p>
+                {teamUsersErr ? (
+                  <p className="rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1 text-[var(--warning-ink)]">
+                    {teamUsersErr}
+                  </p>
+                ) : null}
                 <ul className="space-y-1">
                   {teamUsers.map((u) => {
                     const lead = u.id === c.responsibleLawyerId;
@@ -414,7 +427,7 @@ function CaseInner() {
                   })}
                 </ul>
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" className="btn-primary text-xs" disabled={teamBusy} onClick={saveTeam}>
+                  <button type="button" className="btn-primary text-xs" disabled={teamBusy || !!teamUsersErr} onClick={saveTeam}>
                     {teamBusy ? '…' : 'حفظ الفريق'}
                   </button>
                   {teamMsg ? <span className="font-semibold text-danger">{teamMsg}</span> : null}

@@ -851,7 +851,10 @@ try {
           const failSuffix = FAIL.length ? `-${FAIL.map((p) => p.replace(/^\/api\//, '').replace(/\W+/g, '')).join('_')}down` : '';
           const clickSuffix = CLICK ? `-click-${CLICK_NAME}` : '';
           const scrollSuffix = SCROLL_TO ? `-scroll-${SCROLL_NAME}` : '';
-          const base = `${mode}-${theme}-${screen.replace(/\//g, '_')}${widthSuffix}${failSuffix}${clickSuffix}${scrollSuffix}`;
+          // `--page` بيحوّل كل الشاشات لنفس العنوان، فالاسم لازم يقول الصفحة
+          // اللي اتشافت فعلاً. من غير كده لقطة اسمها `tasks` وهي `/cases/new`.
+          const label = PAGE ? `page-${PAGE.replace(/^\//, '').replace(/\//g, '_')}` : screen.replace(/\//g, '_');
+          const base = `${mode}-${theme}-${label}${widthSuffix}${failSuffix}${clickSuffix}${scrollSuffix}`;
           const name = `${base}${synth ? '-synthetic' : ''}.png`;
           // اللقطة القديمة بالاسم التاني بتفضل على الديسك وبتكدب على اللي بيقرا
           // اسمها، فبتتشال مع كل لقطة جديدة.
