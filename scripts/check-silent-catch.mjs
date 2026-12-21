@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
-const DIRS = ['src', 'app'];
+const DIRS = ['src', 'app', 'components', 'lib'];
 const ALLOW = join(ROOT, 'scripts', 'silent-catch-allow.json');
 
 const files = [];
@@ -48,7 +48,7 @@ const EMPTY_OBJECT =
   /^\{\s*(([A-Za-z0-9_$]+)\s*:\s*(\[\]|\{\}|null|undefined|0|false|''|"")\s*,\s*)*([A-Za-z0-9_$]+)\s*:\s*(\[\]|\{\}|null|undefined|0|false|''|"")\s*,?\s*\}$/;
 const EMPTY_SETTER = /set[A-Za-z0-9_]*\s*\(\s*(\[\s*\]|null|undefined|0|''|""|false|\{\s*\})\s*\)/;
 const RECORDED =
-  /set[A-Za-z0-9_]*(Error|Failed|Issue|Blocked|Notice)\s*\(|toast\s*\(|console\.(error|warn)\s*\(|throw\s|onError|ok:\s*false/;
+  /set[A-Za-z0-9_]*(Error|Err|Failed|Issue|Blocked|Notice)\s*\(|toast\s*\(|console\.(error|warn)\s*\(|throw\s|onError|ok:\s*false/;
 
 // القيمة اللي الـhandler بيرجّعها، بعد ما نشيل الأقواس اللي حوالينها.
 function returned(text) {
@@ -85,8 +85,14 @@ for (const file of files) {
     const emptyish = EMPTY.has(body) || EMPTY_OBJECT.test(body) || EMPTY_SETTER.test(text);
     if (!emptyish) continue;
     if (RECORDED.test(text)) continue;
-    const key = `${rel}::${text.slice(0, 80)}`;
-    const hit = allow.find((a) => a.file === rel && text.includes(a.match));
+    // المطابقة على اللي قبل `.catch` كمان، عشان الاستثناء يوصف السطر مش
+    // الـhandler المجرّد (اتنين `() => {}` مش حاجة واحدة).
+    const before = src
+      .slice(Math.max(0, i - 140), i)
+      .replace(/\s+/g, ' ')
+      .trim();
+    const hay = `${before} ${text}`;
+    const hit = allow.find((a) => a.file === rel && hay.includes(a.match));
     if (hit) {
       used.add(hit);
       continue;
@@ -95,13 +101,51 @@ for (const file of files) {
   }
 }
 
+// ── apiSafe: نفس الكدبة متلفّفة في اسم بيقول «آمن» ─────────────────────────
+// `apiSafe` بترجّع null على أي فشل، فالشاشة تقول «مفيش». مش بنصلحها هنا —
+// بنعدّها: العدد بيبان في كل دفعة، وأي زيادة = فشل. النقص مسموح.
+// كل موضع محتاج قرار مسجّل في scripts/api-safe-debt.json: optional (بسبب) أو
+// must-show. اللي من غير قرار = دَين معلوم، بيتطبع، ومش بيتحوّل لصمت.
+const DEBT = join(ROOT, 'scripts', 'api-safe-debt.json');
+let debt = { baseline: 0, sites: [] };
+try {
+  debt = JSON.parse(readFileSync(DEBT, 'utf8'));
+} catch {
+  debt = { baseline: 0, sites: [] };
+}
+const safeSites = [];
+for (const file of files) {
+  const rel = relative(ROOT, file);
+  if (rel === join('lib', 'api.ts')) continue; // التعريف نفسه مش موضع استخدام
+  const src = readFileSync(file, 'utf8');
+  const n = (src.match(/\bapiSafe\b/g) || []).length;
+  for (let k = 0; k < n; k++) safeSites.push(rel);
+}
+const safeFiles = [...new Set(safeSites)];
+const decided = safeSites.filter((rel) => debt.sites.some((x) => x.file === rel)).length;
+const undecided = safeSites.length - decided;
+console.log(
+  `apiSafe: ${safeSites.length} موضع · ${safeFiles.length} ملف (${decided} قرار · ${undecided} دَين معلوم) — الأساس ${debt.baseline}`,
+);
+if (undecided > 0)
+  console.log(`  دَين من غير قرار: ${[...new Set(safeSites.filter((rel) => !debt.sites.some((x) => x.file === rel)))].join(' · ')}`);
+let debtFailed = false;
+if (safeSites.length > debt.baseline) {
+  console.log(`❌ apiSafe زادت: ${safeSites.length} > الأساس ${debt.baseline}`);
+  debtFailed = true;
+} else if (safeSites.length < debt.baseline) {
+  console.log(`(تنبيه) apiSafe نقصت: ${safeSites.length} < الأساس ${debt.baseline} — نزّل الأساس في scripts/api-safe-debt.json`);
+}
+
 const stale = allow.filter((a) => !used.has(a));
 for (const b of bad) console.log(`❌ ${b.file}:${b.line}  ${b.text}`);
 for (const a of stale) console.log(`❌ مدخل قديم في القايمة مش لاقي اللي بيوصفه: ${a.file} — «${a.match}»`);
 
-if (bad.length || stale.length) {
+if (bad.length || stale.length || debtFailed) {
   console.error(`\n${bad.length} catch بيحوّل فشل لفراغ من غير ما يسجّله${stale.length ? ` · ${stale.length} مدخل قديم` : ''}`);
   console.error('سجّل الفشل في ستيت (set*Error / set*Failed) أو اعرض لافتة. لو مش بيضر، ضيفه في scripts/silent-catch-allow.json بسبب.');
   process.exit(1);
 }
-console.log(`✓ مفيش فشل بيتحوّل لفراغ بصمت (${files.length} ملف، ${allow.length} استثناء مسجّل)`);
+console.log(
+  `✓ مفيش catch بيحوّل فشل لفراغ بصمت (${files.length} ملف، ${allow.length} استثناء مسجّل) · apiSafe ${safeSites.length}/${debt.baseline} بلا زيادة`,
+);

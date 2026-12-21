@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { CASE_STATUS, label } from '@/lib/enums';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, apiSafe, errorText, tryApi } from '@/lib/api';
 import { d, dt, t } from '@/lib/format';
 import { arNum } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
@@ -132,6 +132,10 @@ function CaseInner() {
   const [teamBusy, setTeamBusy] = useState(false);
   const [teamMsg, setTeamMsg] = useState<string | null>(null);
   const [docs, setDocs] = useState<Doc[] | null>(null);
+  // فشل قسم واحد في القضية مش «مفيش»: كل قسم بيسجّل فشله ويعرضه.
+  const [docsFailed, setDocsFailed] = useState(false);
+  const [judgmentsFailed, setJudgmentsFailed] = useState(false);
+  const [deadlinesFailed, setDeadlinesFailed] = useState(false);
   const [deadlines, setDeadlines] = useState<CaseDeadline[] | null>(null);
   // The judgment is the sentence the office exists to produce. It is read from
   // the case's own legal file, so nobody has to know a URL to see it.
@@ -150,12 +154,18 @@ function CaseInner() {
       const res = await api<CaseDetail>(`/cases/${id}`);
       setData(res);
       setError(null);
-      const dres = await api<{ items: Doc[] }>(`/documents?caseId=${id}`).catch(() => null);
-      setDocs(dres?.items ?? []);
-      const dlres = await api<{ items: CaseDeadline[] }>(`/deadlines?caseId=${id}&limit=50`).catch(() => null);
-      setDeadlines(dlres?.items ?? []);
-      const legal = await api<{ judgments?: CaseJudgment[] }>(`/cases/${id}/legal`).catch(() => null);
-      setJudgments(legal?.judgments ?? []);
+      setDocsFailed(false);
+      setJudgmentsFailed(false);
+      setDeadlinesFailed(false);
+      const dres = await tryApi<{ items: Doc[] }>(`/documents?caseId=${id}`);
+      setDocs(dres.value?.items ?? []);
+      setDocsFailed(!dres.ok);
+      const dlres = await tryApi<{ items: CaseDeadline[] }>(`/deadlines?caseId=${id}&limit=50`);
+      setDeadlines(dlres.value?.items ?? []);
+      setDeadlinesFailed(!dlres.ok);
+      const legal = await tryApi<{ judgments?: CaseJudgment[] }>(`/cases/${id}/legal`);
+      setJudgments(legal.value?.judgments ?? []);
+      setJudgmentsFailed(!legal.ok);
     } catch (e) {
       // Never leave the previously loaded case on screen under an error banner.
       setData(null);
@@ -441,7 +451,7 @@ function CaseInner() {
       </div>
 
       <Section
-        title={`المستندات (${(docs ?? []).length})`}
+        title={docsFailed ? 'المستندات' : `المستندات (${(docs ?? []).length})`}
         action={
           <div className="flex items-center gap-2">
             <CaseZipButton caseId={c.id} caseNumber={c.caseNumber} />
@@ -450,7 +460,9 @@ function CaseInner() {
         }
       >
         <UploadForm caseId={c.id} onDone={load} />
-        {docs === null ? <Spinner /> : docs.length === 0 ? (
+        {docs === null ? <Spinner /> : docsFailed ? (
+          <Empty>تعذّر تحميل مستندات القضية — القسم ده مش عارف فيه مستندات ولا لأ.</Empty>
+        ) : docs.length === 0 ? (
           <Empty>لا توجد مستندات مرفوعة لهذه القضية.</Empty>
         ) : (
           <div className="table-wrap">
@@ -588,11 +600,13 @@ function CaseInner() {
       </Section>
 
       <Section
-        title={`الأحكام (${(judgments ?? []).length})`}
+        title={judgmentsFailed ? 'الأحكام' : `الأحكام (${(judgments ?? []).length})`}
         action={<Link className="text-xs font-semibold text-gold" href={`/judgments/?caseId=${encodeURIComponent(id ?? '')}`}>سجل الأحكام والطعون ←</Link>}
       >
         {judgments === null ? (
           <Spinner />
+        ) : judgmentsFailed ? (
+          <Empty>تعذّر تحميل أحكام القضية — القسم ده مش عارف فيه أحكام ولا لأ.</Empty>
         ) : judgments.length === 0 ? (
           <Empty>لا توجد أحكام مسجلة على هذه القضية بعد.</Empty>
         ) : (
@@ -613,11 +627,13 @@ function CaseInner() {
       </Section>
 
       <Section
-        title={`المواعيد القانونية (${(deadlines ?? []).length})`}
+        title={deadlinesFailed ? 'المواعيد القانونية' : `المواعيد القانونية (${(deadlines ?? []).length})`}
         action={<Link className="text-xs font-semibold text-gold" href="/deadlines">كل المواعيد ←</Link>}
       >
         {deadlines === null ? (
           <Spinner />
+        ) : deadlinesFailed ? (
+          <Empty>تعذّر تحميل مواعيد القضية — القسم ده مش عارف فيها مواعيد ولا لأ.</Empty>
         ) : deadlines.length === 0 ? (
           <Empty>لا توجد مواعيد قانونية مسجلة على هذه القضية.</Empty>
         ) : (

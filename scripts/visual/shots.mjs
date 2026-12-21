@@ -90,6 +90,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let probeFailed = 0;
+let notFoundShots = 0;
 
 const keyFor = (path) =>
   path
@@ -727,6 +728,19 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        // مسار مش موجود = صفحة «not found» بلقطة اسمها اسم الشاشة — أسوأ من
+        // مفيش لقطة: بتقول «شوفت الشاشة» وهي شافت 404. (`users` بدل `admin/users`
+        // طلعت كده.) بنرفض اللقطة ونخرج بـ1.
+        const pageText = await cdp.send('Runtime.evaluate', {
+          expression: "document.body ? document.body.innerText.slice(0, 300) : ''",
+          returnByValue: true,
+        });
+        if (/not found|404|This page could not be found/i.test(pageText.result?.value ?? '')) {
+          notFoundShots++;
+          console.error(`✗ ${mode} ${theme} ${screen} — المسار بيرجّع «not found»: اللقطة مااتكتبتش`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         // على الموبايل captureBeyondViewport بيقصّ من ناحية ويطلع صورة مش
         // مطابقة للشاشة، فبنصوّر الفيوپورت نفسه.
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
@@ -766,6 +780,10 @@ if (syntheticPaths.length > 0) {
   const uniq = [...new Set(syntheticPaths)];
   console.log(`\nبيانات صناعية (مش من قاعدة المكتب) من ${uniq.length} مسار — اللقطات دي اسمها فيه -synthetic:`);
   for (const u of uniq) console.log(`  · ${u}`);
+}
+if (notFoundShots > 0) {
+  console.error(`\n${notFoundShots} لقطة اترفضت — المسار بيرجّع «not found» (اسم الشاشة غلط؟).`);
+  process.exitCode = 1;
 }
 if (refusedShots > 0) {
   console.error(`\n${refusedShots} لقطة اترفضت — الشاشات دي مش متفقّدة لحد ما يبقى لمساراتها fixture.`);

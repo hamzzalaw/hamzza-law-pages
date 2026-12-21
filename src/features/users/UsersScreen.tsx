@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { api, errorText } from '@/lib/api';
+import { api, errorText, tryApi } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
 import {
   Avatar,
@@ -45,8 +45,9 @@ type Filter = 'all' | 'active' | 'inactive' | 'temp';
 
 export function UsersScreen() {
   const load = useCallback(async () => {
-    const [users, roles] = await Promise.all([api<unknown>('/users?limit=500'), api<unknown>('/roles').catch(() => null)]);
-    return { users: listOf<User>(users), roles: listOf<Role>(roles) };
+    // فشل الأدوار مش «مفيش أدوار»: القايمة بتقول الفشل بدل ما تفضل فاضية.
+    const [users, roles] = await Promise.all([api<unknown>('/users?limit=500'), tryApi<unknown>('/roles')]);
+    return { users: listOf<User>(users), roles: listOf<Role>(roles.value), rolesFailed: !roles.ok };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
@@ -74,6 +75,7 @@ export function UsersScreen() {
 
   const users = data?.users ?? [];
   const roles = (data?.roles ?? []).filter((r) => r.key !== 'ADMIN');
+  const rolesFailed = data?.rolesFailed ?? false;
 
   const counts = useMemo(
     () => ({
@@ -413,13 +415,19 @@ export function UsersScreen() {
           />
         </Field>
         <Field label="الدور" id="nu-role">
-          <select id="nu-role" className={s.select} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
-            {roles.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.nameAr}
-              </option>
-            ))}
-          </select>
+          {rolesFailed ? (
+            <p className={s.hint} style={{ color: 'var(--danger)' }}>
+              تعذّر تحميل الأدوار — مش هينفع تختار دور دلوقتي.
+            </p>
+          ) : (
+            <select id="nu-role" className={s.select} value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
+              {roles.map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.nameAr}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
         <Field label="كلمة مرور مؤقتة" id="nu-pass" hint="8 حروف على الأقل">
           <input
@@ -510,18 +518,24 @@ export function UsersScreen() {
         </Field>
         {!editing?.isAdmin ? (
           <Field label="الدور" id="eu-role">
-            <select
-              id="eu-role"
-              className={s.select}
-              value={editDraft.role}
-              onChange={(e) => setEditDraft({ ...editDraft, role: e.target.value })}
-            >
-              {roles.map((r) => (
-                <option key={r.key} value={r.key}>
-                  {r.nameAr}
-                </option>
-              ))}
-            </select>
+            {rolesFailed ? (
+              <p className={s.hint} style={{ color: 'var(--danger)' }}>
+                تعذّر تحميل الأدوار — الدور مش هيظهر صح.
+              </p>
+            ) : (
+              <select
+                id="eu-role"
+                className={s.select}
+                value={editDraft.role}
+                onChange={(e) => setEditDraft({ ...editDraft, role: e.target.value })}
+              >
+                {roles.map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {r.nameAr}
+                  </option>
+                ))}
+              </select>
+            )}
           </Field>
         ) : null}
         {editing ? (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { api } from '@/lib/api';
+import { api, tryApi } from '@/lib/api';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, StatCard, styles as s } from '@/features/ui/kit';
 import { egp, num } from '@/features/ui/format';
 import { listOf, useResource } from '@/features/ui/use-resource';
@@ -19,14 +19,16 @@ type Summary = {
 
 export function FinanceScreen() {
   const load = useCallback(async () => {
-    const [summary, fees] = await Promise.all([api<Summary>('/finance/summary'), api<unknown>('/fees?limit=300').catch(() => null)]);
-    return { summary, fees: listOf<Fee>(fees) };
+    // الرسوم مسار ثانوي: فشله مش «مفيش رسوم» — بيتسجّل وبيتعرض في الجدول.
+    const [summary, fees] = await Promise.all([api<Summary>('/finance/summary'), tryApi<unknown>('/fees?limit=300')]);
+    return { summary, fees: listOf<Fee>(fees.value), feesFailed: !fees.ok };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
 
   const summary = data?.summary;
   const fees = data?.fees ?? [];
+  const feesFailed = data?.feesFailed ?? false;
   const totals = summary?.totals;
   const byKind = summary?.byKind ?? [];
   const payments = summary?.recentPayments ?? [];
@@ -123,7 +125,7 @@ export function FinanceScreen() {
           <FeeForm onDone={reload} />
         </Card>
 
-        <FeeTable fees={fees} loading={loading} failed={!!error} onPaid={reload} />
+        <FeeTable fees={fees} loading={loading} failed={!!error || feesFailed} onPaid={reload} />
 
         {error ? null : (
           <Card title="آخر الدفعات" bodyless>

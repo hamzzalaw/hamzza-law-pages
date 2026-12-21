@@ -74,21 +74,28 @@ export function FeeTable({
   return (
     <Card
       title="بنود الأتعاب والمصاريف"
-      aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${num(rows.length)} من ${num(fees.length)} بند`}</span>}
+      aside={
+        <span className={s.statHint}>
+          {loading ? 'جارٍ التحميل…' : failed ? 'مش متاح' : `${num(rows.length)} من ${num(fees.length)} بند`}
+        </span>
+      }
       bodyless
     >
       <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <ChipBar<Filter>
-          label="تصفية البنود"
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: 'open', label: 'لسه متحصّلش', count: counts.open },
-            { value: 'overdue', label: 'متأخر', count: counts.overdue },
-            { value: 'paid', label: 'مدفوع', count: counts.paid },
-            { value: 'all', label: 'الكل', count: counts.all },
-          ]}
-        />
+        {/* في الفشل الشرائح بتعدّ صفر — «متحصّلش 0 · الكل 0» ادعاء إن مفيش بنود. */}
+        {failed ? null : (
+          <ChipBar<Filter>
+            label="تصفية البنود"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: 'open', label: 'لسه متحصّلش', count: counts.open },
+              { value: 'overdue', label: 'متأخر', count: counts.overdue },
+              { value: 'paid', label: 'مدفوع', count: counts.paid },
+              { value: 'all', label: 'الكل', count: counts.all },
+            ]}
+          />
+        )}
         <input
           className={s.input}
           value={q}
@@ -102,7 +109,12 @@ export function FeeTable({
         <div style={{ padding: 18 }}>
           <div className={s.skel} style={{ width: '70%' }} />
         </div>
-      ) : failed ? null : rows.length === 0 ? (
+      ) : failed ? (
+        // كان `null` — يعني صندوق فاضي تحت عنوان «الرسوم» من غير كلمة تقول ليه.
+        <div style={{ padding: '8px 18px 18px' }}>
+          <Notice tone="error">تعذّر تحميل بنود الرسوم — الجدول ده مش عارف فيه بنود ولا لأ.</Notice>
+        </div>
+      ) : rows.length === 0 ? (
         <div style={{ padding: '8px 18px 18px' }}>
           <Notice tone="info">
             {fees.length === 0 ? 'مفيش بنود مسجلة لسه. أضف أول بند من الفورم اللي فوق.' : 'مفيش بنود مطابقة للتصفية دي.'}

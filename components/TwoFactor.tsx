@@ -28,6 +28,7 @@ export function TwoFactor() {
   const [password, setPassword] = useState('');
   const [setup, setSetup] = useState<Setup | null>(null);
   const [qr, setQr] = useState<string | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
   const [code, setCode] = useState('');
   const [codes, setCodes] = useState<string[] | null>(null);
   // الأكواد مش بتختفي غير لما المستخدم يقول إنه حفظها — الإغلاق قبل كده تحذير.
@@ -72,11 +73,17 @@ export function TwoFactor() {
     let alive = true;
     if (!setup?.otpauth) {
       setQr(null);
+      setQrFailed(false);
       return;
     }
     QRCode.toDataURL(setup.otpauth, { margin: 1, width: 220 })
-      .then((url) => alive && setQr(url))
-      .catch(() => alive && setQr(null));
+      .then((url) => {
+        if (alive) setQr(url);
+      })
+      .catch(() => {
+        // فشل توليد الرمز مش «مفيش رمز» — الشاشة كانت تفضل فاضية وهو مش عارف ليه.
+        if (alive) setQrFailed(true);
+      });
     return () => {
       alive = false;
     };
@@ -278,7 +285,15 @@ export function TwoFactor() {
             <>
               <p className="text-sm">امسح الكود بتطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP)، وبعدين اكتب الكود اللي هيظهر.</p>
               <div className="flex flex-wrap items-center gap-4">
-                {qr ? <img src={qr} alt="كود QR للتحقق بخطوتين" width={220} height={220} className="rounded-lg border border-[var(--border)]  p-2" /> : <Spinner label="جارٍ تجهيز الكود…" />}
+                {qr ? (
+                  <img src={qr} alt="كود QR للتحقق بخطوتين" width={220} height={220} className="rounded-lg border border-[var(--border)]  p-2" />
+                ) : qrFailed ? (
+                  <p className="text-sm text-[var(--danger)]">
+                    تعذّر تجهيز كود QR — استخدم المفتاح اليدوي اللي تحت، أو أعد المحاولة.
+                  </p>
+                ) : (
+                  <Spinner label="جارٍ تجهيز الكود…" />
+                )}
                 <div className="text-sm">
                   <div className="muted text-xs">لو مش عارف تمسح الكود، اكتب السر ده في التطبيق:</div>
                   <div className="mt-1 rounded bg-[color-mix(in_srgb,var(--brand-navy)_5%,transparent)] px-2 py-1 font-mono text-sm" dir="ltr">{setup.secret}</div>

@@ -138,6 +138,17 @@ export async function apiSafe<T = any>(path: string, init?: ApiInit): Promise<T 
   }
 }
 
+/** زي api، بس الفشل بيرجع كقيمة (ok:false) بدل ما يتحوّل لفراغ.
+ *  الشاشة اللي بتقرا مسار ثانوي لازم تسجّل الفشل وتعرضه: `null`/`[]` معناها
+ *  «مفيش بيانات»، والفشل حاجة تانية خالص. */
+export async function tryApi<T = any>(path: string, init?: ApiInit): Promise<{ ok: true; value: T } | { ok: false; value: null }> {
+  try {
+    return { ok: true, value: await api<T>(path, init) };
+  } catch {
+    return { ok: false, value: null };
+  }
+}
+
 export async function apiBlob(path: string): Promise<Blob> {
   const token = getToken();
   const base = assertAbsolute(await resolveApiUrl());
