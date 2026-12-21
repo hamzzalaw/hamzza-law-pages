@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { SheetError, sheetToCsv } from '@/lib/sheet';
 import { api, ApiError, apiBlob, errorText } from '@/lib/api';
 import { CASE_FORMS, CLIENT_FORMS, NOTE_FORMS, NOTIFICATION_FORMS, ROW_FORMS, arNum, counted } from '@/lib/ar';
 
@@ -97,14 +98,6 @@ function flatten(rows: Array<Record<string, any>>): FlatRow[] {
   });
 }
 
-async function xlsxToCsv(file: File): Promise<string> {
-  const XLSX = await import('xlsx');
-  const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array' });
-  const sheet = wb.Sheets[wb.SheetNames[0]];
-  return XLSX.utils.sheet_to_csv(sheet, { FS: ',', blankrows: false });
-}
-
 export function ImportFlow() {
   const [kind, setKind] = useState<Kind>('clients');
   const [csv, setCsv] = useState<string | null>(null);
@@ -164,11 +157,12 @@ export function ImportFlow() {
     if (!file) return;
     setFileName(file.name);
     try {
+      // .xls القديم بيمر على sheetToCsv عشان يترفض برسالة واضحة، مش يتقرا كنص.
       const isXlsx = /\.xlsx?$/i.test(file.name);
-      const text = isXlsx ? await xlsxToCsv(file) : await file.text();
+      const text = isXlsx ? await sheetToCsv(file) : await file.text();
       setCsv(text);
-    } catch {
-      setError('تعذّر قراءة الملف. لو Excel، تأكد إن أول ورقة فيها نفس أعمدة القالب.');
+    } catch (e) {
+      setError(e instanceof SheetError ? e.message : 'تعذّر قراءة الملف. لو Excel، تأكد إن أول ورقة فيها نفس أعمدة القالب.');
       setCsv(null);
     }
   }, []);
@@ -276,7 +270,7 @@ export function ImportFlow() {
               ref={fileRef}
               id="import-file"
               type="file"
-              accept=".csv,text/csv,.xlsx,.xls"
+              accept=".csv,text/csv,.xlsx"
               className="hidden"
               onChange={(e) => onFile(e.target.files?.[0] ?? null)}
             />

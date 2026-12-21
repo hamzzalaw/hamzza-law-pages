@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, ApiError, apiBlob, errorText } from '@/lib/api';
+import { SheetError, sheetToCsv } from '@/lib/sheet';
 import { Card, Notice, PageHeader, Pill, Stepper, styles as s } from '@/features/ui/kit';
 import { num } from '@/features/ui/format';
 import { CASE_FORMS, NOTIFICATION_FORMS, ROW_FORMS, counted } from '@/lib/ar';
@@ -25,14 +26,6 @@ function errorLine(e: PreviewError): string {
   const where = e.row !== undefined ? `سطر ${e.row}` : '';
   const field = e.field ? ` — ${e.field}` : '';
   return `${[where, e.message ?? ''].filter(Boolean).join(': ')}${field}`;
-}
-
-async function xlsxToCsv(file: File): Promise<string> {
-  const XLSX = await import('xlsx');
-  const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array' });
-  const sheet = wb.Sheets[wb.SheetNames[0]];
-  return XLSX.utils.sheet_to_csv(sheet, { FS: ',', blankrows: false });
 }
 
 export function ImportScreen() {
@@ -59,11 +52,14 @@ export function ImportScreen() {
     if (!file) return;
     setFileName(file.name);
     try {
+      // CSV على مسار النص (عشان العربي)، وxlsx على القارئ الجدولي في lib/sheet.
+      // .xls القديم بيمر على sheetToCsv عشان يترفض برسالة واضحة، مش يتقرا كنص.
       const isSheet = /\.xlsx?$/i.test(file.name);
-      setCsv(isSheet ? await xlsxToCsv(file) : await file.text());
-    } catch {
+      setCsv(isSheet ? await sheetToCsv(file) : await file.text());
+    } catch (e) {
       setCsv(null);
-      setError('مش قادر أقرا الملف. لو Excel، خلي أول ورقة فيها نفس أعمدة القالب.');
+      // رسالة lib/sheet بتقول السبب (حجم، صيغة، ورقة فاضية) — مش رسالة عامة.
+      setError(e instanceof SheetError ? e.message : 'مش قادر أقرا الملف. لو Excel، خلي أول ورقة فيها نفس أعمدة القالب.');
     }
   }, []);
 
@@ -241,7 +237,7 @@ export function ImportScreen() {
                   id="import-file"
                   ref={fileRef}
                   type="file"
-                  accept=".csv,text/csv,.xlsx,.xls"
+                  accept=".csv,text/csv,.xlsx"
                   className={`${s.srOnly} ${s.fileInput}`}
                   onChange={(e) => onFile(e.target.files?.[0] ?? null)}
                 />
