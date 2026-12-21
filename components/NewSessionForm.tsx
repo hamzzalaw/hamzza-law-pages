@@ -131,6 +131,8 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
                         type="button"
                         onClick={() => {
                           setPicked(c);
+                          // رسالة «اختار القضية» بتتشال أول ما يختار فعلًا.
+                          setError(null);
                           setOptions([]);
                         }}
                         className="block w-full rounded-lg border border-[var(--border)] px-2 py-1 text-start text-sm hover:bg-white/10"
@@ -147,7 +149,15 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
         </label>
         <label className="block">
           <span className="label">تاريخ الجلسة *</span>
-          <DateField value={date} onChange={setDate} required label="تاريخ الجلسة" />
+          <DateField
+            value={date}
+            onChange={(v) => {
+              setDate(v);
+              setError(null);
+            }}
+            required
+            label="تاريخ الجلسة"
+          />
         </label>
         <label className="block">
           <span className="label">الوقت</span>
