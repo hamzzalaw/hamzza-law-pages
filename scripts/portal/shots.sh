@@ -71,6 +71,12 @@ shot data portal-case-data cases/view 390 900 "id=case-syn-1"
 shot empty portal-case-empty cases/view 390 900 "id=case-syn-1"
 shot error portal-case-error cases/view 390 900 "id=case-syn-1"
 shot data portal-case-notfound cases/view 390 900 "id=case-missing"
+# الرسائل والفواتير
+shot data portal-messages-data messages 390 900
+shot empty portal-messages-empty messages 390 900
+shot error portal-messages-error messages 390 900
+shot data portal-invoices-data invoices 390 900
+shot empty portal-invoices-empty invoices 390 900
 # عرض المكتب
 shot data portal-cases-wide cases 1440 900
 shot data portal-case-wide cases/view 1440 900 "id=case-syn-1"

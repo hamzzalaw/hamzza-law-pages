@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 CERT_DIR = os.path.join(ROOT, '..', 'error-states')
 MODE = os.environ.get('PORTAL_MODE', 'data')
 
-FEATURES_ON = {'casesEnabled': True, 'invoicesEnabled': False, 'messagesEnabled': False}
+FEATURES_ON = {'casesEnabled': True, 'invoicesEnabled': True, 'messagesEnabled': True}
 FEATURES_OFF = {'casesEnabled': False, 'invoicesEnabled': False, 'messagesEnabled': False}
 
 CASES = [
@@ -83,6 +83,22 @@ DOCUMENTS = [
     },
 ]
 
+
+MESSAGES = [
+    {'id': 'm1', 'authorType': 'OFFICE', 'body': 'أهلاً بك. الجلسة الجاية يوم ١٢ يناير الساعة ٩ الصبح.', 'createdAt': '2026-12-20T08:10:00.000Z'},
+    {'id': 'm2', 'authorType': 'CLIENT', 'body': 'تمام، محتاج أعرف إيه المستندات اللي لازم أجيبها.', 'createdAt': '2026-12-20T19:45:00.000Z'},
+    {'id': 'm3', 'authorType': 'OFFICE', 'body': 'الأصل + صورة البطاقة. مفيش حاجة تانية مطلوبة.', 'createdAt': '2026-12-21T07:05:00.000Z'},
+]
+
+INVOICES = [
+    {'id': 'f1', 'kind': 'FEE', 'title': 'أتعاب المرافعة', 'dueDate': '2027-01-05T00:00:00.000Z', 'status': 'PARTIAL', 'amount': '15000.00', 'paid': '5000.00', 'remaining': '10000.00'},
+    {'id': 'f2', 'kind': 'EXPENSE', 'title': 'رسوم ومصاريف', 'dueDate': '2026-12-01T00:00:00.000Z', 'status': 'PAID', 'amount': '1200.00', 'paid': '1200.00', 'remaining': '0.00'},
+]
+
+PAYMENTS = [
+    {'id': 'p1', 'receiptNo': 'R-1042', 'amount': '5000.00', 'paidAt': '2026-12-18T12:00:00.000Z', 'method': 'CASH', 'feeTitle': 'أتعاب المرافعة'},
+    {'id': 'p2', 'receiptNo': 'R-1031', 'amount': '1200.00', 'paidAt': '2026-11-28T09:30:00.000Z', 'method': 'BANK', 'feeTitle': 'رسوم ومصاريف'},
+]
 
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -156,6 +172,14 @@ class H(BaseHTTPRequestHandler):
                     'nothingShared': MODE == 'noshare',
                 },
             )
+
+        if sub.rstrip('/') == '/messages':
+            if method == 'POST':
+                return self._json(201, {'id': 'msg-new', 'authorType': 'CLIENT', 'body': 'رسالة من الموكل', 'createdAt': '2026-12-21T09:30:00.000Z'})
+            return self._json(200, {'messages': [] if MODE == 'empty' else MESSAGES})
+
+        if sub.rstrip('/') == '/invoices':
+            return self._json(200, {'invoices': [] if MODE == 'empty' else INVOICES, 'payments': [] if MODE == 'empty' else PAYMENTS})
 
         if sub.rstrip('/') == '/cases':
             if MODE == 'gated':

@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { inviteLink } from '@/lib/portal-link';
+import ps from '@/app/portal/portal.module.css';
 import { dateYMD } from '@/features/ui/format';
 import { INVITE_FORMS, counted } from '@/lib/ar';
 import { num } from '@/features/ui/format';
@@ -71,19 +72,28 @@ export function PortalPanel({ clientId }: { clientId: string }) {
   const [created, setCreated] = useState<Created | null>(null);
   const [busyDoc, setBusyDoc] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [thread, setThread] = useState<
+    Array<{ id: string; authorType: 'CLIENT' | 'OFFICE'; body: string; createdAt: string; authorName?: string | null }>
+  >([]);
+  const [reply, setReply] = useState('');
+  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [o, i, d] = await Promise.all([
+      const [o, i, d, m] = await Promise.all([
         api<Overview>(`/clients/${clientId}/portal`),
         api<{ invites: Invite[] }>(`/clients/${clientId}/portal/invites`),
         api<{ documents: Doc[] }>(`/clients/${clientId}/portal/documents`),
+        api<{
+          messages: Array<{ id: string; authorType: 'CLIENT' | 'OFFICE'; body: string; createdAt: string; authorName?: string | null }>;
+        }>(`/clients/${clientId}/portal/messages`),
       ]);
       setOverview(o);
       setInvites(Array.isArray(i.invites) ? i.invites : []);
       setDocs(Array.isArray(d.documents) ? d.documents : []);
+      setThread(Array.isArray(m.messages) ? m.messages : []);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -185,6 +195,26 @@ export function PortalPanel({ clientId }: { clientId: string }) {
       setError(errorText(e));
     } finally {
       setBusyDoc(null);
+    }
+  };
+
+  const sendReply = async () => {
+    const body = reply.trim();
+    if (!body) return;
+    setSending(true);
+    setError(null);
+    try {
+      const row = await api<{ id: string; authorType: 'OFFICE'; body: string; createdAt: string }>(`/clients/${clientId}/portal/messages`, {
+        method: 'POST',
+        body: { body },
+      });
+      setThread((prev) => [...prev, row]);
+      setReply('');
+    } catch (e) {
+      // 409 معناها الرسائل مش مفعّلة: الرسالة كانت هتضيع، فالخادم بيرفضها.
+      setError(errorText(e));
+    } finally {
+      setSending(false);
     }
   };
 
@@ -327,6 +357,48 @@ export function PortalPanel({ clientId }: { clientId: string }) {
             </table>
           </div>
         )}
+      </Card>
+
+      <Card
+        title="رسائل الموكل"
+        aside={<Pill tone={thread.length ? 'gold' : 'muted'}>{thread.length ? `${num(thread.length)} رسالة` : 'مفيش رسائل'}</Pill>}
+      >
+        {thread.length === 0 ? (
+          <EmptyState
+            title="مفيش رسائل"
+            body={
+              s.messagesEnabled
+                ? 'الموكل ما بعتش حاجة لسه. أي رسالة يبعتها من بوابته بتظهر هنا.'
+                : 'الرسائل مقفولة للموكل ده — لو بعتله رسالة وهو مش شايفها هتضيع. فعّل «الرسائل» فوق الأول.'
+            }
+          />
+        ) : (
+          <div className={ps.thread}>
+            {thread.map((m) => (
+              <div key={m.id} className={m.authorType === 'CLIENT' ? ps.bubbleOffice : ps.bubbleMe}>
+                <div className={ps.bubbleHead}>{m.authorType === 'CLIENT' ? 'الموكل' : (m.authorName ?? 'المكتب')}</div>
+                <div className={ps.bubbleBody}>{m.body}</div>
+                <div className={ps.bubbleTime}>{dateYMD(m.createdAt)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="mt-3">
+          <textarea
+            className={ps.composer}
+            rows={2}
+            maxLength={4000}
+            value={reply}
+            placeholder={s.messagesEnabled ? 'اكتب رد للموكل…' : 'الرسائل مقفولة — فعّلها من فوق'}
+            onChange={(e) => setReply(e.target.value)}
+          />
+          <div className={ps.composerRow}>
+            <Button busy={sending} disabled={!s.messagesEnabled || !reply.trim()} onClick={() => void sendReply()}>
+              إرسال
+            </Button>
+            <span className="text-xs text-[var(--text-subtle)]">{reply.trim().length} من ٤٠٠٠ حرف</span>
+          </div>
+        </div>
       </Card>
 
       <Card

@@ -40,6 +40,7 @@
 
 .name {
   font-size: 14px;
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: 1.2px;
   color: var(--text);
@@ -222,6 +223,22 @@
   color: var(--text-muted);
 }
 
+/* على الموبايل الهيدر بيبقى سطرين: الهوية فوق، والتنقّل والخروج تحت.
+   سطر واحد كان بيكسر «HAMZZA LAW» ويزنق التابات. */
+@media (max-width: 620px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .headerRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .nav {
+    order: 1;
+  }
+}
+
 @media (max-width: 430px) {
   .header {
     padding: 12px 14px;
@@ -232,4 +249,140 @@
   .h1 {
     font-size: 19px;
   }
+}
+
+/* ── تنقّل البوابة ───────────────────────────────────────────── */
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.navLink,
+.navOn {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.navOn {
+  color: #1a1204;
+  background: linear-gradient(180deg, #f5d98a 0%, #d4af37 55%, #b8902f 100%);
+  border-color: rgba(246, 222, 160, 0.75);
+}
+
+/* ── المحادثة ───────────────────────────────────────────────── */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bubbleMe,
+.bubbleOffice {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bubbleMe {
+  align-self: flex-start;
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.bubbleOffice {
+  align-self: flex-end;
+  background: var(--surface-sunken);
+}
+
+.bubbleHead {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.bubbleBody {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubbleTime {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.composer {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.9;
+  padding: 10px 12px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.composerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sendBtn {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(246, 222, 160, 0.75);
+  background: linear-gradient(180deg, #f5d98a 0%, #d4af37 55%, #b8902f 100%);
+  color: #1a1204;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sendBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.navWarn {
+  font-size: 11px;
+  color: var(--text-muted);
 }
