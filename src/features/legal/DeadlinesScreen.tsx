@@ -11,7 +11,7 @@ import { RenewalHistory } from './components/renewal-history';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 import { RuleApprovalCompare, type RuleApproval } from '@/components/RuleApprovalCompare';
-import { FilingForm, ReviewDeadlineForm } from '@/components/DeadlineForms';
+import { CreateDeadlineForm, FilingForm, ReviewDeadlineForm } from '@/components/DeadlineForms';
 import { Modal } from '@/components/ds';
 import { orUnknown, rawHint } from '../ui/labels';
 
@@ -86,6 +86,9 @@ export function DeadlinesScreen() {
   const [page, setPage] = useState(1);
   // تسجيل الإيداع ومراجعة الميعاد: الفورمين كانوا مبنيين ومش موصولين، فالمحامي
   // مكانش عنده طريق يسجل إيداع أو يعتمد مراجعة من الشاشة خالص.
+  // إنشاء ميعاد: الفورم كان مبني ومش موصول، يعني مفيش طريق في النظام كله
+  // تسجّل ميعاد جديد من الشاشة. الميعاد هو المنتج، فده مش نقص رفاهية.
+  const [creating, setCreating] = useState(false);
   const [filing, setFiling] = useState<{ id: string; label: string } | null>(null);
   const [reviewing, setReviewing] = useState<{ id: string; label: string } | null>(null);
   const [renewing, setRenewing] = useState<Deadline | null>(null);
@@ -138,9 +141,14 @@ export function DeadlinesScreen() {
         title="المواعيد المحسوبة"
         hint="كل ميعاد محسوب من قواعد المكتب ومن العطلات الرسمية. الميعاد اللي لسه ما اتراجعش بيظهر كتقديري لحد ما المكتب يعتمده."
         primary={
-          <Button variant="gold" onClick={() => setFilter('review')}>
-            راجع المواعيد المستنية
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="gold" onClick={() => setCreating(true)}>
+              ميعاد جديد
+            </Button>
+            <Button variant="ghost" onClick={() => setFilter('review')}>
+              راجع المواعيد المستنية
+            </Button>
+          </div>
         }
         secondary={
           <Button variant="ghost" onClick={() => reload()} loading={loading}>
@@ -317,6 +325,17 @@ export function DeadlinesScreen() {
           })}
         </div>
       )}
+
+      {creating ? (
+        <Modal open onClose={() => setCreating(false)} title="ميعاد جديد" width={720}>
+          <CreateDeadlineForm
+            onDone={() => {
+              setCreating(false);
+              reload();
+            }}
+          />
+        </Modal>
+      ) : null}
 
       {filing ? (
         <Modal open onClose={() => setFiling(null)} title={`تسجيل الإيداع — ${filing.label}`}>
