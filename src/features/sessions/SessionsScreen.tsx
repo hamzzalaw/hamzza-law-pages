@@ -10,6 +10,7 @@ import { Card, ChipBar, EmptyState, LoadingRows, Notice, PageHeader, Pill } from
 import { ErrorState } from '@/components';
 import { Drawer } from '@/components/ds';
 import { DecisionForm, type DecisionResult } from '@/components/DecisionForm';
+import { NewSessionForm } from '@/components/NewSessionForm';
 import { CASE_STATUS, label } from '@/lib/enums';
 import s from '@/features/ui/ui.module.css';
 import { SESSION_FORMS, counted } from '@/lib/ar';
@@ -107,10 +108,30 @@ export function SessionsScreen() {
   }, [data]);
 
   const needsResultCount = (data?.items ?? []).filter((r) => r.needsResult === true).length;
+  // Recording a hearing is the first thing this screen is for: the form lives in components/NewSessionForm and
+  // was left unwired, so the screen could only show hearings and never record one.
+  const [adding, setAdding] = useState(false);
 
   return (
     <div className={s.page}>
       <PageHeader kicker="المواعيد" title="الجلسات" subtitle="كل جلسات المكتب بمواعيدها وحالتها، والجلسات اللي لسه محتاجة نتيجة." />
+
+      <div className={s.toolbar}>
+        <button type="button" className="btn btn-gold" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
+          {adding ? 'إغلاق' : 'جلسة جديدة'}
+        </button>
+      </div>
+
+      {adding ? (
+        <Card>
+          <NewSessionForm
+            onDone={() => {
+              setAdding(false);
+              reload();
+            }}
+          />
+        </Card>
+      ) : null}
 
       {caseId ? (
         <Notice tone="info">
