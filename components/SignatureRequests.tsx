@@ -27,7 +27,7 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [newToken, setNewToken] = useState<string | null>(null);
+  const [issued, setIssued] = useState<{ code: string; token: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -54,11 +54,11 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
       const body = signer
         ? { signerUserId: signer, note: note.trim() || undefined }
         : { signerEmail: email.trim(), signerName: email.trim(), note: note.trim() || undefined };
-      const res = await api<{ token?: string }>(`/documents/${documentId}/signature-requests`, { method: 'POST', body });
+      const res = await api<{ token?: string; code?: string }>(`/documents/${documentId}/signature-requests`, { method: 'POST', body });
       setSigner('');
       setEmail('');
       setNote('');
-      setNewToken(res?.token ?? null);
+      setIssued(res?.code && res?.token ? { code: res.code, token: res.token } : null);
       await load();
     } catch (e) {
       setError(errorText(e));
@@ -113,11 +113,16 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
         </button>
       </div>
 
-      {newToken ? (
-        <div className="mt-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs">
-          <p className="font-semibold">الطلب اتعمل. الرابط بيتعرض مرة واحدة بس — انسخه وابعته للموقّع.</p>
-          <code className="mt-1 block break-all">{newToken}</code>
-          <p className="muted mt-1">لينك التوقيع نفسه لسه مش متاح على الموقع؛ الطلب محفوظ والتوكن صالح ٧ أيام.</p>
+      {issued ? (
+        <div className="mt-3 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
+          <p className="font-semibold">كود التحقق — بيتعرض مرة واحدة بس</p>
+          <p className="display mt-1 text-[26px] tracking-[0.3em]" dir="ltr">{issued.code}</p>
+          <p className="mt-1 text-xs">
+            ابعته للموقّع بنفسك، وفي رسالة منفصلة عن لينك التوقيع. الكود صالح ٧ أيام وبيتحرق بعد أول توقيع ناجح،
+            و٥ محاولات غلط بتقفل الطلب.
+          </p>
+          <p className="mt-2 text-xs font-semibold">لينك التوقيع (بيتعرض مرة واحدة برضه):</p>
+          <code className="mt-1 block break-all text-xs" dir="ltr">{issued.token}</code>
         </div>
       ) : null}
 
