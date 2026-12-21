@@ -40,3 +40,6 @@ desktop.ini
 # ── temporary files ──
 *.tmp
 *.bak
+
+# شهادة الـmock المحلية (فحص الحالات) — مش تتكومت أبدًا
+scripts/error-states/*.pem
