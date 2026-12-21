@@ -31,7 +31,9 @@ f.addEventListener('load',function(){setTimeout(function(){
      if(el.children.length)return;
      var s=(el.textContent||'').trim();
      if(!s)return;
-     if(el.closest('button'))return;
+     // زرار فلتر شايل رقم = ادعاء برضه («الكل 0» في وضع الخطأ). الاستثناء
+     // الكامل للأزرار كان بيسيب الشريحة تعدّي.
+     if(el.closest('button') && !el.closest('button[aria-pressed],[class*="chip" i]'))return;
      // ادعاء = قيمة قصيرة. جملة شرح فيها رقم مش ادعاء عن بيانات.
      // جملة شرح طويلة مش ادعاء — إلا لو فيها «قبل/منذ» أو تاريخ كامل، ساعتها
      // هي ادعاء عن عمر أو وقت جاي من البيانات. وحدها «يوم» أو «ساعة» مش كفاية:
@@ -41,7 +43,9 @@ f.addEventListener('load',function(){setTimeout(function(){
      if(el.children.length)return;
      var s=(el.textContent||'').trim();
      if(!s)return;
-     if(el.closest('button'))return;
+     // زرار فلتر شايل رقم = ادعاء برضه («الكل 0» في وضع الخطأ). الاستثناء
+     // الكامل للأزرار كان بيسيب الشريحة تعدّي.
+     if(el.closest('button') && !el.closest('button[aria-pressed],[class*="chip" i]'))return;
      // ادعاء = قيمة قصيرة. جملة شرح فيها رقم مش ادعاء عن بيانات.
      // جملة شرح طويلة مش ادعاء — إلا لو فيها نمط زمن/تاريخ، ساعتها هي ادعاء عن عمر.
      if(s.length>30&&!/(قبل|منذ|ساعة|ساعات|دقيقة|دقائق|يوم|أيام|شهر|سنة|\d{4}\/\d)/.test(s))return;

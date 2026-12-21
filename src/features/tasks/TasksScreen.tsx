@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
-import { Card, ChipBar, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
+import { Card, ChipBar, EmptyState, LoadingRows, PageHeader, Pill } from '@/features/ui/kit';
 import { ErrorState } from '@/components';
 import { Drawer } from '@/components/ds';
 import { TaskCreateForm, TaskRowActions } from '@/components/TaskCreateForm';
@@ -227,8 +227,6 @@ export function TasksScreen() {
           </>
         )}
       </Card>
-
-      {error ? <Notice tone="error">مش قادر أحدّث القايمة. جرّب تاني.</Notice> : null}
 
       {/* الموبايل: فعل أساسي واحد ثابت تحت */}
       <span className="sticky bottom-4 z-40 md:hidden self-start">

@@ -119,10 +119,10 @@ export function TaskRowActions({ taskId, status, onDone }: { taskId: string; sta
   return (
     <div className="flex items-center gap-2">
       {status !== 'COMPLETED' ? (
-        <button type="button" onClick={() => setStatus('COMPLETED')} disabled={busy} className="text-xs font-semibold text-ok">إتمام</button>
+        <button type="button" onClick={() => setStatus('COMPLETED')} disabled={busy} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-semibold text-ok">إتمام</button>
       ) : null}
       {status === 'NEW' ? (
-        <button type="button" onClick={() => setStatus('IN_PROGRESS')} disabled={busy} className="text-xs font-semibold text-gold">بدء</button>
+        <button type="button" onClick={() => setStatus('IN_PROGRESS')} disabled={busy} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-semibold text-gold">بدء</button>
       ) : null}
       {error ? <span className="text-xs text-danger">{error}</span> : null}
     </div>
