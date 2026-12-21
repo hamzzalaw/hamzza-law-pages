@@ -394,7 +394,9 @@ export function UsersScreen() {
             <button type="button" className={s.btnGhost} onClick={() => setCreating(false)} disabled={busy}>
               إلغاء
             </button>
-            <button type="button" className={s.btnGold} onClick={create} disabled={busy}>
+            {/* الأدوار ماجتش = مفيش دور يتختار، فالإنشاء مستحيل. زرار شغّال بيعِد
+                بحاجة مش هتحصل أحسن من زرار مقفول والسبب مكتوب تحته. */}
+            <button type="button" className={s.btnGold} onClick={create} disabled={busy || rolesFailed}>
               {busy ? 'جارٍ الإنشاء…' : 'إنشاء المستخدم'}
             </button>
           </>
