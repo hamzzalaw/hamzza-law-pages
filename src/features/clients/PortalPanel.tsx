@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
-import { BASE_PATH } from '@/lib/base';
+import { inviteLink } from '@/lib/portal-link';
 import { dateYMD } from '@/features/ui/format';
 import { INVITE_FORMS, counted } from '@/lib/ar';
 import { num } from '@/features/ui/format';
@@ -59,12 +59,6 @@ const STATUS_LABEL: Record<Invite['status'], { text: string; tone: 'ok' | 'gold'
   revoked: { text: 'ملغية', tone: 'muted' },
   expired: { text: 'انتهت', tone: 'warn' },
 };
-
-/** الرابط اللي المكتب بينسخه: التوكن في الـfragment، مش في الـquery. */
-function inviteLink(token: string): string {
-  const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  return `${origin}${BASE_PATH}/portal/#t=${encodeURIComponent(token)}`;
-}
 
 export function PortalPanel({ clientId }: { clientId: string }) {
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -228,27 +222,6 @@ export function PortalPanel({ clientId }: { clientId: string }) {
       {error ? <Notice tone="error">{error}</Notice> : null}
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
 
-      {created ? (
-        <Card title="الرابط — هيظهر مرة واحدة بس">
-          <p className="muted mb-2 text-sm">
-            انسخ الرابط ده دلوقتي وابعته للموكل. <strong>مش هتقدر تشوفه تاني</strong> — لو ضاع، اعمل دعوة جديدة.
-          </p>
-          <div
-            className="mb-2 break-all rounded-xl border border-[color-mix(in_srgb,var(--brand-gold)_45%,transparent)] bg-[var(--surface-sunken)] px-3 py-2 text-[12.5px]"
-            dir="ltr"
-          >
-            {inviteLink(created.token)}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={() => void copyLink()}>{copied ? 'اتنسخ ✓' : 'انسخ الرابط'}</Button>
-            <Button variant="ghost" onClick={() => setCreated(null)}>
-              تم، شيله من الشاشة
-            </Button>
-            <span className="text-xs text-[var(--text-subtle)]">صالح لحد {dateYMD(created.expiresAt)} · استعمال واحد</span>
-          </div>
-        </Card>
-      ) : null}
-
       <Card
         title="إيه اللي المكتب بيشاركه"
         aside={s.updatedAt ? <span className="text-xs text-[var(--text-subtle)]">آخر تحديث {dateYMD(s.updatedAt)}</span> : null}
@@ -293,6 +266,26 @@ export function PortalPanel({ clientId }: { clientId: string }) {
         title="دعوات الدخول"
         aside={<Pill tone={active ? 'ok' : 'muted'}>{active ? counted(active, INVITE_FORMS) : 'مفيش دعوة شغالة'}</Pill>}
       >
+        {created ? (
+          <Card title="الرابط — هيظهر مرة واحدة بس">
+            <p className="muted mb-2 text-sm">
+              انسخ الرابط ده دلوقتي وابعته للموكل. <strong>مش هتقدر تشوفه تاني</strong> — لو ضاع، اعمل دعوة جديدة.
+            </p>
+            <div
+              className="mb-2 break-all rounded-xl border border-[color-mix(in_srgb,var(--brand-gold)_45%,transparent)] bg-[var(--surface-sunken)] px-3 py-2 text-[12.5px]"
+              dir="ltr"
+            >
+              {inviteLink(created.token)}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={() => void copyLink()}>{copied ? 'اتنسخ ✓' : 'انسخ الرابط'}</Button>
+              <Button variant="ghost" onClick={() => setCreated(null)}>
+                تم، شيله من الشاشة
+              </Button>
+              <span className="text-xs text-[var(--text-subtle)]">صالح لحد {dateYMD(created.expiresAt)} · استعمال واحد</span>
+            </div>
+          </Card>
+        ) : null}
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Button busy={savingKey === 'invite'} onClick={() => void createInvite()}>
             توليد رابط دعوة

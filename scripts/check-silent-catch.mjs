@@ -103,6 +103,56 @@ for (const file of files) {
   }
 }
 
+// ── نص الكود من غير تعليقات ─────────────────────────────────────────────────
+// عدّ `apiSafe` على الملف الخام كان بيحسب الكلمة في التعليقات كمان: سطر واحد
+// بيقول «apiSafe ممنوع» كان بيرفع العدّاد ويكسّر البوابة. إنذار كداب بيخلّي
+// الإنذار الحقيقي يعدّي. بنشيل التعليقات ونسيب السلاسل النصية زي ما هي،
+// وبنحافظ على عدد الأسطر عشان أرقام السطور تفضل صح.
+function stripComments(src) {
+  let out = '';
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    const next = src[i + 1];
+    if (c === '/' && next === '/') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+    if (c === '/' && next === '*') {
+      i += 2;
+      while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+        if (src[i] === '\n') out += '\n';
+        i++;
+      }
+      i += 2;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const quote = c;
+      out += c;
+      i++;
+      while (i < n) {
+        const ch = src[i];
+        out += ch;
+        if (ch === '\\') {
+          if (i + 1 < n) {
+            out += src[i + 1];
+            i += 2;
+            continue;
+          }
+        }
+        i++;
+        if (ch === quote) break;
+      }
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
 // ── apiSafe: نفس الكدبة متلفّفة في اسم بيقول «آمن» ─────────────────────────
 // `apiSafe` بترجّع null على أي فشل، فالشاشة تقول «مفيش». مش بنصلحها هنا —
 // بنعدّها: العدد بيبان في كل دفعة، وأي زيادة = فشل. النقص مسموح.
@@ -119,7 +169,8 @@ const safeSites = [];
 for (const file of files) {
   const rel = relative(ROOT, file);
   if (rel === join('lib', 'api.ts')) continue; // التعريف نفسه مش موضع استخدام
-  const src = readFileSync(file, 'utf8');
+  // من غير التعليقات: الكلمة في تعليق مش استخدام.
+  const src = stripComments(readFileSync(file, 'utf8'));
   const n = (src.match(/\bapiSafe\b/g) || []).length;
   for (let k = 0; k < n; k++) safeSites.push(rel);
 }

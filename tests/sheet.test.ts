@@ -126,3 +126,15 @@ test('ملف xlsx تالف القارئ بيرفضه — فالغلاف بيرم
   // لرسالة «مش قادر أقرا الملف ده كـExcel».
   await assert.rejects(() => readXlsxFile(join(FIX, 'import-broken.xlsx')));
 });
+
+// رابط الدعوة: التوكن في الـfragment مش الـquery، والأصل والـbase هما اللي
+// بيطلعوا على الموقع المنشور — مش 127.0.0.1 اللي في اللقطات.
+test('رابط الدعوة على المنشور بياخد الأصل والـbase الصح', async () => {
+  const { inviteLink } = await import('../lib/portal-link.ts');
+  assert.equal(
+    inviteLink('pt_abc', 'https://hamzzalaw.github.io', '/hamzza-law-pages'),
+    'https://hamzzalaw.github.io/hamzza-law-pages/portal/#t=pt_abc',
+  );
+  // التوكن بيتشفّر: مفيش رموز تكسر الـfragment.
+  assert.equal(inviteLink('pt a&b', 'https://x', ''), 'https://x/portal/#t=pt%20a%26b');
+});
