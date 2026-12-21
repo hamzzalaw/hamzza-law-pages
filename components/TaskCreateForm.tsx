@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { api, apiSafe, errorText } from '@/lib/api';
+import { api, errorText } from '@/lib/api';
 import { toast } from '@/components/Toast';
 import { TASK_PRIORITY } from '@/lib/format';
 import { DateField } from '@/components/DateField';
@@ -17,11 +17,24 @@ export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
   const { dialog } = useLeaveGuard(f.dirty);
 
   const [cases, setCases] = useState<CaseOption[]>([]);
+  // فشل تحميل القضايا مش «مفيش قضايا»: القايمة الفاضية كانت بتخلي الاختيار يقول
+  // «بدون قضية» كأنه الحقيقة، والمهمة تتسجل من غير ربط ومحدش يعرف ليه.
+  const [casesFailed, setCasesFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiSafe<{ items: CaseOption[] }>('/cases').then((res) => setCases(res?.items ?? []));
+    let alive = true;
+    api<{ items: CaseOption[] }>('/cases')
+      .then((res) => {
+        if (alive) setCases(res?.items ?? []);
+      })
+      .catch(() => {
+        if (alive) setCasesFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -65,6 +78,9 @@ export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
         </label>
         <label className="block text-xs font-semibold text-[var(--text-muted)]">
           القضية
+          {casesFailed ? (
+            <span className="mt-1 block text-[11.5px] font-semibold text-danger">تعذّر تحميل القضايا — مش هينفع تربط المهمة بقضية دلوقتي.</span>
+          ) : null}
           <select {...f.bind('caseId')} className="input mt-1">
             <option value="">بدون قضية</option>
             {cases.map((c) => (

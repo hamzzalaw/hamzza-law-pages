@@ -583,27 +583,23 @@
   font-weight: 800;
 }
 
-/* موبايل: صف واحد بيتسحب أفقيًا مع scroll-snap، ومفيش scrollbar ظاهر.
-   الـwrap على ٣٦٠ كان بيطلّع «ملغاة» و«تحتاج نتيجة» كل واحد في سطر لوحده. */
+/* موبايل: الفلاتر بتلتف، مش بتتسحب.
+   السحب الأفقي كان بيخبّي آخر شريحتين ورا الحد من غير أي إشارة إن فيه المزيد —
+   وشريحة فلتر مش باينة = فلتر المستخدم مش عارف إنه موجود. الالتفاف هو الوحيد
+   اللي بيورّي كل الفلاتر. (الـwrap القديم كان بيسيب شريحة في سطر لوحدها لأن
+   الحشو كان كبير، فالحشو والخط بيصغروا هنا عشان اتنين تلاتة يدخلوا في السطر.) */
 @media (max-width: 767px) {
   .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .chips::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .chip,
   .chipOn {
     flex: 0 0 auto;
-    scroll-snap-align: center;
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 12px;
   }
 }
 
