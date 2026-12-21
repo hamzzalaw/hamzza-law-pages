@@ -358,9 +358,7 @@ export function CaseCreateForm() {
           </select>
           <Err id="err-responsibleLawyerId" msg={f.errorFor('responsibleLawyerId')} />
           {lawyerError ? <span className="mt-1 block text-[11px] font-semibold text-danger">{lawyerError}</span> : null}
-          {!lawyerError && !f.values.responsibleLawyerId ? (
-            <span className="mt-1 block text-[11px] font-semibold text-danger">اختار المحامي المسؤول</span>
-          ) : null}
+          {/* الرسالة الحمرا بتظهر بعد محاولة الحفظ بس — مش على حقل لسه محدش لمسه. */}
           <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">القضية من غير مسؤول = مفيش تذكيرات، فالخادم بيرفضها.</span>
         </label>
         <label className="block">

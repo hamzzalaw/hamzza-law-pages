@@ -41,6 +41,14 @@ export function DateField({
         required={required}
         aria-label={label ?? placeholder}
         onChange={(e) => onChange(e.target.value)}
+        // الحقل الشفاف فوق الكتابة بس: دوسة على أيقونة التقويم أو على النص
+        // مكانتش بتفتح حاجة في كروم، فالمستخدم كان بيدوس ومفيش حاجة بتحصل.
+        onClick={(e) => {
+          const el = e.currentTarget as HTMLInputElement & { showPicker?: () => void };
+          try {
+            el.showPicker?.();
+          } catch {}
+        }}
         onInvalid={(e) => e.currentTarget.setCustomValidity('اختار التاريخ')}
         onInput={(e) => e.currentTarget.setCustomValidity('')}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
