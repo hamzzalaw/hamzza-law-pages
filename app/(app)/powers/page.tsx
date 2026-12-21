@@ -28,6 +28,7 @@ import {
   styles as s,
 } from '@/features/ui/kit';
 import { d } from '@/lib/format';
+import { counted, CASE_FORMS, DAY_FORMS } from '@/lib/ar';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type PowerCase = { id: string; caseNumber?: string | null; caseYear?: number | null; subject?: string | null };
@@ -119,7 +120,8 @@ function statusText(p: Power): string {
 function toneOf(p: Power): 'ok' | 'warn' | 'red' | 'muted' | 'gold' {
   const st = statusOf(p);
   if (st === 'EXPIRED' || st === 'EXPIRED_CONFIRMED' || st === 'REVOKED') return 'red';
-  if (st === 'END_DATE_PASSED') return 'warn';
+  // «عدّى تاريخه» فات، و«قارب ينتهي» جاي — الاتنين لون واحد كان بيمسح الفرق.
+  if (st === 'END_DATE_PASSED') return 'red';
   if (st === 'EXPIRING_SOON') return 'warn';
   if (st === 'ACTIVE' || st === 'EFFECTIVE') return 'ok';
   if (st === 'ARCHIVED') return 'muted';
@@ -382,7 +384,9 @@ export default function PowersPage() {
                     </Pill>
                     {typeof daysOf(p) === 'number' && statusOf(p) !== 'ARCHIVED' ? (
                       <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-                        {daysOf(p)! >= 0 ? `فاضل ${daysOf(p)} يوم` : `فات ${Math.abs(daysOf(p)!)} يوم`}
+                        {daysOf(p)! >= 0
+                          ? `فاضل ${counted(daysOf(p)!, DAY_FORMS)}`
+                          : `فات ${counted(Math.abs(daysOf(p)!), DAY_FORMS)}`}
                       </span>
                     ) : null}
                   </div>
@@ -392,7 +396,7 @@ export default function PowersPage() {
                     {p.notaryNumber ? <span>— توثيق {p.notaryNumber}</span> : null}
                     {p.issuedAt ? <span>— صدر {d(p.issuedAt)}</span> : null}
                     {p.expiresAt ? <span>— ينتهي {d(p.expiresAt)}</span> : null}
-                    {p.cases?.length ? <span>— {p.cases.length} قضية مربوطة</span> : null}
+                    {p.cases?.length ? <span>— {counted(p.cases.length, CASE_FORMS)} مربوطة</span> : null}
                   </div>
                   {p.expiryNote ? (
                     <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{p.expiryNote}</div>
