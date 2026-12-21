@@ -9,6 +9,7 @@ import { feeKindLabel } from './kinds';
 import { FeeForm } from './components/FeeForm';
 import { FeeTable, type Fee } from './components/FeeTable';
 import { PaymentsFeed, type Payment } from './components/PaymentsFeed';
+import { FeePayments } from '@/components/FeePayments';
 import { ExportButtons } from './components/ExportButtons';
 
 type Summary = {
@@ -105,6 +106,25 @@ export function FinanceScreen() {
         <Notice tone="warn">
           فيه {num(pendingPayments.length)} دفعة مسجّلة مستنية اعتماد — البند مش هيتحسب مدفوع والمتبقي مش هينزل قبل ما تعتمدها.
         </Notice>
+      ) : null}
+
+      {/* اعتماد الدفعات: الدفعة بتتسجل PENDING، وكانت مفيش شاشة تعتمدها خالص —
+          فالبند يفضل غير مدفوع للأبد. الشيت ده هو الطريق الوحيد للاعتماد. */}
+      {pendingPayments.filter((p) => p.feeId).length > 0 ? (
+        <Card title="دفعات مستنية اعتماد">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {pendingPayments
+              .filter((p) => p.feeId)
+              .map((p) => (
+                <div key={p.id} style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+                  <div className={s.rowMeta} style={{ marginBottom: 6 }}>
+                    {egp(p.amount)} — {p.feeTitle ?? 'بند'} {p.receiptNo ? `· إيصال ${p.receiptNo}` : ''}
+                  </div>
+                  <FeePayments feeId={p.feeId as string} onChanged={reload} />
+                </div>
+              ))}
+          </div>
+        </Card>
       ) : null}
 
       {/* صندوق فاضي = ادعاء إن فيه حاجة. في حالة الخطأ الجسم كله بيختفي بعنوانه وإطاره. */}

@@ -31,7 +31,8 @@
     "check:classes": "node scripts/check-classes.mjs",
     "check:silent-catch": "node scripts/check-silent-catch.mjs",
     "check:plurals": "node scripts/check-plurals.mjs --self-test && node scripts/check-plurals.mjs",
-    "check:xlsx": "node --experimental-strip-types scripts/check-xlsx.ts"
+    "check:xlsx": "node --experimental-strip-types scripts/check-xlsx.ts",
+    "check:orphans": "node scripts/check-orphans.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

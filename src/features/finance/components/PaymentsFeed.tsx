@@ -13,6 +13,7 @@ export type Payment = {
   feeTitle?: string | null;
   caseNumber?: string | null;
   clientName?: string | null;
+  feeId?: string | null;
   // الخادم بيرجّع الحالة على كل دفعة: PENDING لحد الاعتماد، وبعدها APPROVED/REJECTED.
   status?: string | null;
   approvedByName?: string | null;
