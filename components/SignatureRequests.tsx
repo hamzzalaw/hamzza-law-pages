@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import { BASE_PATH } from '@/lib/base';
 
 type Request = {
   id: string;
@@ -28,6 +29,7 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [issued, setIssued] = useState<{ code: string; token: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -130,7 +132,24 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
             و٥ محاولات غلط بتقفل الطلب.
           </p>
           <p className="mt-2 text-xs font-semibold">لينك التوقيع (بيتعرض مرة واحدة برضه):</p>
-          <code className="mt-1 block break-all text-xs" dir="ltr">{issued.token}</code>
+          {/* التوكن لوحده مش لينك: الموظف مش هيعرف يبنيه، ولو بناه غلط الموقّع
+              هيفتح صفحة خطأ. اللينك الكامل + زرار نسخ. */}
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <code className="block break-all text-xs" dir="ltr">
+              {signUrl(issued.token)}
+            </code>
+            <button
+              type="button"
+              className="btn-ghost text-xs"
+              onClick={async () => {
+                await copySignLink(issued.token);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+            >
+              {copied ? 'اتنسخ' : 'انسخ اللينك'}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -159,4 +178,14 @@ export function SignatureRequests({ documentId }: { documentId: string }) {
       )}
     </section>
   );
+}
+
+// اللينك الكامل للموقّع: نفس المسار اللي بيشتغل على GitHub Pages تحت البادئة.
+function signUrl(token: string): string {
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  return `${origin}${BASE_PATH}/sign/?token=${encodeURIComponent(token)}`;
+}
+
+async function copySignLink(token: string) {
+  await navigator.clipboard.writeText(signUrl(token));
 }

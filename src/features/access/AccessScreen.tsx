@@ -22,6 +22,10 @@ import { listOf, useResource } from '@/features/ui/use-resource';
 import { HOUR_FORMS, MINUTE_FORMS, SESSION_FORMS, counted } from '@/lib/ar';
 
 type Access = {
+  // رمز المكتب اللي الموظف بيكتبه في شاشة الدخول. الخادم بيرجّعه في
+  // `GET /api/settings/access` باسم `code`، وكان الشاشة بتتجاهله تمامًا —
+  // فمحدش في المكتب كان يقدر يشوفه غير من صفحة الدخول.
+  code?: string | null;
   loginUsername?: boolean;
   loginEmail?: boolean;
   loginPhoneOtp?: boolean;
@@ -155,6 +159,7 @@ export function AccessScreen() {
           {access.error}
         </Notice>
       ) : null}
+      {access.data?.code ? <OfficeCode code={access.data.code} /> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 
@@ -564,5 +569,34 @@ function SettingRow({
       </div>
       <Toggle checked={checked} onChange={onChange} label={label} disabled={busy} />
     </div>
+  );
+}
+
+// رمز المكتب: بيتكتب في شاشة الدخول، وبيتقري بصوت عالي على موظف جديد.
+// من غير زرار نسخ بيتنقل غلط بحرف واحد، وده بيقفل الحساب.
+function OfficeCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Card title="رمز المكتب">
+      <p className={s.rowMeta} style={{ marginBottom: 8 }}>
+        الموظف بيكتبه في شاشة الدخول مع اسم المستخدم وكلمة المرور. متبعتوش في رسالة جماعية.
+      </p>
+      <div className={s.row} style={{ gap: 8, alignItems: 'center' }}>
+        <span className="num" dir="ltr" style={{ fontSize: 20, fontWeight: 800, letterSpacing: '0.18em' }}>
+          {code}
+        </span>
+        <button
+          type="button"
+          className={s.btnGhost}
+          onClick={async () => {
+            await navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          }}
+        >
+          {copied ? 'اتنسخ' : 'انسخ الرمز'}
+        </button>
+      </div>
+    </Card>
   );
 }

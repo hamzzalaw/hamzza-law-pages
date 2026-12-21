@@ -311,7 +311,14 @@ export function DeadlinesScreen() {
                       >
                         سجّل الإيداع
                       </Button>
-                      {d.reviewStatus === 'CALCULATED' || d.reviewStatus === 'PENDING' || d.reviewStatus === 'UNDER_REVIEW' ? (
+                      {/* المراجعة مطلوبة كمان لما القاعدة اتغيّرت بعد الاعتماد:
+                          الميعاد «معتمد» لكن الأساس اللي اتحسب عليه اتبدّل، وده
+                          أخطر من ميعاد لسه ما اتراجعش. */}
+                      {d.reviewStatus === 'CALCULATED' ||
+                      d.reviewStatus === 'PENDING' ||
+                      d.reviewStatus === 'UNDER_REVIEW' ||
+                      d.ruleApproval?.stale === true ||
+                      d.ruleApproval?.needsRederivation === true ? (
                         <Button
                           variant="ghost"
                           onClick={() =>
