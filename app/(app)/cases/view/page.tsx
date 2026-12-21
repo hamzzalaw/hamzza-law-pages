@@ -488,7 +488,7 @@ function CaseInner() {
           <div className="table-wrap">
             <table className="data">
               <thead>
-                <tr><th>المستند</th><th>الحجم</th><th>رفعه</th><th>التاريخ</th><th /></tr>
+                <tr><th>المستند</th><th>الحجم</th><th>رفعه</th><th>التاريخ</th><th>التوقيع</th><th /></tr>
               </thead>
               <tbody>
                 {docs.map((doc) => (
@@ -500,7 +500,24 @@ function CaseInner() {
                     <td className="whitespace-nowrap text-xs">{Math.max(1, Math.round(doc.byteSize / 1024))} ك.ب</td>
                     <td className="text-xs">{doc.uploadedByName ?? '—'}</td>
                     <td className="whitespace-nowrap text-xs">{d(doc.uploadedAt)}</td>
-                    <td className="whitespace-nowrap"><DownloadButton documentId={doc.id} fileName={doc.fileName} /></td>
+                    <td className="whitespace-nowrap text-xs">
+                      {/* حالة التوقيع من نفس صف القايمة: مفيش توقيع / مستني فلان / موقّع. */}
+                      {(doc as { isSigned?: boolean; pendingSigner?: string | null }).isSigned ? (
+                        <span className="font-semibold text-ok">موقّع</span>
+                      ) : (doc as { pendingSigner?: string | null }).pendingSigner ? (
+                        <span>مستني توقيع {(doc as { pendingSigner?: string | null }).pendingSigner}</span>
+                      ) : (
+                        <span className="text-[var(--text-subtle)]">مفيش توقيع</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <DownloadButton documentId={doc.id} fileName={doc.fileName} />
+                        <a className="btn-ghost" href={`/documents/sign/?id=${encodeURIComponent(doc.id)}&name=${encodeURIComponent(doc.fileName ?? '')}`}>
+                          توقيع
+                        </a>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
