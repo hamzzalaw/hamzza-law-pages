@@ -57,6 +57,10 @@ export default function RemovedUsersPage() {
   const { me } = useAuth();
   // المحذوفين جزء من إدارة المستخدمين: `user:manage`.
   const isAdmin = can(me?.permissions, 'user:manage');
+  // قبل ما `/auth/me` يرجع، `me` بتبقى null و`isAdmin` false — فالمدير نفسه كان
+  // بيشوف «هذه الصفحة لمدير المكتب فقط» للحظة قبل ما الشاشة ترجع تترسم.
+  // الحالة دي «لسه مش عارف»، مش «مش مسموح».
+  const mePending = me === null || me === undefined;
 
   const [rows, setRows] = useState<Removed[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +125,18 @@ export default function RemovedUsersPage() {
     } catch {
       setCopied(false);
     }
+  }
+
+  if (mePending) {
+    return (
+      <div className="space-y-5">
+        <header>
+          <div className="kicker">الإدارة</div>
+          <h1 className="display mt-2 text-[28px] sm:text-[34px]">المستخدمون المحذوفون</h1>
+        </header>
+        <p className="muted text-sm">جارٍ التحقق من صلاحياتك…</p>
+      </div>
+    );
   }
 
   if (!isAdmin) {
