@@ -137,7 +137,9 @@ export function CategoriesScreen() {
 
       <Card>
         {items === null ? (
-          error ? null : <LoadingRows rows={5} />
+          error ? null : (
+            <LoadingRows rows={5} />
+          )
         ) : items.length === 0 && !error ? (
           <EmptyState title="مفيش تصنيفات" body="أضف تصنيف واحد على الأقل عشان تقدر تسجل قضية." />
         ) : (
