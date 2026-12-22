@@ -16,8 +16,9 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
+    # مفيش labels هنا: الريبو مفيهوش ليبـلز `dependencies`/`github-actions`، وDependabot
+    # كان بيعلّق تحذير على كل PR إنه مش لاقيهم. الصلاحية الحالية للتوكين Contents بس
+    # فمش قادر ينشئهم. لو اتعملوا من GitHub، رجّع السطور دي.
     groups:
       # تحديثات صغيرة مع بعض في PR واحد، عشان مفيش عشرة PRs في الأسبوع
       dev-minor-and-patch:
@@ -59,6 +60,3 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels:
-      - dependencies
-      - github-actions
