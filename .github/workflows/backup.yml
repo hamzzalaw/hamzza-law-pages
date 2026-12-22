@@ -26,7 +26,7 @@ jobs:
 
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -62,7 +62,7 @@ jobs:
           echo "ARCHIVE=dist/${NAME}.zip" >> "$GITHUB_ENV"
 
       - name: Upload the archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hamzza-law-backup-${{ github.run_number }}
           path: ${{ env.ARCHIVE }}
