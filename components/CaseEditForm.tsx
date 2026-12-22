@@ -25,6 +25,8 @@ type CaseRow = {
   degree?: string | null;
   courtId?: string | null;
   courtBuilding?: string | null;
+  courtAddress?: string | null;
+  courtMapUrl?: string | null;
   courtroom?: string | null;
   subject?: string | null;
   claims?: string | null;
@@ -52,6 +54,8 @@ const FIELDS: Array<{ key: keyof Form; label: string }> = [
   { key: 'courtId', label: 'المحكمة' },
   { key: 'responsibleLawyerId', label: 'المحامي المسؤول' },
   { key: 'courtBuilding', label: 'المبنى' },
+  { key: 'courtAddress', label: 'عنوان المحكمة' },
+  { key: 'courtMapUrl', label: 'رابط موقع المحكمة' },
   { key: 'courtroom', label: 'قاعة الجلسة' },
   { key: 'subject', label: 'الموضوع' },
   { key: 'claims', label: 'الطلبات' },
@@ -70,6 +74,8 @@ type Form = {
   courtId: string;
   responsibleLawyerId: string;
   courtBuilding: string;
+  courtAddress: string;
+  courtMapUrl: string;
   courtroom: string;
   subject: string;
   claims: string;
@@ -89,6 +95,8 @@ function toForm(c: CaseRow): Form {
     courtId: c.courtId ?? '',
     responsibleLawyerId: c.responsibleLawyerId ?? '',
     courtBuilding: c.courtBuilding ?? '',
+    courtAddress: c.courtAddress ?? '',
+    courtMapUrl: c.courtMapUrl ?? '',
     courtroom: c.courtroom ?? '',
     subject: c.subject ?? '',
     claims: c.claims ?? '',
@@ -338,6 +346,15 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
         <label className="block">
           <span className="label">قاعة الجلسة</span>
           <input value={form.courtroom} onChange={set('courtroom')} className="input" />
+        </label>
+        <label className="block md:col-span-2">
+          <span className="label">عنوان المحكمة</span>
+          <input value={form.courtAddress} onChange={set('courtAddress')} className="input" />
+          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">بيظهر في بيانات المحكمة في صفحة القضية.</span>
+        </label>
+        <label className="block md:col-span-3">
+          <span className="label">رابط موقع المحكمة</span>
+          <input value={form.courtMapUrl} onChange={set('courtMapUrl')} className="input" dir="ltr" inputMode="url" placeholder="https://maps.google.com/…" />
         </label>
         <label className="block">
           <span className="label">قيمة المطالبة</span>
