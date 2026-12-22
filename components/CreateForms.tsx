@@ -62,7 +62,9 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
     e.preventDefault();
     f.setSubmitted(true);
     if (!f.valid) {
-      setError('راجع الحقول المعلَّمة بالأحمر قبل الحفظ.');
+      // الرسالة بتسمّي الحقول الناقصة بالاسم — «راجع الحقول المعلَّمة بالأحمر» لوحدها
+      // سابت المستخدم بيدوّر على حقل مش متعلّم (عيب جولة القبول ٢٢ ديسمبر).
+      setError(`راجع: ${Object.values(f.errors).join(' · ')}`);
       return;
     }
     setBusy(true);
@@ -239,7 +241,7 @@ export function CaseCreateForm() {
     setError(null);
     setLawyerError(null);
     if (!f.valid) {
-      setError('راجع الحقول المعلَّمة بالأحمر قبل التسجيل.');
+      setError(`راجع: ${Object.values(f.errors).join(' · ')}`);
       return;
     }
     setBusy(true);
