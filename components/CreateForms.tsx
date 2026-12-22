@@ -21,7 +21,7 @@ type LawyerOption = { id: string; name: string };
 
 const DEGREES = ['أول درجة', 'استئناف', 'نقض', 'تنفيذ'];
 
-function Err({ id, msg }: { id: string; msg: string | null }) {
+export function Err({ id, msg }: { id: string; msg: string | null }) {
   if (!msg) return null;
   return (
     <span id={id} className="mt-1 block text-[11.5px] font-semibold text-danger">
@@ -48,7 +48,7 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
 
   const f = useSmartForm('client-new', initial, {
     fullName: [rules.required('الاسم بالكامل'), rules.minLen('الاسم بالكامل', 3)],
-    primaryPhone: [rules.phone('التليفون')],
+    primaryPhone: [rules.required('التليفون'), rules.phone('التليفون')],
     secondaryPhone: [rules.phone('تليفون آخر')],
     email: [rules.email('البريد')],
     nationalId: [rules.digits('الرقم القومي', 14)],

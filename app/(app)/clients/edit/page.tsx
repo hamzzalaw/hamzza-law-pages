@@ -1,0 +1,290 @@
+'use client';
+
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { api, errorText } from '@/lib/api';
+import { DraftNote, rules, useLeaveGuard, useSmartForm } from '@/components/smartForm';
+import { Err } from '@/components/CreateForms';
+import { Spinner } from '@/components/ui';
+import { useAuth } from '@/components/auth';
+import { can } from '@/lib/permissions';
+
+// تعديل الموكل — PATCH /api/clients/:id.
+//
+// الحقول اللي الخادم بيقراها في التعديل (apps/api/src/clients/clients.service.ts → update):
+// fullName · primaryPhone · secondaryPhone · email · address · governorate · nationalId · notes.
+// **`clientType` و`fileNumber` مش فيهم**: الخادم بيعدّي عليهم ويسيبهم زي ما هما،
+// فبيتعرضوا قراءة بس — حقل بيكتب ومش بيتحفظ أسوأ من إنك تقول «مش بيتغير».
+//
+// `fullName` و`primaryPhone` في الخادم: `body?.x ? required : undefined` — يعني قيمة فاضية
+// معناها «سيبها زي ما هي» مش «فضّيها». عشان كده الاتنين إلزاميين هنا: مفيش تعديل بيتوه.
+// باقي الحقول `!== undefined` فالقيمة الفاضية بتمسحها فعلًا.
+
+type ClientRecord = {
+  id: string;
+  fileNumber?: string | null;
+  fullName?: string | null;
+  clientType?: string | null;
+  clientTypeLabel?: string | null;
+  nationalId?: string | null;
+  primaryPhone?: string | null;
+  secondaryPhone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  governorate?: string | null;
+  notes?: string | null;
+};
+
+// الخادم بيقبل ORGANIZATION في الإنشاء كمان، والفورم بيعرض اتنين بس.
+// أي قيمة تالتة بتتعرض زي ما هي من غير ترجمة مخترعة.
+const CLIENT_TYPE_LABEL: Record<string, string> = {
+  INDIVIDUAL: 'فرد',
+  COMPANY: 'شركة',
+  ORGANIZATION: 'مؤسسة',
+};
+
+function ClientEditForm({ record }: { record: ClientRecord }) {
+  const router = useRouter();
+
+  const initial = useMemo(
+    () => ({
+      fullName: record.fullName ?? '',
+      primaryPhone: record.primaryPhone ?? '',
+      secondaryPhone: record.secondaryPhone ?? '',
+      email: record.email ?? '',
+      nationalId: record.nationalId ?? '',
+      governorate: record.governorate ?? '',
+      address: record.address ?? '',
+      notes: record.notes ?? '',
+    }),
+    [record]
+  );
+
+  const f = useSmartForm(`client-edit-${record.id}`, initial, {
+    fullName: [rules.required('الاسم بالكامل'), rules.minLen('الاسم بالكامل', 3)],
+    primaryPhone: [rules.required('التليفون'), rules.phone('التليفون')],
+    secondaryPhone: [rules.phone('تليفون آخر')],
+    email: [rules.email('البريد')],
+    nationalId: [rules.digits('الرقم القومي', 14)],
+  });
+  const { dialog } = useLeaveGuard(f.dirty);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    f.setSubmitted(true);
+    if (!f.valid) {
+      setError('راجع الحقول المعلَّمة بالأحمر قبل الحفظ.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/clients/${record.id}`, {
+        method: 'PATCH',
+        body: {
+          fullName: f.values.fullName.trim(),
+          primaryPhone: f.values.primaryPhone.trim(),
+          // الفاضي هنا معناه «امسح» — الخادم بيحوّل '' لـnull في الحقول الاختيارية.
+          secondaryPhone: f.values.secondaryPhone.trim() || null,
+          email: f.values.email.trim() || null,
+          nationalId: f.values.nationalId.trim() || null,
+          governorate: f.values.governorate.trim() || null,
+          address: f.values.address.trim() || null,
+          notes: f.values.notes.trim() || null,
+        },
+      });
+      f.clearDraft();
+      router.push(`/clients/view?id=${record.id}&saved=1`);
+    } catch (err) {
+      // رفض الخادم بيتعرض بنصه (نفس نمط باقي الشاشات) — مفيش رسالة بديلة من الواجهة.
+      setError(errorText(err));
+      setBusy(false);
+    }
+  }
+
+  const typeLabel = record.clientType
+    ? (record.clientTypeLabel ?? CLIENT_TYPE_LABEL[record.clientType] ?? record.clientType)
+    : null;
+
+  return (
+    <>
+      <form onSubmit={submit} noValidate className="grid gap-3 md:grid-cols-3">
+        <label className="block md:col-span-2">
+          <span className="label">الاسم بالكامل *</span>
+          <input {...f.bind('fullName')} className="input" />
+          <Err id="err-fullName" msg={f.errorFor('fullName')} />
+        </label>
+        <div className="block">
+          <span className="label">النوع</span>
+          <div className="input flex items-center justify-between gap-2 bg-[var(--surface-sunken)]">
+            <span className="font-semibold">{typeLabel ?? '—'}</span>
+            <span className="text-[11px] text-[var(--text-subtle)]">مش بيتغير بعد التسجيل</span>
+          </div>
+        </div>
+        <div className="block md:col-span-3">
+          <span className="label">رقم الملف</span>
+          <div className="input flex items-center gap-2 bg-[var(--surface-sunken)]">
+            <span className="font-semibold" dir="ltr">{record.fileNumber ?? '—'}</span>
+            <span className="text-[11px] text-[var(--text-subtle)]">بيتولد من الخادم وقت التسجيل</span>
+          </div>
+        </div>
+        <label className="block">
+          <span className="label">التليفون *</span>
+          <input {...f.bind('primaryPhone')} className="input" dir="ltr" inputMode="tel" />
+          <Err id="err-primaryPhone" msg={f.errorFor('primaryPhone')} />
+        </label>
+        <label className="block">
+          <span className="label">تليفون آخر</span>
+          <input {...f.bind('secondaryPhone')} className="input" dir="ltr" inputMode="tel" />
+          <Err id="err-secondaryPhone" msg={f.errorFor('secondaryPhone')} />
+        </label>
+        <label className="block">
+          <span className="label">البريد</span>
+          <input {...f.bind('email')} className="input" dir="ltr" inputMode="email" />
+          <Err id="err-email" msg={f.errorFor('email')} />
+        </label>
+        <label className="block">
+          <span className="label">الرقم القومي</span>
+          <input {...f.bind('nationalId')} className="input" dir="ltr" inputMode="numeric" />
+          <Err id="err-nationalId" msg={f.errorFor('nationalId')} />
+        </label>
+        <label className="block">
+          <span className="label">المحافظة</span>
+          <input {...f.bind('governorate')} className="input" />
+        </label>
+        <label className="block">
+          <span className="label">العنوان</span>
+          <input {...f.bind('address')} className="input" />
+        </label>
+        <label className="block md:col-span-3">
+          <span className="label">ملاحظات</span>
+          <textarea {...f.bind('notes')} rows={2} className="input" />
+        </label>
+        {error ? (
+          <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger md:col-span-3" role="alert">
+            {error}
+          </div>
+        ) : null}
+        <div className="md:col-span-3">
+          <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-3">
+          <button className="btn-primary" type="submit" disabled={busy || !f.dirty}>
+            {busy ? 'بيتحفظ…' : 'حفظ التعديلات'}
+          </button>
+          <Link href={`/clients/view?id=${record.id}`} className="btn-ghost">
+            إلغاء
+          </Link>
+          {!f.dirty ? <span className="text-xs text-[var(--text-subtle)]">مفيش تعديلات لسه.</span> : null}
+        </div>
+      </form>
+      {dialog}
+    </>
+  );
+}
+
+function EditInner() {
+  const sp = useSearchParams();
+  const id = sp.get('id') ?? '';
+  const { me } = useAuth();
+  // نفس مفتاح الخادم: PATCH /clients/:id محروس بـclient:update.
+  const canEdit = can(me?.permissions, 'client:update');
+  const [record, setRecord] = useState<ClientRecord | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!id) {
+      setError('الموكل غير محدد.');
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+    api<{ client?: ClientRecord } & ClientRecord>(`/clients/${id}`)
+      // تفاصيل الموكل بترجع ملفوفة في `client` — نفس اللي صفحة العرض بتقراه.
+      .then((res) => {
+        if (alive) setRecord((res?.client ?? res) as ClientRecord);
+      })
+      .catch((e) => {
+        if (alive) setError(errorText(e));
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <Link href="/clients" className="btn-ghost">← كل الموكلين</Link>
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger" role="alert">
+          {error}
+        </div>
+      </div>
+    );
+  }
+  if (loading || !record) {
+    return (
+      <div className="card">
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="kicker">تعديل بيانات موكل</div>
+          <h1 className="display mt-2 text-[28px] sm:text-[34px]">{record.fullName ?? '—'}</h1>
+          <p className="muted mt-1">رقم الملف {record.fileNumber ?? '—'} — التعديل بيتحفظ على الخادم فورًا.</p>
+        </div>
+        <Link href={`/clients/view?id=${record.id}`} className="btn-ghost">
+          صفحة الموكل
+        </Link>
+      </div>
+      <div className="card card-pad">
+        {canEdit ? (
+          <ClientEditForm record={record} />
+        ) : (
+          <p className="text-sm text-[var(--text)]">
+            حسابك مش عليه صلاحية <span dir="ltr" className="font-semibold">client:update</span>، فمش هينفع تحفظ تعديل.
+            البيانات معروضة من غير تعديل.
+          </p>
+        )}
+        {!canEdit ? (
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
+            {[
+              ['التليفون', record.primaryPhone ?? '—'],
+              ['تليفون آخر', record.secondaryPhone ?? '—'],
+              ['البريد', record.email ?? '—'],
+              ['المحافظة', record.governorate ?? '—'],
+              ['الرقم القومي', record.nationalId ?? '—'],
+              ['العنوان', record.address ?? '—'],
+            ].map(([k, v]) => (
+              <div key={k as string}>
+                <dt className="text-xs text-[var(--text-subtle)]">{k}</dt>
+                <dd className="font-semibold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export default function ClientEditPage() {
+  return (
+    <Suspense fallback={<div className="card"><Spinner /></div>}>
+      <EditInner />
+    </Suspense>
+  );
+}

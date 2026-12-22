@@ -43,7 +43,7 @@ function ClientInner() {
   // حذف الموكل للمدير بس (الخادم بيرفض لغير المدير برضه — الإخفاء راحة مش حماية).
   const { me } = useAuth();
   // الحذف صلاحية مش دور: `client:update` هو اللي الخادم بيحرس بيه التعديل/الحذف.
-  const canDelete = can(me?.permissions, 'client:update');
+  const canEdit = can(me?.permissions, 'client:update');
   const [askDelete, setAskDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.
@@ -127,12 +127,15 @@ function ClientInner() {
           <p className="muted mt-1">رقم الملف: {c.fileNumber ?? '—'} — مسجل من {d(c.createdAt)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canDelete ? (
+          {canEdit ? (
+            <Link href={`/clients/edit?id=${id}`} className="btn-primary">تعديل البيانات</Link>
+          ) : null}
+          {canEdit ? (
             <button type="button" className="btn-ghost" onClick={() => { setArchiveError(null); setArchiveReason(''); setAskArchive(true); }}>
               <Archive size={15} className="inline-block" aria-hidden /> أرشفة الموكل
             </button>
           ) : null}
-          {canDelete ? (
+          {canEdit ? (
             <button type="button" className="btn-ghost" onClick={() => { setDeleteError(null); setAskDelete(true); }}>
               <Trash2 size={15} className="inline-block" aria-hidden /> حذف الموكل
             </button>
@@ -140,6 +143,12 @@ function ClientInner() {
           <Link href="/clients" className="btn-ghost">كل الموكلين</Link>
         </div>
       </div>
+
+      {sp.get('saved') ? (
+        <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-[var(--success-ink)]" role="status">
+          اتحفظت التعديلات.
+        </div>
+      ) : null}
 
       <ChipBar
         label="أقسام ملف الموكل"

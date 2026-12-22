@@ -11,6 +11,7 @@
 export const SCREENS = [
   'cases',
   'clients',
+  'clients/edit?id=probe-client',
   'sessions',
   'documents',
   'powers',

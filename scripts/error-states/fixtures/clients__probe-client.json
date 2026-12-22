@@ -1,0 +1,29 @@
+{
+  "client": {
+    "id": "probe-client",
+    "fileNumber": "م-2026-0007",
+    "fullName": "سمير فؤاد عبد الله",
+    "clientType": "INDIVIDUAL",
+    "clientTypeLabel": "فرد",
+    "nationalId": "28411200101234",
+    "primaryPhone": "01000000077",
+    "secondaryPhone": null,
+    "email": "samir@example.com",
+    "address": "٢٧ شارع الجمهورية، المنصورة",
+    "governorate": "الدقهلية",
+    "notes": "بيتابع من المكتب، مش بيرد على التليفون الصبح.",
+    "createdAt": "2026-03-14T09:20:00.000Z"
+  },
+  "cases": [
+    {
+      "id": "probe-case",
+      "caseNumber": "1042",
+      "caseYear": 2026,
+      "subject": "نزاع تعاقدي على توريد",
+      "status": "IN_PROGRESS",
+      "role": "PLAINTIFF",
+      "isPrimary": true
+    }
+  ],
+  "notes": []
+}
