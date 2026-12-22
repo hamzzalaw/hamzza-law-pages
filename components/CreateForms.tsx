@@ -139,7 +139,7 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
           <span className="label">ملاحظات</span>
           <textarea {...f.bind('notes')} rows={2} className="input" />
         </label>
-        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div role="alert" className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>
@@ -359,7 +359,7 @@ export function CaseCreateForm() {
             ))}
           </select>
           <Err id="err-responsibleLawyerId" msg={f.errorFor('responsibleLawyerId')} />
-          {lawyerError ? <span className="mt-1 block text-[11px] font-semibold text-danger">{lawyerError}</span> : null}
+          {lawyerError ? <span role="alert" className="mt-1 block text-[11px] font-semibold text-danger">{lawyerError}</span> : null}
           {/* الرسالة الحمرا بتظهر بعد محاولة الحفظ بس — مش على حقل لسه محدش لمسه. */}
           <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">القضية من غير مسؤول = مفيش تذكيرات، فالخادم بيرفضها.</span>
         </label>
@@ -429,7 +429,7 @@ export function CaseCreateForm() {
         ) : null}
         {listsErr ? <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{listsErr}</div> : null}
         {lawyersErr ? <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{lawyersErr}</div> : null}
-        {error ? <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div role="alert" className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-3">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>

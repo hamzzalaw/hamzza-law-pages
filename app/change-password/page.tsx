@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
         {done ? (
           <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">تم تغيير كلمة المرور. سجّل الدخول من جديد.</div>
         ) : null}
-        {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+        {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
 
         <label className="block text-sm">
           <span className="muted">كلمة المرور الحالية</span>

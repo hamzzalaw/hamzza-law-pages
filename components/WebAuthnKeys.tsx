@@ -172,7 +172,7 @@ export function WebAuthnKeys() {
       <p className="muted text-sm">تسجيل مفتاح بيخليك تدخل من الجهاز ده ببصمتك بدل ما تكتب كود.</p>
 
       {!supported ? <p className="text-sm text-danger">المتصفح ده مش بيدعم مفاتيح الدخول.</p> : null}
-      {error ? <div className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
       {ok ? <div className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--success-border)', background: 'var(--success-bg)', color: 'var(--success)' }}>{ok}</div> : null}
 
       {askPassword ? (

@@ -105,7 +105,7 @@ export default function DocumentsBinPage() {
       </div>
 
       {error ? (
-        <div className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div>
+        <div role="alert" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div>
       ) : null}
 
       {items === null && !error ? <Spinner label="جارٍ تحميل المحذوفات…" /> : null}

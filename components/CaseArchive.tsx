@@ -87,7 +87,7 @@ export function CaseArchive({ caseId, status, onDone }: { caseId: string; status
             «تعارض مع بيانات مسجلة — راجع وأعد المحاولة»، وده مش اللي حصل. الصندوق
             الكهرماني تحت بيقول السبب الحقيقي، فالسطر العام بيتشال عشان الرسالتين
             ما يتناقضوش على نفس الكارت. */}
-        {error && blockers.length === 0 ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error && blockers.length === 0 ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
         {blockers.length > 0 ? (
           <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">

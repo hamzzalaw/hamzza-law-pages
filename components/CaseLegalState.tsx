@@ -93,7 +93,7 @@ export function CaseLegalState({ caseId, data, onDone }: { caseId: string; data:
               مد أجل النطق
             </button>
           )}
-          {error ? <p className="text-[11.5px] text-danger">{error}</p> : null}
+          {error ? <p role="alert" className="text-[11.5px] text-danger">{error}</p> : null}
         </div>
       ) : null}
 

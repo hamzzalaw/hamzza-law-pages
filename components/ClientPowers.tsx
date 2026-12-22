@@ -117,7 +117,7 @@ export function ClientPowers({ clientId, clientCases }: { clientId: string; clie
         </button>
       </div>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
       {adding ? <NewPowerForm clientId={clientId} onDone={() => { setAdding(false); void load(); }} /> : null}
 

@@ -290,7 +290,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         </Field>
       </div>
       {ok ? <p className="text-sm text-[var(--success-ink)]">{ok}</p> : null}
-      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn btn-primary" disabled={busy || !procedureKey || !(caseId ?? chosenCase) || (needsJudgment && !judgmentId) || (needsNotice && !noticeId)}>
         {busy ? 'جارٍ الحساب…' : 'احسب الميعاد'}
       </button>
@@ -350,7 +350,7 @@ export function ReviewDeadlineForm({ deadlineId, onDone }: { deadlineId: string;
           <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </div>
-      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ المراجعة'}</button>
     </form>
   );
@@ -420,7 +420,7 @@ export function FilingForm({
       <Field label="ملاحظات">
         <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
-      {error ? <p className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-[var(--danger-ink)]">{error}</p> : null}
       <button className="btn btn-primary" disabled={busy}>{busy ? 'جارٍ التسجيل…' : 'سجّل الإيداع وأوقف التذكير'}</button>
     </form>
   );

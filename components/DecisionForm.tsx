@@ -408,7 +408,7 @@ export function DecisionForm({
 
       {draftNote ? <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-sm text-[var(--warning-ink)]">{draftNote}</div> : null}
       {draftSavedAt ? <p className="muted text-xs">المسودة اتحفظت {draftSavedAt} — لو الصفحة اتقفلت هتلاقيها هنا.</p> : null}
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
 
       <div className="flex gap-2">
         <button className="btn-primary" type="submit" disabled={busy || clashes.length > 0 || !type}>{busy ? 'جارٍ الحفظ…' : 'حفظ القرار'}</button>

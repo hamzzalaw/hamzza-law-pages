@@ -189,7 +189,7 @@ export default function RemovedUsersPage() {
 
       {error ? (
         <div className="card card-pad" role="alert">
-          <p className="text-sm text-danger">{error}</p>
+          <p role="alert" className="text-sm text-danger">{error}</p>
           <button type="button" className="btn-ghost mt-2" onClick={() => void load()}>
             إعادة المحاولة
           </button>

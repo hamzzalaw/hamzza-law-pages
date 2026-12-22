@@ -137,7 +137,7 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
         </button>
       </div>
 
-      {error ? <p className="mt-2 text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-danger">{error}</p> : null}
 
       {made ? (
         <div className="mt-2 rounded border border-[var(--border)] bg-[var(--surface)] p-2">

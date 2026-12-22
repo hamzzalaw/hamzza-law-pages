@@ -116,7 +116,7 @@ export function LawyersReport() {
         </div>
       </Card>
 
-      {error ? <div className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
       {data === null && !error ? <Spinner label="جارٍ تحميل تقرير المحامين…" /> : null}
 
       {data ? (

@@ -302,7 +302,7 @@ export function GlobalSearch() {
       {open && term.length >= 2 ? (
         <div className="card absolute start-0 top-full z-40 mt-2 max-h-[70vh] w-[min(44rem,calc(100vw-1.5rem))] overflow-y-auto p-3 shadow-xl">
           {loading && !result ? <div className="muted text-sm">جارٍ البحث…</div> : null}
-          {error ? <div className="text-sm text-danger">{error}</div> : null}
+          {error ? <div role="alert" className="text-sm text-danger">{error}</div> : null}
           {!loading && !error && result ? (
             <>
               <div className="mb-2 flex flex-wrap items-center gap-2 muted text-xs">

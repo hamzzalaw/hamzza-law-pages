@@ -105,7 +105,7 @@ export function TaskCreateForm({ onDone }: { onDone?: () => void }) {
           <input {...f.bind('description')} className="input mt-1" placeholder="تفاصيل إضافية" />
         </label>
         <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'إضافة مهمة'}</button>
-        {error ? <div className="md:col-span-5 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+        {error ? <div role="alert" className="md:col-span-5 rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
         <div className="md:col-span-5">
           <DraftNote savedAt={f.savedAt} restored={f.restored} onDiscard={f.discardDraft} />
         </div>
@@ -140,7 +140,7 @@ export function TaskRowActions({ taskId, status, onDone }: { taskId: string; sta
       {status === 'NEW' ? (
         <button type="button" onClick={() => setStatus('IN_PROGRESS')} disabled={busy} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xs font-semibold text-gold">بدء</button>
       ) : null}
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-danger">{error}</span> : null}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function CaseExportButton({ caseId }: { caseId: string }) {
       <button type="button" className="btn-ghost text-xs" disabled={busy} onClick={run}>
         {busy ? 'جارٍ التجهيز…' : 'تصدير مستندات القضية (ZIP)'}
       </button>
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-danger">{error}</span> : null}
     </span>
   );
 }

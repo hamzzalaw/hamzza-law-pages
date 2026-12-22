@@ -47,7 +47,7 @@ export function ExportButton({
       <button type="button" className={className} disabled={busy} onClick={onClick}>
         {busy ? 'جارٍ التصدير…' : label}
       </button>
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-danger">{error}</span> : null}
     </span>
   );
 }

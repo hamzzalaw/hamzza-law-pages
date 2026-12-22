@@ -47,6 +47,9 @@ jobs:
       - name: Check no developer copy in the UI
         run: npm run check:ui-copy
 
+      - name: Check every error message is announced
+        run: npm run check:form-errors
+
       - name: Lint (ESLint)
         run: npm run lint
 

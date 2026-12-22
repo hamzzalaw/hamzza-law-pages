@@ -48,7 +48,7 @@ export function CaseExperts({ caseId }: { caseId: string }) {
 
   return (
     <Section title="الخبراء" action={items ? <span className="text-xs text-[var(--text-subtle)]">{arNum(items.length)} إحالة</span> : null}>
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{error}</div> : null}
       {items === null && !error ? <Spinner /> : null}
       {items && items.length === 0 ? <Empty>مفيش إحالة خبير على القضية.</Empty> : null}
       {items && items.length > 0 ? (

@@ -74,7 +74,7 @@ export function CancelSession({
       <button type="button" className="text-xs text-[var(--text-muted)]" onClick={() => { setOpen(false); setError(null); }}>
         تراجع
       </button>
-      {error ? <span className="text-xs text-danger">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-danger">{error}</span> : null}
     </span>
   );
 }

@@ -15,7 +15,7 @@
 //   4. the appeal is linked in one action: create the appeal case, or attach one that exists
 //      (POST /api/cases/:id/legal/link). Both records then name each other.
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState, useMemo } from 'react';
 import { JudgmentNotifications } from '@/components/JudgmentNotifications';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -253,6 +253,17 @@ function JudgmentInner() {
     void runPreview();
   }, [runPreview]);
 
+  // اقتراحات نوع الحكم: القيم اللي رجعت فعلًا في سجل الأحكام — مفيش قايمة مخترعة،
+  // ولو مفيش قيم موجودة مفيش اقتراحات (الحقل نص حر عادي).
+  const typeSuggestions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const row of register ?? []) {
+      const t = (row.type ?? '').trim();
+      if (t) seen.add(t);
+    }
+    return [...seen].sort();
+  }, [register]);
+
   const unapproved = preview ? preview.dateStatus === 'PENDING_APPROVAL' || preview.dateAuthoritative === false : false;
 
   const save = useCallback(
@@ -260,6 +271,16 @@ function JudgmentInner() {
       event.preventDefault();
       setSaving(true);
       setSaveError(null);
+      // الحقول الإلزامية بتسمّي نفسها قبل ما نروح للخادم — «تاريخ الحكم غير صالح» من
+      // الخادم على حقل فاضي مش بتقول للمستخدم إن الحقل ناقص.
+      const missing: string[] = [];
+      if (!judgmentDate.trim()) missing.push('تاريخ الحكم');
+      if (!type.trim()) missing.push('نوع الحكم');
+      if (missing.length > 0) {
+        setSaveError(`مطلوب: ${missing.join(' · ')}`);
+        setSaving(false);
+        return;
+      }
       try {
         // POST /api/judgments takes the case in the body; /cases/:id/judgments is
         // not a route on the Worker and answers 405 «الطريقة غير متاحة».
@@ -376,11 +397,18 @@ function JudgmentInner() {
         <Section title="حكم جديد">
           <form className="space-y-3" onSubmit={save}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="تاريخ الحكم">
-                <DateField value={judgmentDate} onChange={setJudgmentDate} />
+              <Field label="تاريخ الحكم *">
+                <DateField value={judgmentDate} onChange={setJudgmentDate} label="تاريخ الحكم" required />
               </Field>
-              <Field label="نوع الحكم">
-                <input className="input" value={type} onChange={(e) => setType(e.target.value)} placeholder="ابتدائي، استئنافي، جنائي…" />
+              <Field label="نوع الحكم *">
+                {/* نوع الحكم عمود نص في القاعدة (مش enum) — فمفيش قايمة مغلقة من عندنا.
+                    اقتراحات من القيم اللي رجعت فعلًا، والمستخدم يكتب براحته. */}
+                <input className="input" value={type} onChange={(e) => setType(e.target.value)} list="judgment-types" placeholder="ابتدائي، استئنافي، جنائي…" />
+                <datalist id="judgment-types">
+                  {typeSuggestions.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
               </Field>
               <Field label="ميعاد الطعن المحسوب من الحكم">
                 <select className="input" value={procedureKey} onChange={(e) => setProcedureKey(e.target.value)}>
@@ -400,7 +428,7 @@ function JudgmentInner() {
             <div className={`rounded-lg border p-3 ${unapproved ? 'border-[var(--warning-border)] bg-[var(--warning-bg)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
               <div className="muted">ميعاد الطعن الذي يبدأ من هذا الحكم</div>
               {previewing ? <div className="mt-1 text-sm text-[var(--text)]/60">جارٍ حساب الميعاد…</div> : null}
-              {previewError ? <div className="mt-1 text-sm text-[var(--danger-ink)]">{previewError}</div> : null}
+              {previewError ? <div role="alert" className="mt-1 text-sm text-[var(--danger-ink)]">{previewError}</div> : null}
               {preview && !previewing ? (
                 <div className="mt-1 space-y-1 text-sm">
                   <div>
@@ -420,7 +448,7 @@ function JudgmentInner() {
               ) : null}
             </div>
 
-            {saveError ? <p className="text-sm text-[var(--danger-ink)]">{saveError}</p> : null}
+            {saveError ? <p role="alert" className="text-sm text-[var(--danger-ink)]">{saveError}</p> : null}
             <button className="btn btn-primary" disabled={saving || !type.trim() || !details.trim() || previewing || !preview}>
               {saving ? 'جارٍ تسجيل الحكم…' : 'سجّل الحكم وابدأ الميعاد'}
             </button>
@@ -476,7 +504,7 @@ function JudgmentInner() {
                   </Field>
                 )}
               </div>
-              {linkError ? <p className="text-sm text-[var(--danger-ink)]">{linkError}</p> : null}
+              {linkError ? <p role="alert" className="text-sm text-[var(--danger-ink)]">{linkError}</p> : null}
               <button type="button" className="btn btn-primary" onClick={link} disabled={linking || (linkMode === 'create' ? !newNumber.trim() : !attachId.trim())}>
                 {linking ? 'جارٍ الربط…' : 'اربط الطعن'}
               </button>

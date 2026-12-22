@@ -42,7 +42,11 @@ export function ExportButtons({ path, baseName }: { path: string; baseName: stri
           {busy === 'csv' ? '…' : 'تصدير CSV'}
         </button>
       </div>
-      {error ? <span style={{ fontSize: 11.5, color: 'var(--danger-ink)' }}>{error}</span> : null}
+      {error ? (
+        <span role="alert" style={{ fontSize: 11.5, color: 'var(--danger-ink)' }}>
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

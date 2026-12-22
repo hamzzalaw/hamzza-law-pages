@@ -88,7 +88,7 @@ export function Field({ label, hint, error, required, htmlFor, children }: {
       ) : null}
       {children}
       {error ? (
-        <p className="mt-1 flex items-center gap-1 text-[11.5px] text-[var(--danger)]"><AlertCircle size={13} aria-hidden />{error}</p>
+        <p role="alert" className="mt-1 flex items-center gap-1 text-[11.5px] text-[var(--danger)]"><AlertCircle size={13} aria-hidden />{error}</p>
       ) : hint ? (
         <p className="mt-1 text-[11.5px] text-[var(--text-subtle)]">{hint}</p>
       ) : null}

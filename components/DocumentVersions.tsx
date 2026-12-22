@@ -151,7 +151,7 @@ export function DocumentVersions({ documentId, currentVersion, onDone }: { docum
         </button>
       </form>
       {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-2 py-1 text-xs text-ok">{ok}</div> : null}
-      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-2 py-1 text-xs text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-2 py-1 text-xs text-danger">{error}</div> : null}
       {!rows && !error ? <Spinner label="جارٍ تحميل الإصدارات…" /> : null}
       {rows && rows.length === 0 ? <Empty>مفيش إصدارات مسجلة.</Empty> : null}
       {rows && rows.length > 0 ? (

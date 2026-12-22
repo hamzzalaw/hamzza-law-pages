@@ -79,7 +79,7 @@ export function StatusForm({ caseId, current, onDone }: { caseId: string; curren
         </>
       ) : null}
       <input value={reason} onChange={(e) => setReason(e.target.value)} className="input" placeholder="سبب التغيير (اختياري)" />
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-xs text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-xs text-danger">{error}</div> : null}
       {ok ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-xs text-ok">{ok}</div> : null}
       <button
         className="btn-primary w-full"

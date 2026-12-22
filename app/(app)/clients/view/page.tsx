@@ -108,7 +108,7 @@ function ClientInner() {
     return (
       <div className="space-y-4">
         <Link href="/clients" className="btn-ghost">← كل الموكلين</Link>
-        <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div>
+        <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div>
       </div>
     );
   }

@@ -101,7 +101,7 @@ export default function ReportsPage() {
 
       {tab === 'office' ? (
       <>
-      {error ? <div className="rounded-lg border px-4 py-3 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border px-4 py-3 text-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', color: 'var(--danger)' }}>{error}</div> : null}
       {data === null && !error ? <div className="card"><Spinner /></div> : null}
 
       {data ? (
@@ -161,7 +161,7 @@ export default function ReportsPage() {
             </div>
             <div className="card-pad space-y-3">
               {groupError ? (
-                <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{groupError}</div>
+                <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-3 py-2 text-sm text-danger">{groupError}</div>
               ) : null}
               {!groupData && !groupError ? <Spinner /> : null}
               {groupData && groupData.rows.length === 0 ? (

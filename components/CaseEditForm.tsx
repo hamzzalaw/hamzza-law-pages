@@ -198,7 +198,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
     };
   }, [caseId]);
 
-  if (error && !form) return <div className="card card-pad text-sm text-danger">{error}</div>;
+  if (error && !form) return <div role="alert" className="card card-pad text-sm text-danger">{error}</div>;
   if (!form || !original) return <div className="card"><Spinner /></div>;
 
   if (!canEdit) {
@@ -319,7 +319,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           تعذّر تحميل المحاكم أو المحامين — القوايم ناقصة عشان الطلب فشل، مش عشان مفيش بيانات. القيم الحالية للقضية محفوظة زي ما هي.
         </div>
       ) : null}
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
       {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
       {/* noValidate: رسائل المتصفح الأصلية مش بتسمّي الحقل، و«تاريخ القيد» بينزل تحت الشاشة

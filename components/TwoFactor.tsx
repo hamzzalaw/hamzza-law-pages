@@ -200,7 +200,7 @@ export function TwoFactor() {
         <p className="muted mt-1">كود من تطبيق المصادقة على موبايلك مع كلمة المرور. من غيره، كلمة المرور لوحدها كفاية لأي حد يعرفها.</p>
       </header>
 
-      {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
       {notice ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{notice}</div> : null}
 
       <section className="card card-pad space-y-2">

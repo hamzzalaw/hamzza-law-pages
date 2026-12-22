@@ -50,7 +50,11 @@ export function RenewalHistory({ deadlineId }: { deadlineId: string }) {
       {open ? (
         <div className="mt-1.5 text-[11.5px] leading-6" style={{ color: 'var(--text-muted)' }}>
           {busy ? <div>بنقرا الإعلانات…</div> : null}
-          {error ? <div style={{ color: 'var(--danger)' }}>{error}</div> : null}
+          {error ? (
+            <div role="alert" style={{ color: 'var(--danger)' }}>
+              {error}
+            </div>
+          ) : null}
           {rows && rows.length === 0 ? <div>مفيش إعلان تجديد متسجل على الميعاد ده.</div> : null}
           {rows && rows.length > 0 ? (
             <ul className="m-0 flex list-none flex-col gap-1 p-0">

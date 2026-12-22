@@ -151,7 +151,7 @@ export function JudgmentNotifications({ judgmentId, onChanged }: { judgmentId: s
         ) : null}
       </div>
 
-      {error ? <div className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>{error}</div> : null}
+      {error ? <div role="alert" className="mt-1 text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>{error}</div> : null}
 
       {active ? (
         <div className="mt-2 rounded border px-2 py-1.5 text-[12px]" style={{ borderColor: 'var(--success-border)', background: 'var(--success-bg)' }}>

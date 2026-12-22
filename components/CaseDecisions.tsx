@@ -92,7 +92,7 @@ function CorrectionForm({ sessionId, decision, onDone, onSuccess }: { sessionId:
     <form onSubmit={submit} className="mt-2 space-y-2 rounded-lg border border-[color-mix(in_srgb,var(--brand-gold)_40%,transparent)] bg-[var(--surface)] p-3">
       <div className="text-xs font-semibold text-[var(--text)]">تصحيح النتيجة</div>
       {ok ? <div className="rounded border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-2 py-1 text-xs text-ok">{ok}</div> : null}
-      {error ? <div className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-2 py-1 text-xs text-danger">{error}</div> : null}
+      {error ? <div role="alert" className="rounded border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-2 py-1 text-xs text-danger">{error}</div> : null}
       <div className="grid gap-2 md:grid-cols-2">
         <label className="block">
           <span className="label">نوع النتيجة</span>
