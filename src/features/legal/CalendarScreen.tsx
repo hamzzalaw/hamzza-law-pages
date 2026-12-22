@@ -17,9 +17,11 @@ type AgendaRow = {
   at: string;
   title?: string | null;
   courtName?: string | null;
-  expertName?: string | null;
-  procedureNameAr?: string | null;
-  assigneeName?: string | null;
+  // أسماء الحقول دي من الرد الحي لـ`GET /api/agenda` — الشاشة كانت بتطلب
+  // expertName/procedureNameAr/assigneeName وهم مش موجودين في الرد خالص،
+  // فصفوف الخبراء والمواعيد كانت بتعرض «—» على طول.
+  lawyerName?: string | null;
+  lastAction?: { kind?: string | null; at?: string | null; label?: string | null; detail?: string | null } | null;
   caseId?: string | null;
   caseNumber?: string | null;
 };
@@ -198,7 +200,7 @@ export function CalendarScreen() {
                             {row.typeLabel ?? orUnknown(row.type, TYPE_LABEL, 'نوع غير مسجّل')}
                           </Badge>
                         </span>
-                        <span className="text-[13.5px] font-semibold">{row.title ?? row.procedureNameAr ?? 'حركة'}</span>
+                        <span className="text-[13.5px] font-semibold">{row.title ?? row.lastAction?.label ?? 'حركة'}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                         {row.caseNumber ? (
@@ -211,8 +213,8 @@ export function CalendarScreen() {
                           </Link>
                         ) : null}
                         {row.courtName ? <span>— {row.courtName}</span> : null}
-                        {row.expertName ? <span>— خبير {row.expertName}</span> : null}
-                        {row.assigneeName ? <span>— {row.assigneeName}</span> : null}
+                        {row.lawyerName ? <span>— المحامي {row.lawyerName}</span> : null}
+                        {row.title && row.lastAction?.label ? <span>— {row.lastAction.label}</span> : null}
                       </div>
                     </div>
                   </li>

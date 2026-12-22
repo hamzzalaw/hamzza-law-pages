@@ -8,6 +8,7 @@ import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { ar } from '../../../../../src/i18n/ar.ts';
+import { can } from '@/lib/permissions';
 
 // A removed user keeps their rows in the office history, so they are listed
 // here with their roles and removal date, and restored rather than re-created.
@@ -55,7 +56,7 @@ function suggestPassword(): string {
 export default function RemovedUsersPage() {
   const { me } = useAuth();
   // المحذوفين جزء من إدارة المستخدمين: `user:manage`.
-  const isAdmin = (me?.permissions ?? []).includes('user:manage');
+  const isAdmin = can(me?.permissions, 'user:manage');
 
   const [rows, setRows] = useState<Removed[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,8 +74,10 @@ export default function RemovedUsersPage() {
       const res = await api<Removed[]>('/users/deleted');
       setRows(Array.isArray(res) ? res : []);
     } catch (e) {
+      // ماينفعش نحط [] هنا: الصفوف بتبقى «مصفوفة فاضية» والشاشة تقول «لا يوجد
+      // مستخدمون محذوفون» وهي أصلاً ماعرفتش تسأل الخادم.
       setError(errorText(e));
-      setRows([]);
+      setRows(null);
     }
   }, []);
 
@@ -168,8 +171,17 @@ export default function RemovedUsersPage() {
         </section>
       ) : null}
 
+      {error ? (
+        <div className="card card-pad" role="alert">
+          <p className="text-sm text-danger">{error}</p>
+          <button type="button" className="btn-ghost mt-2" onClick={() => void load()}>
+            إعادة المحاولة
+          </button>
+        </div>
+      ) : null}
+
       {!rows && !error ? <Spinner label="جارٍ تحميل المحذوفين…" /> : null}
-      {rows && rows.length === 0 ? <Empty>لا يوجد مستخدمون محذوفون.</Empty> : null}
+      {rows && rows.length === 0 && !error ? <Empty>لا يوجد مستخدمون محذوفون.</Empty> : null}
 
       {rows && rows.length > 0 ? (
         <div className="space-y-3">

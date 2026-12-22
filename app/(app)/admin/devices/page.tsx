@@ -7,6 +7,7 @@ import { dt } from '@/lib/format';
 import { Empty, Flash, Spinner } from '@/components/ui';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { SESSION_FORMS, arNum, counted } from '@/lib/ar';
+import { can } from '@/lib/permissions';
 
 type Device = {
   id: string;
@@ -30,7 +31,7 @@ const KIND_LABEL: Record<string, string> = { desktop: 'كمبيوتر', mobile: 
 export default function AdminDevicesPage() {
   const { me } = useAuth();
   // إدارة الأجهزة صلاحية `settings:manage` — نفس اللي الخادم بيحرس بيه.
-  const isAdmin = (me?.permissions ?? []).includes('settings:manage');
+  const isAdmin = can(me?.permissions, 'settings:manage');
   const [rows, setRows] = useState<Device[] | null>(null);
   const [all, setAll] = useState(false);
   const [error, setError] = useState<string | null>(null);

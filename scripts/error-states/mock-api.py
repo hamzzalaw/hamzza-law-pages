@@ -38,11 +38,18 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, json.load(open(os.path.join(FIX,'_me.json'))))
         if MODE == 'partial' and sub.startswith('/holidays/proposed'):
             return self._json(500, {'message': 'تعذّر تحميل المقترحة'})
-        if MODE == 'error' and not sub.startswith('/auth'):
+        # كان بيستثني كل `/auth` فشاشات two-factor وaccount/security وadmin/devices
+        # مكانتش بتشوف خطأ أبدًا في وضع الخطأ — الفحص كان بيقول ✓ على مسار ماتجربش.
+        # الاستثناء الحقيقي: مسارات الإقلاع بس (`/auth/me` و`/auth/open`) — من غيرها
+        # مفيش شِل يترسم والفحص كله يقف على شاشة الدخول. باقي `/auth/*` لازم تفشل،
+        # وإلا شاشات two-factor وaccount/security وadmin/devices بتعدّي على مسار خطأ ماتجربش.
+        if MODE == 'error' and sub.rstrip('/') not in ('/auth/me', '/auth/open'):
             return self._json(500, {'message': 'تعذّر تحميل البيانات — خطأ تجريبي'})
         f = os.path.join(FIX, key_for(sub) + '.json')
         if os.path.exists(f):
             obj = json.load(open(f))
+            if MODE == 'empty' and isinstance(obj, list):
+                obj = []
             if MODE == 'empty' and isinstance(obj, dict) and 'items' in obj:
                 obj = {**obj, 'items': []}
             return self._json(200, obj)

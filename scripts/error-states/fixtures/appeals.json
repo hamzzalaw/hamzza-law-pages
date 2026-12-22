@@ -1,0 +1,59 @@
+{
+ "total": 2,
+ "page": 1,
+ "perPage": 20,
+ "returned": 2,
+ "capped": false,
+ "requestedLimit": 20,
+ "items": [
+  {
+   "id": "ap1",
+   "caseNumber": "7788",
+   "caseYear": 2026,
+   "subject": "طعن — اختبار — شاشة التوكيلات",
+   "status": "OPEN",
+   "relationKind": "APPEAL",
+   "registeredAt": "2026-12-14T09:00:00.000Z",
+   "parentCaseId": "c1",
+   "parentCaseNumber": "4411",
+   "parentCaseSubject": "نزاع تعاقدي",
+   "clientName": "شركة النيل للتجارة",
+   "courtName": "محكمة استئناف المنصورة",
+   "caseArchived": false,
+   "nextSessionAt": null,
+   "appealRoute": null,
+   "appealDeadline": {
+    "id": "d1",
+    "procedureKey": "APPEAL_FILING",
+    "dueDate": "2026-12-28",
+    "reviewStatus": "CALCULATED",
+    "approvedEndDate": null,
+    "onCaseId": "c2",
+    "fromParentCase": false,
+    "linkedToJudgment": null
+   },
+   "statusLabel": "مفتوح",
+   "relationLabel": "طعن"
+  },
+  {
+   "id": "ap2",
+   "caseNumber": "7790",
+   "caseYear": 2026,
+   "subject": "طعن — بلا ميعاد",
+   "status": "OPEN",
+   "relationKind": "APPEAL",
+   "registeredAt": "2026-12-16T11:30:00.000Z",
+   "parentCaseId": "c3",
+   "parentCaseNumber": "4402",
+   "parentCaseSubject": "إخلاء",
+   "clientName": "منى سعيد",
+   "courtName": "محكمة استئناف طنطا",
+   "caseArchived": false,
+   "nextSessionAt": null,
+   "appealRoute": null,
+   "appealDeadline": null,
+   "statusLabel": "مفتوح",
+   "relationLabel": "طعن"
+  }
+ ]
+}

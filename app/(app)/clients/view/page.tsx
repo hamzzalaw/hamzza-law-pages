@@ -12,6 +12,7 @@ import { PortalPanel } from '@/features/clients/PortalPanel';
 import { ChipBar } from '@/features/ui/kit';
 import { useAuth } from '@/components/auth';
 import { Archive, Trash2 } from 'lucide-react';
+import { can } from '@/lib/permissions';
 
 type ClientDetail = {
   client: {
@@ -42,7 +43,7 @@ function ClientInner() {
   // حذف الموكل للمدير بس (الخادم بيرفض لغير المدير برضه — الإخفاء راحة مش حماية).
   const { me } = useAuth();
   // الحذف صلاحية مش دور: `client:update` هو اللي الخادم بيحرس بيه التعديل/الحذف.
-  const canDelete = (me?.permissions ?? []).includes('client:update');
+  const canDelete = can(me?.permissions, 'client:update');
   const [askDelete, setAskDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // رفض الخادم بيتعرض زي ما هو (409 لما على الموكل قضايا) — مفيش نص بديل من الواجهة.

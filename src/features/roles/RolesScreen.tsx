@@ -8,6 +8,7 @@ import { num } from '@/features/ui/format';
 import { orUnknown } from '@/features/ui/labels';
 import { listOf, useResource } from '@/features/ui/use-resource';
 import { PERMISSION_FORMS, USER_FORMS, counted } from '@/lib/ar';
+import MODULE_LABELS from '@/lib/module-labels.json';
 
 type Role = { id: string; key: string; nameAr: string; isSystem?: boolean; usersCount?: number; permissions: string[] };
 type CatalogEntry = { key: string; nameAr: string; description?: string | null; module: string; action: string; assignable: boolean };
@@ -16,34 +17,9 @@ type CatalogEntry = { key: string; nameAr: string; description?: string | null; 
 // والقايمة القديمة كانت بأسماء تانية (cases · poas · reports · archive) — يعني **ولا وحدة
 // كانت بتتلاقى**، وكل صلاحية في الشاشة كانت بتتعرض «وحدة غير معروفة». المستخدم مش فاهم
 // صلاحياته، والاسم العربي الوحيد اللي شافه هو «غير معروفة».
-const MODULE_LABEL: Record<string, string> = {
-  audit: 'سجل الحركة',
-  calendar: 'الأجندة',
-  case: 'القضايا',
-  client: 'الموكلون',
-  deadline: 'المواعيد القانونية',
-  document: 'المستندات',
-  expert: 'الخبراء',
-  financial: 'المالية',
-  judgment: 'الأحكام',
-  poa: 'التوكيلات',
-  report: 'التقارير',
-  role: 'الأدوار',
-  session: 'الجلسات',
-  settings: 'الإعدادات',
-  task: 'المهام',
-  user: 'المستخدمون',
-  // أسماء قديمة (لو رجع كتالوج بالجمع) — مش بديل عن اللي فوق، بس مش بيكدب.
-  cases: 'القضايا',
-  poas: 'التوكيلات',
-  clients: 'الموكلون',
-  sessions: 'الجلسات',
-  documents: 'المستندات',
-  'documents-share': 'مشاركة المستندات',
-  reports: 'التقارير',
-  archive: 'الأرشيف',
-  users: 'المستخدمون',
-};
+// الخريطة في ملف JSON عشان تتحقق آليًا: `npm run check:module-labels` بيقارن
+// وحدات الكتالوج الجاي من الخادم بمفاتيح الخريطة ويفشل لو فيه وحدة ناقصة.
+const MODULE_LABEL: Record<string, string> = MODULE_LABELS;
 
 export function RolesScreen() {
   const load = useCallback(async () => {

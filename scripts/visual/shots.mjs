@@ -156,7 +156,10 @@ function respond(mode, method, url) {
     return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
   }
   if (mode === 'partial' && path.startsWith('/api/holidays/proposed')) return { status: 500, body: { message: 'تعذّر تحميل المقترحة' } };
-  if (mode === 'error' && !path.startsWith('/api/auth')) return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
+  // كان بيستثني كل `/api/auth` فشاشات زي two-factor وaccount/security وadmin/devices
+  // مكانتش بتشوف خطأ أبدًا في وضع الخطأ — فحص بيدي ✓ على مسار خطأ ماتجربش.
+  // الاستثناء الحقيقي هو `/api/auth/me` بس (من غيره مفيش شِل يترسم).
+  if (mode === 'error' && !path.startsWith('/api/auth/me')) return { status: 500, body: { message: 'تعذّر تحميل البيانات — خطأ تجريبي' } };
   const f = join(FIXTURES, keyFor(path) + '.json');
   if (existsSync(f)) {
     let obj = JSON.parse(readFileSync(f, 'utf8'));
@@ -170,6 +173,9 @@ function respond(mode, method, url) {
       obj = rest;
     }
     if (status !== 200) return { status, body: obj };
+    // مسار بيرجّع مصفوفة مباشرة (زي /api/auth/security/devices و/api/users/deleted):
+    // وضع «فاضي» مكانش بيفضّيها، فالحالة الفاضية على الشاشات دي ماتقاستش أبدًا.
+    if (mode === 'empty' && Array.isArray(obj)) return { status: 200, body: [] };
     if (mode === 'empty' && obj && typeof obj === 'object' && Array.isArray(obj.items)) {
       // «فاضي» لازم يفضّي العدادات كمان، وإلا الشريحة بتقول ٣ والقايمة فاضية.
       obj = { ...obj, items: [] };

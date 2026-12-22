@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "id": "ex1",
+   "name": "مكتب الخبراء الهندسي",
+   "address": "شارع الجيش — المنصورة",
+   "phone": "0502223344",
+   "experts": [
+    {
+     "id": "p1",
+     "name": "م. أحمد فتحي",
+     "specialty": "هندسي"
+    }
+   ],
+   "archived": false,
+   "archivedAt": null
+  },
+  {
+   "id": "ex2",
+   "name": "خبير الحسابات — مكتب النور",
+   "address": null,
+   "phone": null,
+   "experts": [],
+   "archived": false,
+   "archivedAt": null
+  }
+ ],
+ "page": 1,
+ "limit": 20,
+ "total": 2,
+ "truncated": false
+}

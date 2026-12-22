@@ -34,7 +34,9 @@ export function CategoriesScreen() {
       setItems(res.items ?? []);
       setError(null);
     } catch (e) {
-      setItems([]);
+      // `[]` هنا بتخلي الشاشة تقول «مفيش تصنيفات» فوق رسالة الخطأ — ادعاء فراغ
+      // على سؤال مالوش إجابة. الحالة تفضل «مش معروفة» (null) والخطأ هو اللي بيتعرض.
+      setItems(null);
       setError(errorText(e));
     }
   }, []);
@@ -123,17 +125,20 @@ export function CategoriesScreen() {
           </button>
         </div>
         {error ? (
-          <p className="mt-2 text-sm text-danger" role="alert">
-            {error}
-          </p>
+          <div className="mt-2" role="alert">
+            <p className="text-sm text-danger">{error}</p>
+            <button type="button" className="btn-ghost mt-2" onClick={() => void load()}>
+              إعادة المحاولة
+            </button>
+          </div>
         ) : null}
         {notice ? <p className="mt-2 text-sm text-[var(--text-muted)]">{notice}</p> : null}
       </Card>
 
       <Card>
         {items === null ? (
-          <LoadingRows rows={5} />
-        ) : items.length === 0 ? (
+          error ? null : <LoadingRows rows={5} />
+        ) : items.length === 0 && !error ? (
           <EmptyState title="مفيش تصنيفات" body="أضف تصنيف واحد على الأقل عشان تقدر تسجل قضية." />
         ) : (
           <>

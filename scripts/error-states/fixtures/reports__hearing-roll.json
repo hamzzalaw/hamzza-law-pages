@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-22",
+ "total": 2,
+ "courts": [
+  {
+   "courtName": "محكمة المنصورة الابتدائية",
+   "count": 2
+  }
+ ],
+ "items": [
+  {
+   "id": "r1",
+   "caseId": "c1",
+   "caseNumber": "4411",
+   "caseYear": 2026,
+   "subject": "نزاع تعاقدي",
+   "courtName": "محكمة المنصورة الابتدائية",
+   "circuitName": "الدائرة الثالثة",
+   "courtroom": "قاعة ٣",
+   "lawyerName": "محمد حمزة مهدي",
+   "clientName": "شركة النيل للتجارة",
+   "startsAt": "2026-12-22T11:00:00.000Z",
+   "status": "SCHEDULED",
+   "conflictOverridden": 0,
+   "conflictOverrideReason": null,
+   "conflictOverrideAt": null,
+   "conflictOverrideBy": null
+  },
+  {
+   "id": "r2",
+   "caseId": "c2",
+   "caseNumber": "4455",
+   "caseYear": 2026,
+   "subject": "إخلاء",
+   "courtName": "محكمة المنصورة الابتدائية",
+   "circuitName": "الدائرة الأولى",
+   "courtroom": "قاعة ١",
+   "lawyerName": "سارة عبد الرحمن",
+   "clientName": "منى سعيد",
+   "startsAt": "2026-12-22T09:30:00.000Z",
+   "status": "SCHEDULED",
+   "conflictOverridden": 1,
+   "conflictOverrideReason": "ضرورة",
+   "conflictOverrideAt": "2026-12-20T10:00:00.000Z",
+   "conflictOverrideBy": "محمد حمزة مهدي"
+  }
+ ]
+}

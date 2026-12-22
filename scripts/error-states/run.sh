@@ -55,7 +55,7 @@ trap cleanup EXIT
 ready=0
 for _ in $(seq 1 50); do
   if curl -sf -o /dev/null "http://127.0.0.1:$SITE_PORT$PREFIX/__states.html" 2>/dev/null &&
-    curl -skf -o /dev/null "https://127.0.0.1:$MOCK_PORT/api/auth/open" 2>/dev/null; then
+    curl -skf -o /dev/null "https://127.0.0.1:$MOCK_PORT/api/auth/me" 2>/dev/null; then
     ready=1
     break
   fi

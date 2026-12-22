@@ -6,6 +6,7 @@ import { feeKindLabel } from '../kinds';
 import { api, errorText } from '@/lib/api';
 import { Card, ChipBar, Field, Notice, Pill, Sheet, styles as s } from '@/features/ui/kit';
 import { dateYMD, egp, isOverdue, num } from '@/features/ui/format';
+import { can } from '@/lib/permissions';
 
 export type Fee = {
   id: string;
@@ -52,7 +53,7 @@ export function FeeTable({
   // إلغاء البند مش حذف: الخادم بيحوّل الحالة CANCELLED وبيسيب أثر. والزرار
   // بيظهر لصاحب `financial:approve` بس — نفس اللي الخادم بيحرس بيه.
   const { me } = useAuth();
-  const canCancel = (me?.permissions ?? []).includes('financial:approve');
+  const canCancel = can(me?.permissions, 'financial:approve');
   const [canceling, setCanceling] = useState<Fee | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
