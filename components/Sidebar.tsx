@@ -11,6 +11,7 @@ import { useAuth } from '@/components/auth';
 
 import { arNum } from '@/lib/ar';
 import { ar } from '../src/i18n/ar.ts';
+import { can as canPerm } from '@/lib/permissions';
 
 export const NAV_GROUPS: { title: string; items: { href: string; label: string; icon: React.ElementType; adminOnly?: boolean; perm?: string; badge?: 'unread' }[] }[] = [
   {
@@ -73,7 +74,9 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
   const { me, logout } = useAuth();
   // الظهور بالصلاحية مش بالدور: «ADMIN» مش نفس حاجة «عنده settings:manage».
   const perms = me?.permissions ?? [];
-  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && perms.includes(item.perm));
+  // `canPerm` بتتعامل مع `*` (المدير الكامل) — `perms.includes` كانت بتقفل المنيو
+  // على حساب صلاحياته `["*"]`، فالراجل بيشوف قايمة فاضية.
+  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && canPerm(perms, item.perm));
   const [collapsed, setCollapsed] = useState(false);
   // كل مجموعة مطوية على عنوانها وعدّاد عناصرها، ومفيش مجموعة فاضية بتترسم.
   // اللي بتفتح لوحدها هي مجموعة الصفحة اللي إنت واقف عليها بس، وأي فتح أو قفل

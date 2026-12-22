@@ -284,7 +284,8 @@ export function RolesScreen() {
                     <>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {modules.map((m) => {
-                          const on = m.items.filter((i) => perms.includes(i.key));
+                          // permission-check-ok: دي قايمة صلاحيات الدور اللي بيتحرر، مش صلاحيات المستخدم الحالي.
+            const on = m.items.filter((i) => perms.includes(i.key));
                           if (on.length === 0) return null;
                           return (
                             <Accordion

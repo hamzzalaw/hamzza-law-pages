@@ -65,6 +65,7 @@ node --experimental-strip-types scripts/check-xlsx.ts >/dev/null || die "check:x
 # كومبوننت مبني ومش موصول = كود ميت (FeeForms · PushNotifications · FeePayments).
 node scripts/check-orphans.mjs >/dev/null || die "check:orphans فشل — كومبوننت مش موصول"
 node scripts/check-audit-labels.mjs >/dev/null || die "check:audit-labels فشل — حركة في السجل من غير اسم"
+node scripts/check-permissions-helper.mjs >/dev/null || die "check:permissions فشل — فحص صلاحية على المصفوفة مباشرة بدل can()"
 node scripts/check-file-inputs.mjs >/dev/null || die "check:file-inputs فشل — حقل رفع مش قابل للكيبورد"
 npx tsc --noEmit || die "tsc فشل"
 npx prettier --check . >/dev/null || die "format:check فشل"

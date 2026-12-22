@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/components/auth';
 import { Dialog } from '@/src/features/ui/dialog';
 import { NAV_GROUPS } from '@/components/Sidebar';
+import { can as canPerm } from '@/lib/permissions';
 
 type Hit = {
   kind: 'case' | 'client' | 'document';
@@ -41,7 +42,9 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   // نفس قاعدة القائمة الجانبية: الظهور بالصلاحية، وكل بند بصلاحيته.
   const perms = me?.permissions ?? [];
-  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && perms.includes(item.perm));
+  // `canPerm` بتتعامل مع `*` (المدير الكامل) — `perms.includes` كانت بتقفل المنيو
+  // على حساب صلاحياته `["*"]`، فالراجل بيشوف قايمة فاضية.
+  const can = (item: { adminOnly?: boolean; perm?: string }) => !item.adminOnly || (!!item.perm && canPerm(perms, item.perm));
 
   const actions: Command[] = useMemo(() => ([
     { id: 'new-case', label: 'قضية جديدة', group: 'إجراءات', icon: Plus, href: '/cases/new' },
