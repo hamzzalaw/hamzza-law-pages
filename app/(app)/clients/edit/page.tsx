@@ -71,6 +71,24 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
   });
   const { dialog } = useLeaveGuard(f.dirty);
 
+  // **الفاضي في PATCH معناه «امسح» مش «سيبها»** — مقاس على الخادم: `address: ""` بيمسح
+  // العنوان فعلًا، و`responsibleLawyerId: ""` بيشيل المحامي المسؤول. فبنبعت اللي اتغيّر بس:
+  // الحقل اللي المستخدم مالمسوش مايتشالش أصلاً، ومستحيل يتمسح بالغلط.
+  const changes = useMemo(() => {
+    const out: Record<string, unknown> = {};
+    const norm = (v?: string | null) => (v ?? '').trim();
+    if (norm(f.values.fullName) !== norm(record.fullName)) out.fullName = f.values.fullName.trim();
+    if ((f.values.clientType || 'INDIVIDUAL') !== (record.clientType || 'INDIVIDUAL')) out.clientType = f.values.clientType;
+    if (norm(f.values.primaryPhone) !== norm(record.primaryPhone)) out.primaryPhone = f.values.primaryPhone.trim();
+    if (norm(f.values.secondaryPhone) !== norm(record.secondaryPhone)) out.secondaryPhone = f.values.secondaryPhone.trim() || null;
+    if (norm(f.values.email) !== norm(record.email)) out.email = f.values.email.trim() || null;
+    if (norm(f.values.nationalId) !== norm(record.nationalId)) out.nationalId = f.values.nationalId.trim() || null;
+    if (norm(f.values.governorate) !== norm(record.governorate)) out.governorate = f.values.governorate.trim() || null;
+    if (norm(f.values.address) !== norm(record.address)) out.address = f.values.address.trim() || null;
+    if (norm(f.values.notes) !== norm(record.notes)) out.notes = f.values.notes.trim() || null;
+    return out;
+  }, [f.values, record]);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,24 +99,14 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
       setError('راجع الحقول المعلَّمة بالأحمر قبل الحفظ.');
       return;
     }
+    if (Object.keys(changes).length === 0) {
+      setError('مفيش تغيير — عدّل حقل الأول.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      await api(`/clients/${record.id}`, {
-        method: 'PATCH',
-        body: {
-          fullName: f.values.fullName.trim(),
-          clientType: f.values.clientType,
-          primaryPhone: f.values.primaryPhone.trim(),
-          // الفاضي هنا معناه «امسح» — الخادم بيحوّل '' لـnull في الحقول الاختيارية.
-          secondaryPhone: f.values.secondaryPhone.trim() || null,
-          email: f.values.email.trim() || null,
-          nationalId: f.values.nationalId.trim() || null,
-          governorate: f.values.governorate.trim() || null,
-          address: f.values.address.trim() || null,
-          notes: f.values.notes.trim() || null,
-        },
-      });
+      await api(`/clients/${record.id}`, { method: 'PATCH', body: changes });
       f.clearDraft();
       router.push(`/clients/view?id=${record.id}&saved=1`);
     } catch (err) {

@@ -7,7 +7,7 @@ import { DateField } from '@/features/ui/date-field';
 
 type CaseOption = { id: string; caseNumber: string; caseYear: number; subject?: string | null };
 
-const EMPTY = { kind: 'FEE', title: '', amount: '', dueDate: '', caseId: '' };
+const EMPTY = { kind: 'FEE', title: '', amount: '', dueDate: '', caseId: '', general: false };
 
 export function FeeForm({ onDone }: { onDone: () => void }) {
   const [draft, setDraft] = useState({ ...EMPTY });
@@ -40,15 +40,17 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
     setError(null);
     setOk(null);
     try {
-      await api('/fees', {
-        body: {
-          kind: draft.kind,
-          title: draft.title.trim(),
-          amount,
-          dueDate: draft.dueDate || null,
-          caseId: draft.caseId || null,
-        },
-      });
+      // **البند العام مش بند «فاضي»:** الخادم بيقبل بند بلا قضية ولا موكل بقرار
+      // (إيجار، كهربا، اشتراكات)، فالحقلين بيتشالوا من الجسم خالص — مش يتبعتوا
+      // فاضي. الفاضي معناه «امسح/استخدم الافتراضي»، والغياب معناه «مالوش علاقة».
+      const body: Record<string, unknown> = {
+        kind: draft.kind,
+        title: draft.title.trim(),
+        amount,
+        dueDate: draft.dueDate || null,
+      };
+      if (!draft.general && draft.caseId) body.caseId = draft.caseId;
+      await api('/fees', { body });
       setDraft({ ...EMPTY });
       setOk('تم إضافة البند.');
       onDone();
@@ -101,8 +103,27 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
           hint="اختياري — اكتب السنة الأول: 2026/12/22"
           onInvalidChange={setDueInvalid}
         />
-        <Field label="القضية" id="fee-case" hint="سيبه فاضي لو البند على المكتب">
-          <select id="fee-case" className={s.select} value={draft.caseId} onChange={(e) => setDraft({ ...draft, caseId: e.target.value })}>
+        <Field label="البند على إيه؟" id="fee-general" hint="البند العام = مصاريف المكتب اللي مالهاش قضية">
+          <select
+            id="fee-general"
+            className={s.select}
+            value={draft.general ? 'OFFICE' : 'CASE'}
+            onChange={(e) =>
+              setDraft({ ...draft, general: e.target.value === 'OFFICE', caseId: e.target.value === 'OFFICE' ? '' : draft.caseId })
+            }
+          >
+            <option value="CASE">على قضية</option>
+            <option value="OFFICE">بند عام على المكتب (إيجار، كهربا، اشتراكات)</option>
+          </select>
+        </Field>
+        <Field label="القضية" id="fee-case" hint={draft.general ? 'البند العام مالوش قضية — الحقل مش بيتبعت للخادم' : 'اختار القضية'}>
+          <select
+            id="fee-case"
+            className={s.select}
+            value={draft.caseId}
+            disabled={draft.general}
+            onChange={(e) => setDraft({ ...draft, caseId: e.target.value })}
+          >
             <option value="">بدون قضية</option>
             {cases.map((c) => (
               <option key={c.id} value={c.id}>

@@ -1,43 +1,52 @@
-# جرد الحقول الإلزامية في الواجهة — «الخادم بيرفضه فعلًا؟»
+# جرد الحقول الإلزامية — نتيجة القياس على الخادم
 
-**القاعدة (٢٢ ديسمبر):** الحقل الفاضي مش غلط — الفاضي معناه «استخدم الافتراضي»،
-إلا لو الخادم بيرفضه بالاسم. **«مش مقاس» مش سبب للاحتفاظ بالإلزام:** لو العقد مش
-بيقول إنه مطلوب، الإلزام في الواجهة **قاعدة مخترعة** وبيتشال.
+**القاعدة:** الحقل إلزامي **لو الخادم بيرفضه فعلًا**. القياس هو الدليل، مش سكوت العقد
+(العقد بيوثّق أسماء الحقول المقبولة، مش إلزامها).
 
-**مصدر الحكم:** `docs/api-contracts.md` (متولّد من كود الـWorker) + باتشات الـWorker
-المطبقة على `backup/worker-*`. **مش** قراءة كود، ومش تخمين.
+**المصدر:** قياس دفعي على مسارات الكتابة بقيمة فاضية لكل حقل (٢٢ ديسمبر ٢٠٢٦) —
+٤١ حقل. **مفيش حقل بيتجاهل بصمت: صفر.**
 
-## اللي الخادم بيرفضه فعلًا (يفضل إلزامي، والرسالة من الخادم)
+## ١) الخادم بيرفض الفاضي → الإلزام يفضل، والرسالة من الخادم
 
-| الحقل | المسار | الرسالة | المصدر |
-|---|---|---|---|
-| `registeredAt` | `POST /api/cases` | «تاريخ القيد مطلوب» | العقد §POST /api/cases |
-| `responsibleLawyerId` | `POST /api/cases` | «المحامي المسؤول مطلوب» | العقد §POST /api/cases |
-| `parties` (فيها طرف `CLIENT` مربوط بـ`clientId`) | `POST /api/cases` | 400 لو ناقصة | العقد §POST /api/cases |
-| `type` · `judgmentDate` | مسار الحكم (`0003-judgment-and-enums`) | «نوع الحكم مطلوب» · «تاريخ الحكم مطلوب» | باتش `0003` |
+| المسار                                      | الحقول                                                                                                                                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/clients`                         | `fullName` · `primaryPhone` · `clientType`                                                                                                          |
+| `POST /api/cases`                           | `caseNumber` · `caseYear` · `subject` · `categoryId` · `registeredAt` · `responsibleLawyerId` · `parties[]` (لازم طرف `role:"CLIENT"` بـ`clientId`) |
+| `PATCH /api/cases/:id`                      | نفس الحقول لو اتبعتت فاضية                                                                                                                          |
+| `POST /api/sessions`                        | `date`                                                                                                                                              |
+| `POST /api/sessions/:id/decision`           | `judgment.date` · `judgment.type` · `judgment.details`                                                                                              |
+| `POST /api/deadlines`                       | `caseId` · `procedureKey` · `startDate`                                                                                                             |
+| `POST /api/clients/:id/powers`              | `number` · `year`                                                                                                                                   |
+| `POST /api/tasks`                           | `title`                                                                                                                                             |
+| `POST /api/fees`                            | `title` · `amount`                                                                                                                                  |
+| `POST /api/experts/offices` · `.../experts` | `name`                                                                                                                                              |
+| `POST /api/cases/:id/status`                | `pronouncementDate` — **بس لما الحالة `RESERVED_FOR_JUDGMENT`** · `reason` لما `SUSPENDED`                                                          |
 
-## اللي الواجهة بتفرضه من غير دليل — «غير مقاس»
+**مطابقة الواجهة:** كل دول `required` في الشاشة بالفعل، **ما عدا**:
 
-| الشاشة (ملف) | الحقول | المسار |
-|---|---|---|
-| `components/CaseEditForm.tsx` | `caseNumber` · `caseYear` · `categoryId` · `subject` | `PATCH /api/cases/:id` |
-| `components/CaseEditForm.tsx` | `responsibleLawyerId` | `PATCH /api/cases/:id` — العقد بيقول مطلوب على **الإنشاء** بس، مش على التعديل |
-| `components/CreateForms.tsx` (قضية) | `caseNumber` · `caseYear` · `categoryId` · `clientId` · `subject` | `POST /api/cases` |
-| `components/CreateForms.tsx` (موكل) | `fullName` · `primaryPhone` | `POST /api/clients` |
-| `components/DecisionForm.tsx` | `judgmentType` · `judgmentDate` · `judgmentDetails` | `POST /api/sessions/:id/decision` — **مش** مسار الحكم، فباتش `0003` مابيغطيهوش |
-| `components/StatusForm.tsx` | `pronouncementDate` · `suspensionReason` | `POST /api/cases/:id/status` |
-| `components/DeadlineForms.tsx` | `procedureKey` · `startDate` | `POST /api/deadlines` |
-| `components/DeadlineForms.tsx` | `filedAt` | `POST /api/deadlines/:id/filing` |
-| `components/ClientPowers.tsx` | `number` · `year` | `POST /api/clients/:id/powers` |
-| `components/TaskCreateForm.tsx` | `title` | `POST /api/tasks` |
-| `components/NewSessionForm.tsx` | حقول الجلسة الإلزامية | `POST /api/sessions` |
-| `add-office-modal.tsx` · `add-expert-modal.tsx` | `name` | `POST /api/experts/offices` · `POST /api/experts/offices/:id/experts` |
+- `procedureKey` في «موعد جديد»: القائمة المنسدلة مكانتش `required` → **اتضاف**.
+- `caseId` في «موعد جديد»: لو مفيش قضية مختارة الفورم كان بيبعت فاضي → **بقى بيوقف برسالة «القضية مطلوبة»**.
+- `pronouncementDate`: الإلزام شرطي على الحالة في الشاشة أصلًا (`StatusForm` بيرسمه بس مع `RESERVED_FOR_JUDGMENT`) — مطابق.
 
-**ملاحظة على `components/DeadlineForms.tsx`:** حقل «رقم الإيصال / المرجع» في فورم
-الإيداع (`referenceNo`) **مش في الجدول فوق** لأنه أصلاً مش إلزامي في الكود، والبروب
-أثبت ده: إيداع بمرجع فاضي → ٢٠٠ والباكدل بيتقفل.
+## ٢) `PATCH` والفاضي معناه «امسح»
 
-## الخطة
-1. كل حقل «غير مقاس» → الإلزام يتشال ويبقى اختياري، والرسالة تيجي من الخادم.
-2. الاستثناء: حقل يظهر في القياس إن الخادم بيرفضه بالاسم → يرجع إلزامي **برسالة الخادم**.
-3. أي شاشة تتغير، البروب (`scripts/visual/run-probe.sh`) بيغطيها بحالة «فاضي → نجاح» وحالة «فشل الخادم → رسالة مرئية».
+`PATCH /api/clients/:id` بـ`address: ""` **بيمسح العنوان فعلًا**، و`PATCH /api/cases/:id`
+بـ`responsibleLawyerId: ""` **بيشيل المحامي المسؤول**.
+
+**اللي اتصلح:** شاشة تعديل الموكل كانت بتبني الجسم من **كل** حالة الفورم كل حفظ،
+فأي حقل مش محمّل صح كان بيتبعت فاضي ويتمسح. بقت تبعت **اللي اتغيّر بس** (مقارنة
+بسجل الخادم)، ولو مفيش تغيير بتقول «مفيش تغيير» بدل ما تبعت طلب.
+
+**اللي كان سليم أصلًا:** تعديل القضية (بيبعت `changed` بس) · تعديل المستخدم (diff) ·
+`lawyerIds` · إشعارات الأحكام · `tasks/:id` (status بس) · الصلاحيات.
+
+## ٣) مفتاح الموكل في `POST /api/cases`
+
+`parties[].clientId` مع `role:"CLIENT"` و`isPrimary: true` — **مش `clientId` على المستوى الأول**،
+و`parties: []` مرفوض («ضيف أطراف القضية»). **مطابق** في `CreateForms.tsx` (الحقل إلزامي،
+والجسم بيبعت الشكل ده).
+
+## ٤) مش مقاس (متخمّنش)
+
+- `POST /api/deadlines/:id/filing` → `filedAt` (محتاج ميعاد معتمد عشان يتقاس).
+- رفع المستند (multipart).

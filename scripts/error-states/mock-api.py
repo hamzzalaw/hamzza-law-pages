@@ -58,7 +58,16 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); path = u.path
         if not path.startswith('/api'): return self._json(404, {'message':'not api'})
         sub = path[4:] or '/'
-        with open(LOG,'a') as f: f.write(f'{method} {self.path}\n')
+        # جسم الطلب بيتسجل كمان: فحص «PATCH بيبعت اللي اتغيّر بس» محتاج يشوف
+        # الحقول اللي اتبعتت فعلًا، مش يستنتجها من الكود.
+        body = b''
+        if method != 'GET':
+            try:
+                n = int(self.headers.get('content-length') or 0)
+                body = self.rfile.read(n) if n else b''
+            except Exception:
+                body = b''
+        with open(LOG,'a') as f: f.write(f'{method} {self.path} BODY {body.decode("utf-8", "replace")}\n')
         # الفشل المقصود بيتحسب قبل أي حاجة تانية (وقبل وضع error العام).
         rule = failure_for(method, sub)
         if rule:

@@ -162,6 +162,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
       setOk(null);
       // الحقلين دول كان ليهم قيمة جاهزة، فمحدش كان بيتأكد إن المحامي اختارهم. من غير اختيار
       // مفيش ميعاد يتحسب: الرفض هنا بيمنع ميعاد بإجراء غلط، مش بيرفض حفظ.
+      if (!caseId && !chosenCase) { setError('القضية مطلوبة — اختار القضية اللي الميعاد بتاعها'); return; }
       if (!procedureKey) { setError('اختار نوع الإجراء الأول — الميعاد بيتحسب من القاعدة اللي بتختارها'); return; }
       if (!startEvent) { setError('اختار حدث البداية — العدّ بيبدأ من اليوم اللي بتحدده'); return; }
       setBusy(true);
@@ -220,7 +221,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
             </>
           ) : (
             <>
-              <select className="input" value={procedureKey} onChange={(e) => setProcedureKey(e.target.value)}>
+              <select className="input" value={procedureKey} onChange={(e) => setProcedureKey(e.target.value)} required>
                 <option value="">اختار نوع الإجراء</option>
                 {ruleOptions.map((rule) => (
                   <option key={rule.procedureKey} value={rule.procedureKey}>

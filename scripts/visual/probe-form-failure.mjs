@@ -17,7 +17,7 @@
 //
 // التشغيل: node scripts/visual/probe-form-failure.mjs   (محتاج out/ + mock على 8444)
 import { spawn } from 'node:child_process';
-import { writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { writeFileSync, rmSync, mkdirSync, readFileSync } from 'node:fs';
 
 const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
 const PREFIX = '/hamzza-law-pages';
@@ -354,8 +354,133 @@ for (const sc of PAY) {
   if (filled?.hint) console.log('  سطر المساعدة:', JSON.stringify(filled.hint.slice(0, 160)));
 }
 
+// ============ ٣) بند عام: الحقول بتتشال من الجسم مش تتبعت فاضي ============
+// الخادم بيقبل بند بلا قضية ولا موكل بقرار (مصاريف إدارية). فالفورم لما المستخدم
+// يختار «بند عام» لازم **مايبعتش** caseId/clientId — «فاضي» و«غايب» مش نفس الحاجة.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/finance/` });
+await sleep(2800);
+const feeFilled = await evalJs(
+  cdp,
+  `(() => {
+    const set = (el, v) => {
+      const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const title = document.querySelector('#fee-title');
+    const amount = document.querySelector('#fee-amount');
+    const gen = document.querySelector('#fee-general');
+    const caseSel = document.querySelector('#fee-case');
+    if (!title || !amount || !gen || !caseSel) return { ok: false, reason: 'حقول البند مش موجودة' };
+    set(title, 'إيجار المكتب — ديسمبر');
+    set(amount, '5000');
+    set(gen, 'OFFICE');
+    return { ok: true, general: gen.value, caseDisabled: caseSel.disabled, caseValue: caseSel.value };
+  })()`,
+);
+await sleep(300);
+const feeClicked = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /إضافة البند/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار إضافة البند مش موجود' };
+    if (b.disabled) return { ok: false, reason: 'زرار إضافة البند مقفول' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1800);
+const feeLog = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n');
+const feeLines = feeLog.filter((l) => l.startsWith('POST /api/fees '));
+const lastFee = feeLines[feeLines.length - 1] ?? '';
+let feeBody = null;
+try {
+  feeBody = JSON.parse(lastFee.slice(lastFee.indexOf('BODY ') + 5));
+} catch {}
+const feeState = {
+  general: feeFilled?.general,
+  caseDisabled: feeFilled?.caseDisabled,
+  feeKeys: feeBody ? Object.keys(feeBody) : null,
+  lastFee: lastFee.slice(0, 200),
+};
+const feeFile = await shot(cdp, `probe-${++n}-general-fee`);
+judge(
+  '٨) بند عام: الجسم فيه title/amount وبلا caseId ولا clientId',
+  [
+    ...(feeFilled?.ok ? [] : [`حقول البند ماتقريتش (${feeFilled?.reason ?? ''})`]),
+    ...(feeFilled?.caseDisabled ? [] : ['قايمة القضية فضلت مفتوحة مع «بند عام»']),
+    ...(feeClicked?.ok ? [] : [`الإضافة ماتضغطتش (${feeClicked?.reason ?? ''})`]),
+    ...(feeBody ? [] : ['مفيش POST /api/fees اتسجل']),
+    ...(feeBody && !('caseId' in feeBody) && !('clientId' in feeBody)
+      ? []
+      : [`الجسم فيه حقول قضية/موكل: ${JSON.stringify(feeState.feeKeys)}`]),
+  ],
+  feeState,
+  feeFile,
+);
+
+// ============ ٣) PATCH الموكل: بيبعت اللي اتغيّر بس ============
+// القاعدة المقاسة: الفاضي في PATCH معناه «امسح». فالفورم مايصحّش يبعت الحقول
+// اللي المستخدم مالمسهاش — وإلا حفظ بسيط ممكن يمسح عنوان أو ملاحظات.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/clients/edit?id=probe-client` });
+await sleep(2600);
+const edited = await evalJs(
+  cdp,
+  `(() => {
+    const lab = [...document.querySelectorAll('label')].find((l) => /العنوان/.test(l.textContent || ''));
+    const input = lab?.querySelector('input');
+    if (!input) return { ok: false, reason: 'حقل العنوان مش موجود' };
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, '٢٧ شارع الجمهورية — الدور التالت');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return { ok: true, value: input.value };
+  })()`,
+);
+await sleep(300);
+const clickedSave = await evalJs(
+  cdp,
+  `(() => {
+    const btn = [...document.querySelectorAll('button')].find((b) => /حفظ التعديلات/.test(b.textContent || ''));
+    if (!btn) return { ok: false, reason: 'زرار الحفظ مش موجود' };
+    if (btn.disabled) return { ok: false, reason: 'زرار الحفظ مقفول' };
+    btn.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(2000);
+const logLines = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n');
+const patchLines = logLines.filter((l) => l.startsWith('PATCH /api/clients/'));
+const lastPatch = patchLines[patchLines.length - 1] ?? '';
+let sentKeys = null;
+try {
+  sentKeys = Object.keys(JSON.parse(lastPatch.slice(lastPatch.indexOf('BODY ') + 5)));
+} catch {}
+const patchState = { url: await evalJs(cdp, 'location.pathname'), sentKeys, lastPatch: lastPatch.slice(0, 200) };
+const patchFile = await shot(cdp, `probe-${++n}-patch-body`);
+judge(
+  '٩) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
+  [
+    ...(edited?.ok ? [] : [`حقل العنوان مش موجود (${edited?.reason ?? ''})`]),
+    ...(clickedSave?.ok ? [] : [`الحفظ ماتضغطش (${clickedSave?.reason ?? ''})`]),
+    ...(sentKeys ? [] : ['مفيش PATCH اتسجل في الـmock']),
+    ...(sentKeys && sentKeys.length === 1 && sentKeys[0] === 'address' ? [] : [`الحقول اللي اتبعتت: ${JSON.stringify(sentKeys)}`]),
+  ],
+  patchState,
+  patchFile,
+);
+
 // ============ ٣) ٤٠١ من جوه فورم → «انتهت جلستك» ============
-setFail({ 'POST /deadlines/*/filing': { code: 401, message: SERVER.sessionExpired } });
+// ٤٠١ حقيقي = جلسة انتهت **وتجديد الجلسة المفتوحة فشل كمان**. لو التجديد نجح،
+// التطبيق بيرجع المستخدم لمكانه والإشعار بيعدّي كلمحة — فالحالة المقاسة هنا هي
+// الحالة اللي المستخدم فعلًا محتاج فيها يعرف إنه لازم يسجّل دخول.
+setFail({
+  'POST /deadlines/*/filing': { code: 401, message: SERVER.sessionExpired },
+  'POST /auth/open': { code: 401, message: SERVER.sessionExpired },
+});
 await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
 await sleep(2500);
 await evalJs(
@@ -375,7 +500,7 @@ await sleep(2000);
 const expiredState = await evalJs(cdp, READ_FILING);
 const expiredFile = await shot(cdp, `probe-${++n}-expired`);
 judge(
-  '٨) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  '١٠) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
   [
     ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
     ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
@@ -385,13 +510,14 @@ judge(
 );
 
 // ============ ٤) تاب جديد على /login/ من غير ٤٠١ → مفيش سطر «انتهت جلستك» ============
-rmSync(FAIL_FILE, { force: true });
+// بنسيب /auth/open فاشل عشان شاشة الدخول تفضل ظاهرة (لو نجح بتعيد الجلسة وتحوّل للرئيسية).
+setFail({ 'POST /auth/open': { code: 401, message: SERVER.sessionExpired } });
 const fresh = await connect(`${SITE}${PREFIX}/login/`);
 await sleep(1200);
 const freshState = await evalJs(fresh, READ_FILING);
 const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
 judge(
-  '٩) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  '١١) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
   [
     ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
     ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),

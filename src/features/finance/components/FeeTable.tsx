@@ -46,7 +46,7 @@ function paidOf(f: Fee): string | null {
   return String(v);
 }
 
-type Filter = 'open' | 'overdue' | 'paid' | 'all';
+type Filter = 'open' | 'overdue' | 'paid' | 'general' | 'all';
 
 export function FeeTable({
   fees,
@@ -92,6 +92,10 @@ export function FeeTable({
       open: open.length,
       overdue: open.filter((f) => isOverdue(f.dueDate)).length,
       paid: fees.filter((f) => f.status === 'PAID').length,
+      // البند العام = الخادم رجّع `caseId: null`. لو الحقل مش موجود في الرد أصلاً
+      // مفيش تصفية — الغياب «مش معروف»، مش «عام».
+      general: fees.filter((f) => f.caseId === null).length,
+      hasCaseId: fees.some((f) => f.caseId !== undefined),
       all: fees.length,
     };
   }, [fees]);
@@ -103,6 +107,7 @@ export function FeeTable({
         if (filter === 'open') return f.status !== 'PAID' && f.status !== 'CANCELLED';
         if (filter === 'paid') return f.status === 'PAID';
         if (filter === 'overdue') return f.status !== 'PAID' && isOverdue(f.dueDate);
+        if (filter === 'general') return f.caseId === null;
         return true;
       })
       .filter((f) => (needle ? [f.title, f.caseNumber, f.clientName].filter(Boolean).some((v) => String(v).includes(needle)) : true))
@@ -135,6 +140,7 @@ export function FeeTable({
               { value: 'open', label: 'لسه متحصّلش', count: counts.open },
               { value: 'overdue', label: 'متأخر', count: counts.overdue },
               { value: 'paid', label: 'مدفوع', count: counts.paid },
+              ...(counts.hasCaseId ? [{ value: 'general' as Filter, label: 'بنود عامة', count: counts.general }] : []),
               { value: 'all', label: 'الكل', count: counts.all },
             ]}
           />
