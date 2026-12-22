@@ -1,16 +1,38 @@
 {
-  "user": {
-    "id": "u-1",
-    "fullNameAr": "مستخدم تجريبي",
-    "firmNameAr": "مكتب حمزة للمحاماة",
-    "roles": [
-      "ADMIN"
-    ],
-    "mustChangePassword": false,
-    "twoFactorSetupRequired": false
-  },
-  "permissions": [
-    "*"
+ "user": {
+  "id": "u-1",
+  "fullNameAr": "مستخدم تجريبي",
+  "firmNameAr": "مكتب حمزة للمحاماة",
+  "roles": [
+   "ADMIN",
+   "PLATFORM_OWNER"
   ],
-  "_synthetic": true
+  "mustChangePassword": false,
+  "twoFactorSetupRequired": false
+ },
+ "permissions": [
+  "audit:read",
+  "backup:read",
+  "case:archive",
+  "case:read:all",
+  "case:write",
+  "client:read",
+  "client:update",
+  "client:write",
+  "document:delete",
+  "document:read",
+  "document:upload",
+  "financial:approve",
+  "financial:read",
+  "financial:write",
+  "platform:manage",
+  "report:export",
+  "report:read",
+  "session:write",
+  "settings:manage",
+  "task:write",
+  "user:manage"
+ ],
+ "_synthetic": true,
+ "_note": "صلاحيات صريحة زي ما الخادم بيبعت — مفيش نجمة. القايمة دي اتحاد: المفاتيح اللي شاشات الواجهة بتسأل عليها فعلاً + كتالوج sample-data/roles-catalog.json. الـ٣٨ مفتاح بتوع حساب المكتب لسه مطلوبين من وكيل الـWorker عشان الفيكستشر يبقى نسخة طبق الأصل؛ المفاتيح الناقصة هي مفاتيح مفيش شاشة بتسأل عليها، فمفيش قياس معتمد عليها."
 }

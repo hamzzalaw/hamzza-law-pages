@@ -1,21 +1,62 @@
 {
+ "token": "probe-synthetic-token",
  "user": {
   "id": "u-1",
   "fullNameAr": "مستخدم تجريبي",
   "firmNameAr": "مكتب حمزة للمحاماة",
   "roles": [
-   "ADMIN"
+   "ADMIN",
+   "PLATFORM_OWNER"
   ],
   "permissions": [
-   "*"
+   "audit:read",
+   "backup:read",
+   "case:archive",
+   "case:read:all",
+   "case:write",
+   "client:read",
+   "client:update",
+   "client:write",
+   "document:delete",
+   "document:read",
+   "document:upload",
+   "financial:approve",
+   "financial:read",
+   "financial:write",
+   "platform:manage",
+   "report:export",
+   "report:read",
+   "session:write",
+   "settings:manage",
+   "task:write",
+   "user:manage"
   ],
   "mustChangePassword": false,
   "twoFactorSetupRequired": false
  },
  "permissions": [
-  "*"
+  "audit:read",
+  "backup:read",
+  "case:archive",
+  "case:read:all",
+  "case:write",
+  "client:read",
+  "client:update",
+  "client:write",
+  "document:delete",
+  "document:read",
+  "document:upload",
+  "financial:approve",
+  "financial:read",
+  "financial:write",
+  "platform:manage",
+  "report:export",
+  "report:read",
+  "session:write",
+  "settings:manage",
+  "task:write",
+  "user:manage"
  ],
  "_synthetic": true,
- "_note": "شكل /auth/open: {token, user}. الـmock كان بيرد {ok:true} — من غير توكن openSession بترمي، ومن غير user صلاحيات المستخدم تفضل [] (normalizeUser بيقرا u.permissions وprev). يعني كل شاشة محكومة بصلاحية كانت بتتقاس في حالة «مفيش صلاحية».",
- "token": "probe-synthetic-token"
+ "_note": "صلاحيات صريحة زي ما الخادم بيبعت — مفيش نجمة. القايمة دي اتحاد: المفاتيح اللي شاشات الواجهة بتسأل عليها فعلاً + كتالوج sample-data/roles-catalog.json. الـ٣٨ مفتاح بتوع حساب المكتب لسه مطلوبين من وكيل الـWorker عشان الفيكستشر يبقى نسخة طبق الأصل؛ المفاتيح الناقصة هي مفاتيح مفيش شاشة بتسأل عليها، فمفيش قياس معتمد عليها."
 }

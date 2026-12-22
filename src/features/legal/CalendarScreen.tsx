@@ -10,21 +10,71 @@ import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
 import { orUnknown, rawHint } from '../ui/labels';
 import { DAY_FORMS, counted } from '@/lib/ar';
 
+// الحقول لكل نوع بند، زي ما `GET /api/agenda` بيبعتها فعلاً (legal/agenda.ts).
+// صف المحكمة مالوش `expertName` لأن جلسة المحكمة مفيهاش خبير — وده مش نقص،
+// فالشاشة مابتعرضش «—» مكانه. كل حقل هنا مأخوذ من الرد مش مخترع.
 type AgendaRow = {
   id: string;
   type: string;
   typeLabel?: string | null;
   at: string;
-  title?: string | null;
-  courtName?: string | null;
-  // أسماء الحقول دي من الرد الحي لـ`GET /api/agenda` — الشاشة كانت بتطلب
-  // expertName/procedureNameAr/assigneeName وهم مش موجودين في الرد خالص،
-  // فصفوف الخبراء والمواعيد كانت بتعرض «—» على طول.
-  lawyerName?: string | null;
-  lastAction?: { kind?: string | null; at?: string | null; label?: string | null; detail?: string | null } | null;
+  startsAtCairo?: string | null;
   caseId?: string | null;
   caseNumber?: string | null;
+  lastAction?: { kind?: string | null; at?: string | null; label?: string | null; detail?: string | null } | null;
+  // COURT_SESSION
+  lawyerName?: string | null;
+  courtName?: string | null;
+  courtroom?: string | null;
+  sessionStatus?: string | null;
+  needsResult?: boolean | null;
+  hasConflict?: boolean | null;
+  // EXPERT_SESSION
+  expertName?: string | null;
+  assignmentNumber?: string | null;
+  nextAction?: string | null;
+  // DEADLINE
+  procedureNameAr?: string | null;
+  reviewStatus?: string | null;
+  actionTaken?: string | null;
+  actionTakenOn?: string | null;
+  nextReminderAt?: string | null;
+  // FILING
+  filingKind?: string | null;
+  referenceNo?: string | null;
+  authority?: string | null;
+  // TASK
+  title?: string | null;
+  status?: string | null;
+  priority?: string | null;
+  assigneeName?: string | null;
 };
+
+const REVIEW_LABEL: Record<string, string> = { CALCULATED: 'محسوب', ACTION_TAKEN: 'اتخذ إجراء' };
+
+// تفاصيل الصف: الحقول اللي تخص نوعه بس، بترتيب ثابت، ومفيش «—» على حقل
+// ما اتبعتش — الغياب معناه «النوع ده مالوش الحقل»، مش «الخادم نسي».
+function rowMeta(row: AgendaRow): string[] {
+  const out: string[] = [];
+  if (row.caseNumber) out.push(`قضية ${row.caseNumber}`);
+  if (row.courtName) out.push(row.courtName);
+  if (row.courtroom) out.push(`قاعة ${row.courtroom}`);
+  if (row.lawyerName) out.push(`المحامي ${row.lawyerName}`);
+  if (row.expertName) out.push(`خبير ${row.expertName}`);
+  if (row.assignmentNumber) out.push(`مأمورية ${row.assignmentNumber}`);
+  if (row.procedureNameAr) out.push(row.procedureNameAr);
+  if (row.reviewStatus) out.push(orUnknown(row.reviewStatus, REVIEW_LABEL, 'مراجعة غير مسجّلة') ?? '');
+  if (row.filingKind) out.push(row.filingKind);
+  if (row.referenceNo) out.push(`مرجع ${row.referenceNo}`);
+  if (row.authority) out.push(row.authority);
+  if (row.assigneeName) out.push(row.assigneeName);
+  if (row.priority) out.push(row.priority);
+  // لو `nextAction` هو نفسه عنوان الصف (مفيش title)، مش بنكرره في سطر التفاصيل.
+  if (row.nextAction && row.title) out.push(row.nextAction);
+  if (row.needsResult) out.push('محتاج نتيجة');
+  if (row.hasConflict) out.push('فيه تعارض');
+  return out.filter(Boolean);
+}
 type Anomaly = { kind?: string | null; id: string; title?: string | null; note?: string | null };
 type Agenda = { from?: string; to?: string; count?: number; items?: AgendaRow[]; anomalies?: Anomaly[] };
 
@@ -200,10 +250,12 @@ export function CalendarScreen() {
                             {row.typeLabel ?? orUnknown(row.type, TYPE_LABEL, 'نوع غير مسجّل')}
                           </Badge>
                         </span>
-                        <span className="text-[13.5px] font-semibold">{row.title ?? row.lastAction?.label ?? 'حركة'}</span>
+                        <span className="text-[13.5px] font-semibold">
+                          {row.title ?? row.procedureNameAr ?? row.nextAction ?? row.lastAction?.label ?? 'حركة'}
+                        </span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                        {row.caseNumber ? (
+                        {row.caseNumber && row.caseId ? (
                           <Link
                             href={`/cases/view?id=${row.caseId}`}
                             className="no-underline"
@@ -211,10 +263,14 @@ export function CalendarScreen() {
                           >
                             قضية {row.caseNumber}
                           </Link>
+                        ) : row.caseNumber ? (
+                          <span>قضية {row.caseNumber}</span>
                         ) : null}
-                        {row.courtName ? <span>— {row.courtName}</span> : null}
-                        {row.lawyerName ? <span>— المحامي {row.lawyerName}</span> : null}
-                        {row.title && row.lastAction?.label ? <span>— {row.lastAction.label}</span> : null}
+                        {rowMeta(row)
+                          .filter((t) => !(row.caseNumber && t === `قضية ${row.caseNumber}`))
+                          .map((t) => (
+                            <span key={t}>— {t}</span>
+                          ))}
                       </div>
                     </div>
                   </li>
