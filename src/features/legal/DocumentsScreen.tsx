@@ -26,6 +26,11 @@ type Doc = {
   caseId?: string | null;
   caseNumber?: string | null;
   uploadedByName?: string | null;
+  // حالة قراءة النص من صف الـAPI: textStatus = done | unreadable | pending.
+  // `scanStatus`/`ocrStatus` حقول ميّتة (مفيش ماسح ولا OCR شغالين، والقيمة ثابتة
+  // من الرفع وعمرها ما بتتغيّر) — فمابنعرضهاش، و«بيتفحص» على مستند مش هيتفحص
+  // حالة كاذبة بتطمّن على غير أساس.
+  textStatus?: string | null;
   // حالة التوقيع من صف الـAPI نفسه: isSigned / signedAt / pendingSigner.
   isSigned?: boolean | null;
   signedAt?: string | null;
@@ -342,7 +347,20 @@ export function DocumentsScreen() {
                       <td className="px-4 py-3">{d.caseNumber ?? '—'}</td>
                       <td className="px-4 py-3">{size(d.byteSize)}</td>
                       <td className="px-4 py-3">
-                        <Badge tone="neutral">v{d.version}</Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge tone="neutral">v{d.version}</Badge>
+                          {/* `unreadable` = الملف مفيهوش طبقة نص (صورة ممسوحة)، فالبحث
+                              جوّه المستند مش هيلاقيه — معلومة بتغيّر قرار المحامي. */}
+                          {d.textStatus === 'unreadable' ? (
+                            <span title="الملف صورة ممسوحة ومفيش نص مستخرج — البحث جوّاه مش هيلاقيه">
+                              <Badge tone="warning">مش قابل للبحث</Badge>
+                            </span>
+                          ) : d.textStatus === 'pending' ? (
+                            <span title="استخراج النص لسه ما خلصش">
+                              <Badge tone="info">بيتقرأ</Badge>
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-3">{dateYMD(d.uploadedAt)}</td>
                       <td className="px-4 py-3">
@@ -405,7 +423,18 @@ export function DocumentsScreen() {
                 <li key={d.id} className="rounded-2xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold">{d.title}</span>
-                    <Badge tone="neutral">v{d.version}</Badge>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {d.textStatus === 'unreadable' ? (
+                        <span title="الملف صورة ممسوحة ومفيش نص مستخرج — البحث جوّاه مش هيلاقيه">
+                          <Badge tone="warning">مش قابل للبحث</Badge>
+                        </span>
+                      ) : d.textStatus === 'pending' ? (
+                        <span title="استخراج النص لسه ما خلصش">
+                          <Badge tone="info">بيتقرأ</Badge>
+                        </span>
+                      ) : null}
+                      <Badge tone="neutral">v{d.version}</Badge>
+                    </span>
                   </div>
                   <div className="mt-1 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                     {d.caseNumber ?? 'بدون قضية'} — {size(d.byteSize)} — {dateYMD(d.uploadedAt)}
