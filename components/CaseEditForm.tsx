@@ -24,11 +24,13 @@ type CaseRow = {
   categoryId?: string | null;
   degree?: string | null;
   courtId?: string | null;
+  courtBuilding?: string | null;
   courtroom?: string | null;
   subject?: string | null;
   claims?: string | null;
   claimAmount?: string | number | null;
   registeredAt?: string | null;
+  latestAction?: string | null;
   nextRequiredAction?: string | null;
   notes?: string | null;
   status?: string | null;
@@ -49,11 +51,13 @@ const FIELDS: Array<{ key: keyof Form; label: string }> = [
   { key: 'degree', label: 'درجة التقاضي' },
   { key: 'courtId', label: 'المحكمة' },
   { key: 'responsibleLawyerId', label: 'المحامي المسؤول' },
+  { key: 'courtBuilding', label: 'المبنى' },
   { key: 'courtroom', label: 'قاعة الجلسة' },
   { key: 'subject', label: 'الموضوع' },
   { key: 'claims', label: 'الطلبات' },
   { key: 'claimAmount', label: 'قيمة المطالبة' },
   { key: 'registeredAt', label: 'تاريخ القيد' },
+  { key: 'latestAction', label: 'آخر إجراء' },
   { key: 'nextRequiredAction', label: 'المطلوب قبل الجلسة' },
   { key: 'notes', label: 'ملاحظات' },
 ];
@@ -65,11 +69,13 @@ type Form = {
   degree: string;
   courtId: string;
   responsibleLawyerId: string;
+  courtBuilding: string;
   courtroom: string;
   subject: string;
   claims: string;
   claimAmount: string;
   registeredAt: string;
+  latestAction: string;
   nextRequiredAction: string;
   notes: string;
 };
@@ -82,11 +88,13 @@ function toForm(c: CaseRow): Form {
     degree: c.degree ?? '',
     courtId: c.courtId ?? '',
     responsibleLawyerId: c.responsibleLawyerId ?? '',
+    courtBuilding: c.courtBuilding ?? '',
     courtroom: c.courtroom ?? '',
     subject: c.subject ?? '',
     claims: c.claims ?? '',
     claimAmount: c.claimAmount === null || c.claimAmount === undefined ? '' : String(c.claimAmount),
     registeredAt: (c.registeredAt ?? '').slice(0, 10),
+    latestAction: c.latestAction ?? '',
     nextRequiredAction: c.nextRequiredAction ?? '',
     notes: c.notes ?? '',
   };
@@ -323,6 +331,11 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           ) : null}
         </label>
         <label className="block">
+          <span className="label">المبنى</span>
+          <input value={form.courtBuilding} onChange={set('courtBuilding')} className="input" />
+          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">بيظهر في صفحة القضية — مكانش ليه أي شاشة تعديل.</span>
+        </label>
+        <label className="block">
           <span className="label">قاعة الجلسة</span>
           <input value={form.courtroom} onChange={set('courtroom')} className="input" />
         </label>
@@ -347,6 +360,13 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <textarea value={form.claims} onChange={set('claims')} rows={2} className="input" />
         </label>
         <label className="block md:col-span-3">
+          <span className="label">آخر إجراء</span>
+          <input value={form.latestAction} onChange={set('latestAction')} className="input" />
+          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">
+            اللي حصل في القضية آخر مرة — بيتقبل في PATCH /api/cases/:id ومكانش ليه أي شاشة تعديل.
+          </span>
+        </label>
+        <label className="block md:col-span-3">
           <span className="label">المطلوب قبل الجلسة</span>
           <input value={form.nextRequiredAction} onChange={set('nextRequiredAction')} className="input" />
         </label>
@@ -355,8 +375,10 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <textarea value={form.notes} onChange={set('notes')} rows={2} className="input" />
         </label>
 
-        <div className="md:col-span-3 text-xs text-[var(--text-muted)]">
-          الموكل والخصوم مالهمش تعديل من هنا — دول أطراف القضية، وتغييرهم بيتسجل من شاشة القضية نفسها.
+        <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-xs text-[var(--warning-ink)]">
+          الموكل والخصوم بيتحددوا وقت تسجيل القضية، و<strong>مفيش شاشة لتعديلهم لسه</strong> — لا هنا ولا في صفحة
+          القضية. لو اسم خصم اتكتب غلط، التصحيح محتاج شاشة أطراف (الخادم بيستقبل <span dir="ltr">parties</span> كمجموعة
+          كاملة وبيرفض قضية من غير موكل).
         </div>
         {changed.length > 0 ? (
           <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_15%,transparent)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]">
