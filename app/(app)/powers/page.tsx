@@ -28,7 +28,7 @@ import {
   styles as s,
 } from '@/features/ui/kit';
 import { d } from '@/lib/format';
-import { counted, CASE_FORMS, DAY_FORMS } from '@/lib/ar';
+import { counted, CASE_FORMS, DAY_FORMS, POA_FORMS } from '@/lib/ar';
 import { listOf, useResource } from '@/features/ui/use-resource';
 
 type PowerCase = { id: string; caseNumber?: string | null; caseYear?: number | null; subject?: string | null };
@@ -369,7 +369,7 @@ export default function PowersPage() {
       {data?.more ? (
         <Notice tone="warn">
           في توكيلات أكتر من الـ٢٠٠ المعروضة — ضيّق البحث أو الفلتر عشان تشوفها.
-          {typeof data?.total === 'number' ? ` إجمالي المكتب ${data.total} توكيل.` : ''}
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${counted(data.total, POA_FORMS)}.` : ''}
         </Notice>
       ) : null}
 

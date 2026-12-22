@@ -47,6 +47,8 @@ export function counted(n: number, forms: CountForms): string {
 export const DAY_FORMS: CountForms = { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' };
 export const MINUTE_FORMS: CountForms = { one: 'دقيقة', two: 'دقيقتين', few: 'دقايق', many: 'دقيقة' };
 export const HOUR_FORMS: CountForms = { one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة' };
+export const POA_FORMS: CountForms = { one: 'توكيل', two: 'توكيلين', few: 'توكيلات', many: 'توكيل' };
+export const CLIENT_FORMS: CountForms = { one: 'موكل', two: 'موكلين', few: 'موكلين', many: 'موكل' };
 export const CASE_FORMS: CountForms = { one: 'قضية', two: 'قضيتين', few: 'قضايا', many: 'قضية' };
 export const SESSION_FORMS: CountForms = { one: 'جلسة', two: 'جلستين', few: 'جلسات', many: 'جلسة' };
 export const EVENT_FORMS: CountForms = { one: 'موعد', two: 'موعدين', few: 'مواعيد', many: 'موعد' };
@@ -60,7 +62,6 @@ export const NOTE_FORMS: CountForms = { one: 'ملاحظة', two: 'ملاحظت�
 export const PAGE_FORMS: CountForms = { one: 'صفحة', two: 'صفحتين', few: 'صفحات', many: 'صفحة' };
 export const LETTER_FORMS: CountForms = { one: 'حرف', two: 'حرفين', few: 'حروف', many: 'حرف' };
 export const USER_FORMS: CountForms = { one: 'مستخدم', two: 'مستخدمين', few: 'مستخدمين', many: 'مستخدم' };
-export const CLIENT_FORMS: CountForms = { one: 'موكل', two: 'موكلين', few: 'موكلين', many: 'موكل' };
 export const INVITE_FORMS: CountForms = { one: 'دعوة', two: 'دعوتين', few: 'دعوات', many: 'دعوة' };
 export const DOC_FORMS: CountForms = { one: 'مستند', two: 'مستندين', few: 'مستندات', many: 'مستند' };
 export const JUDGMENT_FORMS: CountForms = { one: 'حكم', two: 'حكمين', few: 'أحكام', many: 'حكم' };

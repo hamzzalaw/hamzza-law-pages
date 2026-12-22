@@ -5,7 +5,8 @@ import { SavedViewsBar, type CaseColumn } from '@/components/SavedViewsBar';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { useResource } from '@/features/ui/use-resource';
-import { dateYMD, num } from '@/features/ui/format';
+import { dateYMD } from '@/features/ui/format';
+import { CASE_FORMS, counted } from '@/lib/ar';
 import { Card, ChipBar, ConfirmSheet, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
 import { ErrorState } from '@/components';
 import s from '@/features/ui/ui.module.css';
@@ -153,7 +154,7 @@ export function CasesScreen() {
       {hasMore ? (
         <Notice tone="warn">
           في قضايا أكتر من الـ٥٠ المعروضة — ضيّق الفلتر أو دوّر باسم القضية عشان تشوفها.
-          {typeof data?.total === 'number' ? ` إجمالي المكتب ${num(data.total)} قضية.` : ''}
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${counted(data.total, CASE_FORMS)}.` : ''}
         </Notice>
       ) : null}
 

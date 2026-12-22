@@ -8,7 +8,7 @@ import { dateYMD } from '@/features/ui/format';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
 import { ErrorState } from '@/components';
 import s from '@/features/ui/ui.module.css';
-import { CASE_FORMS, counted } from '@/lib/ar';
+import { CASE_FORMS, CLIENT_FORMS, counted } from '@/lib/ar';
 
 // عقد /clients: الحقول دي بالظبط هي اللي بيرجّعها الخادم لكل موكل.
 type ClientRow = {
@@ -91,7 +91,7 @@ export function ClientsScreen() {
       {hasMore ? (
         <Notice tone="warn">
           في موكلين أكتر من المعروض — استخدم البحث عشان توصلهم.
-          {typeof data?.total === 'number' ? ` إجمالي المكتب ${data.total} موكل.` : ''}
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${counted(data.total, CLIENT_FORMS)}.` : ''}
         </Notice>
       ) : null}
 
