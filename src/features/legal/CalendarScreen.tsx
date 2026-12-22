@@ -107,22 +107,9 @@ const TYPE_LABEL: Record<string, string> = {
   TASK: 'مهمة',
 };
 
-// قيم شُفناها في رد حي الساعة ١١:٤٧ النهاردة (`type: "COURT_SESSION"`). الخمسة اللي
-// فوق هي المعتمدة، ودول احتياطي عشان صف قديم مايتعرضش «نوع غير مسجّل» — **مش
-// بديل عن تأكيد الخادم**، والسؤال مفتوح في التقرير.
-const LEGACY_TYPE_LABEL: Record<string, string> = {
-  COURT_SESSION: 'جلسة محكمة',
-  EXPERT_SESSION: 'جلسة خبير',
-  JUDGMENT_ANNOUNCEMENT: 'النطق بالحكم',
-  CLIENT_APPOINTMENT: 'موعد موكل',
-  FILING_DEADLINE: 'ميعاد إيداع',
-  TASK_DEADLINE: 'ميعاد مهمة',
-  OTHER: 'حركة أخرى',
-};
-
 function typeLabelOf(row: { type: string; typeLabel?: string | null }): string {
   if (row.typeLabel) return row.typeLabel;
-  return orUnknown(row.type, { ...LEGACY_TYPE_LABEL, ...TYPE_LABEL }, 'نوع غير مسجّل') ?? row.type;
+  return orUnknown(row.type, TYPE_LABEL, 'نوع غير مسجّل') ?? row.type;
 }
 
 const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutral'> = {
@@ -131,13 +118,6 @@ const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutra
   DEADLINE: 'warning',
   FILING: 'warning',
   TASK: 'neutral',
-  COURT_SESSION: 'gold',
-  EXPERT_SESSION: 'info',
-  JUDGMENT_ANNOUNCEMENT: 'danger',
-  CLIENT_APPOINTMENT: 'neutral',
-  FILING_DEADLINE: 'warning',
-  TASK_DEADLINE: 'warning',
-  OTHER: 'neutral',
 };
 
 function isoDaysAhead(days: number): string {
