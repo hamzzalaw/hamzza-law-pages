@@ -49,6 +49,7 @@ export const SCREENS = [
   'reports/roll',
   'sessions/worklist',
   'two-factor',
+  'cases/view?id=probe-case',
 ];
 
 // شاشات مبتجيبش بيانات أول ما تفتح (فورم أو معاينة بتستنى ضغطة) — مينفعش يكون
