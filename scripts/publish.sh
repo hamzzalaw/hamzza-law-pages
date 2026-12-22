@@ -59,6 +59,7 @@ if done_stage gate; then echo "== 2) البوابة (خلصت قبل كده)"; e
 echo "== 2) البوابة"
 node scripts/check-silent-catch.mjs || die "فشل بيتحوّل لفراغ بصمت — check:silent-catch"
 node scripts/check-classes.mjs >/dev/null || die "check:classes فشل"
+node scripts/check-ui-copy.mjs >/dev/null || die "check:ui-copy فشل — كلام كود في نص بيشوفه المستخدم"
 node scripts/check-tokens.mjs >/dev/null || die "check:tokens فشل"
 node scripts/check-plurals.mjs >/dev/null || die "check:plurals فشل — رقم+اسم من غير counted()"
 node --experimental-strip-types scripts/check-xlsx.ts >/dev/null || die "check:xlsx فشل — مسار Excel"

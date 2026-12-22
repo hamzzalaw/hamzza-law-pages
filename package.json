@@ -24,6 +24,7 @@
     "release": "node scripts/release.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "check:ui-copy": "node scripts/check-ui-copy.mjs",
     "check:error-states": "bash scripts/error-states/run.sh",
     "shots": "node scripts/visual/shots.mjs",
     "check:no-claims-on-error": "cp scripts/error-states/probe.html out/__states.html && node scripts/visual/shots.mjs --probe --modes error --themes dark",

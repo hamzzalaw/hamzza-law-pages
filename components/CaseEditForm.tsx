@@ -389,7 +389,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
         <label className="block">
           <span className="label">المبنى</span>
           <input value={form.courtBuilding} onChange={set('courtBuilding')} className="input" />
-          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">بيظهر في صفحة القضية — مكانش ليه أي شاشة تعديل.</span>
+          <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">مثال: الدور الثالث — مبنى المحكمة القديم.</span>
         </label>
         <label className="block">
           <span className="label">قاعة الجلسة</span>
@@ -428,7 +428,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <span className="label">آخر إجراء</span>
           <input value={form.latestAction} onChange={set('latestAction')} className="input" />
           <span className="mt-1 block text-[11px] text-[var(--text-subtle)]">
-            اللي حصل في القضية آخر مرة — بيتقبل في PATCH /api/cases/:id ومكانش ليه أي شاشة تعديل.
+            مثال: تأجيل لجلسة ١٢ يناير لسماع الشهود.
           </span>
         </label>
         <label className="block md:col-span-3">

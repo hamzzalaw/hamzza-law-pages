@@ -44,6 +44,9 @@ jobs:
       - name: Check design tokens (no undefined var(--x))
         run: npm run check:tokens
 
+      - name: Check no developer copy in the UI
+        run: npm run check:ui-copy
+
       - name: Lint (ESLint)
         run: npm run lint
 
