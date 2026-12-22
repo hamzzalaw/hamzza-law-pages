@@ -32,6 +32,25 @@ updates:
       - dependency-name: next
         update-types:
           - version-update:semver-major
+      # --- الـ٤ دول قِسنا إنهم بيكسروا فعلاً (٢٢ ديسمبر ٢٠٢٦)، مش إنهم "مش عاجبينا".
+      # تفاصيل القياس والخطأ الحرفي في docs/dependencies.md. الـmajor مقفول، minor/patch شغال.
+      # eslint-config-next 16 → npm run lint بيرمي TypeError: Converting circular structure to JSON
+      #   (تعارض flat-config مع eslint 9 و eslint.config.mjs الحالي).
+      - dependency-name: eslint-config-next
+        update-types:
+          - version-update:semver-major
+      # tailwindcss 4 → next build بيفشل: لازم @tailwindcss/postcss + تغيير postcss.config.
+      - dependency-name: tailwindcss
+        update-types:
+          - version-update:semver-major
+      # typescript 7 → TS2882 على side-effect import لـ globals.css (محتاج declaration).
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      # pdfjs-dist 6 → isEvalSupported اتشال من DocumentInitParameters (components/PdfCanvasViewer.tsx:70).
+      - dependency-name: pdfjs-dist
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: '/'
