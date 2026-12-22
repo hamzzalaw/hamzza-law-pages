@@ -105,6 +105,7 @@ export function ClientCreateForm({ onDone }: { onDone?: (id: string) => void }) 
           <select {...f.bind('clientType')} className="input">
             <option value="INDIVIDUAL">فرد</option>
             <option value="COMPANY">شركة</option>
+            <option value="ORGANIZATION">مؤسسة</option>
           </select>
         </label>
         <label className="block">

@@ -110,7 +110,8 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
 
   // خيارات النوع: القيمتين المعروفتين + القيمة الحالية لو مختلفة عنهم.
   const typeOptions = useMemo(() => {
-    const base = ['INDIVIDUAL', 'COMPANY'];
+    // القيم من ملحق enums في api-contracts.md (ClientType: INDIVIDUAL · COMPANY · ORGANIZATION).
+    const base = ['INDIVIDUAL', 'COMPANY', 'ORGANIZATION'];
     const current = record.clientType;
     return current && !base.includes(current) ? [...base, current] : base;
   }, [record.clientType]);

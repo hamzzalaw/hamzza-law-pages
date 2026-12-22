@@ -78,7 +78,9 @@ const URGENCY_TONE: Record<string, 'success' | 'warning' | 'danger' | 'neutral'>
 
 const PAGE_SIZE = 20;
 
-type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review';
+// 'archived': مواعيد قضايا مؤرشفة. الخادم بقى بيستثنيها من القوايم الافتراضية،
+// فمن غير شريحة صريحة تبقى غير قابلة للوصول من أي مكان.
+type Filter = 'all' | 'overdue' | 'today' | 'soon' | 'review' | 'archived';
 
 type Rule = { procedureKey: string; nameAr: string };
 
@@ -119,6 +121,7 @@ export function DeadlinesScreen() {
     if (filter === 'overdue') params.set('overdue', '1');
     else if (filter === 'all') params.set('open', '1');
     if (filter === 'review') params.set('status', 'PENDING');
+    if (filter === 'archived') params.set('includeArchived', '1');
     const qs = params.toString();
     return api<Response>(`/deadlines${qs ? `?${qs}` : ''}`);
   }, [filter, procedure, page]);
@@ -134,6 +137,7 @@ export function DeadlinesScreen() {
       { key: 'today', label: 'النهاردة', count: counters?.dueToday },
       { key: 'soon', label: 'قريب', count: counters?.dueSoon },
       { key: 'review', label: 'محتاج مراجعة', count: counters?.awaitingReview },
+      { key: 'archived', label: 'قضايا مؤرشفة' },
     ],
     [data?.total, counters],
   );
