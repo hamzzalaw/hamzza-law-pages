@@ -33,6 +33,30 @@ export function dateYMD(value?: string | Date | null): string {
   return `${p.year}/${p.month}/${p.day}`;
 }
 
+// **حقول التاريخ-فقط** (`dueDate`) بتيجي من الخادم منتصف ليل UTC. عرضها بتوقيت
+// القاهرة بينجح هنا (+٢) ويفشل في أي توقيت سالب — فيوم قبل. فبتتعرض كتاريخ UTC.
+export function dateOnlyUTC(value?: string | Date | null): string {
+  if (!value) return '—';
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (!Number.isFinite(d.getTime())) return '—';
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}/${m}/${day}`;
+}
+
+// الاستحقاق بيتأخر لما **اليوم** يعدّي، مش لما الساعة ٠٠:٠٠ UTC تعدّي — وإلا
+// البند يبان «متأخر» طول يوم استحقاقه.
+export function isOverdueDate(value?: string | null): boolean {
+  if (!value) return false;
+  const d = new Date(value);
+  if (!Number.isFinite(d.getTime())) return false;
+  const due = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const today = parts(new Date(), { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const todayUtc = Date.UTC(Number(today.year), Number(today.month) - 1, Number(today.day));
+  return due < todayUtc;
+}
+
 export function timeHM(value?: string | Date | null): string {
   if (!value) return '—';
   const fmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });

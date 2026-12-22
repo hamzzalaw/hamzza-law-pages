@@ -27,6 +27,11 @@ if [ ! -f "$HERE_ERR/cert.pem" ] || [ ! -f "$HERE_ERR/key.pem" ]; then
 fi
 mkdir -p "$HERE_ERR/logs"
 
+# **بروفايل كروم بيتنضف كل تشغيل.** البناء بيدّي أسماء chunks جديدة، والبروفايل
+# المحفوظ بيفضل عنده HTML قديم بيشاور على ملفات مش موجودة → «الصفحة محتاجة تحميل
+# من جديد» في كل السيناريوهات، والفحص يقول فشل وهو مش قايس حاجة.
+rm -rf /tmp/probe-form-profile
+
 MOCK_MODE=data python3 "$HERE_ERR/mock-api.py" "$MOCK_PORT" >/tmp/probe-mock.log 2>&1 &
 MOCK_PID=$!
 python3 "$HERE_ERR/serve-prefix.py" "$OUT" "$PREFIX" "$SITE_PORT" >/tmp/probe-site.log 2>&1 &

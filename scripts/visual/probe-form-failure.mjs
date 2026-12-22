@@ -421,6 +421,76 @@ judge(
   feeFile,
 );
 
+// ============ ٣) المالية: الأرقام بتتقابل مع البنود المعروضة ============
+// الشاشة كانت بتعرض «متبقي ٦٢٧٥٠» وتحتها ٣ بنود مجموعها ٧٤٠٠ ومفيش حاجة تقول ليه.
+// الفحص بيقيس: الشاشة بتقول كام بند معروض، ومجموع المعروض مطابق للملخص، والعدد
+// اللي في السطر هو عدد صفوف الجدول، و«بنود عامة» بتتفلتر على caseId === null.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/finance/` });
+await sleep(2800);
+// «الكل» الأول: العدد في السطر هو البنود المحمّلة كلها، والجدول بيتصفّى افتراضيًا
+// على «لسه متحصّلش». الضغط والقراءة في نفس التقييم كانوا بيقروا قبل إعادة الرسم.
+await evalJs(
+  cdp,
+  `(() => {
+    const all = [...document.querySelectorAll('button')].find((b) => /الكل/.test(b.textContent || ''));
+    if (all) all.click();
+    return true;
+  })()`,
+);
+await sleep(500);
+const finState = await evalJs(
+  cdp,
+  `(() => {
+    const rows = document.querySelectorAll('table tbody tr').length;
+    const text = document.body.innerText || '';
+    const line = text.split('\\n').find((l) => /مطابق لإجمالي الملخص|مش مطابقة لمجموع البنود|بند مش معروض هنا/.test(l)) || null;
+    return { rows, line };
+  })()`,
+);
+const generalFilter = await evalJs(
+  cdp,
+  `(() => {
+    const chip = [...document.querySelectorAll('button')].find((b) => /بنود عامة/.test(b.textContent || ''));
+    if (!chip) return { ok: false, reason: 'مفيش شريحة «بنود عامة»' };
+    chip.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(700);
+const generalRows = await evalJs(
+  cdp,
+  `(() => {
+    const rows = [...document.querySelectorAll('table tbody tr')];
+    return { rows: rows.length, text: rows.map((r) => r.innerText).join(' | ').slice(0, 400) };
+  })()`,
+);
+const finFile = await shot(cdp, `probe-${++n}-finance-recon`);
+const arMap = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9 };
+const toLatin = (t) =>
+  String(t ?? '')
+    .replace(/[٠-٩]/g, (d) => String(arMap[d]))
+    .replace(/[٬,]/g, '');
+const shownInLine = /المحمّلة: ([٠-٩0-9]+)/.exec(finState?.line ?? '');
+judge(
+  '٩) المالية: مجموع المعروض مطابق للإجمالي، والعدد المذكور = الصفوف، و«بنود عامة» على caseId',
+  [
+    ...(finState?.line ? [] : ['مفيش سطر بيوصل الإجمالي بالبنود']),
+    ...(finState?.line && /مطابق لإجمالي الملخص/.test(finState.line) ? [] : [`السطر مش بيقول مطابق: ${finState?.line ?? '—'}`]),
+    ...(shownInLine && Number(toLatin(shownInLine[1])) === finState.rows
+      ? []
+      : [`العدد في السطر (${shownInLine?.[1] ?? '—'}) مش عدد الصفوف (${finState?.rows})`]),
+    ...(generalFilter?.ok ? [] : [`شريحة «بنود عامة» مش موجودة (${generalFilter?.reason ?? ''}) — caseId لازم ييجي في صف القائمة`]),
+    ...(generalRows?.rows === 1 ? [] : [`تصفية «بنود عامة» رجّعت ${generalRows?.rows} صف مش ١`]),
+    ...(/إيجار المكتب/.test(generalRows?.text ?? '') ? [] : ['البند العام مش ظاهر في التصفية']),
+    ...(/2026\/12\/25/.test(generalRows?.text ?? '')
+      ? []
+      : [`استحقاق البند العام مش 2026/12/25: ${(generalRows?.text ?? '').slice(0, 120)}`]),
+  ],
+  { rows: finState?.rows, line: finState?.line, generalRows: generalRows?.rows },
+  finFile,
+);
+
 // ============ ٣) PATCH الموكل: بيبعت اللي اتغيّر بس ============
 // القاعدة المقاسة: الفاضي في PATCH معناه «امسح». فالفورم مايصحّش يبعت الحقول
 // اللي المستخدم مالمسهاش — وإلا حفظ بسيط ممكن يمسح عنوان أو ملاحظات.
@@ -462,7 +532,7 @@ try {
 const patchState = { url: await evalJs(cdp, 'location.pathname'), sentKeys, lastPatch: lastPatch.slice(0, 200) };
 const patchFile = await shot(cdp, `probe-${++n}-patch-body`);
 judge(
-  '٩) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
+  '١٠) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
   [
     ...(edited?.ok ? [] : [`حقل العنوان مش موجود (${edited?.reason ?? ''})`]),
     ...(clickedSave?.ok ? [] : [`الحفظ ماتضغطش (${clickedSave?.reason ?? ''})`]),
@@ -500,7 +570,7 @@ await sleep(2000);
 const expiredState = await evalJs(cdp, READ_FILING);
 const expiredFile = await shot(cdp, `probe-${++n}-expired`);
 judge(
-  '١٠) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  '١١) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
   [
     ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
     ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
@@ -517,7 +587,7 @@ await sleep(1200);
 const freshState = await evalJs(fresh, READ_FILING);
 const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
 judge(
-  '١١) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  '١٢) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
   [
     ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
     ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),

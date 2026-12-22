@@ -7,8 +7,10 @@
       "amount": "25000.00",
       "paid": "12500.00",
       "status": "PAID",
+      "caseId": "case-syn-1",
       "caseNumber": "2026/341",
       "clientName": "شركة النيل للتجارة",
+      "dueDate": "2026-12-31T00:00:00.000Z",
       "createdAt": "2026-11-02T10:00:00Z"
     },
     {
@@ -18,10 +20,12 @@
       "amount": "1400.00",
       "paid": "0.00",
       "status": "PARTIAL",
+      "caseId": "case-syn-2",
       "caseNumber": "2026/287",
       "clientName": "محمد عبد الرحمن",
-      "createdAt": "2026-12-01T12:00:00Z",
-      "remaining": "1400.00"
+      "dueDate": "2026-12-01T00:00:00.000Z",
+      "remaining": "1400.00",
+      "createdAt": "2026-12-01T12:00:00Z"
     },
     {
       "id": "f3",
@@ -30,10 +34,29 @@
       "amount": "6000.00",
       "paid": "6000.00",
       "status": "UNPAID",
+      "caseId": "case-syn-3",
       "caseNumber": "2026/190",
       "clientName": "مؤسسة الدلتا",
+      "dueDate": "2027-01-15T00:00:00.000Z",
       "createdAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "f4",
+      "kind": "EXPENSE",
+      "title": "إيجار المكتب — ديسمبر",
+      "amount": "5000.00",
+      "paid": "0.00",
+      "status": "UNPAID",
+      "caseId": null,
+      "caseNumber": null,
+      "clientName": null,
+      "dueDate": "2026-12-25T00:00:00.000Z",
+      "createdAt": "2026-12-01T09:00:00Z"
     }
   ],
+  "total": 4,
+  "page": 1,
+  "limit": 200,
+  "hasMore": false,
   "_synthetic": true
 }

@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth';
 import { feeKindLabel } from '../kinds';
 import { api, errorText } from '@/lib/api';
 import { Card, ChipBar, Field, Notice, Pill, Sheet, styles as s } from '@/features/ui/kit';
-import { dateYMD, egp, isOverdue, num } from '@/features/ui/format';
+import { dateOnlyUTC, egp, isOverdueDate, num } from '@/features/ui/format';
 import { can } from '@/lib/permissions';
 
 export type Fee = {
@@ -90,7 +90,7 @@ export function FeeTable({
     const open = fees.filter((f) => f.status !== 'PAID' && f.status !== 'CANCELLED');
     return {
       open: open.length,
-      overdue: open.filter((f) => isOverdue(f.dueDate)).length,
+      overdue: open.filter((f) => isOverdueDate(f.dueDate)).length,
       paid: fees.filter((f) => f.status === 'PAID').length,
       // البند العام = الخادم رجّع `caseId: null`. لو الحقل مش موجود في الرد أصلاً
       // مفيش تصفية — الغياب «مش معروف»، مش «عام».
@@ -106,7 +106,7 @@ export function FeeTable({
       .filter((f) => {
         if (filter === 'open') return f.status !== 'PAID' && f.status !== 'CANCELLED';
         if (filter === 'paid') return f.status === 'PAID';
-        if (filter === 'overdue') return f.status !== 'PAID' && isOverdue(f.dueDate);
+        if (filter === 'overdue') return f.status !== 'PAID' && isOverdueDate(f.dueDate);
         if (filter === 'general') return f.caseId === null;
         return true;
       })
@@ -186,7 +186,7 @@ export function FeeTable({
               {rows.map((f) => {
                 // الليبل من الخادم الأول؛ ولو مش موجود مفيش كود خام في الشاشة.
                 const st = STATUS[f.status] ?? { label: f.statusLabel ?? 'حالة مش معروفة', tone: 'muted' as const };
-                const late = f.status !== 'PAID' && isOverdue(f.dueDate);
+                const late = f.status !== 'PAID' && isOverdueDate(f.dueDate);
                 return (
                   <tr key={f.id}>
                     <td data-label="البيان">
@@ -223,7 +223,7 @@ export function FeeTable({
                       </div>
                     </td>
                     <td data-label="الاستحقاق" data-late={late ? 'true' : undefined} className={late ? `${s.num} ${s.dangerText}` : s.num}>
-                      {f.dueDate ? dateYMD(f.dueDate) : '—'}
+                      {f.dueDate ? dateOnlyUTC(f.dueDate) : '—'}
                     </td>
                     <td data-label="إجراء">
                       {f.status === 'PAID' || f.status === 'CANCELLED' ? (

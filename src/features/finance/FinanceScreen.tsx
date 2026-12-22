@@ -22,8 +22,16 @@ type Summary = {
 export function FinanceScreen() {
   const load = useCallback(async () => {
     // الرسوم مسار ثانوي: فشله مش «مفيش رسوم» — بيتسجّل وبيتعرض في الجدول.
-    const [summary, fees] = await Promise.all([api<Summary>('/finance/summary'), tryApi<unknown>('/fees?limit=300')]);
-    return { summary, fees: listOf<Fee>(fees.value), feesFailed: !fees.ok };
+    // الغلاف بيرجّع `total` (عدد كل البنود مش الصفحة) — ومنه بنقول «عرض ٣ من ٢٠».
+    // والسقف ٢٠٠، فمطلبهوش بـ٣٠٠ وانت متوقع ٣٠٠.
+    const [summary, fees] = await Promise.all([api<Summary>('/finance/summary'), tryApi<unknown>('/fees?limit=200')]);
+    const envelope = (fees.value ?? {}) as { total?: number };
+    return {
+      summary,
+      fees: listOf<Fee>(fees.value),
+      feesTotalCount: typeof envelope.total === 'number' ? envelope.total : null,
+      feesFailed: !fees.ok,
+    };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
@@ -42,6 +50,21 @@ export function FinanceScreen() {
   // الدفعة بتتسجل بحالة PENDING لحد ما تعتمد، والبند مش بيتحسب مدفوع قبل كده.
   // من غير السطر ده الشاشة بتقول «دفعة مسجلة» والمستخدم فاكر إن الفلوس اتحصّلت.
   const pendingPayments = payments.filter((p) => p.status === 'PENDING');
+
+  // **الأرقام لازم تتقابل مع بعضها.** الملخص بيغطي كل بنود المكتب، والجدول بيعرض
+  // اللي رجع من `/fees`. من غير السطر ده المكتب بيشوف «متبقي ٦٢٧٥٠» وتحته ٣ بنود
+  // مجموعها ٧٤٠٠ ومفيش حاجة تقول ليه. الشاشة بتقول كام بند مش معروض، ولو العدد
+  // مطابق والمجموع مختلف بتقول إن ده تناقض في البيانات — مش بتخبّيه.
+  // العدد من غلاف `/fees` (`total`)، ولو مش موجود من ملخص الأنواع — والاتنين من الخادم.
+  const summaryFeeCount = byKind.reduce((acc, k) => acc + Number(k.n || 0), 0);
+  const serverFeeCount = data?.feesTotalCount ?? summaryFeeCount;
+  const shownCount = fees.length;
+  // الجمع بالقروش (أعداد صحيحة) مش float — «١٥٠٠.٠٠» نص من الخادم.
+  const toCents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
+  const shownTotalCents = fees.reduce((acc, f) => acc + toCents(f.amount), 0);
+  const shownTotal = shownTotalCents / 100;
+  const hiddenCount = Math.max(0, serverFeeCount - shownCount);
+  const totalsMismatch = serverFeeCount > 0 && shownCount === serverFeeCount && shownTotalCents !== toCents(totals?.feesTotal);
 
   return (
     <div className={s.page}>
@@ -175,6 +198,16 @@ export function FinanceScreen() {
         </Card>
 
         <FeeTable fees={fees} loading={loading} failed={!!error || feesFailed} onPaid={reload} />
+
+        {loading || error || feesFailed ? null : (
+          <Notice tone={totalsMismatch ? 'error' : 'info'}>
+            {totalsMismatch
+              ? `أرقام الملخص مش مطابقة لمجموع البنود: الجدول مجموعه ${egp(shownTotal)} والملخص ${egp(totals?.feesTotal)} — تناقض في البيانات، بلّغ الإدارة قبل ما تعتمد على الأرقام.`
+              : hiddenCount > 0
+                ? `البنود المحمّلة: ${num(shownCount)} من ${num(serverFeeCount)} بند — ${num(hiddenCount)} بند مش معروض هنا. مجموع المعروض ${egp(shownTotal)} من ${egp(totals?.feesTotal)}.`
+                : `البنود المحمّلة: ${num(shownCount)} بند — مجموعها ${egp(shownTotal)}، ومطابق لإجمالي الملخص. (الجدول تحت بيتصفّى، والعدد المعروض دلوقتي مكتوب على شرائح التصفية.)`}
+          </Notice>
+        )}
 
         {error ? null : (
           <Card title="آخر الدفعات" bodyless>

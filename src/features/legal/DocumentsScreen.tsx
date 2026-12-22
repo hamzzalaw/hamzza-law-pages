@@ -41,8 +41,11 @@ type CaseOpt = { id: string; caseNumber: string; caseYear: number; clientName?: 
 
 // The server's own limits. They are shown before a file is picked, not after a
 // rejection, and the server stays the judge: its Arabic message is printed as-is.
-const MAX_FILE = 8 * 1024 * 1024;
-const MAX_BATCH = 12 * 1024 * 1024;
+// **حدود الخادم بالحرف** (p9): ٢٠ ميجا للملف · ٦٠ ميجا للدفعة · ٢٠ ملف.
+// كانت ٨/١٢ — والشاشة كانت بترفض ملف ١٠ ميجا الخادم بيقبله. رقمين مختلفين على
+// نفس الشاشة أسوأ من رقم واحد غلط.
+const MAX_FILE = 20 * 1024 * 1024;
+const MAX_BATCH = 60 * 1024 * 1024;
 const MAX_FILES = 20;
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,.doc,.docx';
 
@@ -104,8 +107,8 @@ export function DocumentsScreen() {
     if (queue.length === 0) return;
     const total = queue.reduce((sum, q2) => sum + q2.file.size, 0);
     const tooBig = queue.find((q2) => q2.file.size > MAX_FILE);
-    if (tooBig) return setUploadError(`${tooBig.file.name} أكبر من ٨ ميجا — الخادم بيرفضه.`);
-    if (total > MAX_BATCH) return setUploadError('مجموع الملفات أكبر من ١٢ ميجا — قسّمهم على دفعتين.');
+    if (tooBig) return setUploadError(`${tooBig.file.name} أكبر من الحد المسموح (٢٠ ميجابايت للملف) — الخادم بيرفضه برسالة ٤١٣.`);
+    if (total > MAX_BATCH) return setUploadError('مجموع الملفات أكبر من ٦٠ ميجا — قسّمهم على دفعتين.');
 
     setUploading(true);
     setUploadError(null);
@@ -148,7 +151,7 @@ export function DocumentsScreen() {
       <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => accept(e.target.files)} />
 
       <Card>
-        <CardHeader title="رفع دفعة" subtitle="PDF، JPG، PNG، DOC، DOCX — ٨ ميجا للملف، ١٢ ميجا للدفعة، ٢٠ ملف" />
+        <CardHeader title="رفع دفعة" subtitle="PDF، JPG، PNG، DOC، DOCX — ٢٠ ميجا للملف، ٦٠ ميجا للدفعة، ٢٠ ملف" />
         <div
           onDragOver={(e) => {
             e.preventDefault();

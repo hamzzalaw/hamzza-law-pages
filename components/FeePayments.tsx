@@ -42,8 +42,14 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
 
   const load = useCallback(async () => {
     try {
-      const res = await api<{ fee: { amount: string; paid: string }; items: Payment[] }>(`/fees/${feeId}/payments`);
-      setData(res);
+      const res = await api<{ fee?: { amount: string; paid: string } | null; items?: Payment[] }>(`/fees/${feeId}/payments`);
+      // الخادم بيرجّع `{fee, items}`. أي شكل تاني (مصفوفة مثلًا) كان بيوقع الصفحة
+      // كلها على حد الخطأ: «الصفحة محتاجة تحميل من جديد» على شاشة المالية.
+      if (!res || !res.fee) {
+        setError('رد غير متوقع من الخادم على دفعات البند — جرّب تحديث الصفحة.');
+        return;
+      }
+      setData({ fee: res.fee, items: Array.isArray(res.items) ? res.items : [] });
       setError(null);
     } catch (e) {
       setError(errorText(e));
