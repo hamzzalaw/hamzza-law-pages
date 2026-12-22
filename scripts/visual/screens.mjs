@@ -33,6 +33,22 @@ export const SCREENS = [
   'portal/cases',
   'portal/invoices',
   'portal/messages',
+  'account/security',
+  'admin',
+  'admin/backups',
+  'admin/categories',
+  'admin/devices',
+  'admin/users/deleted',
+  'appeals',
+  'bookmarks',
+  'bookmarks/view',
+  'calendar',
+  'cases/bin',
+  'documents/bin',
+  'experts',
+  'reports/roll',
+  'sessions/worklist',
+  'two-factor',
 ];
 
 // شاشات مبتجيبش بيانات أول ما تفتح (فورم أو معاينة بتستنى ضغطة) — مينفعش يكون
