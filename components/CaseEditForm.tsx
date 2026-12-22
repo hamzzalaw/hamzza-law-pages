@@ -16,8 +16,18 @@ import { Spinner } from '@/components/ui';
 
 type Ref = { courts: Array<{ id: string; name: string }>; categories: Array<{ id: string; nameAr: string }> };
 
+type PartyRow = {
+  id?: string;
+  clientId?: string | null;
+  name: string;
+  role: 'CLIENT' | 'OPPONENT';
+  legalCapacity?: string | null;
+  isPrimary?: boolean;
+};
+
 type CaseRow = {
   id: string;
+  parties?: PartyRow[];
   internalNumber?: string | null;
   caseNumber?: string | number | null;
   caseYear?: number | null;
@@ -113,6 +123,12 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
   const [form, setForm] = useState<Form | null>(null);
   const [ref, setRef] = useState<Ref>({ courts: [], categories: [] });
   const [lawyers, setLawyers] = useState<Array<{ id: string; name: string }>>([]);
+  // أطراف القضية بتتبعت للمخزن كمجموعة كاملة (مش دمج)، فبنعدّلها هنا في نفس الفورم
+  // وبنبعت المجموعة كلها في حفظ واحد — مفيش حفظ تاني ولا نسخة قديمة.
+  const [clientId, setClientId] = useState('');
+  const [opponents, setOpponents] = useState<string[]>([]);
+  const [clients, setClients] = useState<Array<{ id: string; fullName: string }>>([]);
+  const [clientsFailed, setClientsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [refsFailed, setRefsFailed] = useState(false);
@@ -123,7 +139,12 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
   const { me } = useAuth();
   const canEdit = can(me?.permissions, 'case:update');
   // خروج وفيه تعديلات مش محفوظة = شغل بيضيع بصمت. نفس حارس فورم الإنشاء.
-  const dirty = !!form && !!original && JSON.stringify(form) !== JSON.stringify(toForm(original));
+  const clientId0 = original?.parties?.find((p) => p.role === 'CLIENT' && p.clientId)?.clientId ?? '';
+  const opponents0 = (original?.parties ?? []).filter((p) => p.role === 'OPPONENT').map((p) => p.name ?? '');
+  const partiesDirty =
+    !!original &&
+    (clientId !== clientId0 || JSON.stringify(opponents.map((n) => n.trim()).filter(Boolean)) !== JSON.stringify(opponents0));
+  const dirty = !!form && !!original && (JSON.stringify(form) !== JSON.stringify(toForm(original)) || partiesDirty);
   const { dialog } = useLeaveGuard(dirty);
 
   useEffect(() => {
@@ -135,6 +156,9 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
         if (!alive) return;
         setOriginal(row);
         setForm(toForm(row));
+        const ps = row.parties ?? [];
+        setClientId(ps.find((p) => p.role === 'CLIENT' && p.clientId)?.clientId ?? '');
+        setOpponents(ps.filter((p) => p.role === 'OPPONENT').map((p) => p.name ?? ''));
       } catch (e) {
         if (alive) setError(errorText(e));
       }
@@ -150,6 +174,15 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
         failed = true;
         return null;
       });
+      const cls = await api<unknown>('/clients').catch(() => {
+        failed = true;
+        return null;
+      });
+      if (alive) {
+        setClientsFailed(!Array.isArray(cls));
+        const rows = Array.isArray(cls) ? (cls as Array<{ id: string; fullName: string }>) : [];
+        setClients(rows.map((c) => ({ id: c.id, fullName: c.fullName })));
+      }
       if (alive) setRefsFailed(failed);
       if (alive) {
         const rows = Array.isArray(users) ? users : [];
@@ -205,8 +238,13 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
       return;
     }
     const changed = changedFields();
-    if (changed.length === 0) {
+    if (changed.length === 0 && !partiesDirty) {
       setFlash('مفيش تغييرات تحفظها.');
+      return;
+    }
+    // الخادم بيرفض ٤٠٠ لو مفيش طرف CLIENT مربوط بـclientId — بنمنع الحفظ قبل ما نروح.
+    if (partiesDirty && !clientId) {
+      setError('لازم تختار الموكل من القايمة — القضية مش بتتحفظ من غير موكل مربوط.');
       return;
     }
     setBusy(true);
@@ -217,6 +255,16 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
         if (k === 'caseYear') body[k] = v ? Number(v) : null;
         else if (k === 'claimAmount') body[k] = v === '' ? null : v;
         else body[k] = v === '' ? null : v;
+      }
+      if (partiesDirty) {
+        const chosen = clients.find((c) => c.id === clientId);
+        body.parties = [
+          { clientId, name: chosen?.fullName ?? '', role: 'CLIENT', isPrimary: true },
+          ...opponents
+            .map((n) => n.trim())
+            .filter(Boolean)
+            .map((name) => ({ name, role: 'OPPONENT' })),
+        ];
       }
       await api(`/cases/${caseId}`, { method: 'PATCH', body });
       // Read it back: the server decides what it accepted, and the screen reports
@@ -255,7 +303,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <Link href={`/cases/view/?id=${encodeURIComponent(caseId)}`} className="btn-ghost">
             رجوع للقضية
           </Link>
-          <button type="submit" form="case-edit" className="btn-gold" disabled={busy || changed.length === 0}>
+          <button type="submit" form="case-edit" className="btn-gold" disabled={busy || (changed.length === 0 && !partiesDirty)}>
             {busy ? 'جارٍ الحفظ…' : 'حفظ التعديلات'}
           </button>
         </div>
@@ -392,14 +440,54 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <textarea value={form.notes} onChange={set('notes')} rows={2} className="input" />
         </label>
 
-        <div className="md:col-span-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-xs text-[var(--warning-ink)]">
-          الموكل والخصوم بيتحددوا وقت تسجيل القضية، و<strong>مفيش شاشة لتعديلهم لسه</strong> — لا هنا ولا في صفحة
-          القضية. لو اسم خصم اتكتب غلط، التصحيح محتاج شاشة أطراف (الخادم بيستقبل <span dir="ltr">parties</span> كمجموعة
-          كاملة وبيرفض قضية من غير موكل).
+        <div className="md:col-span-3 rounded-lg border border-[var(--border)] bg-[var(--surface-sunken)] p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="label mb-0">أطراف القضية</span>
+            <span className="text-[11px] text-[var(--text-subtle)]">بتتحفظ مع باقي التعديلات في حفظ واحد</span>
+          </div>
+          <label className="block">
+            <span className="text-xs text-[var(--text-subtle)]">الموكل *</span>
+            <select value={clientId} onChange={(e) => setClientId(e.target.value)} className="input">
+              <option value="">— اختر الموكل —</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.fullName}
+                </option>
+              ))}
+              {/* الموكل الحالي مش في القايمة (قايمة فشلت أو الموكل مش نشط): بنعرضه زي ما هو
+                  عشان مايتغيّرش غصب عن المكتب. */}
+              {clientId && !clients.some((c) => c.id === clientId) ? <option value={clientId}>الموكل الحالي</option> : null}
+            </select>
+            {clientsFailed ? (
+              <span className="mt-1 block text-[11px] font-semibold text-[var(--warning-ink)]">
+                تعذّر تحميل قايمة الموكلين — القايمة ناقصة عشان الطلب فشل، مش عشان مفيش موكلين.
+              </span>
+            ) : null}
+          </label>
+          <div className="mt-3">
+            <span className="text-xs text-[var(--text-subtle)]">الخصوم</span>
+            {opponents.length === 0 ? <p className="muted mt-1 text-xs">مفيش خصوم مسجلين.</p> : null}
+            {opponents.map((name, i) => (
+              <div key={i} className="mt-1 flex gap-2">
+                <input
+                  value={name}
+                  onChange={(e) => setOpponents((o) => o.map((x, j) => (j === i ? e.target.value : x)))}
+                  className="input"
+                  placeholder="اسم الخصم"
+                />
+                <button type="button" className="btn-ghost" onClick={() => setOpponents((o) => o.filter((_, j) => j !== i))}>
+                  حذف
+                </button>
+              </div>
+            ))}
+            <button type="button" className="btn-ghost mt-2" onClick={() => setOpponents((o) => [...o, ''])}>
+              إضافة خصم
+            </button>
+          </div>
         </div>
         {changed.length > 0 ? (
           <div className="md:col-span-3 rounded-lg border border-[color-mix(in_srgb,var(--brand-navy)_15%,transparent)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text)]">
-            هيتغير: {changed.map((k) => FIELDS.find((f) => f.key === k)?.label ?? k).join('، ')}
+            هيتغير: {[...changed.map((k) => FIELDS.find((f) => f.key === k)?.label ?? k), ...(partiesDirty ? ['أطراف القضية'] : [])].join('، ')}
           </div>
         ) : null}
       </form>
