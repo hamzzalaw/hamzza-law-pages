@@ -14,6 +14,7 @@ import { ShareLinkButton } from '@/components/ShareLink';
 import { COPY_FORMS, counted } from '@/lib/ar';
 import { Modal } from '@/components/ds';
 import { signState } from '@/lib/doc-sign';
+import { textStatusBadge } from '@/lib/text-status';
 
 type Doc = {
   id: string;
@@ -349,17 +350,14 @@ export function DocumentsScreen() {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge tone="neutral">v{d.version}</Badge>
-                          {/* `unreadable` = الملف مفيهوش طبقة نص (صورة ممسوحة)، فالبحث
-                              جوّه المستند مش هيلاقيه — معلومة بتغيّر قرار المحامي. */}
-                          {d.textStatus === 'unreadable' ? (
-                            <span title="الملف صورة ممسوحة ومفيش نص مستخرج — البحث جوّاه مش هيلاقيه">
-                              <Badge tone="warning">مش قابل للبحث</Badge>
-                            </span>
-                          ) : d.textStatus === 'pending' ? (
-                            <span title="استخراج النص لسه ما خلصش">
-                              <Badge tone="info">بيتقرأ</Badge>
-                            </span>
-                          ) : null}
+                          {(() => {
+                            const b = textStatusBadge(d.textStatus);
+                            return b ? (
+                              <span title={b.hint}>
+                                <Badge tone={b.tone}>{b.label}</Badge>
+                              </span>
+                            ) : null;
+                          })()}
                         </div>
                       </td>
                       <td className="px-4 py-3">{dateYMD(d.uploadedAt)}</td>
@@ -424,15 +422,14 @@ export function DocumentsScreen() {
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold">{d.title}</span>
                     <span className="flex flex-wrap items-center gap-1.5">
-                      {d.textStatus === 'unreadable' ? (
-                        <span title="الملف صورة ممسوحة ومفيش نص مستخرج — البحث جوّاه مش هيلاقيه">
-                          <Badge tone="warning">مش قابل للبحث</Badge>
-                        </span>
-                      ) : d.textStatus === 'pending' ? (
-                        <span title="استخراج النص لسه ما خلصش">
-                          <Badge tone="info">بيتقرأ</Badge>
-                        </span>
-                      ) : null}
+                      {(() => {
+                        const b = textStatusBadge(d.textStatus);
+                        return b ? (
+                          <span title={b.hint}>
+                            <Badge tone={b.tone}>{b.label}</Badge>
+                          </span>
+                        ) : null;
+                      })()}
                       <Badge tone="neutral">v{d.version}</Badge>
                     </span>
                   </div>

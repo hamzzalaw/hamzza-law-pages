@@ -1,6 +1,7 @@
 'use client';
 
 import { BASE_PATH } from './base';
+import { serverMessage } from './server-message';
 import { ar, fill } from '../src/i18n/ar.ts';
 
 // The static site talks to the Cloudflare Worker API from the browser.
@@ -206,6 +207,11 @@ export function errorText(e: unknown): string {
     if (code && byCode[code]) return fill(byCode[code], params);
     const byPermission = (E.byPermission ?? {}) as Record<string, string>;
     if (e.status === 403) return fill(byPermission[code ?? 'default'] ?? byPermission.default ?? E.genericCode, params);
+    // رسالة الخادم بتغلب رسالة الحالة العامة: «الميعاد مالوش تاريخ انتهاء معتمد —
+    // اعتمد التاريخ الأول» كانت بتتحول لـ«بيانات الطلب غير مكتملة…»، فالمحامي
+    // يدوّر في الحقول والمشكلة مش فيها.
+    const serverMsg = serverMessage(b);
+    if (serverMsg) return serverMsg;
     const byStatus = (E.byStatus ?? {}) as Record<string, string>;
     const statusText = byStatus[String(e.status)];
     if (statusText) return fill(statusText, params);

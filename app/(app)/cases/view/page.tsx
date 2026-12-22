@@ -9,6 +9,7 @@ import { asset } from '@/lib/base';
 import { d, dt, money, t } from '@/lib/format';
 import { arNum, daysLeftText } from '@/lib/ar';
 import { Empty, Section, Spinner, StatusBadge } from '@/components/ui';
+import { Badge } from '@/components/ds';
 import { DownloadButton } from '@/components/DownloadButton';
 import { CancelSession } from '@/components/CancelSession';
 import { DecisionForm } from '@/components/DecisionForm';
@@ -25,6 +26,7 @@ import { CaseExportButton } from '@/components/CaseExportButton';
 import { CaseDecisions, type CaseDecision } from '@/components/CaseDecisions';
 import { Slot } from '@/components/slots';
 import { signState, type SignFields } from '@/lib/doc-sign';
+import { textStatusBadge } from '@/lib/text-status';
 
 type Party = { id: string; name: string; role: 'CLIENT' | 'OPPONENT'; legalCapacity?: string | null; isPrimary?: boolean; notes?: string | null };
 
@@ -78,6 +80,9 @@ type Doc = {
   version: number;
   visibleToClient?: boolean;
   uploadedByName?: string | null;
+  // نفس حقل الأرشيف: حالة استخراج النص. المحامي بيبص على مستندات القضية أكتر
+  // من الأرشيف، والمعلومة كانت في شاشة واحدة بس.
+  textStatus?: string | null;
 };
 
 type CaseDetail = {
@@ -496,7 +501,17 @@ function CaseInner() {
                 {docs.map((doc) => (
                   <tr key={doc.id}>
                     <td className="font-semibold">
-                      {doc.title}
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {doc.title}
+                        {(() => {
+                          const b = textStatusBadge(doc.textStatus);
+                          return b ? (
+                            <span title={b.hint}>
+                              <Badge tone={b.tone}>{b.label}</Badge>
+                            </span>
+                          ) : null;
+                        })()}
+                      </span>
                       <span className="block text-xs text-[var(--text-subtle)]">{doc.fileName}{doc.version > 1 ? ` — إصدار ${doc.version}` : ''}</span>
                     </td>
                     <td className="whitespace-nowrap text-xs">{Math.max(1, Math.round(doc.byteSize / 1024))} ك.ب</td>

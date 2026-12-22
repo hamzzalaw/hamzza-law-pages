@@ -56,6 +56,24 @@
    "pendingSigner": null,
    "textStatus": "done",
    "textChars": 1420
+  },
+  {
+   "id": "doc-unknown",
+   "title": "مستند بحالة استخراج غير معروفة",
+   "fileName": "scan.pdf",
+   "mimeType": "application/pdf",
+   "byteSize": 482311,
+   "uploadedAt": "2026-12-18T10:12:00Z",
+   "version": 2,
+   "caseId": "c1",
+   "caseNumber": "1245",
+   "uploadedByName": "موظف إداري",
+   "visibleToClient": true,
+   "isSigned": true,
+   "signedAt": "2026-12-18T14:20:00Z",
+   "pendingSigner": null,
+   "textStatus": "scanning",
+   "textChars": 0
   }
  ],
  "_synthetic": true,
