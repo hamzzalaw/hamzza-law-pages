@@ -8,6 +8,31 @@ MODE = os.environ.get('MOCK_MODE','data')
 FIX = os.path.join(ROOT, 'fixtures')
 LOG = os.path.join(ROOT, 'logs', 'requests.log')
 
+# فشل حسب الطلب: الملف ده بيكتبه اللي بيشغّل الفحص، وكل طلب بيتقرا منه.
+# الشكل: {"<METHOD> <path>": {"code": 400, "message": "..."}} — أو {"<path>": {...}}
+# وبيتنضف بعد كل سيناريو، فالفشل بيبقى مقصود ومحدود مش وضع عام.
+FAIL_FILE = os.environ.get('MOCK_FAIL_FILE', '/tmp/mock-fail.json')
+
+def failure_for(method, path):
+    try:
+        with open(FAIL_FILE) as fh:
+            rules = json.load(fh)
+    except Exception:
+        return None
+    for key in (f'{method} {path}', path):
+        rule = rules.get(key)
+        if rule:
+            return rule
+    # دعم `*` في أي مكان: "POST /deadlines/*/filing" — عشان الفحص مايحتاجش يعرف الـid.
+    target = f'{method} {path}'
+    for key, rule in rules.items():
+        if '*' not in key:
+            continue
+        pattern = re.escape(key).replace('\\*', '.*')
+        if re.fullmatch(pattern, target) or re.fullmatch(pattern, path):
+            return rule
+    return None
+
 def key_for(path):
     p = path.strip('/').replace('/', '__')
     p = re.sub(r'[^A-Za-z0-9_.-]', '_', p)
@@ -34,6 +59,14 @@ class H(BaseHTTPRequestHandler):
         if not path.startswith('/api'): return self._json(404, {'message':'not api'})
         sub = path[4:] or '/'
         with open(LOG,'a') as f: f.write(f'{method} {self.path}\n')
+        # الفشل المقصود بيتحسب قبل أي حاجة تانية (وقبل وضع error العام).
+        rule = failure_for(method, sub)
+        if rule:
+            code = int(rule.get('code', 400))
+            payload = rule.get('body')
+            if payload is None:
+                payload = {'message': rule.get('message', 'فشل مقصود من الـmock')}
+            return self._json(code, payload)
         if sub.rstrip('/') == '/auth/me':
             return self._json(200, json.load(open(os.path.join(FIX,'_me.json'))))
         if MODE == 'partial' and sub.startswith('/holidays/proposed'):
