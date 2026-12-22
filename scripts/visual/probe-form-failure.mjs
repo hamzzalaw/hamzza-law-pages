@@ -1,26 +1,42 @@
 #!/usr/bin/env node
-// اختبار سلوكي: «الفورم بيرفض → البانل بيفضل مفتوح والرسالة مرئية».
+// اختبار سلوكي للفورمات: «الفورم بيرفض → البانل بيفضل مفتوح والرسالة مرئية»،
+// و«الفاضي مش غلط لما الخادم بيقبله».
 //
-// العيب اللي بيمنعه (جولة قبول ٢٢ ديسمبر): «سجّل الإيداع» برقم إيصال فاضي —
-// المراجع شاف البانل بيتقفل و«مفيش رسالة» والمواعيد زي ما هي.
+// **قاعدة الجولة (٢٢ ديسمبر، بعد تصحيح المراجع):** رسالة الخادم في أي fixture
+// لازم تكون **نص الخادم الحقيقي**، مش نص من عندنا. الحالة اللي كانت اسمها
+// «إيصال فاضي = فشل» بقت **حالة نجاح** — الخادم بيولّد رقم الإيصال لو الحقل فاضي.
+// اللي بيفضل فشل: إيصال مكرر (٤٠٩) · قضية مؤرشفة (٤٠٩) · ٤٠٠ حقل غير معروف · ٥٠٠ · ٤٠١.
 //
-// الفحص ده **سلوك مش سمات**: بيدوس الزرار فعلاً، بيفرّغ الحقول **تفريغ حقيقي**
-// (setter الأصلي + حدث input، لأن الحقول متحكَّم فيها بـReact)، بيتأكد إن القيمة
+// الفحص **سلوك مش سمات**: بيدوس الزرار فعلاً، بيفرّغ الحقول **تفريغ حقيقي**
+// (setter الأصلي + input/change، لأن الحقول متحكَّم فيها بـReact)، بيتأكد إن القيمة
 // بقت "" قبل الإرسال، وبيقرا من الـDOM بعد الرد: البانل لسه موجود؟ فيه نص خطأ
-// **مرئي**؟ بسمّي الحقل؟ + لقطة لكل سيناريو.
+// **مرئي**؟ + لقطة لكل سيناريو.
 //
-// الـmock بيتحكم فيه من `/tmp/mock-fail.json` (شوف mock-api.py) فبنقدر نجرب
-// ٤٠٠ برسالة محددة · ٥٠٠ · ٤٠١ · ونجاح — من غير أي جلسة حقيقية.
+// الفحص بيغطي: فورم «سجّل الإيداع» (مواعيد) وفورم «تسجيل دفعة» (مالية)،
+// وكمان إشعار «انتهت جلستك» على شاشة الدخول (بيظهر بعد ٤٠١ · ومابيظهرش في تاب جديد).
 //
 // التشغيل: node scripts/visual/probe-form-failure.mjs   (محتاج out/ + mock على 8444)
 import { spawn } from 'node:child_process';
-import { writeFileSync, rmSync } from 'node:fs';
+import { writeFileSync, rmSync, mkdirSync } from 'node:fs';
 
 const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
 const PREFIX = '/hamzza-law-pages';
 const FAIL_FILE = process.env.MOCK_FAIL_FILE ?? '/tmp/mock-fail.json';
+const SHOT_DIR = process.env.SHOT_DIR ?? '/downloads';
 const PORT = 9339;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// نصوص الخادم الحقيقية (من api-contracts.md) — مش نصوص من عندنا.
+const SERVER = {
+  unknownField: 'حقل غير معروف: receiptNo — المقبول: authority · documentId · filedAt · kind · method · notes · referenceNo',
+  duplicateReceipt: 'رقم الإيصال مستخدم بالفعل',
+  archivedCase: 'القضية مؤرشفة — مينفعش تسجل أو تعدّل ماليّة عليها',
+  overBalance: 'الدفعة أكبر من الرصيد المتبقي',
+  filingFailed: 'تعذّر تسجيل الإيداع — جرّب تاني',
+  sessionExpired: 'انتهت الجلسة، سجّل الدخول تاني',
+};
+
+mkdirSync(SHOT_DIR, { recursive: true });
 
 class Cdp {
   constructor(ws) {
@@ -74,25 +90,42 @@ if (!version) {
   process.exit(1);
 }
 
-const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
-const ws = new WebSocket(target.webSocketDebuggerUrl);
-await new Promise((res, rej) => {
-  ws.addEventListener('open', res, { once: true });
-  ws.addEventListener('error', rej, { once: true });
-});
-const cdp = new Cdp(ws);
-await cdp.send('Page.enable');
-await cdp.send('Runtime.enable');
-await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false });
+/** تاب جديد بجلسة CDP خاصة — لازم عشان «تاب جديد» يبقى تاب فعلاً مش نفس التاب. */
+async function connect(url) {
+  const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res, rej) => {
+    ws.addEventListener('open', res, { once: true });
+    ws.addEventListener('error', rej, { once: true });
+  });
+  const cdp = new Cdp(ws);
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false });
+  if (url) {
+    await cdp.send('Page.navigate', { url });
+    await sleep(2500);
+  }
+  return cdp;
+}
 
-const evalJs = async (expression) => {
-  const r = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+const cdp = await connect();
+
+const evalJs = async (c, expression) => {
+  const r = await c.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' ' + (r.exceptionDetails.exception?.description ?? ''));
   return r.result?.value;
 };
 
-// تفريغ حقيقي لكل حقل: setter الأصلي + input/change، وبنقرا القيمة بعدها ونتأكد.
-const CLEAR_FIELDS = `(() => {
+async function shot(c, name) {
+  const s = await c.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  const file = `${SHOT_DIR}/${name}.png`;
+  writeFileSync(file, Buffer.from(s.data, 'base64'));
+  return file;
+}
+
+// ---------- فورم الإيداع (مواعيد) ----------
+const CLEAR_FILING = `(() => {
   const form = [...document.querySelectorAll('form')].find((f) => /الإيداع/.test(f.textContent || ''));
   if (!form) return { ok: false, reason: 'مفيش فورم إيداع' };
   const setNativeValue = (el, value) => {
@@ -103,23 +136,19 @@ const CLEAR_FIELDS = `(() => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   };
   const fields = [...form.querySelectorAll('input, select, textarea')].filter((el) => el.type !== 'hidden');
-  // سيناريو المراجع: **رقم الإيصال فاضي والتاريخ صحيح**. لو فرّغنا التاريخ كمان،
-  // الفاليديشن المحلي بيمنع الإرسال قبل ما الطلب يروح — فالسيناريو مايتقاسش أصلًا.
   const labelOf = (el) => (el.closest('label')?.querySelector('span')?.textContent || '').trim();
   const receipt = fields.find((el) => /الإيصال|المرجع/.test(labelOf(el)));
   if (receipt) setNativeValue(receipt, '');
   const after = fields.map((el) => ({
-    label: (el.closest('label')?.querySelector('span')?.textContent || '').trim().split('*').join(''),
-    tag: el.tagName.toLowerCase(),
+    label: labelOf(el).split('*').join('').trim(),
     value: el.value,
-    placeholder: el.getAttribute('placeholder') || '',
     required: !!el.required,
     valid: el.validity ? el.validity.valid : null,
   }));
   return { ok: true, fields: after };
 })()`;
 
-const SUBMIT = `(() => {
+const SUBMIT_FILING = `(() => {
   const form = [...document.querySelectorAll('form')].find((f) => /الإيداع/.test(f.textContent || ''));
   if (!form) return { ok: false };
   const submit = form.querySelector('button[type="submit"], button:not([type])');
@@ -128,96 +157,263 @@ const SUBMIT = `(() => {
   return { ok: true };
 })()`;
 
-const READ_STATE = `(() => {
+const READ_FILING = `(() => {
   const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
   const panel = [...document.querySelectorAll('form')].find((f) => /الإيداع/.test(f.textContent || ''));
   const alerts = [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim());
-  const danger = [...document.querySelectorAll('[class*="danger"], [class*="warning"]')].filter(visible).map((e) => (e.textContent || '').trim());
-  const texts = [...alerts, ...danger].filter((t) => t.length > 2);
   return {
     panelOpen: visible(panel),
-    texts: texts.slice(0, 4),
-    hasVisibleError: texts.length > 0,
-    namesField: texts.some((t) => /مطلوب|الإيصال|المرجع|تاريخ|الدخول/.test(t)),
+    alerts,
+    text: (document.body.innerText || '').slice(0, 4000),
+    url: location.pathname,
+    expiredFlag: sessionStorage.getItem('hl_session_expired'),
   };
 })()`;
 
-const scenarios = [
+// ---------- فورم الدفعة (مالية) ----------
+const OPEN_PAY = `(() => {
+  const btns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+  const t = btns.find((b) => /تسجيل دفعة/.test(b.textContent || ''));
+  if (!t) return { ok: false, reason: 'مفيش زرار تسجيل دفعة' };
+  t.click();
+  return { ok: true };
+})()`;
+
+const FILL_PAY = (receipt) => `(() => {
+  const setNativeValue = (el, value) => {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    setter.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const amount = document.querySelector('#pay-amount');
+  const rec = document.querySelector('#pay-receipt');
+  if (!amount || !rec) return { ok: false, reason: 'حقول الدفعة مش موجودة' };
+  setNativeValue(rec, ${JSON.stringify(receipt)});
+  const hint = rec.closest('div')?.parentElement?.innerText || '';
+  return { ok: true, amount: amount.value, receipt: rec.value, required: !!rec.required, hint };
+})()`;
+
+const SUBMIT_PAY = `(() => {
+  const btns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+  const t = btns.find((b) => /حفظ الدفعة/.test(b.textContent || ''));
+  if (!t) return { ok: false, reason: 'مفيش زرار حفظ الدفعة' };
+  t.click();
+  return { ok: true };
+})()`;
+
+const READ_PAY = `(() => {
+  const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+  const rec = document.querySelector('#pay-receipt');
+  const alerts = [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim());
+  return {
+    sheetOpen: !!rec && visible(rec),
+    alerts,
+    text: (document.body.innerText || '').slice(0, 4000),
+  };
+})()`;
+
+const results = [];
+function judge(name, checks, state, file) {
+  results.push({ scenario: name, ok: checks.length === 0, file, state });
+  console.log(`\n${name}`);
+  console.log('  الحالة:', JSON.stringify({ ...state, text: undefined, alerts: state?.alerts }));
+  console.log(checks.length ? `  ✗ ${checks.join(' · ')}` : '  ✓');
+}
+
+function expectAll(state, expect) {
+  const bad = [];
+  for (const [k, v] of Object.entries(expect)) {
+    if (k === 'mustInclude') {
+      for (const s of v) if (!(state?.text ?? '').includes(s)) bad.push(`النص مش موجود: «${s}»`);
+    } else if (k === 'mustNotInclude') {
+      for (const s of v) if ((state?.text ?? '').includes(s)) bad.push(`النص ظاهر ومش المفروض: «${s}»`);
+    } else if (state?.[k] !== v) {
+      bad.push(`${k}: متوقع ${v} وطلع ${state?.[k]}`);
+    }
+  }
+  return bad;
+}
+
+function setFail(rule) {
+  if (rule) writeFileSync(FAIL_FILE, JSON.stringify(rule));
+  else rmSync(FAIL_FILE, { force: true });
+}
+
+// ============ ١) فورم الإيداع ============
+const FILING = [
   {
-    name: '١) ٤٠٠ «رقم الإيصال مطلوب»',
-    fail: { 'POST /deadlines/*/filing': { code: 400, message: 'رقم الإيصال مطلوب' } },
-    expect: { panelOpen: true, hasVisibleError: true },
-  },
-  {
-    name: '٢) ٢٠٠ (نجاح)',
+    // الحالة اللي كانت «فشل» بقت نجاح: الخادم بيقبل مرجع فاضي.
+    name: '١) إيداع بمرجع فاضي → ٢٠٠ (الفاضي مش غلط)',
     fail: null,
     expect: { panelOpen: false },
   },
   {
-    name: '٣) ٥٠٠',
-    fail: { 'POST /deadlines/*/filing': { code: 500, message: 'تعذّر تسجيل الإيداع — جرّب تاني' } },
-    expect: { panelOpen: true, hasVisibleError: true },
+    name: '٢) ٤٠٠ نص الخادم الحقيقي (حقل غير معروف)',
+    fail: { 'POST /deadlines/*/filing': { code: 400, message: SERVER.unknownField } },
+    expect: { panelOpen: true, mustInclude: ['حقل غير معروف'] },
   },
   {
-    name: '٤) ٤٠١',
-    fail: { 'POST /deadlines/*/filing': { code: 401, message: 'انتهت الجلسة، سجّل الدخول تاني' } },
-    expect: { panelOpen: true, hasVisibleError: true },
+    name: '٣) ٥٠٠',
+    fail: { 'POST /deadlines/*/filing': { code: 500, message: SERVER.filingFailed } },
+    expect: { panelOpen: true, mustInclude: [SERVER.filingFailed] },
   },
 ];
 
-let failures = 0;
-const results = [];
-for (const sc of scenarios) {
-  if (sc.fail) writeFileSync(FAIL_FILE, JSON.stringify(sc.fail));
-  else rmSync(FAIL_FILE, { force: true });
-
+let n = 0;
+for (const sc of FILING) {
+  setFail(sc.fail);
   await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
   await sleep(2500);
-
-  const opened = await evalJs(`(() => {
-    const btns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
-    const t = btns.find((b) => /إيداع/.test(b.textContent || ''));
-    if (!t) return { ok: false };
-    t.click();
-    return { ok: true };
-  })()`);
+  const opened = await evalJs(
+    cdp,
+    `(() => {
+      const btns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+      const t = btns.find((b) => /إيداع/.test(b.textContent || ''));
+      if (!t) return { ok: false };
+      t.click();
+      return { ok: true };
+    })()`,
+  );
   await sleep(800);
-
-  const cleared = await evalJs(CLEAR_FIELDS);
+  const cleared = await evalJs(cdp, CLEAR_FILING);
   await sleep(200);
   const byLabel = (re) => (cleared?.fields ?? []).find((f) => re.test(f.label));
-  const receiptEmpty = (byLabel(/الإيصال|المرجع/)?.value ?? null) === '';
+  const receiptField = byLabel(/الإيصال|المرجع/);
+  const receiptEmpty = (receiptField?.value ?? null) === '';
   const dateFilled = !!byLabel(/تاريخ الإيداع/)?.value;
-  const clearedOk = !!cleared?.ok && receiptEmpty && dateFilled;
-  const submitted = await evalJs(SUBMIT);
-  await sleep(1400);
-  const state = await evalJs(READ_STATE);
-
-  const shot = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-  const file = `/tmp/probe-form-${results.length + 1}.png`;
-  writeFileSync(file, Buffer.from(shot.data, 'base64'));
+  const submitted = await evalJs(cdp, SUBMIT_FILING);
+  await sleep(1500);
+  const state = await evalJs(cdp, READ_FILING);
+  const file = await shot(cdp, `probe-${++n}-filing`);
 
   const checks = [];
   if (!opened?.ok) checks.push('البانل مافتحش');
-  if (!clearedOk) checks.push(`الحالة مش مضبوطة (إيصال فاضي=${receiptEmpty} · تاريخ مليان=${dateFilled})`);
+  if (!cleared?.ok) checks.push('الحقول ماتقريتش');
+  if (receiptField && receiptField.required) checks.push('حقل المرجع لسه required في الـDOM');
+  if (!receiptEmpty || !dateFilled) checks.push(`الحالة مش مضبوطة (مرجع فاضي=${receiptEmpty} · تاريخ مليان=${dateFilled})`);
   if (!submitted?.ok) checks.push('الفورم ماتبعتش');
-  for (const [k, v] of Object.entries(sc.expect)) {
-    if (state?.[k] !== v) checks.push(`${k}: متوقع ${v} وطلع ${state?.[k]}`);
-  }
-  if (checks.length) failures++;
-  results.push({ scenario: sc.name, cleared: clearedOk, ...state, file, checks });
-  console.log(`\n${sc.name}`);
-  console.log('  الحقول بعد التفريغ:', JSON.stringify((cleared?.fields ?? []).map((f) => `${f.label || f.tag}="${f.value}"`)));
-  console.log('  الحالة:', JSON.stringify({ panelOpen: state?.panelOpen, texts: state?.texts }));
-  console.log(checks.length ? `  ✗ ${checks.join(' · ')}` : '  ✓');
+  checks.push(...expectAll(state, sc.expect));
+  judge(sc.name, checks, state, file);
+  console.log(
+    '  الحقول بعد التفريغ:',
+    JSON.stringify((cleared?.fields ?? []).map((f) => `${f.label}="${f.value}"${f.required ? ' (required)' : ''}`)),
+  );
 }
+
+// ============ ٢) فورم الدفعة ============
+const PAY = [
+  {
+    name: '٤) دفعة بإيصال ورقي فاضي → ٢٠٠ (رقم النظام بيتولّد)',
+    fail: null,
+    receipt: '',
+    expect: { sheetOpen: false, mustInclude: ['تم تسجيل الدفعة', 'إيصال النظام'] },
+  },
+  {
+    name: '٥) دفعة بإيصال ورقي مكتوب → ٢٠٠ (الاتنين بيتعرضوا)',
+    fail: null,
+    receipt: 'W-4451',
+    expect: { sheetOpen: false, mustInclude: ['إيصال النظام', 'الإيصال الورقي: W-4451'] },
+  },
+  {
+    name: '٦) ٤٠٩ إيصال مكرر',
+    fail: { 'POST /fees/*/payments': { code: 409, message: SERVER.duplicateReceipt } },
+    receipt: 'W-4451',
+    expect: { sheetOpen: true, mustInclude: [SERVER.duplicateReceipt] },
+  },
+  {
+    name: '٧) ٤٠٩ قضية مؤرشفة',
+    fail: { 'POST /fees/*/payments': { code: 409, message: SERVER.archivedCase } },
+    receipt: '',
+    expect: { sheetOpen: true, mustInclude: [SERVER.archivedCase] },
+  },
+];
+
+for (const sc of PAY) {
+  setFail(sc.fail);
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/finance/` });
+  await sleep(2800);
+  const opened = await evalJs(cdp, OPEN_PAY);
+  await sleep(700);
+  const filled = await evalJs(cdp, FILL_PAY(sc.receipt));
+  await sleep(200);
+  const submitted = await evalJs(cdp, SUBMIT_PAY);
+  await sleep(1600);
+  const state = await evalJs(cdp, READ_PAY);
+  const file = await shot(cdp, `probe-${++n}-pay`);
+
+  const checks = [];
+  if (!opened?.ok) checks.push('شيت الدفعة مافتحش');
+  if (!filled?.ok) checks.push(`حقول الدفعة ماتقريتش (${filled?.reason ?? ''})`);
+  if (filled?.ok && filled.receipt !== sc.receipt) checks.push(`حقل الإيصال فيه "${filled.receipt}" مش "${sc.receipt}"`);
+  if (filled?.required) checks.push('حقل الإيصال الورقي required — المفروض اختياري');
+  if (!submitted?.ok) checks.push('زرار حفظ الدفعة ماتلقطش');
+  checks.push(...expectAll(state, sc.expect));
+  judge(sc.name, checks, state, file);
+  if (filled?.hint) console.log('  سطر المساعدة:', JSON.stringify(filled.hint.slice(0, 160)));
+}
+
+// ============ ٣) ٤٠١ من جوه فورم → «انتهت جلستك» ============
+setFail({ 'POST /deadlines/*/filing': { code: 401, message: SERVER.sessionExpired } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
+await sleep(2500);
+await evalJs(
+  cdp,
+  `(() => {
+    const btns = [...document.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+    const t = btns.find((b) => /إيداع/.test(b.textContent || ''));
+    if (t) t.click();
+    return true;
+  })()`,
+);
+await sleep(800);
+await evalJs(cdp, CLEAR_FILING);
+await sleep(200);
+await evalJs(cdp, SUBMIT_FILING);
+await sleep(2000);
+const expiredState = await evalJs(cdp, READ_FILING);
+const expiredFile = await shot(cdp, `probe-${++n}-expired`);
+judge(
+  '٨) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  [
+    ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
+    ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
+  ],
+  expiredState,
+  expiredFile,
+);
+
+// ============ ٤) تاب جديد على /login/ من غير ٤٠١ → مفيش سطر «انتهت جلستك» ============
+rmSync(FAIL_FILE, { force: true });
+const fresh = await connect(`${SITE}${PREFIX}/login/`);
+await sleep(1200);
+const freshState = await evalJs(fresh, READ_FILING);
+const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
+judge(
+  '٩) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  [
+    ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
+    ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),
+  ],
+  freshState,
+  freshFile,
+);
 
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
-console.log('\nالملخص:', JSON.stringify(results.map((r) => ({ s: r.scenario, ok: r.checks.length === 0 }))));
-if (failures > 0) {
-  console.error(`\n${failures} سيناريو فشل — الفورم مش بيعرض سبب الفشل صح.`);
+const failed = results.filter((r) => !r.ok);
+console.log(
+  '\nالملخص:',
+  JSON.stringify(
+    results.map((r) => ({ s: r.scenario, ok: r.ok, file: r.file })),
+    null,
+    1,
+  ),
+);
+if (failed.length) {
+  console.error(`\n${failed.length} سيناريو فشل — الفورم مش بيعرض سبب الفشل صح.`);
   process.exit(1);
 }
-console.log('\n✓ كل السيناريوهات: البانل بيفضل مفتوح على الفشل، الرسالة مرئية، والنجاح بيقفل.');
+console.log('\n✓ كل السيناريوهات: الفاضي بيمشي لما الخادم بيقبله، والفشل بيفضل مفتوح برسالة الخادم، و«انتهت جلستك» بيظهر بعد ٤٠١ بس.');

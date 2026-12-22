@@ -320,6 +320,10 @@ function PaymentSheet({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<string | null>(null);
+  // الإيصال الورقي اللي المكتب بياخده من العميل. الخادم بيولّد رقم داخلي لو الحقل فاضي —
+  // الاتنين مش بديل عن بعض: المراجعة المالية بتتم بورقة في الإيد.
+  const [paperReceipt, setPaperReceipt] = useState('');
+  const [sentPaper, setSentPaper] = useState('');
 
   async function submit() {
     const value = Number(amount);
@@ -330,7 +334,11 @@ function PaymentSheet({
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ receiptNo?: string }>(`/fees/${fee.id}/payments`, { body: { amount: value, method } });
+      const paper = paperReceipt.trim();
+      const res = await api<{ receiptNo?: string }>(`/fees/${fee.id}/payments`, {
+        body: paper ? { amount: value, method, receiptNo: paper } : { amount: value, method },
+      });
+      setSentPaper(paper);
       setReceipt(res?.receiptNo ?? '');
       // الملخص كان بيتحدّث بس لما المستخدم يدوس «تمام». لو قفل الشيت (X أو برّه)
       // الدفعة تكون اتسجلت والأرقام لسه قديمة — فيفتكرها ما اتسجلتش ويسجلها تاني.
@@ -347,7 +355,11 @@ function PaymentSheet({
     <SheetShell title="تسجيل دفعة" description={`${fee.title} — ${egp(fee.amount)}`} onClose={onClose}>
       {receipt !== null ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Notice tone="ok">تم تسجيل الدفعة{receipt ? ` — إيصال رقم ${receipt}` : ''}.</Notice>
+          <Notice tone="ok">
+            تم تسجيل الدفعة.
+            {receipt ? ` إيصال النظام: ${receipt}.` : ''}
+            {sentPaper ? ` الإيصال الورقي: ${sentPaper}.` : ''}
+          </Notice>
           <button type="button" className={s.btnGold} onClick={onDone}>
             تمام
           </button>
@@ -374,6 +386,9 @@ function PaymentSheet({
               <option value="TRANSFER">تحويل</option>
               <option value="CHEQUE">شيك</option>
             </select>
+          </Field>
+          <Field label="رقم الإيصال الورقي (اختياري)" id="pay-receipt" hint="لو سيبتها فاضية، النظام بيولّد رقم.">
+            <input id="pay-receipt" className={s.input} dir="ltr" value={paperReceipt} onChange={(e) => setPaperReceipt(e.target.value)} />
           </Field>
           {error ? <Notice tone="error">{error}</Notice> : null}
           <div className={s.row} style={{ justifyContent: 'flex-end' }}>

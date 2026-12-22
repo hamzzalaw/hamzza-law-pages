@@ -633,7 +633,9 @@ export default function LoginPage() {
                   انتهت جلستك — سجّل الدخول تكمّل.
                 </div>
               ) : null}
-              {openAccessError && !error ? (
+              {/* لو الإشعار بقى «انتهت جلستك»، سطر فشل الدخول المفتوح بيقول نفس الحاجة
+                  بصيغة أطول — الاتنين مع بعض = رسالتين متكررتين على شاشة واحدة. */}
+              {openAccessError && !expired && !error ? (
                 <div style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.08)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}>{openAccessError}</div>
               ) : null}
               {locked ? (

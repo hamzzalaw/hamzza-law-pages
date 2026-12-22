@@ -78,7 +78,16 @@ class H(BaseHTTPRequestHandler):
         # وإلا شاشات two-factor وaccount/security وadmin/devices بتعدّي على مسار خطأ ماتجربش.
         if MODE == 'error' and sub.rstrip('/') not in ('/auth/me', '/auth/open'):
             return self._json(500, {'message': 'تعذّر تحميل البيانات — خطأ تجريبي'})
-        f = os.path.join(FIX, key_for(sub) + '.json')
+        # فيكستشر خاص بالميثود: `path.POST.json` بياخد الأولوية على `path.json`.
+        # نفس المسار بيرجّع قائمة على GET وكائن على POST (زي /fees/:id/payments)،
+        # وملف واحد للاتنين كان بيخلي POST ياخد شكل GET.
+        f = None
+        if method != 'GET':
+            cand = os.path.join(FIX, key_for(sub) + '.' + method + '.json')
+            if os.path.exists(cand):
+                f = cand
+        if f is None:
+            f = os.path.join(FIX, key_for(sub) + '.json')
         if os.path.exists(f):
             obj = json.load(open(f))
             if MODE == 'empty' and isinstance(obj, list):
