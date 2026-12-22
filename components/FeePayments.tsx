@@ -150,6 +150,12 @@ export function FeePayments({ feeId, onChanged }: { feeId: string; onChanged?: (
                       </span>
                     ) : null}
                   </div>
+                ) : p.status === 'PENDING' ? (
+                  // الاعتماد للمدير بس (الخادم بيرد ٤٠٣ «اعتماد الصرف للمدير بس»).
+                  // بنقولها هنا بدل ما نسيب الزرار ظاهر وياخد خطأ، أو نسيب الدفعة بلا تفسير.
+                  <p className="mt-1.5 text-[11.5px] text-[var(--warning-ink)]">
+                    مستنية اعتماد المدير — اعتماد الصرف مش من صلاحيتك، والمبلغ مش بيتحسب في المدفوع قبل الاعتماد.
+                  </p>
                 ) : null}
               </li>
             );

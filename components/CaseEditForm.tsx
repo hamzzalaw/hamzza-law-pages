@@ -98,6 +98,8 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
   const [flash, setFlash] = useState<string | null>(null);
   const [refsFailed, setRefsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // الحقول الناقصة بالاسم، عشان الرسالة تسمّيها بدل «راجع الحقول».
+  const [missing, setMissing] = useState<string[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -149,10 +151,20 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
     return (Object.keys(base) as Array<keyof Form>).filter((k) => base[k] !== form![k]);
   }
 
+  // الحقول الإلزامية: اللي الخادم بيرفض من غيرها (رقم القضية · السنة · الموضوع · تاريخ القيد)
+  // واللي الشاشة بتشترطها (التصنيف · المحامي المسؤول).
+  const REQUIRED: Array<keyof Form> = ['caseNumber', 'caseYear', 'categoryId', 'subject', 'responsibleLawyerId', 'registeredAt'];
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setFlash(null);
+    const empty = REQUIRED.filter((k) => !String(form?.[k] ?? '').trim());
+    setMissing(empty.map(String));
+    if (empty.length > 0) {
+      setError(`مطلوب: ${empty.map((k) => FIELDS.find((f) => f.key === k)?.label ?? String(k)).join(' · ')}`);
+      return;
+    }
     const changed = changedFields();
     if (changed.length === 0) {
       setFlash('مفيش تغييرات تحفظها.');
@@ -223,7 +235,9 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
       {error ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[var(--danger-bg)] px-4 py-3 text-sm text-danger">{error}</div> : null}
       {flash ? <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">{flash}</div> : null}
 
-      <form id="case-edit" onSubmit={submit} className="card card-pad grid gap-3 md:grid-cols-3">
+      {/* noValidate: رسائل المتصفح الأصلية مش بتسمّي الحقل، و«تاريخ القيد» بينزل تحت الشاشة
+          فالمستخدم كان بيتوقف على حقل مش متعلّم. الفحص بقى في submit وبيسمّي كل ناقص. */}
+      <form id="case-edit" onSubmit={submit} noValidate className="card card-pad grid gap-3 md:grid-cols-3">
         <label className="block">
           <span className="label">رقم القضية *</span>
           <input value={form.caseNumber} onChange={set('caseNumber')} required className="input" dir="ltr" />
@@ -294,8 +308,16 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           <input value={form.claimAmount} onChange={set('claimAmount')} type="number" className="input" dir="ltr" />
         </label>
         <label className="block md:col-span-2">
-          <span className="label">تاريخ القيد</span>
-          <DateField value={form.registeredAt} onChange={(v) => setForm((f) => (f ? { ...f, registeredAt: v } : f))} label="تاريخ القيد" />
+          <span className="label">تاريخ القيد *</span>
+          <DateField
+            value={form.registeredAt}
+            onChange={(v) => setForm((f) => (f ? { ...f, registeredAt: v } : f))}
+            label="تاريخ القيد"
+            required
+          />
+          {missing.includes('registeredAt') ? (
+            <span className="mt-1 block text-[11.5px] font-semibold text-danger">تاريخ القيد مطلوب.</span>
+          ) : null}
         </label>
         <label className="block md:col-span-3">
           <span className="label">الطلبات</span>

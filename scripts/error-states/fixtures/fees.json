@@ -17,10 +17,11 @@
       "title": "رسوم قضائية",
       "amount": "1400.00",
       "paid": "0.00",
-      "status": "PARTIALLY_PAID",
+      "status": "PARTIAL",
       "caseNumber": "2026/287",
       "clientName": "محمد عبد الرحمن",
-      "createdAt": "2026-12-01T12:00:00Z"
+      "createdAt": "2026-12-01T12:00:00Z",
+      "remaining": "1400.00"
     },
     {
       "id": "f3",

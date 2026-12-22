@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { api, tryApi } from '@/lib/api';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, StatCard, styles as s } from '@/features/ui/kit';
 import { egp, num } from '@/features/ui/format';
+import { counted } from '@/lib/ar';
 import { listOf, useResource } from '@/features/ui/use-resource';
 import { feeKindLabel } from './kinds';
 import { FeeForm } from './components/FeeForm';
@@ -83,9 +84,22 @@ export function FinanceScreen() {
         <StatCard
           label="المتبقي"
           value={loading ? '…' : egp(totals?.remainingTotal)}
-          hint={`${num(totals?.pendingCount ?? 0)} بند لسه متحصّلش`}
+          // المتبقي في الخادم مش بينقص بالدفعة اللي لسه تحت الاعتماد — بنقولها هنا
+          // عشان الرقم الكبير يبقى له تفسير بدل ما المكتب يفتكره غلط.
+          hint={Number(totals?.pendingTotal ?? 0) > 0 ? `مش محسوب فيه ${egp(totals?.pendingTotal)} تحت الاعتماد` : 'اللي لسه ما اتحصّلش'}
           tone="warn"
           icon="◔"
+        />
+        <StatCard
+          label="تحت الاعتماد"
+          value={loading ? '…' : egp(totals?.pendingTotal)}
+          hint={
+            (totals?.pendingCount ?? 0) > 0
+              ? `${counted(totals?.pendingCount ?? 0, { one: 'دفعة', two: 'دفعتين', few: 'دفعات', many: 'دفعة' })} مستنية اعتماد المدير`
+              : 'مفيش دفعات مستنية اعتماد'
+          }
+          tone="muted"
+          icon="⏳"
         />
         <StatCard
           label="دفعات مسجلة"

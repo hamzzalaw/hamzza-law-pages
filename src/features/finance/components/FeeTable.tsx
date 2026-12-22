@@ -13,6 +13,11 @@ export type Fee = {
   kind: string;
   title: string;
   amount: string;
+  /** من الخادم — الرقم اللي اتدفع على البند. مش موجود = مش بنعرضه. */
+  paidTotal?: string | number | null;
+  paid?: string | number | null;
+  /** من الخادم — اللي فاضل على البند. مش بنحسبه في الواجهة. */
+  remaining?: string | number | null;
   dueDate?: string | null;
   status: string;
   /** الليبل العربي من الخادم — نفس كلمة الـAPI، والشاشة تطبعها قبل أي خريطة محلية. */
@@ -32,6 +37,14 @@ const STATUS: Record<string, { label: string; tone: 'ok' | 'warn' | 'red' | 'mut
   UNPAID: { label: 'مستحق', tone: 'red' },
   CANCELLED: { label: 'ملغي', tone: 'muted' },
 };
+
+// المدفوع على البند: الخادم بيرجّع `paidTotal` في تفاصيل البند و`paid` في القايمة.
+// الاتنين من الخادم، ولو مش موجودين مفيش سطر — مش بنحسب صفر ولا بنخترع رقم.
+function paidOf(f: Fee): string | null {
+  const v = f.paidTotal ?? f.paid;
+  if (v === undefined || v === null || v === '') return null;
+  return String(v);
+}
 
 type Filter = 'open' | 'overdue' | 'paid' | 'all';
 
@@ -182,8 +195,16 @@ export function FeeTable({
                         {f.clientName ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{f.clientName}</span> : null}
                       </div>
                     </td>
-                    <td data-label="المبلغ" className={s.num} style={{ fontWeight: 700 }}>
-                      {egp(f.amount)}
+                    <td data-label="المبلغ">
+                      <div className={s.num} style={{ fontWeight: 700 }}>
+                        {egp(f.amount)}
+                      </div>
+                      {paidOf(f) !== null ? (
+                        <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
+                          مدفوع {egp(paidOf(f) as string)}
+                          {f.remaining !== undefined && f.remaining !== null ? ` · متبقي ${egp(String(f.remaining))}` : ''}
+                        </div>
+                      ) : null}
                     </td>
                     <td data-label="الحالة">
                       <div className={s.row} style={{ gap: 6 }}>

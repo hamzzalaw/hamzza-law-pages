@@ -14,11 +14,11 @@ import { can } from '@/lib/permissions';
 //
 // الحقول اللي الخادم بيقراها في التعديل (apps/api/src/clients/clients.service.ts → update):
 // fullName · primaryPhone · secondaryPhone · email · address · governorate · nationalId · notes.
-// **`clientType` و`fileNumber` مش فيهم**: الخادم بيعدّي عليهم ويسيبهم زي ما هما،
-// فبيتعرضوا قراءة بس — حقل بيكتب ومش بيتحفظ أسوأ من إنك تقول «مش بيتغير».
+// **`fileNumber` مش منهم**: الخادم بيرفضه بـ400 «حقل غير معروف» (مقصود — بيتولد وقت التسجيل)،
+// فبيتعرض قراءة بس. **`clientType` منهم**: الخادم بيقبله وبيحفظه (مقاس على البيلد المنشور)،
+// فبقى حقل بيتكتب مش سطر قراءة.
 //
-// `fullName` و`primaryPhone` في الخادم: `body?.x ? required : undefined` — يعني قيمة فاضية
-// معناها «سيبها زي ما هي» مش «فضّيها». عشان كده الاتنين إلزاميين هنا: مفيش تعديل بيتوه.
+// `fullName` فاضي في الخادم = 400 «اسم الموكل غير صالح»، عشان كده إلزامي هنا.
 // باقي الحقول `!== undefined` فالقيمة الفاضية بتمسحها فعلًا.
 
 type ClientRecord = {
@@ -50,6 +50,7 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
   const initial = useMemo(
     () => ({
       fullName: record.fullName ?? '',
+      clientType: record.clientType ?? 'INDIVIDUAL',
       primaryPhone: record.primaryPhone ?? '',
       secondaryPhone: record.secondaryPhone ?? '',
       email: record.email ?? '',
@@ -87,6 +88,7 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
         method: 'PATCH',
         body: {
           fullName: f.values.fullName.trim(),
+          clientType: f.values.clientType,
           primaryPhone: f.values.primaryPhone.trim(),
           // الفاضي هنا معناه «امسح» — الخادم بيحوّل '' لـnull في الحقول الاختيارية.
           secondaryPhone: f.values.secondaryPhone.trim() || null,
@@ -106,9 +108,12 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
     }
   }
 
-  const typeLabel = record.clientType
-    ? (record.clientTypeLabel ?? CLIENT_TYPE_LABEL[record.clientType] ?? record.clientType)
-    : null;
+  // خيارات النوع: القيمتين المعروفتين + القيمة الحالية لو مختلفة عنهم.
+  const typeOptions = useMemo(() => {
+    const base = ['INDIVIDUAL', 'COMPANY'];
+    const current = record.clientType;
+    return current && !base.includes(current) ? [...base, current] : base;
+  }, [record.clientType]);
 
   return (
     <>
@@ -118,18 +123,23 @@ function ClientEditForm({ record }: { record: ClientRecord }) {
           <input {...f.bind('fullName')} className="input" />
           <Err id="err-fullName" msg={f.errorFor('fullName')} />
         </label>
-        <div className="block">
+        <label className="block">
           <span className="label">النوع</span>
-          <div className="input flex items-center justify-between gap-2 bg-[var(--surface-sunken)]">
-            <span className="font-semibold">{typeLabel ?? '—'}</span>
-            <span className="text-[11px] text-[var(--text-subtle)]">مش بيتغير بعد التسجيل</span>
-          </div>
-        </div>
+          <select {...f.bind('clientType')} className="input">
+            {/* القيمتين اللي شاشة التسجيل بتعرضهم. لو الموكل متسجل بقيمة تالتة (زي ORGANIZATION)
+                بنعرضها هي كمان بدل ما نحوّله لغصب على أول حفظ. */}
+            {typeOptions.map((v) => (
+              <option key={v} value={v}>
+                {CLIENT_TYPE_LABEL[v] ?? v}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="block md:col-span-3">
           <span className="label">رقم الملف</span>
           <div className="input flex items-center gap-2 bg-[var(--surface-sunken)]">
             <span className="font-semibold" dir="ltr">{record.fileNumber ?? '—'}</span>
-            <span className="text-[11px] text-[var(--text-subtle)]">بيتولد من الخادم وقت التسجيل</span>
+            <span className="text-[11px] text-[var(--text-subtle)]">مش من حقول التعديل — بيتولد وقت التسجيل</span>
           </div>
         </div>
         <label className="block">
@@ -204,10 +214,10 @@ function EditInner() {
       return;
     }
     let alive = true;
-    api<{ client?: ClientRecord } & ClientRecord>(`/clients/${id}`)
-      // تفاصيل الموكل بترجع ملفوفة في `client` — نفس اللي صفحة العرض بتقراه.
+    // مفاتيح رد الخادم: client · cases · notes (مقاس على البيلد المنشور) — مفيش قراءة متسامحة.
+    api<{ client: ClientRecord }>(`/clients/${id}`)
       .then((res) => {
-        if (alive) setRecord((res?.client ?? res) as ClientRecord);
+        if (alive) setRecord(res.client);
       })
       .catch((e) => {
         if (alive) setError(errorText(e));

@@ -135,6 +135,13 @@ export function PortalPanel({ clientId }: { clientId: string }) {
     setSavingKey('invite');
     try {
       const res = await api<Created>(`/clients/${clientId}/portal/invites`, { method: 'POST' });
+      // الرد لازم يكون فيه توكن. من غيره الشاشة كانت بتعرض رابط فيه «undefined» وتقول
+      // للمستخدم ابعته — رابط بيكدب. بنقول الحقيقة بدل ما نعرض رابط مش شغال.
+      if (!res || typeof res.token !== 'string' || res.token.trim() === '') {
+        setError('الخادم رد من غير رابط دعوة. الدعوة ممكن تكون اتسجلت — راجع القايمة تحت قبل ما تعيد المحاولة.');
+        await load();
+        return;
+      }
       setCreated(res);
       // القايمة بتتحدّث من الرد المحلي: الدعوة الجديدة بتظهر شغالة فورًا.
       setInvites((prev) => [
