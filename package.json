@@ -36,7 +36,8 @@
     "check:audit-labels": "node scripts/check-audit-labels.mjs",
     "check:file-inputs": "node scripts/check-file-inputs.mjs",
     "audit:dark": "node scripts/visual/shots.mjs --themes dark --dark-audit",
-    "check:permissions": "node scripts/check-permissions-helper.mjs"
+    "check:permissions": "node scripts/check-permissions-helper.mjs",
+    "report:fields": "node scripts/report-field-coverage.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
