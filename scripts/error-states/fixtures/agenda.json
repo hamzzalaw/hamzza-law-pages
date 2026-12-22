@@ -7,7 +7,7 @@
   "DEADLINE",
   "TASK"
  ],
- "count": 4,
+ "count": 5,
  "items": [
   {
    "id": "ev-session",
@@ -133,6 +133,39 @@
     "kind": "TASK_DUE",
     "at": "2026-12-20T12:00:00.000Z",
     "label": "تسليم مستندات للعميل",
+    "detail": null,
+    "decisionType": null,
+    "status": "DONE"
+   }
+  },
+  {
+   "id": "ev-filing",
+   "calendarEventId": "ce-ev-filing",
+   "allDay": true,
+   "on": "2026-12-27",
+   "at": "2026-12-27T00:00:00.000Z",
+   "startsAt": "2026-12-27T00:00:00.000Z",
+   "endsAt": "2026-12-27T23:59:00.000Z",
+   "startsAtCairo": "2026-12-27T02:00:00.000+02:00",
+   "eventStatus": "SCHEDULED",
+   "whatHappened": null,
+   "conflicts": [],
+   "hasConflict": false,
+   "type": "FILING",
+   "kind": "FILING",
+   "typeLabel": "إيداع",
+   "title": null,
+   "caseId": "c2",
+   "caseNumber": "4455",
+   "caseYear": 2026,
+   "filingKind": "مذكرة دفاع",
+   "referenceNo": "REF-2026-88",
+   "authority": "قلم كتاب محكمة المنصورة",
+   "needsResult": false,
+   "lastAction": {
+    "kind": "FILING_SET",
+    "at": "2026-12-18T08:00:00.000Z",
+    "label": "تحديد إيداع",
     "detail": null,
     "decisionType": null,
     "status": "DONE"

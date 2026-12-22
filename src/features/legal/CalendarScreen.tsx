@@ -19,6 +19,9 @@ type AgendaRow = {
   typeLabel?: string | null;
   at: string;
   startsAtCairo?: string | null;
+  // الإيداع بيحصل في **يوم** مش في ساعة: `allDay: true` و`on: "YYYY-MM-DD"`.
+  allDay?: boolean | null;
+  on?: string | null;
   caseId?: string | null;
   caseNumber?: string | null;
   lastAction?: { kind?: string | null; at?: string | null; label?: string | null; detail?: string | null } | null;
@@ -51,6 +54,14 @@ type AgendaRow = {
 };
 
 const REVIEW_LABEL: Record<string, string> = { CALCULATED: 'محسوب', ACTION_TAKEN: 'اتخذ إجراء' };
+// أولوية المهمة وحالتها: القيمة الخام إنجليزي، وممنوع تتكتب على الشاشة.
+const PRIORITY_LABEL: Record<string, string> = { URGENT: 'عاجلة', HIGH: 'عالية', MEDIUM: 'متوسطة', LOW: 'منخفضة' };
+const TASK_STATUS_LABEL: Record<string, string> = {
+  OPEN: 'مفتوحة',
+  IN_PROGRESS: 'جارية',
+  DONE: 'منتهية',
+  CANCELLED: 'ملغاة',
+};
 
 // تفاصيل الصف: الحقول اللي تخص نوعه بس، بترتيب ثابت، ومفيش «—» على حقل
 // ما اتبعتش — الغياب معناه «النوع ده مالوش الحقل»، مش «الخادم نسي».
@@ -68,7 +79,8 @@ function rowMeta(row: AgendaRow): string[] {
   if (row.referenceNo) out.push(`مرجع ${row.referenceNo}`);
   if (row.authority) out.push(row.authority);
   if (row.assigneeName) out.push(row.assigneeName);
-  if (row.priority) out.push(row.priority);
+  if (row.priority) out.push(orUnknown(row.priority, PRIORITY_LABEL, 'أولوية غير مسجّلة') ?? '');
+  if (row.status) out.push(orUnknown(row.status, TASK_STATUS_LABEL, 'حالة غير مسجّلة') ?? '');
   // لو `nextAction` هو نفسه عنوان الصف (مفيش title)، مش بنكرره في سطر التفاصيل.
   if (row.nextAction && row.title) out.push(row.nextAction);
   if (row.needsResult) out.push('محتاج نتيجة');
@@ -86,7 +98,19 @@ const TYPE_FILTERS = [
   { id: 'TASK', label: 'المهام' },
 ];
 
+// القيم الخمسة اللي `GET /api/agenda` بيرجّعها فعلًا — قياس حي ٢٢ ديسمبر.
 const TYPE_LABEL: Record<string, string> = {
+  SESSION: 'جلسة',
+  EXPERT: 'مأمورية خبير',
+  DEADLINE: 'ميعاد قانوني',
+  FILING: 'إيداع',
+  TASK: 'مهمة',
+};
+
+// قيم شُفناها في رد حي الساعة ١١:٤٧ النهاردة (`type: "COURT_SESSION"`). الخمسة اللي
+// فوق هي المعتمدة، ودول احتياطي عشان صف قديم مايتعرضش «نوع غير مسجّل» — **مش
+// بديل عن تأكيد الخادم**، والسؤال مفتوح في التقرير.
+const LEGACY_TYPE_LABEL: Record<string, string> = {
   COURT_SESSION: 'جلسة محكمة',
   EXPERT_SESSION: 'جلسة خبير',
   JUDGMENT_ANNOUNCEMENT: 'النطق بالحكم',
@@ -96,7 +120,17 @@ const TYPE_LABEL: Record<string, string> = {
   OTHER: 'حركة أخرى',
 };
 
+function typeLabelOf(row: { type: string; typeLabel?: string | null }): string {
+  if (row.typeLabel) return row.typeLabel;
+  return orUnknown(row.type, { ...LEGACY_TYPE_LABEL, ...TYPE_LABEL }, 'نوع غير مسجّل') ?? row.type;
+}
+
 const TYPE_TONE: Record<string, 'gold' | 'info' | 'warning' | 'danger' | 'neutral'> = {
+  SESSION: 'gold',
+  EXPERT: 'info',
+  DEADLINE: 'warning',
+  FILING: 'warning',
+  TASK: 'neutral',
   COURT_SESSION: 'gold',
   EXPERT_SESSION: 'info',
   JUDGMENT_ANNOUNCEMENT: 'danger',
@@ -241,14 +275,12 @@ export function CalendarScreen() {
                     style={{ borderTop: '1px solid var(--border)' }}
                   >
                     <span className="min-w-[62px] text-[12px] font-bold" style={{ color: 'var(--accent-ink)' }}>
-                      {timeHM(row.at)}
+                      {row.allDay ? 'طوال اليوم' : timeHM(row.at)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span title={row.typeLabel ? undefined : rawHint(row.type)}>
-                          <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>
-                            {row.typeLabel ?? orUnknown(row.type, TYPE_LABEL, 'نوع غير مسجّل')}
-                          </Badge>
+                          <Badge tone={TYPE_TONE[row.type] ?? 'neutral'}>{typeLabelOf(row)}</Badge>
                         </span>
                         <span className="text-[13.5px] font-semibold">
                           {row.title ?? row.procedureNameAr ?? row.nextAction ?? row.lastAction?.label ?? 'حركة'}
