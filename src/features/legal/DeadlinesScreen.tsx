@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Alert, Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
@@ -12,6 +12,7 @@ import { useResource } from '@/features/ui/use-resource';
 import { dateYMD } from '@/features/ui/format';
 import { RuleApprovalCompare, type RuleApproval } from '@/components/RuleApprovalCompare';
 import { CreateDeadlineForm, FilingForm, ReviewDeadlineForm } from '@/components/DeadlineForms';
+import { draftKeys } from '@/lib/session-draft';
 import { Modal } from '@/components/ds';
 import { orUnknown, rawHint } from '../ui/labels';
 
@@ -96,6 +97,14 @@ export function DeadlinesScreen() {
   // تسجّل ميعاد جديد من الشاشة. الميعاد هو المنتج، فده مش نقص رفاهية.
   const [creating, setCreating] = useState(false);
   const [filing, setFiling] = useState<{ id: string; label: string } | null>(null);
+  // فيه مسودة إيداع محفوظة؟ (الجلسة انتهت والطلب رجع ٤٠١) — بنفتح البانل تاني لوحده
+  // عشان المستخدم مايدوّرش على الميعاد ويكتب من الأول.
+  useEffect(() => {
+    const keys = draftKeys('deadline-filing:');
+    if (keys.length === 0) return;
+    const id = keys[0].slice('deadline-filing:'.length);
+    if (id) setFiling({ id, label: 'مسودة محفوظة' });
+  }, []);
   const [reviewing, setReviewing] = useState<{ id: string; label: string } | null>(null);
   const [renewing, setRenewing] = useState<Deadline | null>(null);
   const [flash, setFlash] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);

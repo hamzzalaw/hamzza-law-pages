@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { onInvalidName } from '@/lib/required-field';
+import { clearDraft, readDraft, saveDraft } from '@/lib/session-draft';
 import { Field } from '@/components/ui';
 import { DateField } from '@/components/DateField';
 import { d } from '@/lib/format';
@@ -373,17 +374,32 @@ export function FilingForm({
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const DRAFT_KEY = `deadline-filing:${deadlineId}`;
+
+  // مسودة من محاولة سابقة (أشهر سبب: الجلسة انتهت والطلب رجع ٤٠١). بنرجّع اللي اتكتب.
+  useEffect(() => {
+    const d = readDraft<{ filedAt?: string; referenceNo?: string; authority?: string; kind?: typeof kind; notes?: string }>(DRAFT_KEY);
+    if (!d) return;
+    if (d.filedAt) setFiledAt(d.filedAt);
+    if (typeof d.referenceNo === 'string') setReferenceNo(d.referenceNo);
+    if (typeof d.authority === 'string') setAuthority(d.authority);
+    if (d.kind) setKind(d.kind);
+    if (typeof d.notes === 'string') setNotes(d.notes);
+  }, [DRAFT_KEY]);
 
   const submit = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
       setBusy(true);
       setError(null);
+      // بنحفظ قبل الطلب: لو الجلسة انتهت (٤٠١) الشل هيحوّل للدخول، والمسودة بترجع بعدها.
+      saveDraft(DRAFT_KEY, { filedAt, referenceNo, authority, kind, notes });
       try {
         await api(`/deadlines/${deadlineId}/filing`, {
           method: 'POST',
           body: { filedAt, referenceNo: referenceNo || undefined, authority: authority || undefined, kind, notes: notes || undefined },
         });
+        clearDraft(DRAFT_KEY);
         onFiled?.({ filedAt, referenceNo });
         onDone();
       } catch (e) {

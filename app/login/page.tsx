@@ -6,6 +6,7 @@
 
 import { LoginBackdrop } from '@/components/LoginBackdrop';
 import { useEffect, useState } from 'react';
+import { takeReturnPath } from '@/lib/session-draft';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { api, errorText } from '@/lib/api';
@@ -60,6 +61,11 @@ function Ornament({ tone = 'rgba(217,183,102,0.55)' }: { tone?: string }) {
 
 export default function LoginPage() {
   const { login, completeTwoFactor, completeWebAuthn, openAccessError } = useAuth();
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('hl_session_expired') === '1') setExpired(true);
+    } catch {}
+  }, []);
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -71,6 +77,9 @@ export default function LoginPage() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [caps, setCaps] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  // «انتهت الجلسة» بتظهر **لما تحصل** بس (علم من lib/api.ts على ٤٠١)، مش سطر ثابت
+  // في الشاشة — السطر الثابت محدش بيقراه.
+  const [expired, setExpired] = useState(false);
   // رمز المكتب: اختياري. مالك المنصة بيدخل من غيره، وموظف المكتب بياخده من مدير مكتبه.
   const [officeCode, setOfficeCode] = useState('');
   const [codeTip, setCodeTip] = useState(false);
@@ -148,7 +157,7 @@ export default function LoginPage() {
       } catch {}
       setOk(true);
       if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(15);
-      window.setTimeout(() => router.replace('/'), 700);
+      window.setTimeout(() => router.replace(takeReturnPath() ?? '/'), 700);
     } catch (err) {
       setError(errorText(err));
       setFailCount((n) => n + 1);
@@ -188,7 +197,7 @@ export default function LoginPage() {
     try {
       await completeTwoFactor(challenge, code.trim());
       setOk(true);
-      window.setTimeout(() => router.replace('/'), 700);
+      window.setTimeout(() => router.replace(takeReturnPath() ?? '/'), 700);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -202,7 +211,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await completeWebAuthn(webauthn.challengeId, webauthn.options);
-      router.replace('/');
+      router.replace(takeReturnPath() ?? '/');
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -614,6 +623,14 @@ export default function LoginPage() {
                   }}
                 >
                   {resetNote}
+                </div>
+              ) : null}
+              {expired && !error ? (
+                <div
+                  role="alert"
+                  style={{ border: `1px solid ${GOLD_LINE}`, background: 'rgba(217,183,102,0.10)', color: '#E7D7AE', borderRadius: 8, padding: '9px 12px', fontSize: 12.5 }}
+                >
+                  انتهت جلستك — سجّل الدخول تكمّل.
                 </div>
               ) : null}
               {openAccessError && !error ? (

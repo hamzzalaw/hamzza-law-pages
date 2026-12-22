@@ -112,6 +112,14 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
     // and let the shell send the visitor back to the login screen.
     if (res.status === 401 && token) {
       setToken(null);
+      // علم بسيط بيقراه زر الدخول: «جلسة انتهت» — عشان شاشة الدخول تقول السبب
+      // بدل ما المستخدم يلاقي نفسه رجع للدخول من غير تفسير.
+      try {
+        sessionStorage.setItem('hl_session_expired', '1');
+        // نرجّع المستخدم لنفس الصفحة بعد الدخول بدل ما يبدأ من الرئيسية.
+        const here = window.location.pathname + window.location.search;
+        if (!/\/login\/?$/.test(window.location.pathname)) sessionStorage.setItem('hl_return_to', here);
+      } catch {}
       window.dispatchEvent(new Event('hl:unauthorized'));
     }
     // The API locks every route except profile, change-password and logout until
