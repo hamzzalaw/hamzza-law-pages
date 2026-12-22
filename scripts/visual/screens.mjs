@@ -29,6 +29,10 @@ export const SCREENS = [
   'import',
   'deadlines',
   'tasks',
+  'portal',
+  'portal/cases',
+  'portal/invoices',
+  'portal/messages',
 ];
 
 // شاشات مبتجيبش بيانات أول ما تفتح (فورم أو معاينة بتستنى ضغطة) — مينفعش يكون
