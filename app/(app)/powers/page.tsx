@@ -157,7 +157,14 @@ export default function PowersPage() {
     // المعاملات المقبولة على المسار ده: clientId, caseId, q, state, type, expiringWithinDays, limit, page.
     // مفيش includeArchived — الأرشيف بيرجع مع القايمة، والشاشة بتفلتره بالحالة اللي الخادم بيبعتها.
     const res = await api<unknown>('/powers-of-attorney?limit=200');
-    return { powers: listOf<Power>(res) };
+    // `hasMore`/`truncated`/`nextPage` بترجع من الخادم ومحدش كان بيقراها: مكتب عنده
+    // أكتر من ٢٠٠ توكيل كان المحامي شايف ٢٠٠ ومفيش أي إشارة للباقي.
+    const raw = (res ?? {}) as Record<string, unknown>;
+    return {
+      powers: listOf<Power>(res),
+      more: raw.hasMore === true || raw.truncated === true,
+      total: typeof raw.total === 'number' ? raw.total : null,
+    };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
@@ -359,6 +366,12 @@ export default function PowersPage() {
         </Notice>
       ) : null}
       {actionError ? <Notice tone="error">{actionError}</Notice> : null}
+      {data?.more ? (
+        <Notice tone="warn">
+          في توكيلات أكتر من الـ٢٠٠ المعروضة — ضيّق البحث أو الفلتر عشان تشوفها.
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${data.total} توكيل.` : ''}
+        </Notice>
+      ) : null}
 
       <Card bodyless>
         <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>

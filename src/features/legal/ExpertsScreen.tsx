@@ -16,6 +16,10 @@ type Office = {
   name: string;
   address?: string | null;
   phone?: string | null;
+  // `archived` بترجع من الخادم على المكتب نفسه. الشاشة كانت بتستنتجها بمقارنة
+  // قايمة `includeArchived` بقايمة النشط — استنتاج سليم بس هش: أي تغيير في
+  // ترتيب النداءين أو حد أقصى للصفحة بيخلي مكتب مؤرشف يظهر كأنه شغال.
+  archived?: boolean | null;
   experts: Array<{ id: string; name: string; phone?: string | null }>;
 };
 
@@ -65,7 +69,7 @@ export function ExpertsScreen() {
   const { data, error, loading, reload } = useResource(load, [page, showArchived]);
 
   const offices = data?.items ?? [];
-  const isArchived = (o: Office) => (data?.archivedIds ?? []).includes(o.id);
+  const isArchived = (o: Office) => o.archived === true || (data?.archivedIds ?? []).includes(o.id);
   const total = data?.total ?? 0;
   const hasNext = data?.truncated === true;
 

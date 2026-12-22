@@ -5,7 +5,7 @@ import { SavedViewsBar, type CaseColumn } from '@/components/SavedViewsBar';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
 import { useResource } from '@/features/ui/use-resource';
-import { dateYMD } from '@/features/ui/format';
+import { dateYMD, num } from '@/features/ui/format';
 import { Card, ChipBar, ConfirmSheet, EmptyState, LoadingRows, Notice, PageHeader, Pill } from '@/features/ui/kit';
 import { ErrorState } from '@/components';
 import s from '@/features/ui/ui.module.css';
@@ -73,6 +73,9 @@ export function CasesScreen() {
 
   const rows = data?.items ?? [];
   const limited = data?.limited === true;
+  // `hasMore` بيرجع من الخادم ومحدش كان بيقراه: الشاشة بتطلب ٥٠ قضية، فمكتب فيه
+  // ٨٠ قضية كان المحامي شايف ٥٠ ومفيش أي إشارة إن فيه ٣٠ كمان. الرقم من الخادم مش محسوب هنا.
+  const hasMore = data?.hasMore === true;
   const hasRows = rows.length > 0;
 
   const counts = useMemo(() => {
@@ -147,6 +150,12 @@ export function CasesScreen() {
       </div>
 
       {limited ? <Notice tone="info">قايمة القضايا مش متاحة لدورك. الأرقام بتظهر لمدير المكتب فقط.</Notice> : null}
+      {hasMore ? (
+        <Notice tone="warn">
+          في قضايا أكتر من الـ٥٠ المعروضة — ضيّق الفلتر أو دوّر باسم القضية عشان تشوفها.
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${num(data.total)} قضية.` : ''}
+        </Notice>
+      ) : null}
 
       <Card>
         {loading ? (

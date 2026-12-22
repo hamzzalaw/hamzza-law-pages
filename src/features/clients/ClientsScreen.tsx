@@ -25,7 +25,9 @@ type ClientRow = {
   caseCount?: number;
 };
 
-type ClientsPayload = { items: ClientRow[]; total?: number; limited?: boolean };
+// الخادم بيرجّع `hasMore` — الشاشة كانت بتقرا `limited` بس (ومعناها «القايمة مش
+// متاحة لدورك»)، فإشارة «فيه موكلين أكتر» كانت بتضيع والقايمة بتقول إن دي كلها.
+type ClientsPayload = { items: ClientRow[]; total?: number; limited?: boolean; hasMore?: boolean };
 
 export function ClientsScreen() {
   const [q, setQ] = useState('');
@@ -43,6 +45,7 @@ export function ClientsScreen() {
 
   const rows = data?.items ?? [];
   const limited = data?.limited === true;
+  const hasMore = data?.hasMore === true;
   const hasRows = rows.length > 0;
   const filtered = Boolean(q.trim()) || showArchived;
 
@@ -85,6 +88,12 @@ export function ClientsScreen() {
       </div>
 
       {limited ? <Notice tone="info">قايمة الموكلين مش متاحة لدورك.</Notice> : null}
+      {hasMore ? (
+        <Notice tone="warn">
+          في موكلين أكتر من المعروض — استخدم البحث عشان توصلهم.
+          {typeof data?.total === 'number' ? ` إجمالي المكتب ${data.total} موكل.` : ''}
+        </Notice>
+      ) : null}
 
       <Card>
         {loading ? (
