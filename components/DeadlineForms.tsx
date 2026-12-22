@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import { onInvalidName } from '@/lib/required-field';
 import { Field } from '@/components/ui';
 import { DateField } from '@/components/DateField';
 import { d } from '@/lib/format';
@@ -197,7 +198,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
   const selectedRule = ruleOptions.find((r) => r.procedureKey === procedureKey) ?? null;
 
   return (
-    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-3" onSubmit={submit}>
+    <form onInvalid={onInvalidName(setError)} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-3" onSubmit={submit}>
       <div className="grid gap-3 sm:grid-cols-2">
         {caseId ? null : (
           <Field label="القضية">
@@ -334,7 +335,7 @@ export function ReviewDeadlineForm({ deadlineId, onDone }: { deadlineId: string;
   );
 
   return (
-    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-2" onSubmit={submit}>
+    <form onInvalid={onInvalidName(setError)} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-2" onSubmit={submit}>
       <div className="grid gap-2 sm:grid-cols-3">
         <Field label="القرار">
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
@@ -395,7 +396,7 @@ export function FilingForm({
   );
 
   return (
-    <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ الحقل ده بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-2" onSubmit={submit}>
+    <form onInvalid={onInvalidName(setError)} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} className="space-y-2" onSubmit={submit}>
       <p className="text-sm text-[var(--warning-ink)]">
         تسجيل الإيداع بيقفل الميعاد ويوقف تذكيره — التذكيرات بتقرا المواعيد اللي لسه ما اتنفذتش بس.
       </p>
