@@ -8,6 +8,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, errorText } from '@/lib/api';
+import { useAuth } from '@/components/auth';
+import { can } from '@/lib/permissions';
+import { useLeaveGuard } from '@/components/smartForm';
 import { DateField } from '@/components/DateField';
 import { Spinner } from '@/components/ui';
 
@@ -100,6 +103,12 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
   const [busy, setBusy] = useState(false);
   // الحقول الناقصة بالاسم، عشان الرسالة تسمّيها بدل «راجع الحقول».
   const [missing, setMissing] = useState<string[]>([]);
+  // التعديل محروس بـcase:update على الخادم — بنقفل الزرار بنفس المفتاح بدل ما نسيبه ياخد ٤٠٣.
+  const { me } = useAuth();
+  const canEdit = can(me?.permissions, 'case:update');
+  // خروج وفيه تعديلات مش محفوظة = شغل بيضيع بصمت. نفس حارس فورم الإنشاء.
+  const dirty = !!form && !!original && JSON.stringify(form) !== JSON.stringify(toForm(original));
+  const { dialog } = useLeaveGuard(dirty);
 
   useEffect(() => {
     let alive = true;
@@ -142,6 +151,20 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
 
   if (error && !form) return <div className="card card-pad text-sm text-danger">{error}</div>;
   if (!form || !original) return <div className="card"><Spinner /></div>;
+
+  if (!canEdit) {
+    return (
+      <div className="space-y-4">
+        <Link href={`/cases/view/?id=${encodeURIComponent(caseId)}`} className="btn-ghost">
+          ← رجوع للقضية
+        </Link>
+        <div className="card card-pad text-sm text-[var(--text)]">
+          حسابك مش عليه صلاحية <span dir="ltr" className="font-semibold">case:update</span>، فمش هينفع تحفظ تعديل على
+          القضية. البيانات زي ما هي على صفحة القضية.
+        </div>
+      </div>
+    );
+  }
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => (f ? { ...f, [k]: e.target.value } : f));
@@ -341,6 +364,7 @@ export function CaseEditForm({ caseId }: { caseId: string }) {
           </div>
         ) : null}
       </form>
+      {dialog}
     </div>
   );
 }
