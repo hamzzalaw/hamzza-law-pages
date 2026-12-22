@@ -104,12 +104,24 @@ const submitted = await evalJs(`(() => {
   if (!form) return { ok: false, reason: 'مفيش فورم إيداع' };
   const inputs = [...form.querySelectorAll('input')].filter((i) => i.type !== 'hidden');
   for (const i of inputs) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
+  // بنقرا value/placeholder/validity لكل حقل — عشان مايحصلش إن الفحص يعدّي على
+  // حقل شكله مليان وهو فاضي (أو العكس).
+  const fields = [...form.querySelectorAll('input, select, textarea')].map((el) => ({
+    tag: el.tagName.toLowerCase(),
+    type: el.type || '',
+    label: (el.closest('label')?.querySelector('span')?.textContent || el.getAttribute('aria-label') || '').trim().split('*').join(''),
+    value: el.value,
+    placeholder: el.getAttribute('placeholder') || '',
+    required: !!el.required,
+    valid: el.validity ? el.validity.valid : null,
+  }));
+  window.__probeFields = fields;
   const submit = form.querySelector('button[type="submit"], button:not([type])');
   if (!submit) return { ok: false, reason: 'مفيش زرار حفظ' };
   form.requestSubmit ? form.requestSubmit(submit) : submit.click();
-  return { ok: true };
+  return { ok: true, fields: window.__probeFields };
 })()`);
-console.log('2) إرسال الفورم فاضي:', JSON.stringify(submitted).slice(0, 200));
+console.log('2) إرسال الفورم فاضي:', JSON.stringify(submitted, null, 1));
 await sleep(1500);
 
 // 3) اقرا الحالة بعد الإرسال.
