@@ -446,7 +446,7 @@ try {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
             expression: `(() => {
-              const inp = [...document.querySelectorAll('input')].find((i) => /^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(i.value) || i.placeholder === '2026/12/19');
+              const inp = document.querySelector('input[data-date-field]');
               if (!inp) return JSON.stringify({ found: false });
               const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
               inp.focus();

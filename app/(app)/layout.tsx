@@ -59,8 +59,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
-    if (!loading && !me) router.replace('/login');
-  }, [loading, me, router]);
+    // `/documents/sign` عام بالتصميم (الموكل بيوقّع بالتوكن من غير حساب) لكنه
+    // عايش جوه مجلد الشل، فحارس الشل كان بيرميه على /login قبل ما يترسم.
+    const isPublicSign = pathname === '/documents/sign' || pathname.startsWith('/documents/sign/');
+    if (!loading && !me && !isPublicSign) router.replace('/login');
+  }, [loading, me, router, pathname]);
 
   useEffect(() => {
     let alive = true;

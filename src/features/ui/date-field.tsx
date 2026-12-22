@@ -78,9 +78,10 @@ export function DateField({
         id={id}
         className={s.input}
         dir="ltr"
+        data-date-field=""
         inputMode="numeric"
         autoComplete="off"
-        placeholder="2026/12/19"
+        placeholder="سنة/شهر/يوم"
         value={text}
         aria-invalid={bad || undefined}
         onChange={(e) => {
