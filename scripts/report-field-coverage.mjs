@@ -22,7 +22,6 @@ const OUT = (() => {
   return i === -1 ? join(ROOT, 'docs/field-coverage.md') : process.argv[i + 1];
 })();
 
-const SRC_DIRS = ['app', 'src', 'components', 'lib'];
 const SKIP = new Set(['node_modules', 'out', '.next', '.git']);
 const files = [];
 (function walk(dir) {
@@ -40,7 +39,6 @@ const files = [];
   }
 })(ROOT);
 const fileText = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
-const srcText = [...fileText.values()].join('\n');
 
 // مسار الـAPI زي ما بيتكتب في الكود → ملف الـfixture اللي بيخدمه.
 const keyFor = (path) =>

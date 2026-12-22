@@ -68,7 +68,7 @@ for (const f of cssFiles) {
     composed.set(m[1], m[2].trim().split(/\s+/));
   }
   const families = new Set();
-  for (const [cls, targets] of composed) for (const target of targets) if (names.has(target)) families.add(target);
+  for (const targets of composed.values()) for (const target of targets) if (names.has(target)) families.add(target);
   for (const base of families) {
     for (const name of names) {
       if (name === base || !name.startsWith(base) || !/^[A-Z]/.test(name.slice(base.length))) continue;

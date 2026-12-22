@@ -306,7 +306,7 @@ const browser = spawn(
     '--disable-extensions',
     '--mute-audio',
     `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${join(HERE, '.profile')}`,
+    '--user-data-dir=/tmp/hl-shots-profile',
     'about:blank',
   ],
   { stdio: ['ignore', 'ignore', 'pipe'] },

@@ -43,3 +43,6 @@ desktop.ini
 
 # شهادة الـmock المحلية (فحص الحالات) — مش تتكومت أبدًا
 scripts/error-states/*.pem
+
+# بروفايل المتصفح بيتكتب في /tmp — لو ظهر هنا بالغلط مايتكومتش
+scripts/visual/.profile

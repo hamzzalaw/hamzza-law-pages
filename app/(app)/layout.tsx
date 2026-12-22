@@ -52,6 +52,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const openAccessRole = openAccess?.role === 'LAWYER' ? 'محامي' : 'أدمن';
   const router = useRouter();
   const pathname = usePathname();
+  // `/documents/sign` بيحتاج جلسة (بيقرا مستند محمي) لكنه عايش جوه مجلد الشل،
+  // فالحارس كان بيرميه على /login قبل ما يترسم. بنستثنيه من التحويل عشان الشاشة
+  // نفسها تقول «سجّل الدخول الأول» بزرار — مش صفحة بيضا.
+  const isPublicSign = pathname === '/documents/sign' || pathname.startsWith('/documents/sign/');
   const [unread, setUnread] = useState<number | null>(null);
   // العدّاد الغايب والعدّاد اللي فشل بيتشافوا زي بعض («مفيش تنبيهات»). لما
   // الطلب يفشل بنحط «؟» بلون هادي مع شرح، بدل ما الشاشة تدّعي إن مفيش حاجة.
@@ -59,9 +63,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false);
 
   useEffect(() => {
-    // `/documents/sign` عام بالتصميم (الموكل بيوقّع بالتوكن من غير حساب) لكنه
-    // عايش جوه مجلد الشل، فحارس الشل كان بيرميه على /login قبل ما يترسم.
-    const isPublicSign = pathname === '/documents/sign' || pathname.startsWith('/documents/sign/');
     if (!loading && !me && !isPublicSign) router.replace('/login');
   }, [loading, me, router, pathname]);
 
@@ -90,7 +91,28 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (loading) {
     return <div className="flex min-h-screen items-center justify-center"><Spinner label="جارٍ التحقق من الجلسة…" /></div>;
   }
-  if (!me || !getToken()) return null;
+  // مسارات التوقيع العامة بتترسم من غير شل ومن غير جلسة. قبل كده كانت بترجع
+  // null — يعني صفحة بيضا تمامًا، والمستخدم مش عارف إنه محتاج يسجّل دخول ولا
+  // إن فيه مشكلة. الصفحة نفسها بتعرض حالتها ورسالتها.
+  if (!me || !getToken()) {
+    if (!isPublicSign) return null;
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="card card-pad max-w-md text-center">
+          <h1 className="h-title">سجّل الدخول الأول</h1>
+          <p className="muted mt-2 text-sm">
+            شاشة توقيع المستندات جزء من المكتب، ومحتاجة جلسة دخول. لو وصلك لينك توقيع من المكتب، افتحه من الرسالة نفسها —
+            ده لينك عام ومش محتاج حساب.
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            <a className="btn-gold" href="/login" style={{ textDecoration: 'none' }}>
+              الدخول للمكتب
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen md:flex">
