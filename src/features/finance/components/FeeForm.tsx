@@ -18,6 +18,8 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
   // القايمة الفاضية كانت بتتقري «مفيش قضايا» حتى لما الطلب نفسه يفشل، فالبند
   // بيتحفظ على المكتب والمستخدم فاكر إنه ربطه بقضية. الفشل بقى حالة صريحة.
   const [casesFailed, setCasesFailed] = useState(false);
+  // تاريخ استحقاق مكتوب ومش صحيح = الحفظ ممنوع، مش تحذير وبس.
+  const [dueInvalid, setDueInvalid] = useState(false);
 
   useEffect(() => {
     api<{ items: CaseOption[] }>('/cases?limit=200')
@@ -33,6 +35,7 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
     const amount = Number(draft.amount);
     if (!draft.title.trim()) return setError('اكتب بيان البند — كلمة واحدة تكفي.');
     if (!Number.isFinite(amount) || amount <= 0) return setError('المبلغ لازم يكون رقم أكبر من صفر.');
+    if (dueInvalid) return setError('تاريخ الاستحقاق مش صحيح — صحّحه أو امسحه، وبعدها احفظ.');
     setBusy(true);
     setError(null);
     setOk(null);
@@ -95,7 +98,8 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
           label="تاريخ الاستحقاق"
           value={draft.dueDate}
           onChange={(iso) => setDraft({ ...draft, dueDate: iso ?? '' })}
-          hint="اختياري — سنة/شهر/يوم"
+          hint="اختياري — اكتب السنة الأول: 2026/12/22"
+          onInvalidChange={setDueInvalid}
         />
         <Field label="القضية" id="fee-case" hint="سيبه فاضي لو البند على المكتب">
           <select id="fee-case" className={s.select} value={draft.caseId} onChange={(e) => setDraft({ ...draft, caseId: e.target.value })}>
@@ -116,7 +120,7 @@ export function FeeForm({ onDone }: { onDone: () => void }) {
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
 
       <div className={s.row} style={{ justifyContent: 'flex-end' }}>
-        <button type="submit" className={s.btnGold} disabled={busy}>
+        <button type="submit" className={s.btnGold} disabled={busy || dueInvalid}>
           {busy ? 'جارٍ الحفظ…' : 'إضافة البند'}
         </button>
       </div>

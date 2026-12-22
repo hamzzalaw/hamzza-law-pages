@@ -36,12 +36,19 @@ export function DateField({
   value,
   onChange,
   hint,
+  onInvalidChange,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (iso: string | null) => void;
   hint?: string;
+  /**
+   * بيتنادى لما الحقل يبقى فيه نص مش تاريخ صحيح. الشاشة اللي فيها الحقل لازم
+   * تمنع الحفظ وقتها: التحذير اللي بيسمح بالحفظ أسوأ من مفيش تحقق — المستخدم
+   * شاف تحذير وافتكر إن النظام وقفه، والبند اتحفظ بتاريخ فاضي.
+   */
+  onInvalidChange?: (invalid: boolean) => void;
 }) {
   const [text, setText] = useState(toDisplay(value));
   const [bad, setBad] = useState(false);
@@ -49,7 +56,18 @@ export function DateField({
   useEffect(() => {
     setText(toDisplay(value));
     setBad(false);
+    onInvalidChange?.(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
+
+  // القيد على مستوى المتصفح: أي فورم فيه الحقل ده بيتوقف عن الإرسال وهو مكتوب
+  // فيه تاريخ غلط — من غير ما كل شاشة تفتكر تضيف الشرط بنفسها. التحذير اللي
+  // بيسمح بالحفظ أسوأ من مفيش تحقق.
+  const mark = (invalid: boolean, el?: HTMLInputElement | null) => {
+    setBad(invalid);
+    onInvalidChange?.(invalid);
+    el?.setCustomValidity(invalid ? 'التاريخ مش صحيح — اكتب السنة الأول، مثال 2026/12/22' : '');
+  };
 
   return (
     <div className={s.field}>
@@ -69,10 +87,10 @@ export function DateField({
           const next = mask(e.target.value);
           setText(next);
           const iso = toIso(next);
-          setBad(next.length === 10 && iso === null);
+          mark(next.length === 10 && iso === null, e.currentTarget);
           onChange(iso);
         }}
-        onBlur={() => setBad(text.length > 0 && toIso(text) === null)}
+        onBlur={(e) => mark(text.length > 0 && toIso(text) === null, e.currentTarget)}
       />
       <span style={{ fontSize: 11.5, color: bad ? 'var(--danger-ink)' : 'var(--muted)' }}>
         {bad ? 'التاريخ مش صحيح — الصيغة سنة/شهر/يوم، مثال 2026/12/19' : (hint ?? 'سنة/شهر/يوم')}

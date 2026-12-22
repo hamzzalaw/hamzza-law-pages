@@ -416,7 +416,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // /register مفتوحة للزائر: اللي بيسجّل مكتب جديد مش داخل أصلًا، والحارس كان
     // هيرميه على /login قبل ما يشوف الشاشة.
     const isRegister = pathname === '/register' || pathname === '/register/';
-    if (!me && !isLogin && !isReset && !isRegister && !isPortal) router.replace('/login');
+    // التوقيع الخارجي عام بالتصميم: الـAPI بيتنفّذ قبل بوابة الجلسة، والموكل
+    // بيدخل بالتوكن من غير حساب. الحارس هنا كان بيرميه على /login — يعني الميزة
+    // كلها (يوقّع من غير حساب) واقفة على حارس في الواجهة.
+    const isPublicSign =
+      pathname === '/sign' ||
+      pathname.startsWith('/sign/') ||
+      pathname === '/documents/sign' ||
+      pathname.startsWith('/documents/sign/');
+    if (!me && !isLogin && !isReset && !isRegister && !isPortal && !isPublicSign) router.replace('/login');
     if (me && isLogin) router.replace('/');
     // Forced password change: nothing else opens until the temporary one is replaced.
     if (me && me.mustChangePassword && !isChange) router.replace('/change-password');

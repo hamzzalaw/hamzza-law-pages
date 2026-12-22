@@ -61,6 +61,9 @@ export const NAV_GROUPS: { title: string; items: { href: string; label: string; 
       { href: '/admin/access', label: 'إعدادات الوصول', icon: KeyRound, adminOnly: true, perm: 'settings:manage' },
       { href: '/admin/devices', label: 'الأجهزة', icon: Smartphone, adminOnly: true, perm: 'settings:manage' },
       { href: '/admin/backup', label: 'النسخ الاحتياطي', icon: DatabaseBackup, adminOnly: true, perm: 'settings:manage' },
+      // سجل النشاط: الشاشة كانت موجودة وشغالة على `/admin/audit/` بس مش في
+      // القائمة، فالمستخدم ماكانش يوصلها بالتنقّل. الصلاحية `audit:read`.
+      { href: '/admin/audit', label: 'سجل النشاط', icon: ShieldCheck, adminOnly: true, perm: 'audit:read' },
       { href: '/admin/channels', label: 'إعدادات الإرسال', icon: Mail, adminOnly: true, perm: 'settings:manage' },
       { href: '/import', label: 'الاستيراد', icon: Upload },
     ],

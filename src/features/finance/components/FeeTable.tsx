@@ -271,6 +271,7 @@ export function FeeTable({
         <PaymentSheet
           fee={paying}
           onClose={() => setPaying(null)}
+          onPaid={onPaid}
           onDone={() => {
             setPaying(null);
             onPaid();
@@ -281,7 +282,18 @@ export function FeeTable({
   );
 }
 
-function PaymentSheet({ fee, onClose, onDone }: { fee: Fee; onClose: () => void; onDone: () => void }) {
+function PaymentSheet({
+  fee,
+  onClose,
+  onDone,
+  onPaid,
+}: {
+  fee: Fee;
+  onClose: () => void;
+  onDone: () => void;
+  /** بيتنادى بعد نجاح الـPOST مباشرة، قبل ما المستخدم يقفل الشيت. */
+  onPaid: () => void;
+}) {
   const [amount, setAmount] = useState(String(Number(fee.amount) || ''));
   const [method, setMethod] = useState('CASH');
   const [busy, setBusy] = useState(false);
@@ -299,6 +311,10 @@ function PaymentSheet({ fee, onClose, onDone }: { fee: Fee; onClose: () => void;
     try {
       const res = await api<{ receiptNo?: string }>(`/fees/${fee.id}/payments`, { body: { amount: value, method } });
       setReceipt(res?.receiptNo ?? '');
+      // الملخص كان بيتحدّث بس لما المستخدم يدوس «تمام». لو قفل الشيت (X أو برّه)
+      // الدفعة تكون اتسجلت والأرقام لسه قديمة — فيفتكرها ما اتسجلتش ويسجلها تاني.
+      // بنحدّث فورًا بعد نجاح الـPOST.
+      onPaid();
     } catch (e) {
       setError(errorText(e));
     } finally {

@@ -116,6 +116,12 @@ const FORM = process.argv.includes('--form');
 // --file-input: بيختار ملف حقيقي في أول حقل ملف وبيقيس اللي بعده في الـDOM.
 // العيب اللي بيمسكه: زرار «رفع» بيختفي بعد اختيار الملف، فالمستخدم مش عارف يكمّل.
 const FILE_INPUT = process.argv.includes('--file-input');
+// --date-probe: بيكتب تاريخ بصيغة يوم/شهر/سنة في أول حقل تاريخ وبيقيس هل الفورم
+// اتمنع فعلاً. العيب: تحذير «التاريخ مش صحيح» والبند بيتحفظ بتاريخ فاضي.
+const DATE_PROBE = process.argv.includes('--date-probe');
+// --path-probe: بيطبع المسار النهائي بعد التحميل — بيكشف تحويل حارس الجلسة
+// لصفحة عامة (زي /sign?token= اللي كانت بتروح /login).
+const PATH_PROBE = process.argv.includes('--path-probe');
 // --measure: بيطبع عرض السايدبار وعناوين المجموعات من الـDOM — عشان «العنوان مش
 // موجود» يبقى رقم مش إحساس.
 const MEASURE = process.argv.includes('--measure');
@@ -427,6 +433,39 @@ try {
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
+
+        if (PATH_PROBE) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: 'JSON.stringify({ path: location.pathname, search: location.search })',
+          });
+          console.log(`${screen.padEnd(16)} مسار ${result.value}`);
+        }
+
+        if (DATE_PROBE) {
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const inp = [...document.querySelectorAll('input')].find((i) => /^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(i.value) || i.placeholder === '2026/12/19');
+              if (!inp) return JSON.stringify({ found: false });
+              const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              inp.focus();
+              set.call(inp, '22/12/2026');
+              inp.dispatchEvent(new Event('input', { bubbles: true }));
+              inp.dispatchEvent(new Event('blur', { bubbles: true }));
+              const form = inp.closest('form');
+              return JSON.stringify({
+                found: true,
+                shown: inp.value,
+                invalid: !inp.checkValidity(),
+                message: inp.validationMessage,
+                formBlocked: form ? !form.checkValidity() : null,
+              });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} تاريخ ${result.value}`);
+          await sleep(600);
+        }
 
         if (FILE_INPUT) {
           const file = '/tmp/probe-upload.pdf';
