@@ -1,0 +1,104 @@
+{
+ "case": {
+  "id": "probe-case",
+  "caseNumber": "4411",
+  "caseYear": 2026,
+  "internalNumber": "داخلي-77",
+  "subject": "نزاع تعاقدي — توريد معدات",
+  "status": "IN_PROGRESS",
+  "statusLabel": "قيد النظر",
+  "claims": "إلزام المدعى عليه بسداد باقي الثمن والتعويض",
+  "claimAmount": 250000,
+  "registeredAt": "2026-11-02T09:00:00.000Z",
+  "latestAction": "تقديم مذكرة دفاع",
+  "nextRequiredAction": "متابعة الإيداع",
+  "nextRequiredActionComputed": "متابعة الإيداع",
+  "notes": "الخصم طلب مهلة.",
+  "lastAction": {
+   "kind": "FILING",
+   "at": "2026-12-18T08:00:00.000Z",
+   "label": "إيداع مذكرة دفاع",
+   "detail": null
+  },
+  "courtName": "محكمة المنصورة الابتدائية",
+  "categoryName": "تجاري",
+  "responsibleLawyerName": "محمد حمزة مهدي",
+  "responsibleLawyerId": "u-1",
+  "clientName": "شركة النيل للتجارة",
+  "courtAddress": "شارع الجمهورية، المنصورة",
+  "circuitName": "الدائرة الثالثة",
+  "courtBuilding": "المجمع القضائي",
+  "courtroom": "٣",
+  "courtMapUrl": null
+ },
+ "parties": [
+  {
+   "id": "p1",
+   "name": "شركة النيل للتجارة",
+   "role": "CLIENT",
+   "legalCapacity": "مدعية",
+   "isPrimary": true,
+   "notes": null
+  },
+  {
+   "id": "p2",
+   "name": "مؤسسة الدلتا للمقاولات",
+   "role": "OPPONENT",
+   "legalCapacity": "مدعى عليها",
+   "isPrimary": true,
+   "notes": null
+  }
+ ],
+ "sessions": [
+  {
+   "id": "s1",
+   "status": "SCHEDULED",
+   "attendanceStatus": null,
+   "whatHappened": null,
+   "nextRequiredAction": "تجهيز أصل العقد",
+   "startsAt": "2027-01-12T09:00:00.000Z",
+   "endsAt": "2027-01-12T10:00:00.000Z",
+   "title": "جلسة مرافعة",
+   "eventStatus": "SCHEDULED",
+   "courtName": "محكمة المنصورة الابتدائية",
+   "lawyerName": "محمد حمزة مهدي",
+   "decisionType": null,
+   "conflictOverridden": false,
+   "conflictOverrideReason": null,
+   "conflictOverrideAt": null,
+   "conflictOverrideBy": null,
+   "needsResult": false,
+   "decisions": []
+  },
+  {
+   "id": "s0",
+   "status": "HELD",
+   "attendanceStatus": "ATTENDED",
+   "whatHappened": "حجزت للحكم",
+   "nextRequiredAction": null,
+   "startsAt": "2026-12-08T09:00:00.000Z",
+   "endsAt": "2026-12-08T10:00:00.000Z",
+   "title": "جلسة مرافعة",
+   "eventStatus": "DONE",
+   "courtName": "محكمة المنصورة الابتدائية",
+   "lawyerName": "سارة عبد الرحمن",
+   "decisionType": "RESERVED",
+   "conflictOverridden": false,
+   "conflictOverrideReason": null,
+   "conflictOverrideAt": null,
+   "conflictOverrideBy": null,
+   "needsResult": false,
+   "decisions": []
+  }
+ ],
+ "lawyers": [
+  {
+   "role": "RESPONSIBLE",
+   "name": "محمد حمزة مهدي"
+  },
+  {
+   "role": "ASSISTANT",
+   "name": "سارة عبد الرحمن"
+  }
+ ]
+}

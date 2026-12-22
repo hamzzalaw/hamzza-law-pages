@@ -113,6 +113,9 @@ const DRAWER = process.argv.includes('--drawer');
 const QUERY = arg('query', '');
 // --form: بيملّي الحقول ويبعت الفورم قبل اللقطة، عشان حالة النجاح والخطأ تتصوّر.
 const FORM = process.argv.includes('--form');
+// --file-input: بيختار ملف حقيقي في أول حقل ملف وبيقيس اللي بعده في الـDOM.
+// العيب اللي بيمسكه: زرار «رفع» بيختفي بعد اختيار الملف، فالمستخدم مش عارف يكمّل.
+const FILE_INPUT = process.argv.includes('--file-input');
 // --measure: بيطبع عرض السايدبار وعناوين المجموعات من الـDOM — عشان «العنوان مش
 // موجود» يبقى رقم مش إحساس.
 const MEASURE = process.argv.includes('--measure');
@@ -424,6 +427,41 @@ try {
         await cdp.send('Page.navigate', { url: target_ });
         await Promise.race([loaded, sleep(12000)]);
         await sleep(1800);
+
+        if (FILE_INPUT) {
+          const file = '/tmp/probe-upload.pdf';
+          try {
+            const { root } = await cdp.send('DOM.getDocument');
+            const { nodeId } = await cdp.send('DOM.querySelector', {
+              nodeId: root.nodeId,
+              selector: 'input[type=file]',
+            });
+            if (!nodeId) console.log(`${screen.padEnd(16)} ملف مفيش حقل ملف في الصفحة`);
+            else {
+              await cdp.send('DOM.setFileInputFiles', { nodeId, files: [file] });
+              await sleep(1500);
+              const { result } = await cdp.send('Runtime.evaluate', {
+                returnByValue: true,
+                expression: `(() => {
+                  const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+                  const btns = [...document.querySelectorAll('button')].filter(vis);
+                  const upload = btns.filter((b) => /رفع/.test(b.textContent || ''));
+                  const inp = document.querySelector('input[type=file]');
+                  return JSON.stringify({
+                    uploadButtons: upload.map((b) => (b.textContent || '').trim().slice(0, 20)),
+                    uploadDisabled: upload.map((b) => b.disabled),
+                    buttons: btns.length,
+                    fileChosen: !!inp && inp.files && inp.files.length > 0,
+                  });
+                })()`,
+              });
+              console.log(`${screen.padEnd(16)} ملف ${result.value}`);
+            }
+          } catch (e) {
+            console.log(`${screen.padEnd(16)} ملف فشل: ${e.message}`);
+          }
+        }
 
         if (FORM) {
           const { result } = await cdp.send('Runtime.evaluate', {

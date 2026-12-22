@@ -25,6 +25,8 @@ test('رسالة إنجليزي أو JSON خام ماتوصلش للشاشة', (
   assert.equal(serverMessage({ message: '{"error":"boom","path":"/x"}' }), null);
 });
 
-test('رسالة طويلة بشكل غير معقول (تسريب/ستاك) ماتوصلش', () => {
-  assert.equal(serverMessage({ message: 'ا'.repeat(500) }), null);
+test('رسالة عربية طويلة بتتقتطع مش بتترفض', () => {
+  const long = 'ا'.repeat(600);
+  const out = serverMessage({ message: long });
+  assert.ok(out && out.length <= 401 && out.endsWith('…'));
 });

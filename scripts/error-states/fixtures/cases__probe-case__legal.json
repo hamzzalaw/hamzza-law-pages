@@ -1,0 +1,14 @@
+{
+ "judgments": [
+  {
+   "id": "j1",
+   "judgmentDate": "2026-12-10",
+   "type": "FIRST_INSTANCE",
+   "details": "إلزام المدعى عليه بسداد ١٨٠ ألف جنيه.",
+   "degree": "ابتدائي",
+   "appealCount": 0
+  }
+ ],
+ "appealChain": [],
+ "filings": []
+}

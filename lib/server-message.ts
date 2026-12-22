@@ -9,8 +9,11 @@ export function serverMessage(body: unknown): string | null {
   const b = body as any;
   const raw = (typeof b?.message === 'string' && b.message) || (typeof b?.error?.message === 'string' && b.error.message) || '';
   const msg = String(raw).trim();
-  if (msg.length < 8 || msg.length > 400) return null;
+  if (msg.length < 8) return null;
+  // الرسالة العربية الطويلة الصح أنفع من رسالة عامة قصيرة: بنقتطع بدل ما نرفض.
+  const MAX = 400;
+  const trimmed = msg.length > MAX ? `${msg.slice(0, MAX).trimEnd()}…` : msg;
   if (/^[[{]/.test(msg)) return null; // جسم خام مش رسالة
   if (!/[\u0600-\u06FF]/.test(msg)) return null; // لازم عربي
-  return msg;
+  return trimmed;
 }
