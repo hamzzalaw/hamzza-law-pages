@@ -13,6 +13,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, errorText, setToken } from '@/lib/api';
+import { onInvalidName } from '@/lib/required-field';
 import { LETTER_FORMS, counted } from '@/lib/ar';
 
 const MIN_LENGTH = 10;
@@ -82,7 +83,7 @@ function Inner() {
         <p className="muted mt-1 text-sm">الرابط يعمل مرة واحدة، وصلاحيته ٣٠ دقيقة من وقت طلبه.</p>
       </div>
 
-      <form onSubmit={submit} className="card card-pad space-y-3">
+      <form onSubmit={submit} onInvalid={onInvalidName(setError)} className="card card-pad space-y-3">
         {done ? (
           <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-3 py-2 text-sm text-ok">
             <p>تم تعيين كلمة المرور، وسُجِّل خروج كل جلسة أخرى على هذا الحساب.</p>

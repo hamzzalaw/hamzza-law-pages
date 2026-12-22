@@ -3,6 +3,7 @@
 import { DateField } from '@/components/DateField';
 import { useState } from 'react';
 import { api, errorText } from '@/lib/api';
+import { onInvalidName } from '@/lib/required-field';
 import { STATUS_LABEL } from '@/lib/format';
 
 const KNOWN = Object.keys(STATUS_LABEL).filter((k) => k !== 'ARCHIVED');
@@ -48,7 +49,7 @@ export function StatusForm({ caseId, current, onDone }: { caseId: string; curren
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2">
+    <form onSubmit={submit} onInvalid={onInvalidName(setError)} className="space-y-2">
       <select value={status} onChange={(e) => setStatus(e.target.value)} className="input">
         {(KNOWN.includes(current) ? KNOWN : [current, ...KNOWN]).map((k) => (
           <option key={k} value={k}>

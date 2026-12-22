@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth';
 import { api, errorText, setToken } from '@/lib/api';
+import { onInvalidName } from '@/lib/required-field';
 
 export default function ChangePasswordPage() {
   const { me, refresh, setTheme, theme } = useAuth();
@@ -44,7 +45,7 @@ export default function ChangePasswordPage() {
         </p>
       </div>
 
-      <form onInvalid={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.('املأ هذا الحقل بالشكل الصحيح'); }} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="card card-pad space-y-3">
+      <form onInvalid={onInvalidName(setError)} onInput={(e) => { const t = e.target as HTMLInputElement; t.setCustomValidity?.(''); }} onSubmit={submit} className="card card-pad space-y-3">
         {done ? (
           <div className="rounded-lg border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[var(--success-bg)] px-4 py-3 text-sm text-ok">تم تغيير كلمة المرور. سجّل الدخول من جديد.</div>
         ) : null}
