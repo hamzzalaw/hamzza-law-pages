@@ -34,7 +34,8 @@
     "check:xlsx": "node --experimental-strip-types scripts/check-xlsx.ts",
     "check:orphans": "node scripts/check-orphans.mjs",
     "check:audit-labels": "node scripts/check-audit-labels.mjs",
-    "check:file-inputs": "node scripts/check-file-inputs.mjs"
+    "check:file-inputs": "node scripts/check-file-inputs.mjs",
+    "audit:dark": "node scripts/visual/shots.mjs --themes dark --dark-audit"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

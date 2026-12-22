@@ -525,6 +525,81 @@ try {
           await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
           continue;
         }
+        if (process.argv.includes('--dark-audit')) {
+          // تدقيق الوضع الليلي: لكل عنصر نصي بنحسب التباين الحقيقي (لون النص
+          // مقابل أول خلفية غير شفافة فوقه)، وبنطلّع أسوأ ٥ حالات. الفحص ده
+          // بيعدّي على الشاشة الواحدة ويسجّل رقم، مش «باين كويس».
+          const { result } = await cdp.send('Runtime.evaluate', {
+            returnByValue: true,
+            expression: `(() => {
+              const parse = (c) => {
+                const m = String(c).match(/rgba?\\(([^)]+)\\)/);
+                if (!m) return null;
+                const p = m[1].split(',').map((x) => parseFloat(x));
+                return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+              };
+              const lum = ({ r, g, b }) => {
+                const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+              };
+              const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); const hi = Math.max(l1, l2), lo = Math.min(l1, l2); return (hi + 0.05) / (lo + 0.05); };
+              // الخلفيات المتدرّجة (زرار الدهبي) لونها computed شفاف، فقياس النص
+              // عليها مقابل خلفية الصفحة بيطلع تباين كاذب. بنقرا لون التدرّج نفسه
+              // من أول لونين فيه، ولو مقدرناش بنسجّل العنصر «متدرّج» بدل ما نخمّن.
+              let gradientSkips = 0;
+              const bgOf = (el) => {
+                let cur = el;
+                while (cur) {
+                  const cs = getComputedStyle(cur);
+                  const img = cs.backgroundImage || '';
+                  if (img.includes('gradient')) {
+                    const cols = img.match(/rgba?\\([^)]+\\)/g) || [];
+                    const solid = cols.map(parse).filter((c) => c && c.a > 0.5);
+                    if (solid.length) return solid[0];
+                    gradientSkips++;
+                    return null;
+                  }
+                  const c = parse(cs.backgroundColor);
+                  if (c && c.a > 0.5) return c;
+                  cur = cur.parentElement;
+                }
+                const b = parse(getComputedStyle(document.body).backgroundColor);
+                return b && b.a > 0.5 ? b : { r: 255, g: 255, b: 255, a: 1 };
+              };
+              const nodes = [...document.querySelectorAll('main *, [role=main] *')].filter((el) => {
+                if (el.children.length) return false;
+                const t = (el.textContent || '').trim();
+                if (!t) return false;
+                const r = el.getBoundingClientRect();
+                if (r.width < 2 || r.height < 2) return false;
+                const cs = getComputedStyle(el);
+                if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.2) return false;
+                return true;
+              });
+              const bad = [];
+              let checked = 0;
+              for (const el of nodes) {
+                const cs = getComputedStyle(el);
+                const fg = parse(cs.color);
+                if (!fg || fg.a < 0.5) continue;
+                const bg = bgOf(el);
+                if (!bg) continue;
+                const size = parseFloat(cs.fontSize);
+                const bold = parseInt(cs.fontWeight, 10) >= 700;
+                const large = size >= 24 || (size >= 18.66 && bold);
+                const need = large ? 3 : 4.5;
+                const cr = ratio(fg, bg);
+                checked++;
+                if (cr < need) bad.push({ t: (el.textContent || '').trim().slice(0, 28), cr: Math.round(cr * 100) / 100, need, size });
+              }
+              bad.sort((a, b) => a.cr - b.cr);
+              return JSON.stringify({ checked, badCount: bad.length, worst: bad.slice(0, 5), gradientSkips, scrollW: document.documentElement.scrollWidth, vw: innerWidth });
+            })()`,
+          });
+          console.log(`${screen.padEnd(16)} ليلي ${result.value}`);
+          await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
+          continue;
+        }
         if (process.argv.includes('--overflow')) {
           const { result } = await cdp.send('Runtime.evaluate', {
             returnByValue: true,
