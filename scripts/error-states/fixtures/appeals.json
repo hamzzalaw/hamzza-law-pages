@@ -28,9 +28,11 @@
     "dueDate": "2026-12-28",
     "reviewStatus": "CALCULATED",
     "approvedEndDate": null,
-    "onCaseId": "c2",
-    "fromParentCase": false,
-    "linkedToJudgment": null
+    "onCaseId": "c1",
+    "fromParentCase": true,
+    "linkedToJudgment": {
+     "id": "j-1"
+    }
    },
    "statusLabel": "مفتوح",
    "relationLabel": "طعن"
@@ -51,7 +53,16 @@
    "caseArchived": false,
    "nextSessionAt": null,
    "appealRoute": null,
-   "appealDeadline": null,
+   "appealDeadline": {
+    "id": "d2",
+    "procedureKey": "APPEAL_FILING",
+    "dueDate": "2026-12-30",
+    "reviewStatus": "CALCULATED",
+    "approvedEndDate": null,
+    "onCaseId": "c-other",
+    "fromParentCase": false,
+    "linkedToJudgment": null
+   },
    "statusLabel": "مفتوح",
    "relationLabel": "طعن"
   }

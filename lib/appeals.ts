@@ -14,6 +14,14 @@ export type AppealDeadline = {
   reviewStatus?: string | null;
   // المعتمدة — دي اللي المحامي بيعتمد عليها
   approvedEndDate?: string | null;
+  // الميعاد ده مسجّل على أنهي قضية. لو مش قضية الطعن نفسها، المحامي لازم يشوف ده:
+  // ميعاد على قضية غلط أخطر من ميعاد مش موجود.
+  onCaseId?: string | null;
+  // جاي من القضية الأصلية ولا متسجل على الطعن.
+  fromParentCase?: boolean | null;
+  // الحكم اللي الميعاد محسوب منه. الشكل مش متقاس (دائمًا null في الرد الحي)،
+  // فبنسجّل **وجوده** كحقيقة وبس، ومش بنعرض قيمته.
+  linkedToJudgment?: unknown;
 };
 
 export type AppealRow = {
@@ -69,7 +77,13 @@ export const STATUS_TEXT: Record<string, string> = {
   ARCHIVED: 'مؤرشفة',
 };
 
+// القيم الحقيقية من الرد الحي: CALCULATED · ACTION_TAKEN. القايمة القديمة كانت
+// PENDING/REVIEWED/APPROVED/ESTIMATED — ولا واحدة منها بتيجي من الخادم، فصف
+// الطعن كان بيعرض «CALCULATED» إنجليزي على الشاشة.
 export const REVIEW_STATUS: Record<string, string> = {
+  CALCULATED: 'محسوب',
+  ACTION_TAKEN: 'اتخذ إجراء',
+  // أسماء قديمة، للتوافق لو رجعت في رد قديم.
   PENDING: 'محتاج مراجعة',
   REVIEWED: 'اتراجع',
   APPROVED: 'معتمد',

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { ChipBar } from '@/features/ui/kit';
 import { RELATION_LABEL, REVIEW_STATUS, fetchAppeals, type AppealList } from '@/lib/appeals';
+import { orUnknown } from '@/features/ui/labels';
 import { ScreenHeader, countdownTone } from './components/screen-header';
 import { useResource } from '@/features/ui/use-resource';
 import { dateYMD, num } from '@/features/ui/format';
@@ -128,7 +129,29 @@ export function AppealsScreen() {
                           </Badge>
                         ) : null}
                         {deadline?.reviewStatus ? (
-                          <Badge tone="info">{REVIEW_STATUS[deadline.reviewStatus] ?? deadline.reviewStatus}</Badge>
+                          <Badge tone="info">{orUnknown(deadline.reviewStatus, REVIEW_STATUS, 'مراجعة غير مسجّلة')}</Badge>
+                        ) : null}
+                        {/* الحكم اللي الميعاد محسوب منه: وجوده حقيقة، وقيمته مش معروفة الشكل. */}
+                        {deadline?.linkedToJudgment ? (
+                          <span title="الميعاد محسوب من حكم">
+                            <Badge tone="gold">مبني على حكم</Badge>
+                          </span>
+                        ) : null}
+                        {deadline?.fromParentCase === true ? <Badge tone="neutral">ميعاد من القضية الأصلية</Badge> : null}
+                        {/* الميعاد على قضية غير قضية الطعن: ده اللي بيخلي المحامي يعتمد على
+                            ميعاد في ملف تاني. بنقوله صريح بدل ما يبقى رقم بتاريخ بلا سند. */}
+                        {deadline?.onCaseId && deadline.onCaseId !== row.id ? (
+                          <span
+                            title={
+                              deadline.onCaseId === row.parentCaseId
+                                ? 'الميعاد مسجّل على القضية الأصلية'
+                                : 'الميعاد مسجّل على قضية تانية غير الطعن وأصله'
+                            }
+                          >
+                            <Badge tone={deadline.onCaseId === row.parentCaseId ? 'info' : 'warning'}>
+                              {deadline.onCaseId === row.parentCaseId ? 'الميعاد على القضية الأصلية' : 'الميعاد على قضية تانية'}
+                            </Badge>
+                          </span>
                         ) : null}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
