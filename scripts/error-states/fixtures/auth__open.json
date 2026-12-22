@@ -1,14 +1,21 @@
 {
-  "token": "fixture-token",
-  "user": {
-    "id": "u-1",
-    "fullNameAr": "مستخدم تجريبي",
-    "firmNameAr": "مكتب حمزة للمحاماة",
-    "roles": [
-      "ADMIN"
-    ],
-    "mustChangePassword": false,
-    "twoFactorSetupRequired": false
-  },
-  "_synthetic": true
+ "user": {
+  "id": "u-1",
+  "fullNameAr": "مستخدم تجريبي",
+  "firmNameAr": "مكتب حمزة للمحاماة",
+  "roles": [
+   "ADMIN"
+  ],
+  "permissions": [
+   "*"
+  ],
+  "mustChangePassword": false,
+  "twoFactorSetupRequired": false
+ },
+ "permissions": [
+  "*"
+ ],
+ "_synthetic": true,
+ "_note": "شكل /auth/open: {token, user}. الـmock كان بيرد {ok:true} — من غير توكن openSession بترمي، ومن غير user صلاحيات المستخدم تفضل [] (normalizeUser بيقرا u.permissions وprev). يعني كل شاشة محكومة بصلاحية كانت بتتقاس في حالة «مفيش صلاحية».",
+ "token": "probe-synthetic-token"
 }
