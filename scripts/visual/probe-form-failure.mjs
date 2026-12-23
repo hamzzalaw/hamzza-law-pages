@@ -899,6 +899,8 @@ judge(
 setFail(null);
 await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
 await sleep(2600);
+// عدد سطور السجل قبل الفتح: السجل بيتراكم على كل السيناريوهات، فالعدّ لازم يكون من نقطة الصفر دي.
+const archLogBase = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').length;
 const archOpen = await evalJs(
   cdp,
   `(() => {
@@ -927,7 +929,7 @@ const archState = await evalJs(
     };
   })()`,
 );
-const archLog1 = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n');
+const archLog1 = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').slice(archLogBase);
 const archivePosts = archLog1.filter((l) => /^POST \/api\/cases\/[^/]+\/archive/.test(l)).length;
 const archFile = await shot(cdp, `probe-${++n}-case-archive-confirm`);
 judge(
@@ -952,8 +954,11 @@ const archTyped = await evalJs(
   cdp,
   `(() => {
     const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
-    const label = [...document.querySelectorAll('label')].find((l) => /عشان تأكد/.test(l.textContent || ''));
-    const input = label ? document.getElementById(label.getAttribute('for') || '') : null;
+    // ممكن يكون فيه أكتر من دايلوج تأكيد مركّب في الشاشة — الخانة المطلوبة هي **المرئية**.
+    const labels = [...document.querySelectorAll('label')].filter((l) => /عشان تأكد/.test(l.textContent || ''));
+    const input = labels
+      .map((l) => document.getElementById(l.getAttribute('for') || ''))
+      .find((i) => i && i.offsetParent !== null);
     if (!input) return { ok: false, reason: 'خانة التأكيد مش موجودة' };
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     setter.call(input, 'أرشفة');
@@ -1001,6 +1006,139 @@ judge(
   ],
   archFailState,
   archFailFile,
+);
+
+// ============ ٥) حذف حساب: تأكيد مكتوب + رفض الخادم جوّه الدايلوج ============
+// حذف حساب إجراء على **إنسان**: لازم يقول إيه اللي هيحصل، ومايتبعتش قبل الكلمة.
+// والحساب الإداري مالوش «حذف» أصلاً — فالتجربة بتدور على صف مش إداري.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/admin/users/` });
+await sleep(2800);
+// القايمة بتترسم بعد الضغط بمهلة — فكل محاولة: اضغط الزرار، استنى، وبعدين دوّر على البند.
+// (الضغط والبحث في نفس اللحظة كان بيرجّع «مفيش بند» والقايمة لسه ما اتفتحتش.)
+// نفس القاعدة: العدّ من بداية السيناريو مش من بداية التشغيل.
+const userLogBase = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').length;
+const triggerCount = await evalJs(
+  cdp,
+  `[...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || '')).length`,
+);
+let userDeleteOpen = { ok: false, reason: 'مفيش صف فيه «حذف الحساب» متاح', triggers: triggerCount };
+for (let i = 0; i < Number(triggerCount || 0); i++) {
+  await evalJs(
+    cdp,
+    `(() => {
+      const t = [...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || ''));
+      if (t[${i}]) t[${i}].click();
+      return true;
+    })()`,
+  );
+  await sleep(450);
+  const picked = await evalJs(
+    cdp,
+    `(() => {
+      const b = [...document.querySelectorAll('button')].find((x) => /^حذف الحساب$/.test((x.textContent || '').trim()) && !x.disabled);
+      if (!b) return { ok: false };
+      b.click();
+      return { ok: true };
+    })()`,
+  );
+  if (picked?.ok) {
+    userDeleteOpen = { ok: true, triggers: triggerCount };
+    break;
+  }
+}
+await sleep(900);
+const userDeleteState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const text = document.body.innerText || '';
+    // «حذف الحساب» موجود كمان كبند في قايمة الصفوف (ومقفول للإداريين). زرار الدايلوج هو
+    // **آخر** واحد في ترتيب الصفحة، لأن الدايلوج بيترسم في نهاية الـbody.
+    const matches = [...document.querySelectorAll('button')].filter((b) => /^حذف الحساب$/.test((b.textContent || '').trim()));
+    const confirmBtn = matches[matches.length - 1];
+    const label = [...document.querySelectorAll('label')].find((l) => /عشان تأكد/.test(l.textContent || ''));
+    return {
+      dialogTitle: /حذف الحساب/.test(text),
+      saysWhatHappens: /هيتشال من قايمة المستخدمين/.test(text) && /بتفضل زي ما هي/.test(text),
+      confirmDisabled: confirmBtn ? confirmBtn.disabled : null,
+      confirmWord: label ? (label.textContent || '').replace(/\\s+/g, ' ').trim() : null,
+    };
+  })()`,
+);
+const userLog = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').slice(userLogBase);
+const userDeletes = userLog.filter((l) => /^DELETE \/api\/users\//.test(l)).length;
+const userFile = await shot(cdp, `probe-${++n}-user-delete-confirm`);
+judge(
+  '٢٠) حذف حساب: التأكيد بيقول اللي هيحصل، ومفيش طلب حذف قبل الكلمة',
+  [
+    ...(userDeleteOpen?.ok ? [] : [`دايلوج الحذف ماتفتحش (${userDeleteOpen?.reason ?? ''} · خيارات: ${userDeleteOpen?.triggers})`]),
+    ...(userDeleteState?.dialogTitle ? [] : ['دايلوج حذف الحساب مش ظاهر']),
+    ...(userDeleteState?.saysWhatHappens ? [] : ['التأكيد مش بيقول إن الحساب هيتشال والقضايا بتفضل']),
+    ...(userDeleteState?.confirmDisabled === true ? [] : [`زرار الحذف مش مقفول قبل الكلمة (${userDeleteState?.confirmDisabled})`]),
+    ...(userDeleteState?.confirmWord ? [] : ['خانة كلمة التأكيد مش موجودة']),
+    ...(userDeletes === 0 ? [] : [`فيه ${userDeletes} طلب حذف اتبعت قبل التأكيد`]),
+  ],
+  { ...userDeleteState, userDeletes },
+  userFile,
+);
+
+setFail({ 'DELETE /users/*': { code: 409, message: 'مينفعش تحذف حساب عليه قضايا مفتوحة — علّقه بدل الحذف' } });
+const userTyped = await evalJs(
+  cdp,
+  `(() => {
+    // ممكن يكون فيه أكتر من دايلوج تأكيد مركّب في الشاشة — الخانة المطلوبة هي **المرئية**.
+    const labels = [...document.querySelectorAll('label')].filter((l) => /عشان تأكد/.test(l.textContent || ''));
+    const input = labels
+      .map((l) => document.getElementById(l.getAttribute('for') || ''))
+      .find((i) => i && i.offsetParent !== null);
+    if (!input) return { ok: false, reason: 'خانة التأكيد مش موجودة' };
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'حذف');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return { ok: true };
+  })()`,
+);
+await sleep(400);
+const userConfirm = await evalJs(
+  cdp,
+  `(() => {
+    const all = [...document.querySelectorAll('button')].filter((x) => /^حذف الحساب$/.test((x.textContent || '').trim()));
+    const b = all[all.length - 1];
+    if (!b) return { ok: false, reason: 'زرار الحذف مش موجود' };
+    if (b.disabled) return { ok: false, reason: 'زرار الحذف لسه مقفول بعد الكلمة' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1600);
+const userFailState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const text = document.body.innerText || '';
+    return {
+      dialogStillOpen: /هيتشال من قايمة المستخدمين/.test(text),
+      serverText: /مينفعش تحذف حساب عليه قضايا مفتوحة/.test(text),
+      rawJson: /\\{"error"|"code":|Internal Server/.test(text),
+      alerts: [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim()),
+    };
+  })()`,
+);
+const userFailFile = await shot(cdp, `probe-${++n}-user-delete-fail`);
+setFail(null);
+judge(
+  '٢١) حذف حساب: رفض الخادم بيتقال جوّه الدايلوج ومفيش رد خام',
+  [
+    ...(userTyped?.ok ? [] : [`كتابة الكلمة فشلت (${userTyped?.reason ?? ''})`]),
+    ...(userConfirm?.ok ? [] : [`زرار الحذف ماتضغطش (${userConfirm?.reason ?? ''})`]),
+    ...(userFailState?.dialogStillOpen ? [] : ['الدايلوج اتقفل رغم إن الخادم رفض']),
+    ...(userFailState?.serverText ? [] : ['نص رفض الخادم مش ظاهر']),
+    ...(userFailState?.rawJson ? ['رد سيرفر خام ظاهر للمستخدم'] : []),
+  ],
+  userFailState,
+  userFailFile,
 );
 
 rmSync(FAIL_FILE, { force: true });
