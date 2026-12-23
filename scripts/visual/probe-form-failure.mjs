@@ -1012,17 +1012,42 @@ judge(
 // حذف حساب إجراء على **إنسان**: لازم يقول إيه اللي هيحصل، ومايتبعتش قبل الكلمة.
 // والحساب الإداري مالوش «حذف» أصلاً — فالتجربة بتدور على صف مش إداري.
 setFail(null);
+// **الجلسة لازم ترجع الأول.** سيناريوهات ٤٠١ (١٤/١٥) بتشيل التوكن من localStorage بقصد،
+// فأي شاشة بعدهم بتروح /login. الشاشة دي مش بتقيس الجلسة — بتقيس دايلوج الحذف.
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/admin/users/` });
+await sleep(1200);
+await evalJs(cdp, `(() => { localStorage.setItem('hl_token', 'probe-session'); return localStorage.getItem('hl_token'); })()`);
 await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/admin/users/` });
 await sleep(2800);
 // القايمة بتترسم بعد الضغط بمهلة — فكل محاولة: اضغط الزرار، استنى، وبعدين دوّر على البند.
 // (الضغط والبحث في نفس اللحظة كان بيرجّع «مفيش بند» والقايمة لسه ما اتفتحتش.)
 // نفس القاعدة: العدّ من بداية السيناريو مش من بداية التشغيل.
 const userLogBase = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').length;
-const triggerCount = await evalJs(
+let triggerCount = await evalJs(
   cdp,
   `[...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || '')).length`,
 );
-let userDeleteOpen = { ok: false, reason: 'مفيش صف فيه «حذف الحساب» متاح', triggers: triggerCount };
+// ساعات القايمة بتتأخر عن الـ٢٨٠٠ مللي (الشاشة بتقرا /users و/auth/me). بنستنى مرة زيادة
+// قبل ما نقول «مفيش صف» — وإلا الفحص بيبلّغ عن غياب الصفوف وهو بيسابق الرسم.
+if (Number(triggerCount || 0) === 0) {
+  await sleep(2000);
+  triggerCount = await evalJs(
+    cdp,
+    `[...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || '')).length`,
+  );
+}
+// ساعات الشاشة بترجع لـ/login (الجلسة بتبقى اختفت بعد سيناريوهات ٤٠١) — ولو حصل،
+// لازم الفحص يقول ده بالاسم بدل «مفيش صف»، وإلا بيبان كأن الزرار اتشال من الشاشة.
+const usersWhere = await evalJs(
+  cdp,
+  `(() => ({ path: location.pathname, snippet: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 160) }))()`,
+);
+let userDeleteOpen = {
+  ok: false,
+  reason: `مفيش صف فيه «حذف الحساب» متاح (${usersWhere?.path} — ${usersWhere?.snippet})`,
+  triggers: triggerCount,
+  at: usersWhere,
+};
 for (let i = 0; i < Number(triggerCount || 0); i++) {
   await evalJs(
     cdp,
@@ -1084,6 +1109,43 @@ judge(
 );
 
 setFail({ 'DELETE /users/*': { code: 409, message: 'مينفعش تحذف حساب عليه قضايا مفتوحة — علّقه بدل الحذف' } });
+// الدايلوج ممكن يكون اتقفل بين السيناريوهين (الضغط على «إغلاق» أو تنقّل). بنتأكد إنه مفتوح
+// قبل الكتابة، ولو مش مفتوح بنفتحه تاني — وإلا السيناريو بيقيس غياب الدايلوج مش رفض الخادم.
+const userDialogReady = await evalJs(
+  cdp,
+  `Boolean([...document.querySelectorAll('label')].find((l) => /عشان تأكد/.test(l.textContent || '') && document.getElementById(l.getAttribute('for') || '')?.offsetParent !== null))`,
+);
+if (!userDialogReady) {
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/admin/users/` });
+  await sleep(2600);
+  const triggers = await evalJs(
+    cdp,
+    `[...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || '')).length`,
+  );
+  for (let i = 0; i < Number(triggers || 0); i++) {
+    await evalJs(
+      cdp,
+      `(() => {
+        const t = [...document.querySelectorAll('button[aria-label]')].filter((b) => /^خيارات/.test(b.getAttribute('aria-label') || ''));
+        if (t[${i}]) t[${i}].click();
+        return true;
+      })()`,
+    );
+    await sleep(450);
+    const picked = await evalJs(
+      cdp,
+      `(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /^حذف الحساب$/.test((x.textContent || '').trim()) && !x.disabled);
+        if (!b) return { ok: false };
+        b.click();
+        return { ok: true };
+      })()`,
+    );
+    if (picked?.ok) break;
+  }
+  await sleep(800);
+}
+
 const userTyped = await evalJs(
   cdp,
   `(() => {
@@ -1139,6 +1201,62 @@ judge(
   ],
   userFailState,
   userFailFile,
+);
+
+// ============ ٦) صفحة التوقيع العامة: مفيش رسالة سيرفر خام للعميل ============
+// التوكن المقطوع بيعدّي على بوابة الجلسة ويرجع ٤٠١ برسالة `unauthorized` لاتينية. الموقّع
+// من برّه المكتب مش محتاج يعرف حاجة عن الجلسات — لازم يشوف رسالة عربية واحدة واضحة.
+setFail({ 'GET /sign-requests/*': { code: 401, message: 'unauthorized' } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/sign/?token=${'A'.repeat(40)}` });
+await sleep(2800);
+const signRaw = await evalJs(
+  cdp,
+  `(() => {
+    const text = document.body.innerText || '';
+    return {
+      url: location.pathname,
+      hasLoginForm: Boolean(document.querySelector('input[type="password"]')),
+      fallback: /الرابط غلط أو مقطوع/.test(text),
+      rawLatin: /unauthorized/i.test(text),
+      text: text.replace(/\\s+/g, ' ').slice(0, 200),
+    };
+  })()`,
+);
+const signRawFile = await shot(cdp, `probe-${++n}-sign-raw-401`);
+setFail(null);
+judge(
+  '٢٢) صفحة التوقيع: ٤٠١ لاتينية من الخادم → رسالة عربية، مش «unauthorized»',
+  [
+    ...(signRaw?.fallback ? [] : ['الرسالة العربية البديلة مش ظاهرة']),
+    ...(signRaw?.rawLatin ? ['رسالة سيرفر لاتينية خام ظاهرة للمستخدم'] : []),
+    ...(signRaw?.hasLoginForm ? ['الصفحة عرضت فورم دخول بدل رسالة'] : []),
+  ],
+  signRaw,
+  signRawFile,
+);
+
+// ورسالة الخادم العربية الصح بتعدّي زي ما هي — الفلتر مش بيمسح كل حاجة.
+setFail({ 'GET /sign-requests/*': { code: 404, message: 'رابط التوقيع غير صحيح' } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/sign/?token=${'B'.repeat(40)}` });
+await sleep(2600);
+const signAr = await evalJs(
+  cdp,
+  `(() => {
+    const text = document.body.innerText || '';
+    return {
+      serverText: /رابط التوقيع غير صحيح/.test(text),
+      fallback: /الرابط غلط أو مقطوع/.test(text),
+      text: text.replace(/\\s+/g, ' ').slice(0, 200),
+    };
+  })()`,
+);
+const signArFile = await shot(cdp, `probe-${++n}-sign-arabic-404`);
+setFail(null);
+judge(
+  '٢٣) صفحة التوقيع: رسالة الخادم العربية بتوصل زي ما هي',
+  [...(signAr?.serverText ? [] : ['نص الخادم العربي مش ظاهر']), ...(signAr?.fallback ? ['الرسالة البديلة ظهرت بدل نص الخادم العربي'] : [])],
+  signAr,
+  signArFile,
 );
 
 rmSync(FAIL_FILE, { force: true });

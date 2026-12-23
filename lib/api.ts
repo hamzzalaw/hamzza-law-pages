@@ -108,6 +108,15 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
     }
   }
   if (!res.ok) {
+    // **لينك تحميل منتهي مش جلسة منتهية.** `/download/:ticket` بيرجّع ٤٠١ (أو ٤١٠ بعد ما
+    // الـAPI يتحوّل) لما التوكن يخلص — وده معناه «اطلب رابط جديد»، مش «اطلع بره».
+    // من غير الاستثناء ده، واحد داس على لينك تحميل قديم بيتطرد من البوابة كلها.
+    if ((res.status === 401 || res.status === 410) && /\/download\//.test(path)) {
+      throw new ApiError(res.status, {
+        ...(parsed && typeof parsed === 'object' ? parsed : {}),
+        message: 'الرابط انتهى — اطلب رابط جديد من المكتب.',
+      });
+    }
     // An expired session is not an error to show on the page: drop the token
     // and let the shell send the visitor back to the login screen.
     if (res.status === 401 && token) {

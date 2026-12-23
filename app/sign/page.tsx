@@ -6,8 +6,11 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { serverMessage } from '@/lib/server-message';
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? 'https://hamzza-law.info-hamzzalaw.workers.dev/api').replace(/\/$/, '');
+
+const LINK_PROBLEM = 'الرابط غلط أو مقطوع — افتحه من الرسالة الأصلية.';
 
 type Summary = {
   documentTitle: string;
@@ -41,7 +44,10 @@ function Inner() {
     fetch(`${API}/sign-requests/${encodeURIComponent(token)}`, { cache: 'no-store' })
       .then(async (r) => {
         const body = await r.json().catch(() => null);
-        if (!r.ok) throw new Error(body?.message ?? 'الرابط غير صحيح');
+        // **مفيش رسالة سيرفر خام للعميل.** التوكن المقطوع بيعدّي على بوابة الجلسة ويرجع
+        // ٤٠١ برسالة `unauthorized` لاتينية — والموقّع مش محتاج يعرف حاجة عن الجلسات.
+        // رسالة الخادم بتتعرض بس لو عربية ومقروءة (`serverMessage`)، وإلا رسالة واحدة واضحة.
+        if (!r.ok) throw new Error(serverMessage(body) ?? LINK_PROBLEM);
         setSummary(body as Summary);
       })
       .catch((e: Error) => setLoadError(e.message));
@@ -92,7 +98,7 @@ function Inner() {
         body: JSON.stringify({ nationalId, code, signature: c.toDataURL('image/png'), consent }),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(body?.message ?? 'مش قادر أوقّع الطلب ده');
+      if (!res.ok) throw new Error(serverMessage(body) ?? 'مش قادر أوقّع الطلب ده — جرّب تاني أو كلّم المكتب.');
       setDone({ signerName: body.signerName, signedAt: body.signedAt });
     } catch (e) {
       setError((e as Error).message);
