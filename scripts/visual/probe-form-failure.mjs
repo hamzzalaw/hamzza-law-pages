@@ -491,6 +491,63 @@ judge(
   finFile,
 );
 
+// ============ ٣) حد الملف: ٢١ ميجا بيتمنع محليًا بنفس رقم الخادم ============
+// الخادم بيرفض أكبر من ٢٠ ميجا بـ٤١٣ ورسالة بتسمّي الرقم. الشاشة بتمنعه محليًا،
+// **فلازم الرقم المحلي = الرقم الجوي**، وميتعملش أي طلب أصلاً.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/documents/` });
+await sleep(2600);
+const bigFile = '/tmp/probe-big.pdf';
+writeFileSync(bigFile, Buffer.alloc(21 * 1024 * 1024, 0x20));
+const postsBefore = readFileSync('scripts/error-states/logs/requests.log', 'utf8')
+  .split('\n')
+  .filter((l) => l.startsWith('POST /api/documents')).length;
+await cdp.send('DOM.enable');
+const dom = await cdp.send('DOM.getDocument', { depth: -1 });
+const inputNode = await cdp.send('DOM.querySelector', { nodeId: dom.root.nodeId, selector: 'input[type=file]' });
+const setFiles = inputNode?.nodeId
+  ? await cdp.send('DOM.setFileInputFiles', { files: [bigFile], nodeId: inputNode.nodeId }).then(() => ({ ok: true })).catch((e) => ({ ok: false, reason: String(e).slice(0, 80) }))
+  : { ok: false, reason: 'مفيش input[type=file]' };
+await sleep(1300);
+const uploadClicked = await evalJs(
+  cdp,
+  `(() => {
+    // «ارفع 1» بتاع الرفع، مش «ارفع مستندات» بتاع فتح اختيار الملفات.
+    // ولو الطابور فاضي النص بيبقى «ارفع» لوحده — بنفرّق بالزرار المقفول.
+    const btns = [...document.querySelectorAll('button')].filter((x) => x.offsetParent !== null);
+    const b = btns.find((x) => /ارفع/.test(x.textContent || '') && !/مستندات/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار الرفع مش موجود · الأزرار: ' + btns.map((x) => (x.textContent || '').trim()).slice(0, 12).join(' | ') };
+    if (b.disabled) return { ok: false, reason: 'زرار الرفع مقفول' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1000);
+const limitState = await evalJs(
+  cdp,
+  `(() => {
+    const t = document.body.innerText || '';
+    const msg = t.split('\\n').find((l) => /أكبر من الحد|٢٠ ميجابايت|٤١٣/.test(l)) || null;
+    return { msg };
+  })()`,
+);
+const postsAfter = readFileSync('scripts/error-states/logs/requests.log', 'utf8')
+  .split('\n')
+  .filter((l) => l.startsWith('POST /api/documents')).length;
+const limitFile = await shot(cdp, `probe-${++n}-file-limit`);
+judge(
+  '١٠) ملف ٢١ ميجا: رسالة محلية بنفس رقم الخادم (٢٠ ميجابايت) ومفيش طلب اتبعت',
+  [
+    ...(setFiles.ok ? [] : [`الملف ماتحطّش في الحقل (${setFiles.reason})`]),
+    ...(uploadClicked?.ok ? [] : [`زرار الرفع ماتضغطش (${uploadClicked?.reason ?? ''})`]),
+    ...(limitState?.msg ? [] : ['مفيش رسالة عن حد الملف']),
+    ...(/٢٠ ميجابايت/.test(limitState?.msg ?? '') ? [] : [`الرسالة مش بتقول ٢٠ ميجابايت: ${limitState?.msg ?? '—'}`]),
+    ...(postsAfter === postsBefore ? [] : [`اتبعت طلب رفع رغم إن الملف أكبر من الحد (${postsBefore}→${postsAfter})`]),
+  ],
+  { msg: limitState?.msg, postsBefore, postsAfter },
+  limitFile,
+);
+
 // ============ ٣) PATCH الموكل: بيبعت اللي اتغيّر بس ============
 // القاعدة المقاسة: الفاضي في PATCH معناه «امسح». فالفورم مايصحّش يبعت الحقول
 // اللي المستخدم مالمسهاش — وإلا حفظ بسيط ممكن يمسح عنوان أو ملاحظات.
@@ -532,7 +589,7 @@ try {
 const patchState = { url: await evalJs(cdp, 'location.pathname'), sentKeys, lastPatch: lastPatch.slice(0, 200) };
 const patchFile = await shot(cdp, `probe-${++n}-patch-body`);
 judge(
-  '١٠) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
+  '١١) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
   [
     ...(edited?.ok ? [] : [`حقل العنوان مش موجود (${edited?.reason ?? ''})`]),
     ...(clickedSave?.ok ? [] : [`الحفظ ماتضغطش (${clickedSave?.reason ?? ''})`]),
@@ -570,7 +627,7 @@ await sleep(2000);
 const expiredState = await evalJs(cdp, READ_FILING);
 const expiredFile = await shot(cdp, `probe-${++n}-expired`);
 judge(
-  '١١) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  '١٢) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
   [
     ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
     ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
@@ -587,7 +644,7 @@ await sleep(1200);
 const freshState = await evalJs(fresh, READ_FILING);
 const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
 judge(
-  '١٢) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  '١٣) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
   [
     ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
     ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),
