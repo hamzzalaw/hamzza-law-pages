@@ -506,7 +506,10 @@ await cdp.send('DOM.enable');
 const dom = await cdp.send('DOM.getDocument', { depth: -1 });
 const inputNode = await cdp.send('DOM.querySelector', { nodeId: dom.root.nodeId, selector: 'input[type=file]' });
 const setFiles = inputNode?.nodeId
-  ? await cdp.send('DOM.setFileInputFiles', { files: [bigFile], nodeId: inputNode.nodeId }).then(() => ({ ok: true })).catch((e) => ({ ok: false, reason: String(e).slice(0, 80) }))
+  ? await cdp
+      .send('DOM.setFileInputFiles', { files: [bigFile], nodeId: inputNode.nodeId })
+      .then(() => ({ ok: true }))
+      .catch((e) => ({ ok: false, reason: String(e).slice(0, 80) }))
   : { ok: false, reason: 'مفيش input[type=file]' };
 await sleep(1300);
 const uploadClicked = await evalJs(
@@ -619,14 +622,72 @@ judge(
   '١١) المهمة: فاضي → «عنوان المهمة مطلوب» · رفض الخادم → نصه · المدخلات بتفضل',
   [
     ...(taskEmpty?.ok ? [] : [`زرار الإضافة ماتضغطش (${taskEmpty?.reason ?? ''})`]),
-    ...((taskLocal?.alerts ?? []).some((t) => /عنوان المهمة/.test(t)) ? [] : [`مفيش رسالة محلية بتسمّي الحقل: ${JSON.stringify(taskLocal?.alerts)}`]),
+    ...((taskLocal?.alerts ?? []).some((t) => /عنوان المهمة/.test(t))
+      ? []
+      : [`مفيش رسالة محلية بتسمّي الحقل: ${JSON.stringify(taskLocal?.alerts)}`]),
     ...(taskFilled?.ok ? [] : [`حقل العنوان ماتقريش (${taskFilled?.reason ?? ''})`]),
     ...(taskSubmit?.ok ? [] : ['الإرسال التاني ماتضغطش']),
-    ...((taskState?.alerts ?? []).some((t) => /عنوان المهمة مطلوب/.test(t)) ? [] : [`نص الخادم مش ظاهر: ${JSON.stringify(taskState?.alerts)}`]),
+    ...((taskState?.alerts ?? []).some((t) => /عنوان المهمة مطلوب/.test(t))
+      ? []
+      : [`نص الخادم مش ظاهر: ${JSON.stringify(taskState?.alerts)}`]),
     ...(taskState?.titleKept === 'مراجعة عقد الإيجار' ? [] : [`العنوان اتمسح بعد الرفض: ${JSON.stringify(taskState?.titleKept)}`]),
   ],
   { local: taskLocal?.alerts, afterServer: taskState?.alerts, titleKept: taskState?.titleKept },
   taskFile,
+);
+
+// ============ ٣) الدعوة: فشل الخادم بيبان ومابيتعملش رابط كذّاب ============
+// «توليد رابط دعوة» إجراء خطير: لو الخادم رفض، الشاشة مايصحّش تعرض رابط ولا تسكت.
+setFail({ 'POST /clients/*/portal/invites': { code: 500, message: 'تعذّر إنشاء الدعوة — جرّب تاني' } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/clients/view?id=probe-client` });
+await sleep(2800);
+// لوحة البوابة في تاب تاني («البوابة») — الزرار مش موجود في تاب البيانات.
+await evalJs(
+  cdp,
+  `(() => {
+    const t = [...document.querySelectorAll('button')].find((x) => /^البوابة$/.test((x.textContent || '').trim()));
+    if (t) t.click();
+    return true;
+  })()`,
+);
+await sleep(1200);
+const inviteClicked = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /توليد رابط دعوة/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار الدعوة مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1500);
+const inviteState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const alerts = [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim());
+    const text = document.body.innerText || '';
+    const buttons = [...document.querySelectorAll('button')].filter(visible).map((x) => (x.textContent || '').trim()).slice(0, 14);
+    return {
+      alerts,
+      hasServerError: alerts.some((t) => /تعذّر إنشاء الدعوة/.test(t)) || /تعذّر إنشاء الدعوة/.test(text),
+      linkShown: /هيظهر مرة واحدة بس/.test(text),
+      buttons,
+      panelText: text.slice(0, 400),
+    };
+  })()`,
+);
+const inviteFile = await shot(cdp, `probe-${++n}-invite-fail`);
+setFail(null);
+judge(
+  '١٢) الدعوة: رفض الخادم بيبان ومفيش رابط دعوة اتعرض',
+  [
+    ...(inviteClicked?.ok ? [] : [`زرار الدعوة ماتضغطش (${inviteClicked?.reason ?? ''})`]),
+    ...(inviteState?.hasServerError ? [] : ['رسالة الخادم مش ظاهرة']),
+    ...(inviteState?.linkShown ? ['رابط دعوة اتعرض رغم إن الخادم رفض — رابط بيكدب'] : []),
+  ],
+  inviteState,
+  inviteFile,
 );
 
 // ============ ٣) PATCH الموكل: بيبعت اللي اتغيّر بس ============
@@ -670,7 +731,7 @@ try {
 const patchState = { url: await evalJs(cdp, 'location.pathname'), sentKeys, lastPatch: lastPatch.slice(0, 200) };
 const patchFile = await shot(cdp, `probe-${++n}-patch-body`);
 judge(
-  '١٢) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
+  '١٣) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
   [
     ...(edited?.ok ? [] : [`حقل العنوان مش موجود (${edited?.reason ?? ''})`]),
     ...(clickedSave?.ok ? [] : [`الحفظ ماتضغطش (${clickedSave?.reason ?? ''})`]),
@@ -708,7 +769,7 @@ await sleep(2000);
 const expiredState = await evalJs(cdp, READ_FILING);
 const expiredFile = await shot(cdp, `probe-${++n}-expired`);
 judge(
-  '١٣) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  '١٤) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
   [
     ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
     ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
@@ -725,7 +786,7 @@ await sleep(1200);
 const freshState = await evalJs(fresh, READ_FILING);
 const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
 judge(
-  '١٤) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  '١٥) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
   [
     ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
     ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),

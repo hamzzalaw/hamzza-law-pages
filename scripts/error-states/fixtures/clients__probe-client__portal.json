@@ -1,0 +1,7 @@
+{
+  "clientId": "probe-client",
+  "settings": { "casesEnabled": true, "invoicesEnabled": true, "messagesEnabled": true, "updatedAt": "2026-12-20T10:00:00Z" },
+  "counts": { "documents": 0, "documentsVisible": 0, "cases": 1, "unreadFromClient": 0, "activeInvites": 0 },
+  "defaultsOff": false,
+  "_synthetic": true
+}
