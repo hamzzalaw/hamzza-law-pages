@@ -636,6 +636,27 @@ judge(
   taskFile,
 );
 
+// ============ ٠) حارس البناء: الفحص بيقيس التطبيق مش شاشة الدخول ============
+// البناء اللي بيتعمل من غير `NEXT_PUBLIC_OPEN_ACCESS=true` بيعرض شاشة دخول، وكل سيناريو
+// بيقيسها بدل الشاشة اللي بيقول إنه بيقيسها — ١٨ سيناريو طلعوا «أحمر» والسبب كان البناء
+// نفسه. الحارس ده بيمنع الرن كله لو ده حصل، بدل ما يبلّغ عن عيوب مش موجودة.
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
+await sleep(2600);
+const buildGuard = await evalJs(
+  cdp,
+  `(() => ({
+    path: location.pathname,
+    onLogin: /\\/login\\/?$/.test(location.pathname),
+    snippet: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 120),
+  }))()`,
+);
+if (buildGuard?.onLogin) {
+  console.error('STOP: البناء في out/ بيعرض شاشة الدخول — أعِد البناء بـNEXT_PUBLIC_OPEN_ACCESS=true قبل الفحص.');
+  console.error(JSON.stringify(buildGuard));
+  chrome.kill();
+  process.exit(1);
+}
+
 // ============ ٣) الدعوة: فشل الخادم بيبان ومابيتعملش رابط كذّاب ============
 // «توليد رابط دعوة» إجراء خطير: لو الخادم رفض، الشاشة مايصحّش تعرض رابط ولا تسكت.
 setFail({ 'POST /clients/*/portal/invites': { code: 500, message: 'تعذّر إنشاء الدعوة — جرّب تاني' } });
