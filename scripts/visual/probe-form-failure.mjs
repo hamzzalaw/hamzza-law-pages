@@ -548,6 +548,87 @@ judge(
   limitFile,
 );
 
+// ============ ٣) فورم المهمة: فاضي = رسالة محلية · رفض الخادم = نصه هو ============
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/tasks/` });
+await sleep(2600);
+// فورم الإضافة مخفي ورا «مهمة جديدة» — لازم يتفتح الأول.
+await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /مهمة جديدة/.test(x.textContent || ''));
+    if (b) b.click();
+    return true;
+  })()`,
+);
+await sleep(700);
+const taskEmpty = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /إضافة مهمة/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار إضافة مهمة مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(700);
+const taskLocal = await evalJs(
+  cdp,
+  `(() => {
+    const alerts = [...document.querySelectorAll('[role="alert"]')].map((e) => (e.textContent || '').trim()).filter(Boolean);
+    return { alerts };
+  })()`,
+);
+// الحالة التانية: عنوان سليم والخادم بيرفض بنصه الحقيقي (title مطلوب مقاس على الخادم).
+// **المفتاح من غير `/api`** — الـmock بيطابق على المسار بعد البادئة (زي `/fees/*/payments`).
+setFail({ 'POST /tasks': { code: 400, message: 'عنوان المهمة مطلوب' } });
+const taskFilled = await evalJs(
+  cdp,
+  `(() => {
+    const input = [...document.querySelectorAll('input')].find((el) => /ما المطلوب عمله/.test(el.getAttribute('placeholder') || ''));
+    if (!input) return { ok: false, reason: 'حقل عنوان المهمة مش موجود' };
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'مراجعة عقد الإيجار');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return { ok: true, value: input.value };
+  })()`,
+);
+await sleep(300);
+const taskSubmit = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /إضافة مهمة/.test(x.textContent || ''));
+    if (!b) return { ok: false };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1400);
+const taskState = await evalJs(
+  cdp,
+  `(() => {
+    const alerts = [...document.querySelectorAll('[role="alert"]')].map((e) => (e.textContent || '').trim()).filter(Boolean);
+    const input = [...document.querySelectorAll('input')].find((el) => /ما المطلوب عمله/.test(el.getAttribute('placeholder') || ''));
+    return { alerts, titleKept: input ? input.value : null };
+  })()`,
+);
+const taskFile = await shot(cdp, `probe-${++n}-task-form`);
+setFail(null);
+judge(
+  '١١) المهمة: فاضي → «عنوان المهمة مطلوب» · رفض الخادم → نصه · المدخلات بتفضل',
+  [
+    ...(taskEmpty?.ok ? [] : [`زرار الإضافة ماتضغطش (${taskEmpty?.reason ?? ''})`]),
+    ...((taskLocal?.alerts ?? []).some((t) => /عنوان المهمة/.test(t)) ? [] : [`مفيش رسالة محلية بتسمّي الحقل: ${JSON.stringify(taskLocal?.alerts)}`]),
+    ...(taskFilled?.ok ? [] : [`حقل العنوان ماتقريش (${taskFilled?.reason ?? ''})`]),
+    ...(taskSubmit?.ok ? [] : ['الإرسال التاني ماتضغطش']),
+    ...((taskState?.alerts ?? []).some((t) => /عنوان المهمة مطلوب/.test(t)) ? [] : [`نص الخادم مش ظاهر: ${JSON.stringify(taskState?.alerts)}`]),
+    ...(taskState?.titleKept === 'مراجعة عقد الإيجار' ? [] : [`العنوان اتمسح بعد الرفض: ${JSON.stringify(taskState?.titleKept)}`]),
+  ],
+  { local: taskLocal?.alerts, afterServer: taskState?.alerts, titleKept: taskState?.titleKept },
+  taskFile,
+);
+
 // ============ ٣) PATCH الموكل: بيبعت اللي اتغيّر بس ============
 // القاعدة المقاسة: الفاضي في PATCH معناه «امسح». فالفورم مايصحّش يبعت الحقول
 // اللي المستخدم مالمسهاش — وإلا حفظ بسيط ممكن يمسح عنوان أو ملاحظات.
@@ -589,7 +670,7 @@ try {
 const patchState = { url: await evalJs(cdp, 'location.pathname'), sentKeys, lastPatch: lastPatch.slice(0, 200) };
 const patchFile = await shot(cdp, `probe-${++n}-patch-body`);
 judge(
-  '١١) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
+  '١٢) PATCH الموكل: تغيير العنوان بس → الجسم فيه address لوحده',
   [
     ...(edited?.ok ? [] : [`حقل العنوان مش موجود (${edited?.reason ?? ''})`]),
     ...(clickedSave?.ok ? [] : [`الحفظ ماتضغطش (${clickedSave?.reason ?? ''})`]),
@@ -627,7 +708,7 @@ await sleep(2000);
 const expiredState = await evalJs(cdp, READ_FILING);
 const expiredFile = await shot(cdp, `probe-${++n}-expired`);
 judge(
-  '١٢) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
+  '١٣) ٤٠١ من جوه فورم → شاشة الدخول بتقول «انتهت جلستك»',
   [
     ...(expiredState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${expiredState?.url}`]),
     ...expectAll(expiredState, { mustInclude: ['انتهت جلستك'] }),
@@ -644,7 +725,7 @@ await sleep(1200);
 const freshState = await evalJs(fresh, READ_FILING);
 const freshFile = await shot(fresh, `probe-${++n}-fresh-login`);
 judge(
-  '١٣) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
+  '١٤) تاب جديد على /login/ → مفيش «انتهت جلستك» (مش نص ثابت)',
   [
     ...(freshState?.url?.includes('/login') ? [] : [`المسار مش الدخول: ${freshState?.url}`]),
     ...expectAll(freshState, { mustNotInclude: ['انتهت جلستك'] }),
