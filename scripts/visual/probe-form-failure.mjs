@@ -892,6 +892,117 @@ judge(
   dismissFile,
 );
 
+// ============ ٤) أرشفة قضية: تأكيد مكتوب قبل أي إرسال ============
+// «أي زرار خطير لازم تأكيد قبل التنفيذ، ومكتوب فيه إيه اللي هيحصل.» الأرشفة مش مسح،
+// بس بتشيل القضية من القايمة النشطة — فالتأكيد لازم يقول ده، ولازم **مافيش طلب** يتبعت
+// قبل ما المستخدم يكتب كلمة التأكيد. الحالة دي بتقيس الاتنين.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
+await sleep(2600);
+const archOpen = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /^أرشفة$/.test((x.textContent || '').trim()));
+    if (!b) return { ok: false, reason: 'زرار الأرشفة مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(900);
+const archState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const text = document.body.innerText || '';
+    const confirmBtn = [...document.querySelectorAll('button')].find((b) => /أرشف القضية/.test(b.textContent || ''));
+    // الخانة بتتحدد من اللابل بتاعها: شاشة القضايا فيها خانة بحث، وأول input مرئي مش هو دايلوج التأكيد.
+    const label = [...document.querySelectorAll('label')].find((l) => /عشان تأكد/.test(l.textContent || ''));
+    const input = label ? document.getElementById(label.getAttribute('for') || '') : null;
+    return {
+      dialogTitle: /أرشفة القضية/.test(text),
+      saysWhatHappens: /هتتشال من القايمة النشطة/.test(text) && /مش بتتمسح/.test(text),
+      confirmDisabled: confirmBtn ? confirmBtn.disabled : null,
+      hasInput: Boolean(input),
+      confirmWord: label ? (label.textContent || '').replace(/\s+/g, ' ').trim() : null,
+    };
+  })()`,
+);
+const archLog1 = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n');
+const archivePosts = archLog1.filter((l) => /^POST \/api\/cases\/[^/]+\/archive/.test(l)).length;
+const archFile = await shot(cdp, `probe-${++n}-case-archive-confirm`);
+judge(
+  '١٨) أرشفة قضية: التأكيد بيقول اللي هيحصل، ومفيش طلب قبل الكلمة',
+  [
+    ...(archOpen?.ok ? [] : [`زرار الأرشفة ماتضغطش (${archOpen?.reason ?? ''})`]),
+    ...(archState?.dialogTitle ? [] : ['دايلوج التأكيد مش ظاهر']),
+    ...(archState?.saysWhatHappens ? [] : ['التأكيد مش بيقول إن القضية هتتشال من القايمة ومش هتتمسح']),
+    ...(archState?.confirmDisabled === true ? [] : [`زرار التأكيد مش مقفول قبل الكلمة (${archState?.confirmDisabled})`]),
+    ...(archState?.hasInput ? [] : ['مفيش خانة لكتابة كلمة التأكيد']),
+    ...(archivePosts === 0 ? [] : [`فيه ${archivePosts} طلب أرشفة اتبعت قبل التأكيد`]),
+  ],
+  { ...archState, archivePosts },
+  archFile,
+);
+
+// ============ ٤) الأرشفة لما الخادم يرفض: نصه جوّه الدايلوج ============
+// رفض الخادم مايصحّش يقفل الدايلوج ولا يطلع للمستخدم خام — بيتقال جوّه الدايلوج،
+// والقضية تفضل في مكانها.
+setFail({ 'POST /cases/*/archive': { code: 409, message: 'مينفعش تأرشف قضية عليها جلسة قادمة' } });
+const archTyped = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const label = [...document.querySelectorAll('label')].find((l) => /عشان تأكد/.test(l.textContent || ''));
+    const input = label ? document.getElementById(label.getAttribute('for') || '') : null;
+    if (!input) return { ok: false, reason: 'خانة التأكيد مش موجودة' };
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    setter.call(input, 'أرشفة');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return { ok: true, value: input.value };
+  })()`,
+);
+await sleep(400);
+const archConfirm = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /أرشف القضية/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار التأكيد مش موجود' };
+    if (b.disabled) return { ok: false, reason: 'زرار التأكيد لسه مقفول بعد كتابة الكلمة' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1600);
+const archFailState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const text = document.body.innerText || '';
+    const alerts = [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim());
+    return {
+      dialogStillOpen: /أرشف القضية/.test(text),
+      serverText: /مينفعش تأرشف قضية عليها جلسة قادمة/.test(text),
+      rawJson: /\{"error"|"code":|Internal Server/.test(text),
+      alerts,
+    };
+  })()`,
+);
+const archFailFile = await shot(cdp, `probe-${++n}-case-archive-fail`);
+setFail(null);
+judge(
+  '١٩) أرشفة قضية: رفض الخادم بيتقال جوّه الدايلوج ومفيش رد خام',
+  [
+    ...(archTyped?.ok ? [] : [`كتابة كلمة التأكيد فشلت (${archTyped?.reason ?? ''})`]),
+    ...(archConfirm?.ok ? [] : [`زرار التأكيد ماتضغطش (${archConfirm?.reason ?? ''})`]),
+    ...(archFailState?.dialogStillOpen ? [] : ['الدايلوج اتقفل رغم إن الخادم رفض']),
+    ...(archFailState?.serverText ? [] : ['نص رفض الخادم مش ظاهر']),
+    ...(archFailState?.rawJson ? ['رد سيرفر خام ظاهر للمستخدم'] : []),
+  ],
+  archFailState,
+  archFailFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
