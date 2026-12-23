@@ -795,6 +795,103 @@ judge(
   freshFile,
 );
 
+// ============ ٣) الدعوة: مسار النجاح ============
+// السيناريو ١٢ بيقيس الرفض بس. من غير الحالة دي إحنا عارفين إن الشاشة بترفض صح
+// ومش عارفين إنها بتنجح. الفيكستشر `clients__probe-client__portal__invites.POST.json`
+// بيرجّع توكن معروف، فالفحص بيتأكد إن **نفس** التوكن هو اللي ظهر في الرابط — مش أي
+// رابط — وإن الرابط مابيتشالش من الشاشة لوحده، لأن الخادم مابيرجّعوش تاني.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/clients/view?id=probe-client` });
+await sleep(2800);
+await evalJs(
+  cdp,
+  `(() => {
+    const t = [...document.querySelectorAll('button')].find((x) => /^البوابة$/.test((x.textContent || '').trim()));
+    if (t) t.click();
+    return true;
+  })()`,
+);
+await sleep(1400);
+const okClicked = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /توليد رابط دعوة/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار الدعوة مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(1800);
+const okState = await evalJs(
+  cdp,
+  `(() => {
+    const visible = (el) => !!(el && el.offsetParent !== null && el.getClientRects().length > 0);
+    const alerts = [...document.querySelectorAll('[role="alert"]')].filter(visible).map((e) => (e.textContent || '').trim());
+    const text = document.body.innerText || '';
+    const ltr = [...document.querySelectorAll('[dir="ltr"]')].filter(visible).map((e) => (e.textContent || '').trim());
+    const link = ltr.find((t) => t.includes('/portal/')) || '';
+    const activeRows = [...document.querySelectorAll('tbody tr')].filter((r) => /شغالة/.test(r.textContent || '')).length;
+    return {
+      alerts,
+      hasServerError: /تعذّر إنشاء الدعوة/.test(text),
+      linkShown: /هيظهر مرة واحدة بس/.test(text),
+      link,
+      tokenInLink: link.includes('probe-token-9f3c1a7e5b2d'),
+      activeRows,
+      expiryShown: /2026\\/12\\/30/.test(text),
+      dismissButton: [...document.querySelectorAll('button')].filter(visible).some((b) => /شيله من الشاشة/.test(b.textContent || '')),
+    };
+  })()`,
+);
+const okFile = await shot(cdp, `probe-${++n}-invite-ok`);
+judge(
+  '١٦) الدعوة: مسار النجاح — الرابط ظاهر بالتوكن اللي الخادم ردّ بيه',
+  [
+    ...(okClicked?.ok ? [] : [`زرار الدعوة ماتضغطش (${okClicked?.reason ?? ''})`]),
+    ...(okState?.hasServerError ? ['رسالة فشل ظاهرة مع إن الخادم قبل'] : []),
+    ...(okState?.linkShown ? [] : ['خانة الرابط مش ظاهرة بعد النجاح']),
+    ...(okState?.tokenInLink ? [] : [`الرابط مش حامل توكن الخادم: ${JSON.stringify(okState?.link)}`]),
+    ...(okState?.dismissButton ? [] : ['زرار الشيل مش موجود — الرابط مالوش طريقة تتشال']),
+    ...(okState?.activeRows === 1 ? [] : [`صفوف الدعوات الشغالة: ${okState?.activeRows} (المفروض ١)`]),
+    ...(okState?.expiryShown ? [] : ['تاريخ انتهاء الدعوة (2026/12/30) مش معروض']),
+  ],
+  okState,
+  okFile,
+);
+
+// الشيل بزرار صريح بس: لو الشاشة شالته لوحدها، الرابط بيضيع للأبد.
+const dismissClicked = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /شيله من الشاشة/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار الشيل مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(700);
+const afterDismiss = await evalJs(
+  cdp,
+  `(() => {
+    const text = document.body.innerText || '';
+    return {
+      linkShown: /هيظهر مرة واحدة بس/.test(text),
+      activeRows: [...document.querySelectorAll('tbody tr')].filter((r) => /شغالة/.test(r.textContent || '')).length,
+    };
+  })()`,
+);
+const dismissFile = await shot(cdp, `probe-${++n}-invite-dismiss`);
+judge(
+  '١٧) الرابط بيتشال بزرار صريح بس — والقايمة بتفضل شايفة الدعوة',
+  [
+    ...(dismissClicked?.ok ? [] : [`زرار الشيل ماتضغطش (${dismissClicked?.reason ?? ''})`]),
+    ...(afterDismiss?.linkShown ? ['الرابط لسه معروض بعد الضغط على الشيل'] : []),
+    ...(afterDismiss?.activeRows === 1 ? [] : [`الدعوة مشيت من القايمة بعد شيل الرابط: ${afterDismiss?.activeRows}`]),
+  ],
+  afterDismiss,
+  dismissFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 

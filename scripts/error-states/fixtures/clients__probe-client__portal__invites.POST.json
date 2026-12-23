@@ -1,0 +1,8 @@
+{
+  "id": "inv-probe-1",
+  "token": "probe-token-9f3c1a7e5b2d",
+  "path": "/portal/#t=probe-token-9f3c1a7e5b2d",
+  "expiresAt": "2026-12-30T10:00:00Z",
+  "singleUse": true,
+  "_synthetic": true
+}
