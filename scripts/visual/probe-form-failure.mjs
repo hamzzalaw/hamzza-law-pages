@@ -1280,6 +1280,61 @@ judge(
   signArFile,
 );
 
+// ============ ٧) مقارنة نص القاعدة: النصين جنب بعض مع تمييز الفرق ============
+// تنبيه «النص اتغيّر» لوحده بيقول للمحامي إن فيه تغيير ومش بيقوله إيه. الحالة دي بتتأكد
+// إن النصين الاتنين معروضين، وإن الكلمة اللي اتغيّرت متعلّمة في الاتجاهين، وإن الاعتماد
+// (إمتى ومين) مكتوب.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
+await sleep(2800);
+// المقارنة جوّه `<details>` «المصدر القانوني» — مطوية افتراضيًا. بنفتحها زي ما المستخدم بيعمل،
+// وبعدين نقيس اللي اترسم.
+await evalJs(
+  cdp,
+  `(() => {
+    let n = 0;
+    for (const d of document.querySelectorAll('details')) {
+      const sum = d.querySelector('summary');
+      if (sum && /المصدر القانوني/.test(sum.textContent || '') && !d.open) { sum.click(); n++; }
+    }
+    return n;
+  })()`,
+);
+await sleep(600);
+const ruleCompare = await evalJs(
+  cdp,
+  `(() => {
+    const text = document.body.innerText || '';
+    const spans = [...document.querySelectorAll('span')];
+    // «المعتمد» على الشمال فالمشال منه هو النص القديم («يوم واحد»)، والمضاف على اليمين هو
+    // النص الحالي («يومان»). عكس الاتجاهين هو اللي خلّى الفحص يفشل أول مرة.
+    const removed = spans.find((s) => /line-through/.test(s.style.textDecoration || '') && /يوم واحد/.test(s.textContent || ''));
+    const added = spans.find((s) => (s.style.background || '').includes('40, 120, 80') && /يومان/.test(s.textContent || ''));
+    return {
+      heading: /النص القانوني اتغيّر بعد اعتماد القاعدة/.test(text),
+      bothLabels: /النص المعتمد/.test(text) && /النص الحالي/.test(text),
+      approver: /اعتمده محمد حمزة مهدي/.test(text),
+      approvedDate: /2026/.test(text),
+      removedMarked: Boolean(removed),
+      addedMarked: Boolean(added),
+      snippet: text.replace(/\\s+/g, ' ').slice(0, 240),
+    };
+  })()`,
+);
+const ruleFile = await shot(cdp, `probe-${++n}-rule-compare`);
+judge(
+  '٢٤) مقارنة نص القاعدة: النصين معروضين والفرق متعلّم والاعتماد مكتوب',
+  [
+    ...(ruleCompare?.heading ? [] : ['عنوان «النص القانوني اتغيّر» مش ظاهر']),
+    ...(ruleCompare?.bothLabels ? [] : ['النصين مش معروضين جنب بعض']),
+    ...(ruleCompare?.removedMarked ? [] : ['الكلمة المشالة مش متعلّمة (خط فوقها)']),
+    ...(ruleCompare?.addedMarked ? [] : ['الكلمة المضافة مش متعلّمة']),
+    ...(ruleCompare?.approver ? [] : ['مين اعتمد مش مكتوب']),
+  ],
+  ruleCompare,
+  ruleFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 

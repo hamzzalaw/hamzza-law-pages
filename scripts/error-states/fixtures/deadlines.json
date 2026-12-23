@@ -31,6 +31,18 @@
         "adjusted": true,
         "nearEstimatedHoliday": true,
         "note": "قريب من عطلة تقديرية (وقفة عيد الفطر)"
+      },
+      "ruleApproval": {
+        "approvedAtCalculation": true,
+        "approvedNow": true,
+        "approvedAt": "2026-11-01T09:00:00Z",
+        "approvedBy": "محمد حمزة مهدي",
+        "sourceText": "ميعاد الاستئناف أربعون يومًا من تاريخ صدور الحكم، ولا يحتسب يومان للعطلات الرسمية.",
+        "approvedSourceText": "ميعاد الاستئناف أربعون يومًا من تاريخ صدور الحكم، ولا يحتسب يوم واحد للعطلات الرسمية.",
+        "stale": true,
+        "staleReason": "النص القانوني اتغيّر بعد الاعتماد",
+        "needsRederivation": false,
+        "_synthetic": true
       }
     },
     {
