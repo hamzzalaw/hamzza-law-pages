@@ -1287,20 +1287,6 @@ judge(
 setFail(null);
 await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/deadlines/` });
 await sleep(2800);
-// المقارنة جوّه `<details>` «المصدر القانوني» — مطوية افتراضيًا. بنفتحها زي ما المستخدم بيعمل،
-// وبعدين نقيس اللي اترسم.
-await evalJs(
-  cdp,
-  `(() => {
-    let n = 0;
-    for (const d of document.querySelectorAll('details')) {
-      const sum = d.querySelector('summary');
-      if (sum && /المصدر القانوني/.test(sum.textContent || '') && !d.open) { sum.click(); n++; }
-    }
-    return n;
-  })()`,
-);
-await sleep(600);
 const ruleCompare = await evalJs(
   cdp,
   `(() => {
@@ -1310,7 +1296,11 @@ const ruleCompare = await evalJs(
     // النص الحالي («يومان»). عكس الاتجاهين هو اللي خلّى الفحص يفشل أول مرة.
     const removed = spans.find((s) => /line-through/.test(s.style.textDecoration || '') && /يوم واحد/.test(s.textContent || ''));
     const added = spans.find((s) => (s.style.background || '').includes('40, 120, 80') && /يومان/.test(s.textContent || ''));
+    const sources = [...document.querySelectorAll('details')].filter((d) => /المصدر القانوني/.test((d.querySelector('summary') || {}).textContent || ''));
     return {
+      // «المصدر القانوني» بتتفتح لوحدها لما النص متغيّر، وبتفضل مطوية لما لأ.
+      sourcesTotal: sources.length,
+      sourcesOpen: sources.filter((d) => d.open).length,
       heading: /النص القانوني اتغيّر بعد اعتماد القاعدة/.test(text),
       bothLabels: /النص المعتمد/.test(text) && /النص الحالي/.test(text),
       approver: /اعتمده محمد حمزة مهدي/.test(text),
@@ -1325,6 +1315,10 @@ const ruleFile = await shot(cdp, `probe-${++n}-rule-compare`);
 judge(
   '٢٤) مقارنة نص القاعدة: النصين معروضين والفرق متعلّم والاعتماد مكتوب',
   [
+    ...(ruleCompare?.sourcesTotal >= 2 ? [] : [`عدد «المصدر القانوني» في الصفحة: ${ruleCompare?.sourcesTotal} (المفروض ٢ على الأقل)`]),
+    ...(ruleCompare?.sourcesOpen === 1
+      ? []
+      : [`المفتوح من «المصدر القانوني»: ${ruleCompare?.sourcesOpen} — المفروض ١ بس (اللي نصه متغيّر)`]),
     ...(ruleCompare?.heading ? [] : ['عنوان «النص القانوني اتغيّر» مش ظاهر']),
     ...(ruleCompare?.bothLabels ? [] : ['النصين مش معروضين جنب بعض']),
     ...(ruleCompare?.removedMarked ? [] : ['الكلمة المشالة مش متعلّمة (خط فوقها)']),

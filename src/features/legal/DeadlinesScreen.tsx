@@ -286,7 +286,10 @@ export function DeadlinesScreen() {
                       {d.actionTakenAt ? <span>— اتنفّذ {dateYMD(d.actionTakenAt)}</span> : null}
                     </div>
                   </div>
-                  <details className="max-w-[46ch]">
+                  {/* لما النص القانوني يبقى متغيّر بعد الاعتماد، «المصدر القانوني» بتتفتح لوحدها:
+                      // التنبيه بيقول «فيه تغيير» والمقارنة هي اللي بتقول «إيه». قفلها هنا معناه
+                      // إننا بلّغنا عن مشكلة وقفلنا الحل. وفي الحالة العادية تفضل مطوية. */}
+                  <details className="max-w-[46ch]" open={d.ruleApproval?.stale === true}>
                     <summary className="cursor-pointer text-[11.5px] font-bold" style={{ color: 'var(--accent-ink)' }}>
                       المصدر القانوني
                     </summary>

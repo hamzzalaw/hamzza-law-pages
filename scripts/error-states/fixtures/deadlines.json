@@ -64,7 +64,14 @@
       "ruleApproval": {
         "approvedAtCalculation": true,
         "approvedNow": true,
-        "stale": false
+        "approvedAt": "2026-11-05T09:00:00Z",
+        "approvedBy": "محمد حمزة مهدي",
+        "sourceText": "ميعاد الطعن بالنقض ستون يومًا من تاريخ صدور الحكم.",
+        "approvedSourceText": "ميعاد الطعن بالنقض ستون يومًا من تاريخ صدور الحكم.",
+        "stale": false,
+        "staleReason": null,
+        "needsRederivation": false,
+        "_synthetic": true
       }
     },
     {
