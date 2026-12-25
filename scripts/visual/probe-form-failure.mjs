@@ -1534,6 +1534,28 @@ for (const sc of EXTRA_SCREENS) {
   }
 }
 
+// ============ ٢٨) الداشبورد: الأجندة فشلت → مفيش skeleton للأبد ============
+// `agenda === null` بيفضل صحيح بعد الفشل، فكارت «الجلسات القادمة» بيعرض Skeleton
+// ومابيخلصش. المستخدم بيستنى ومش عارف إن فيه مشكلة — وده أسوأ من رسالة خطأ.
+const DASH_READ = `(() => {
+  const body = (document.body.innerText || '').replace(/\\s+/g, ' ');
+  return { body: body.slice(0, 1500), skel: document.querySelectorAll('.ds-skel').length };
+})()`;
+setFail({ 'GET /agenda': { code: 500, message: SCREEN_500 } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/` });
+await sleep(4000);
+const dashSt = await evalJs(cdp, DASH_READ);
+const dashFile = await shot(cdp, `probe-${++n}-dashboard-agenda-500`);
+judge(
+  '٢٨) الداشبورد: فشل الأجندة → الحالة تنتهي بخطأ، مش skeleton للأبد',
+  [
+    ...((dashSt?.skel ?? 0) === 0 ? [] : [`${dashSt?.skel} skeleton لسه ظاهر بعد ٤ ثواني`]),
+    ...(/تعذّر تحميل/.test(dashSt?.body ?? '') ? [] : ['مفيش أي رسالة «تعذّر تحميل» على الشاشة']),
+  ],
+  { skel: dashSt?.skel, saw: (dashSt?.body ?? '').slice(0, 200) },
+  dashFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
