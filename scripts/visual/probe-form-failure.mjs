@@ -1625,6 +1625,15 @@ judge(
 // القاعدة: الصفر لازم يكون مقيس. لو المفتاح مش موجود، الشاشة تقول مش معروف.
 // كل موضع هنا رد ٢٠٠ بجسم ناقص — مش ٥٠٠، عشان الفرق يبان: الخطأ ليه مساره،
 // والناقص ده اللي كان بيعدّي على أنه صفر.
+// بيقرا قيمة كارت الإحصاء اللي لابله معيّن — عشان الشرط يقيس الرقم نفسه،
+// مش يلمّس نص في الصفحة. الشرط القديم كان بيدوّر على «٠ نسخة فاشلة» كنص واحد،
+// والليبل والرقم عنصرين منفصلين، فكان بيعدّي من غير ما يقيس حاجة.
+const READ_STAT = (label) => `(() => {
+  const cards = [...document.querySelectorAll('*')].filter((el) => el.children.length === 2 || el.children.length === 3);
+  const card = cards.find((el) => (el.firstElementChild?.textContent || '').trim() === ${JSON.stringify(label)});
+  if (!card) return JSON.stringify({ found: false });
+  return JSON.stringify({ found: true, value: (card.children[1]?.textContent || '').trim() });
+})()`;
 const ZERO_CASES = [
   {
     key: 'backup',
@@ -1632,8 +1641,7 @@ const ZERO_CASES = [
     url: '/admin/backups/',
     path: '/admin/backups',
     body: { health: { lastRunAt: null, stale: true } },
-    mustNot: ['٠ نسخة فاشلة', 'نسخ ناجحة ٠'],
-    mustShow: ['—', 'مش معروف', 'تعذّر'],
+    stats: ['نسخ فاشلة', 'نسخ ناجحة'],
   },
   {
     key: 'experts-total',
@@ -1641,18 +1649,9 @@ const ZERO_CASES = [
     url: '/experts/',
     path: '/experts/offices',
     body: { items: [], limit: 20, page: 1 },
-    mustNot: ['٠ مكتب مسجّل'],
-    mustShow: ['—', 'مش معروف'],
+    stats: [],
   },
-  {
-    key: 'holidays',
-    name: 'العطلات',
-    url: '/admin/holidays/',
-    path: '/holidays',
-    body: {},
-    mustNot: [],
-    mustShow: ['—', 'مش معروف'],
-  },
+  { key: 'holidays', name: 'العطلات', url: '/admin/holidays/', path: '/holidays', body: {}, stats: [] },
 ];
 
 for (const c of ZERO_CASES) {
@@ -1662,13 +1661,19 @@ for (const c of ZERO_CASES) {
   const st = await evalJs(cdp, READ_SCREEN);
   const file = await shot(cdp, `probe-${++n}-${c.key}-missing-key`);
   const body = st?.body ?? '';
-  const bad = c.mustNot.filter((t) => body.includes(t));
-  judge(
-    `٣٠.${c.key}) ${c.name}: ٢٠٠ من غير المفتاح → مش معروف، مش صفر`,
-    [...bad.map((t) => `الشاشة بتقول «${t}» والمفتاح مش موجود`)],
-    { saw: body.slice(0, 260) },
-    file,
-  );
+  const checks = [];
+  const seen = [];
+  for (const label of c.stats) {
+    const raw = await evalJs(cdp, READ_STAT(label));
+    let v = null;
+    try {
+      v = JSON.parse(raw ?? '{}');
+    } catch {}
+    seen.push(`${label}=${v?.found ? v.value : 'مش موجود'}`);
+    if (v?.found && /^0$/.test(v.value)) checks.push(`«${label}» بتقول ٠ والمفتاح مش موجود`);
+  }
+  if (c.key === 'experts-total' && /٠ مكتب مسجّل/.test(body)) checks.push('«٠ مكتب مسجّل» والمفتاح مش موجود');
+  judge(`٣٠.${c.key}) ${c.name}: ٢٠٠ من غير المفتاح → مش معروف، مش صفر`, checks, { stats: seen, saw: body.slice(0, 200) }, file);
 }
 
 rmSync(FAIL_FILE, { force: true });
