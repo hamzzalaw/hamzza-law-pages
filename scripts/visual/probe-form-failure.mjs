@@ -119,13 +119,46 @@ async function connect(url) {
 
 const cdp = await connect();
 
+// ---- مهلة: فحص معلّق أسوأ من فحص فاشل ----
+// السيناريو اللي بيعلّق بياكل التشغيل كله ومابيدّيش رقم. الحارس ده بيراقب آخر
+// نشاط (كل نداء CDP بيلمسه)؛ لو عدّى PROBE_SCENARIO_TIMEOUT ثانية من غير تقدّم،
+// بيسجّل **فشل صريح** باسم السيناريو، بيطبع الملخص، وبيخرج بكود ١.
+const SCENARIO_TIMEOUT_MS = Number(process.env.PROBE_SCENARIO_TIMEOUT ?? 30) * 1000;
+let lastActivity = Date.now();
+let lastJudge = '(بداية)';
+let scenarioNo = 0;
+const touch = () => {
+  lastActivity = Date.now();
+};
+function hangOut() {
+  const waited = Math.round((Date.now() - lastActivity) / 1000);
+  const name = `سيناريو #${scenarioNo + 1} — بعد «${lastJudge}»`;
+  console.error(`\n✗ ${name} — مهلة: ${waited} ثانية من غير أي تقدّم. التشغيل اتوقف هنا.`);
+  results.push({ scenario: name, ok: false, file: null, state: { timeoutSeconds: waited } });
+  console.log(
+    '\nالملخص:',
+    JSON.stringify(
+      results.map((r) => ({ s: r.scenario, ok: r.ok, file: r.file })),
+      null,
+      1,
+    ),
+  );
+  console.error(`\n${results.filter((r) => !r.ok).length} سيناريو فشل — منهم واحد بمهلة (مش معلّق).`);
+  process.exit(1);
+}
+setInterval(() => {
+  if (Date.now() - lastActivity > SCENARIO_TIMEOUT_MS) hangOut();
+}, 2000);
+
 const evalJs = async (c, expression) => {
+  touch();
   const r = await c.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' ' + (r.exceptionDetails.exception?.description ?? ''));
   return r.result?.value;
 };
 
 async function shot(c, name) {
+  touch();
   const s = await c.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
   const file = `${SHOT_DIR}/${name}.png`;
   writeFileSync(file, Buffer.from(s.data, 'base64'));
@@ -224,6 +257,9 @@ const READ_PAY = `(() => {
 
 const results = [];
 function judge(name, checks, state, file) {
+  touch();
+  scenarioNo += 1;
+  lastJudge = name;
   results.push({ scenario: name, ok: checks.length === 0, file, state });
   console.log(`\n${name}`);
   console.log('  الحالة:', JSON.stringify({ ...state, text: undefined, alerts: state?.alerts }));
@@ -1584,6 +1620,56 @@ judge(
   { saw: (paySt?.body ?? '').slice(0, 260) },
   payFile,
 );
+
+// ============ ٣٠) صفر افتراضي: رد ٢٠٠ من غير المفتاح مش «صفر» ============
+// القاعدة: الصفر لازم يكون مقيس. لو المفتاح مش موجود، الشاشة تقول مش معروف.
+// كل موضع هنا رد ٢٠٠ بجسم ناقص — مش ٥٠٠، عشان الفرق يبان: الخطأ ليه مساره،
+// والناقص ده اللي كان بيعدّي على أنه صفر.
+const ZERO_CASES = [
+  {
+    key: 'backup',
+    name: 'النسخ الاحتياطي',
+    url: '/admin/backups/',
+    path: '/admin/backups',
+    body: { health: { lastRunAt: null, stale: true } },
+    mustNot: ['٠ نسخة فاشلة', 'نسخ ناجحة ٠'],
+    mustShow: ['—', 'مش معروف', 'تعذّر'],
+  },
+  {
+    key: 'experts-total',
+    name: 'الخبراء (الإجمالي)',
+    url: '/experts/',
+    path: '/experts/offices',
+    body: { items: [], limit: 20, page: 1 },
+    mustNot: ['٠ مكتب مسجّل'],
+    mustShow: ['—', 'مش معروف'],
+  },
+  {
+    key: 'holidays',
+    name: 'العطلات',
+    url: '/admin/holidays/',
+    path: '/holidays',
+    body: {},
+    mustNot: [],
+    mustShow: ['—', 'مش معروف'],
+  },
+];
+
+for (const c of ZERO_CASES) {
+  setFail({ [`GET ${c.path}`]: { code: 200, body: c.body } });
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}${c.url}` });
+  await sleep(3200);
+  const st = await evalJs(cdp, READ_SCREEN);
+  const file = await shot(cdp, `probe-${++n}-${c.key}-missing-key`);
+  const body = st?.body ?? '';
+  const bad = c.mustNot.filter((t) => body.includes(t));
+  judge(
+    `٣٠.${c.key}) ${c.name}: ٢٠٠ من غير المفتاح → مش معروف، مش صفر`,
+    [...bad.map((t) => `الشاشة بتقول «${t}» والمفتاح مش موجود`)],
+    { saw: body.slice(0, 260) },
+    file,
+  );
+}
 
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();

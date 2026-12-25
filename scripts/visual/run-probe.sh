@@ -47,7 +47,12 @@ for _ in $(seq 1 60); do
 done
 [ "$ready" -eq 1 ] || { echo "STOP: السايت أو الـmock مردّش — شوف /tmp/probe-site.log و/tmp/probe-mock.log" >&2; exit 1; }
 
-SITE_URL="http://127.0.0.1:$SITE_PORT" node "$HERE/probe-form-failure.mjs"
+# سقف للتشغيل كله: لو عدّى، بنخرج بفشل مكتوب بدل ما نفضل معلّقين.
+MAX=${PROBE_MAX_SECONDS:-1500}
+SITE_URL="http://127.0.0.1:$SITE_PORT" timeout "$MAX" node "$HERE/probe-form-failure.mjs"
 st=$?
+if [ "$st" -eq 124 ]; then
+  echo "✗ الفحص عدّى السقف الزمني ($MAX ثانية) واتقطع — مفيش نتيجة كاملة." >&2
+fi
 echo "probe exit=$st"
 exit "$st"
