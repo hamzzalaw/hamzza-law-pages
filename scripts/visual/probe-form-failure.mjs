@@ -1329,6 +1329,81 @@ judge(
   ruleFile,
 );
 
+// ============ ٨) فتح الباب المفتوح: أخطر إجراء في النظام ============
+// فتح الباب بيسمح لأي حد عنده لينك المكتب يدخل من غير باسورد. لازم التأكيد يقول ده بالحرف،
+// ومايتبعتش أي طلب قبل ما المستخدم يكتب كلمة التأكيد اللي الشاشة نفسها بتقولها.
+setFail(null);
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/admin/access/` });
+await sleep(2800);
+const accessLogBase = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').length;
+const accessOpen = await evalJs(
+  cdp,
+  `(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => /فتح الباب/.test(x.textContent || ''));
+    if (!b) return { ok: false, reason: 'زرار فتح الباب مش موجود' };
+    b.click();
+    return { ok: true };
+  })()`,
+);
+await sleep(900);
+const accessState = await evalJs(
+  cdp,
+  `(() => {
+    const text = document.body.innerText || '';
+    const labels = [...document.querySelectorAll('label')].filter((l) => /عشان تأكد/.test(l.textContent || ''));
+    const label = labels.map((l) => ({ l, i: document.getElementById(l.getAttribute('for') || '') })).find((x) => x.i && x.i.offsetParent !== null);
+    const word = label ? (label.l.textContent || '').replace(/\\s+/g, ' ').replace(/^.*?اكتب:\\s*/, '').trim() : null;
+    const btns = [...document.querySelectorAll('button')].filter((b) => /افتح الباب/.test(b.textContent || ''));
+    const confirmBtn = btns[btns.length - 1];
+    return {
+      title: /فتح الباب/.test(text),
+      saysWhatHappens: /هيدخل من غير باسورد/.test(text) && /اقفله أول ما تخلص/.test(text),
+      word,
+      confirmDisabled: confirmBtn ? confirmBtn.disabled : null,
+    };
+  })()`,
+);
+const accessTyped = accessState?.word
+  ? await evalJs(
+      cdp,
+      `(() => {
+        const labels = [...document.querySelectorAll('label')].filter((l) => /عشان تأكد/.test(l.textContent || ''));
+        const input = labels.map((l) => document.getElementById(l.getAttribute('for') || '')).find((i) => i && i.offsetParent !== null);
+        if (!input) return { ok: false };
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        setter.call(input, ${JSON.stringify('')} + ${JSON.stringify(accessState?.word ?? '')});
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return { ok: true };
+      })()`,
+    )
+  : { ok: false };
+await sleep(400);
+const accessEnabled = await evalJs(
+  cdp,
+  `(() => {
+    const btns = [...document.querySelectorAll('button')].filter((b) => /افتح الباب/.test(b.textContent || ''));
+    const b = btns[btns.length - 1];
+    return { exists: Boolean(b), disabled: b ? b.disabled : null };
+  })()`,
+);
+const accessLog = readFileSync('scripts/error-states/logs/requests.log', 'utf8').trim().split('\n').slice(accessLogBase);
+const accessPosts = accessLog.filter((l) => /^(POST|PATCH) \/api\/settings\//.test(l)).length;
+const accessFile = await shot(cdp, `probe-${++n}-open-door-confirm`);
+judge(
+  '٢٥) فتح الباب المفتوح: التأكيد بيقول الخطر، والكلمة مطلوبة قبل أي طلب',
+  [
+    ...(accessOpen?.ok ? [] : [`زرار فتح الباب ماتضغطش (${accessOpen?.reason ?? ''})`]),
+    ...(accessState?.saysWhatHappens ? [] : ['التأكيد مش بيقول إن أي حد هيدخل من غير باسورد']),
+    ...(accessState?.word ? [] : ['الشاشة مش بتقول للمستخدم يكتب إيه']),
+    ...(accessState?.confirmDisabled === true ? [] : [`زرار التأكيد مش مقفول قبل الكلمة (${accessState?.confirmDisabled})`]),
+    ...(accessPosts === 0 ? [] : [`فيه ${accessPosts} طلب إعدادات اتبعت قبل التأكيد`]),
+    ...(accessEnabled?.disabled === false ? [] : [`الزرار لسه مقفول بعد كتابة الكلمة (${accessEnabled?.disabled})`]),
+  ],
+  { ...accessState, accessPosts, afterTyping: accessEnabled },
+  accessFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
