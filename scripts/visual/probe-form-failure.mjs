@@ -1363,7 +1363,7 @@ const accessState = await evalJs(
     };
   })()`,
 );
-const accessTyped = accessState?.word
+const _accessTyped = accessState?.word
   ? await evalJs(
       cdp,
       `(() => {
