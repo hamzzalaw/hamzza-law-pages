@@ -1,7 +1,8 @@
 #!/bin/bash
 # نشر الواجهة: يحتاج TOKFILE (ملف الخزنة اللي فيه التوكن).
 # الترتيب: تحديث main من الريموت → البوابة (فحوص ثابتة) → بناء → فحص وضع الخطأ →
-# فحص الأصول والاختبارات → دفع main → gh-pages. الدفع آخر حاجة: قبل كده كان main
+# الفحص البصري (٣٩ سيناريو، baseline في scripts/visual/baseline.txt) → فحص الأصول
+# والاختبارات → دفع main → gh-pages. الدفع آخر حاجة: قبل كده كان main
 # بيتبعت قبل أي فحص، وفحص وضع الخطأ كان بيشتغل على بناء قديم.
 #
 # كل خطوة بتوقف اللي بعدها لو فشلت. الحالة اللي بتتطبع هي حالة الأمر نفسه،
@@ -98,6 +99,39 @@ if ! bash scripts/error-states/run.sh >/tmp/error-states.log 2>&1; then
   die "check:error-states فشل — التفاصيل في /tmp/error-states.log"
 fi
 mark errors
+fi
+
+# الفحص البصري (٣٩ سيناريو): بيقيس ./out اللي هيتنشر، فمكانه بعد البناء.
+# العدد بيتقرا من لوج الفحص نفسه مش من الذاكرة، والـbaseline في
+# scripts/visual/baseline.txt — أي نشر بعدد أقل = تراجع وبيوقف.
+# **لو الفحص ماتشغّلش** (الساندبوكس قفل، البورت مشغول، السيرفر ماقامش) بنقف
+# ونقول السبب. السكوت عنه ودفع الكود وكأنه عدّى هو نفس غلطة «داخل الطابور».
+if done_stage probe; then echo "== 4ب) الفحص البصري (خلص قبل كده)"; else
+echo "== 4ب) الفحص البصري"
+BASELINE=$(tr -dc '0-9' < scripts/visual/baseline.txt 2>/dev/null)
+[ -n "$BASELINE" ] || die "مفيش baseline في scripts/visual/baseline.txt — مش هننشر"
+PROBE_LOG=/tmp/pub-probe.log
+bash scripts/visual/run-probe.sh > "$PROBE_LOG" 2>&1
+probe_st=$?
+if ! grep -q "الملخص:" "$PROBE_LOG"; then
+  grep -vE 'dbus|ERROR:' "$PROBE_LOG" | tail -20
+  die "الفحص ماتشغّلش — مفيش ملخص في $PROBE_LOG (exit=$probe_st). مش هننشر."
+fi
+PROBE_TOTAL=$(node -e '
+const fs=require("fs");
+const s=fs.readFileSync(process.argv[1],"utf8");
+const i=s.indexOf("الملخص:");
+const t=s.slice(i+7);
+const a=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+const bad=a.filter((x)=>!x.ok).length;
+console.log(a.length+" "+bad);
+' "$PROBE_LOG") || die "مش قادر أقرا عدد الفحص من $PROBE_LOG"
+PROBE_COUNT=${PROBE_TOTAL% *}
+PROBE_BAD=${PROBE_TOTAL#* }
+echo "probe_total=$PROBE_COUNT probe_failed=$PROBE_BAD baseline=$BASELINE"
+[ "$PROBE_BAD" -eq 0 ] || die "الفحص البصري: $PROBE_BAD سيناريو فاشل من $PROBE_COUNT — شوف $PROBE_LOG"
+[ "$PROBE_COUNT" -ge "$BASELINE" ] || die "تراجع: الفحص $PROBE_COUNT سيناريو والـbaseline $BASELINE — وقفنا"
+mark probe
 fi
 
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/check-assets.mjs out 2>&1 | tail -2
