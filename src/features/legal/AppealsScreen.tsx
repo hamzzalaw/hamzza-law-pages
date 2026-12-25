@@ -91,7 +91,7 @@ export function AppealsScreen() {
             <Skeleton h={48} />
           </div>
         </Card>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && !error ? (
         <Card>
           <EmptyState
             title={relation ? 'مفيش طعون في التصنيف ده' : 'مفيش طعون مسجلة'}

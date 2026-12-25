@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { AdminNav } from '@/features/ui/admin-nav';
 import { Card, EmptyState, LoadingRows, Notice, PageHeader, Pill, styles as s } from '@/features/ui/kit';
 import { dateYMD, longDate, num, timeHM } from '@/features/ui/format';
@@ -97,8 +97,11 @@ export function AuditScreen() {
     try {
       const res = await api<unknown>(`/admin/audit?${params.toString()}`);
       return listOf<AuditRow>(res);
-    } catch {
-      // Older deployments expose the same log without filters.
+    } catch (e) {
+      // المسار القديم بيتجرب في حالة واحدة بس: إن المسار الجديد مش موجود أصلًا (404).
+      // أي فشل تاني — ٥٠٠ أو الشبكة وقعت — بيطلع للمستخدم كخطأ، لأن الرجوع لمسار قديم
+      // بيرجّع قايمة فاضية، والقايمة الفاضية بتتقري «مفيش حركات» وده ادعاء مش فراغ.
+      if (!(e instanceof ApiError) || e.status !== 404) throw e;
       const res = await api<unknown>('/audit');
       return listOf<AuditRow>(res);
     }

@@ -189,7 +189,7 @@ export function ExpertsScreen() {
             <Skeleton h={80} />
           </Card>
         </div>
-      ) : offices.length === 0 ? (
+      ) : offices.length === 0 && !error ? (
         <Card>
           <EmptyState
             title={page > 1 ? 'مفيش مكاتب في الصفحة دي' : 'مفيش مكاتب خبراء مسجلة'}
