@@ -70,7 +70,8 @@ export function ExpertsScreen() {
 
   const offices = data?.items ?? [];
   const isArchived = (o: Office) => o.archived === true || (data?.archivedIds ?? []).includes(o.id);
-  const total = data?.total ?? 0;
+  // مفتاح ناقص ≠ صفر مكتب. «٠ مكتب مسجّل» ادعاء عن المكتب كله.
+  const total = data?.total ?? null;
   const hasNext = data?.truncated === true;
 
   async function restore(office: Office) {
@@ -98,7 +99,7 @@ export function ExpertsScreen() {
         hint={
           loading
             ? 'بنحمّل مكاتب الخبراء…'
-            : `${num(total)} مكتب مسجّل على المكتب. الإحالة بتتم من صفحة القضية عشان المأمورية تتفتح على القضية نفسها.`
+            : `${total === null ? '—' : num(total)} مكتب مسجّل على المكتب. الإحالة بتتم من صفحة القضية عشان المأمورية تتفتح على القضية نفسها.`
         }
         primary={
           <Button variant="gold" onClick={() => setReferring(true)} disabled={offices.length === 0}>
@@ -273,7 +274,7 @@ export function ExpertsScreen() {
                 الصفحة السابقة
               </Button>
               <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                صفحة {num(page)} — {num(offices.length)} من {num(total)} مكتب
+                صفحة {num(page)} — {num(offices.length)} من {total === null ? '—' : num(total)} مكتب
               </span>
               <Button variant="ghost" onClick={() => setPage((p) => p + 1)} disabled={!hasNext || loading}>
                 الصفحة التالية

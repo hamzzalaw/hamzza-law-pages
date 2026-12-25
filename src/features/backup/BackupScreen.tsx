@@ -55,8 +55,11 @@ export function BackupScreen() {
   const load = useCallback(async () => {
     const res = await api<unknown>('/admin/backups');
     const envelope = (res ?? {}) as { health?: Health; backupHealth?: Health; schedule?: Schedule | null };
+    const anyRes = res as { items?: unknown } | unknown[] | null;
+    const runsKnown = Array.isArray(anyRes) || Array.isArray((anyRes as { items?: unknown })?.items);
     return {
       runs: listOf<Run>(res),
+      runsKnown,
       health: envelope.health ?? envelope.backupHealth ?? null,
       schedule: envelope.schedule ?? null,
     };
@@ -70,6 +73,8 @@ export function BackupScreen() {
   const [ok, setOk] = useState<string | null>(null);
 
   const runs = data?.runs ?? [];
+  // رد ٢٠٠ من غير قايمة النسخ مش «٠ نسخ فاشلة» — ده «مش معروف»، وأسوأ رقم يكذب هنا.
+  const runsKnown = data?.runsKnown === true;
   const pending = runs.some((r) => r.status === 'REQUESTED' || r.status === 'RUNNING');
   const last = runs[0];
   const succeeded = runs.filter((r) => r.status === 'SUCCEEDED').length;
@@ -227,10 +232,10 @@ export function BackupScreen() {
           tone={last?.status === 'FAILED' ? 'red' : last?.status === 'SUCCEEDED' ? 'ok' : 'gold'}
           icon="⇩"
         />
-        <StatCard label="نسخ ناجحة" value={loading ? '…' : num(succeeded)} hint="من آخر الطلبات" tone="ok" icon="✓" />
+        <StatCard label="نسخ ناجحة" value={loading ? '…' : !runsKnown ? '—' : num(succeeded)} hint="من آخر الطلبات" tone="ok" icon="✓" />
         <StatCard
           label="نسخ فاشلة"
-          value={loading ? '…' : num(failed)}
+          value={loading ? '…' : !runsKnown ? '—' : num(failed)}
           hint="محتاجة إعادة محاولة"
           tone={failed > 0 ? 'red' : 'muted'}
           icon="!"
