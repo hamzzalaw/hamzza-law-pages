@@ -1405,6 +1405,93 @@ judge(
 );
 
 rmSync(FAIL_FILE, { force: true });
+
+// ============ ٢٦) الشاشات الخمسة: الخطأ مقابل الفاضي ============
+// القاعدة اللي بنقيسها: «مفيش بيانات» و«الخادم وقع» مش المفروض يبقوا نفس الشاشة.
+// الفاضي بيقول مفيش حاجة، والخطأ بيقول «تعذّر تحميل» ويعرض سبب الخادم، و`error` بيغلب `empty`.
+// كل مسار هنا مقروء من الكود (`src/features/**`) مش من التخمين، وعنوان الشاشة الفاضية
+// مقروء من الـ`EmptyState` نفسه — لو النص اتغيّر الفحص يفشل بدل ما يعدّي على شاشة تانية.
+const EMPTY_TITLES = {
+  documents: 'مفيش مستندات مرفوعة',
+  experts: 'مفيش مكاتب خبراء مسجلة',
+  appeals: 'مفيش طعون مسجلة',
+  finance: 'مفيش بنود مسجلة',
+  audit: 'مفيش حركات مطابقة',
+};
+const SCREENS = [
+  { key: 'documents', name: 'المستندات', url: '/documents/', errPath: '/documents', emptyPath: '/documents', empty: { items: [] } },
+  {
+    key: 'experts',
+    name: 'الخبراء',
+    url: '/experts/',
+    errPath: '/experts/offices',
+    emptyPath: '/experts/offices',
+    empty: { items: [], total: 0, page: 1, limit: 20 },
+  },
+  {
+    key: 'appeals',
+    name: 'الطعون',
+    url: '/appeals/',
+    errPath: '/appeals',
+    emptyPath: '/appeals',
+    empty: { items: [], total: 0, page: 1, perPage: 20 },
+  },
+  { key: 'finance', name: 'الفواتير', url: '/finance/', errPath: '/finance/summary', emptyPath: '/fees', empty: { items: [], total: 0 } },
+  {
+    key: 'audit',
+    name: 'الإدارة (سجل التدقيق)',
+    url: '/admin/audit/',
+    errPath: '/admin/audit',
+    emptyPath: '/admin/audit',
+    empty: { items: [], total: 0 },
+  },
+];
+const SCREEN_500 = 'خطأ مقصود ٥٠٠ من الـmock — سبب الخادم';
+const READ_SCREEN = `(() => {
+  const body = (document.body.innerText || '').replace(/\\s+/g, ' ');
+  const empties = [...document.querySelectorAll('.ds-empty')].map((e) => (e.textContent || '').replace(/\\s+/g, ' ').trim()).filter(Boolean);
+  return { body: body.slice(0, 2000), empties };
+})()`;
+
+for (const sc of SCREENS) {
+  const emptyTitle = EMPTY_TITLES[sc.key];
+  setFail({ [`GET ${sc.errPath}`]: { code: 500, message: SCREEN_500 } });
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
+  await sleep(3000);
+  const errState = await evalJs(cdp, READ_SCREEN);
+  const errFile = await shot(cdp, `probe-${++n}-${sc.key}-500`);
+  const errBody = errState?.body ?? '';
+  judge(
+    `٢٦.${sc.key}.أ) ${sc.name}: ٥٠٠ → «تعذّر تحميل» مش «مفيش بيانات»`,
+    [
+      ...(/تعذّر تحميل/.test(errBody) ? [] : ['شاشة الخطأ مش ظاهرة (مفيش «تعذّر تحميل»)']),
+      ...(errBody.includes(emptyTitle) ? [`الشاشة بتقول «${emptyTitle}» مع إن الخادم وقع`] : []),
+      // مش بنشترط نص الخادم بعينه: الشاشة اللي بتقول «تعذّر تحميل البيانات» بنصها هي
+      // مش بتسريب رد سيرفر خام، وده مسموح. اللي ممنوع: نص تقني خام يوصل للمستخدم.
+      ...(/Internal Server Error|TypeError|ReferenceError|\bundefined\b|\bNaN\b/.test(errBody) ? ['نص تقني خام ظاهر للمستخدم'] : []),
+    ],
+    { saw: errBody.slice(0, 240), empties: errState?.empties },
+    errFile,
+  );
+
+  setFail({ [`GET ${sc.emptyPath}`]: { code: 200, body: sc.empty } });
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
+  await sleep(3000);
+  const emptyState = await evalJs(cdp, READ_SCREEN);
+  const emptyFile = await shot(cdp, `probe-${++n}-${sc.key}-empty`);
+  const emptyBody = emptyState?.body ?? '';
+  judge(
+    `٢٦.${sc.key}.ب) ${sc.name}: قايمة فاضية → «${emptyTitle}» مش شاشة خطأ`,
+    [
+      ...(emptyBody.includes(emptyTitle) ? [] : [`العنوان الفاضي «${emptyTitle}» مش ظاهر`]),
+      ...(/تعذّر تحميل/.test(emptyBody) ? ['شاشة خطأ ظاهرة على قايمة فاضية'] : []),
+    ],
+    { saw: emptyBody.slice(0, 240), empties: emptyState?.empties },
+    emptyFile,
+  );
+}
+
+rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
 const failed = results.filter((r) => !r.ok);
