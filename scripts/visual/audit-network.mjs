@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+// الشبكة الضعيفة: حاجتين بيقعوا في العالم الحقيقي ومش بيقيسهم أي فحص عندنا.
+//
+//  ١) chunk مقطوع: الـHTML بيشاور على ملف JS اتشال أو مابوصلش → المستخدم بيشوف إيه؟
+//     شاشة بيضا = عيب. لازم رسالة + إعادة تحميل.
+//  ٢) Slow 3G + ٤× بطء معالج: المستخدم بيقعد يستنى قد إيه على كل شاشة، وهل فيه
+//     مؤشر تحميل ولا شاشة فاضية بتوهمه إن مفيش بيانات.
+//
+// بيشتغل على نفس بنية الفحص: mock على ٨٤٤٤ وسايت على ٨٠٩٩ (run-network-audit.sh).
+import { spawn } from 'node:child_process';
+import { writeFileSync, mkdirSync } from 'node:fs';
+
+const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
+const PREFIX = '/hamzza-law-pages';
+const SHOT_DIR = process.env.SHOT_DIR ?? '/downloads';
+const PORT = Number(process.env.NET_PORT ?? 9367);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+mkdirSync(SHOT_DIR, { recursive: true });
+
+const SCREENS = [
+  { key: 'login', name: 'الدخول', url: '/login/' },
+  { key: 'cases', name: 'قايمة القضايا', url: '/cases/' },
+  { key: 'clients', name: 'الموكلون', url: '/clients/' },
+  { key: 'documents', name: 'المستندات', url: '/documents/' },
+  { key: 'finance', name: 'المالية', url: '/finance/' },
+];
+
+const chrome = spawn(
+  'google-chrome',
+  [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-gpu',
+    '--disable-dev-shm-usage',
+    '--hide-scrollbars',
+    '--host-resolver-rules=MAP hamzza-law.info-hamzzalaw.workers.dev 127.0.0.1:8444',
+    '--ignore-certificate-errors',
+    `--remote-debugging-port=${PORT}`,
+    '--user-data-dir=/tmp/network-audit-profile',
+    'about:blank',
+  ],
+  { stdio: ['ignore', 'ignore', 'pipe'] },
+);
+
+let version;
+for (let i = 0; i < 40 && !version; i++) {
+  await sleep(250);
+  try {
+    version = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json();
+  } catch {}
+}
+if (!version) {
+  console.error('chrome did not start');
+  process.exit(1);
+}
+const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((res, rej) => {
+  ws.addEventListener('open', res, { once: true });
+  ws.addEventListener('error', rej, { once: true });
+});
+let id = 0;
+const pending = new Map();
+ws.addEventListener('message', (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) {
+    const { resolve, reject } = pending.get(m.id);
+    pending.delete(m.id);
+    if (m.error) reject(new Error(JSON.stringify(m.error)));
+    else resolve(m.result);
+  }
+  if (m.method === 'Fetch.requestPaused') {
+    // كل طلب JS بنقطعه: بنرد بفشل شبكة، وده اللي بيحصل لما الـchunk مابيوصلش.
+    if (/\/_next\/static\/.*\.js/.test(m.params.request.url)) {
+      ws.send(JSON.stringify({ id: ++id, method: 'Fetch.failRequest', params: { requestId: m.params.requestId, errorReason: 'Failed' } }));
+    } else {
+      ws.send(JSON.stringify({ id: ++id, method: 'Fetch.continueRequest', params: { requestId: m.params.requestId } }));
+    }
+  }
+});
+const send = (method, params = {}) => {
+  const n = ++id;
+  ws.send(JSON.stringify({ id: n, method, params }));
+  return new Promise((res, rej) => pending.set(n, { resolve: res, reject: rej }));
+};
+await send('Page.enable');
+await send('Runtime.enable');
+await send('Network.enable');
+
+const state = async () => {
+  const r = await send('Runtime.evaluate', {
+    returnByValue: true,
+    expression: `(() => {
+      const body = (document.body?.innerText || '').replace(/\\s+/g, ' ').trim();
+      return JSON.stringify({
+        textLen: body.length,
+        text: body.slice(0, 200),
+        skeletons: document.querySelectorAll('.ds-skel').length,
+        empties: [...document.querySelectorAll('.ds-empty')].map((e) => (e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60)),
+      });
+    })()`,
+  });
+  try {
+    return JSON.parse(r.result?.value ?? '{}');
+  } catch {
+    return {};
+  }
+};
+
+// ---- ١) chunk مقطوع ----
+await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+await send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
+await sleep(6000);
+const broken = await state();
+const brokenShot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+writeFileSync(`${SHOT_DIR}/net-chunk-blocked.png`, Buffer.from(brokenShot.data, 'base64'));
+await send('Fetch.disable');
+console.log('\n١) chunk مقطوع على /cases/:');
+console.log(`  نص ظاهر: ${broken.textLen} حرف · skeleton: ${broken.skeletons} · شاشات فاضية: ${broken.empties?.length ?? 0}`);
+console.log(`  اللي المستخدم شايفه: «${(broken.text || '(فاضي)').slice(0, 120)}»`);
+
+// ---- ٢) Slow 3G + ٤× معالج ----
+await send('Network.emulateNetworkConditions', {
+  offline: false,
+  latency: 400,
+  downloadThroughput: (400 * 1024) / 8,
+  uploadThroughput: (400 * 1024) / 8,
+});
+await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+const timings = [];
+for (const sc of SCREENS) {
+  await send('Page.navigate', { url: 'about:blank' });
+  await sleep(300);
+  const started = Date.now();
+  await send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
+  // وقت أول محتوى حقيقي: نص في الصفحة + مفيش skeleton
+  let tti = null;
+  let last = null;
+  for (let i = 0; i < 60; i++) {
+    await sleep(500);
+    const s = await state();
+    last = s;
+    if ((s.textLen ?? 0) > 60 && (s.skeletons ?? 0) === 0) {
+      tti = Date.now() - started;
+      break;
+    }
+  }
+  const nav = await send('Runtime.evaluate', {
+    returnByValue: true,
+    expression: `(() => { const n = performance.getEntriesByType('navigation')[0]; return JSON.stringify({ dcl: n ? Math.round(n.domContentLoadedEventEnd) : null, load: n ? Math.round(n.loadEventEnd) : null }); })()`,
+  });
+  let navData = {};
+  try {
+    navData = JSON.parse(nav.result?.value ?? '{}');
+  } catch {}
+  const shot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  writeFileSync(`${SHOT_DIR}/net-slow-${sc.key}.png`, Buffer.from(shot.data, 'base64'));
+  timings.push({ screen: sc.key, name: sc.name, ttiMs: tti, ...navData, textLen: last?.textLen ?? 0, skeletons: last?.skeletons ?? 0 });
+  console.log(
+    `\n${sc.name}: TTI ${tti === null ? 'لسه مش جاهز بعد ٣٠ ثانية ✗' : `${(tti / 1000).toFixed(1)} ثانية`} · DCL ${navData.dcl}ms · load ${navData.load}ms · skeleton ${last?.skeletons ?? 0}`,
+  );
+}
+
+writeFileSync('/tmp/network-audit.json', JSON.stringify({ broken, timings }, null, 1));
+const notReady = timings.filter((t) => t.ttiMs === null).length;
+console.log(`\nالملخص: chunk مقطوع → نص ${broken.textLen} حرف · ${notReady} من ${timings.length} شاشة ماجاهزتش في ٣٠ ثانية`);
+chrome.kill();
+process.exit(0);
