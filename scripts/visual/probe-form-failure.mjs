@@ -1491,6 +1491,49 @@ for (const sc of SCREENS) {
   );
 }
 
+// ============ ٢٧) الأجندة والعلامات: من قايمة المسح، مش من التخمين ============
+// الاتنين فيهم `error` متاح في النطاق و`ErrorState` بيترسم، بس `EmptyState` مش محمي بيه.
+const EXTRA_SCREENS = [
+  { key: 'calendar', name: 'الأجندة', url: '/calendar/', errPath: '/agenda', emptyMatch: 'مفيش حركة في' },
+  { key: 'bookmarks', name: 'العلامات', url: '/bookmarks/', errPath: '/bookmarks/counts', emptyMatch: 'مفيش علامات مسجلة', empty: {} },
+];
+
+for (const sc of EXTRA_SCREENS) {
+  setFail({ [`GET ${sc.errPath}`]: { code: 500, message: SCREEN_500 } });
+  await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
+  await sleep(3000);
+  const st = await evalJs(cdp, READ_SCREEN);
+  const file = await shot(cdp, `probe-${++n}-${sc.key}-500`);
+  const body = st?.body ?? '';
+  judge(
+    `٢٧.${sc.key}.أ) ${sc.name}: ٥٠٠ → «تعذّر تحميل» مش «${sc.emptyMatch}…»`,
+    [
+      ...(/تعذّر تحميل/.test(body) ? [] : ['شاشة الخطأ مش ظاهرة (مفيش «تعذّر تحميل»)']),
+      ...(body.includes(sc.emptyMatch) ? [`الشاشة بتقول «${sc.emptyMatch}…» مع إن الخادم وقع`] : []),
+    ],
+    { saw: body.slice(0, 240), empties: st?.empties },
+    file,
+  );
+
+  if (sc.empty) {
+    setFail({ [`GET ${sc.errPath}`]: { code: 200, body: sc.empty } });
+    await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
+    await sleep(3000);
+    const st2 = await evalJs(cdp, READ_SCREEN);
+    const f2 = await shot(cdp, `probe-${++n}-${sc.key}-empty`);
+    const b2 = st2?.body ?? '';
+    judge(
+      `٢٧.${sc.key}.ب) ${sc.name}: فاضي → «${sc.emptyMatch}» مش شاشة خطأ`,
+      [
+        ...(b2.includes(sc.emptyMatch) ? [] : [`العنوان الفاضي «${sc.emptyMatch}» مش ظاهر`]),
+        ...(/تعذّر تحميل/.test(b2) ? ['شاشة خطأ ظاهرة على قايمة فاضية'] : []),
+      ],
+      { saw: b2.slice(0, 240) },
+      f2,
+    );
+  }
+}
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
