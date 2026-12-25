@@ -140,12 +140,16 @@ const MEASURE = `(() => {
   const seen = new Set();
   for (const el of interactive) {
     if (!visible(el)) continue;
-    const r = el.getBoundingClientRect();
+    // هدف اللمس الحقيقي: لو الحقل جوه <label>، الليبل هو المساحة اللي الإصبع بيلاقيها
+    // (زي «تذكرني»). القياس على العنصر لوحده بيدّي إنذار كاذب.
+    const lab = el.closest('label');
+    const target = lab && lab !== el ? lab : el;
+    const r = target.getBoundingClientRect();
     if (r.width >= 44 && r.height >= 44) continue;
     const key = label(el) + ':' + Math.round(r.width) + 'x' + Math.round(r.height);
     if (seen.has(key)) continue;
     seen.add(key);
-    out.small.push({ what: label(el), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top + window.scrollY) });
+    out.small.push({ what: label(el) + (target !== el ? ' (ليبل)' : ''), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top + window.scrollY) });
   }
 
   // ٣) النص المقطوع: العنصر أوسع من نفسه ومفيش ellipsis ولا تمرير.

@@ -584,8 +584,15 @@ export default function LoginPage() {
               {caps ? <div className="hl-caps">تحذير: مفتاح الحروف الكبيرة (Caps Lock) شغّال.</div> : null}
               </div>
               <div className="hl-remember">
-                <label htmlFor="hl-remember">
-                  <input id="hl-remember" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                <label htmlFor="hl-remember" className="inline-flex min-h-[44px] items-center gap-2">
+                  {/* مربع الاختيار نفسه ٢٠×٢٠، وهدف اللمس هو الليبل ٤٤ — عشان الإصبع يلاقيه */}
+                  <input
+                    id="hl-remember"
+                    type="checkbox"
+                    className="h-5 w-5 shrink-0"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                  />
                   تذكرني
                 </label>
                 <button

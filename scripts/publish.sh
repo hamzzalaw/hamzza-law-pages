@@ -134,6 +134,55 @@ echo "probe_total=$PROBE_COUNT probe_failed=$PROBE_BAD baseline=$BASELINE"
 mark probe
 fi
 
+# الموبايل: نفس الـ٣٩ سيناريو على ٣٩٠×٨٤٤ + قياس الشاشات الستة (تمرير أفقي · ٤٤×٤٤ · نص مقطوع).
+# الـbaseline بتاعه في scripts/visual/baseline-mobile.txt — رقمين منفصلين لأن الموبايل
+# ميتقاسش بعدد المكتب. أي واحد ناقص أو ماتشغّلش = وقف.
+if done_stage mobile; then echo "== 4ج) الموبايل (خلص قبل كده)"; else
+echo "== 4ج) الموبايل"
+MBASELINE=$(tr -dc '0-9' < scripts/visual/baseline-mobile.txt 2>/dev/null)
+[ -n "$MBASELINE" ] || die "مفيش scripts/visual/baseline-mobile.txt — مش هننشر"
+MPROBE_LOG=/tmp/pub-probe-mobile.log
+PROBE_MOBILE=1 bash scripts/visual/run-probe.sh > "$MPROBE_LOG" 2>&1
+mprobe_st=$?
+if ! grep -q "الملخص:" "$MPROBE_LOG"; then
+  grep -vE 'dbus|ERROR:' "$MPROBE_LOG" | tail -20
+  die "فحص الموبايل ماتشغّلش — مفيش ملخص في $MPROBE_LOG (exit=$mprobe_st). مش هننشر."
+fi
+MPROBE=$(node -e '
+const fs=require("fs");
+const s=fs.readFileSync(process.argv[1],"utf8");
+const i=s.indexOf("الملخص:");
+const t=s.slice(i+7);
+const a=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+console.log(a.length+" "+a.filter((x)=>!x.ok).length);
+' "$MPROBE_LOG") || die "مش قادر أقرا عدد فحص الموبايل"
+MCOUNT=${MPROBE% *}
+MBAD=${MPROBE#* }
+echo "mobile_total=$MCOUNT mobile_failed=$MBAD baseline_mobile=$MBASELINE"
+[ "$MBAD" -eq 0 ] || die "فحص الموبايل: $MBAD سيناريو فاشل من $MCOUNT — شوف $MPROBE_LOG"
+[ "$MCOUNT" -ge "$MBASELINE" ] || die "تراجع في الموبايل: $MCOUNT سيناريو والـbaseline $MBASELINE — وقفنا"
+
+MAUDIT_LOG=/tmp/pub-mobile-audit.log
+if ! bash scripts/visual/run-mobile-audit.sh > "$MAUDIT_LOG" 2>&1; then
+  grep -vE 'dbus|ERROR:' "$MAUDIT_LOG" | tail -20
+  die "قياس الموبايل ماتشغّلش أو وقف — شوف $MAUDIT_LOG"
+fi
+grep -q "اختبار الأداة: عنصر ٦٠٠px محقون → اتمسك" "$MAUDIT_LOG" || die "أداة القياس مامسكتش الكسر المحقون — الأرقام مش دليل"
+MOBILE_BROKEN=$(node -e '
+const fs=require("fs");
+const s=fs.readFileSync(process.argv[1],"utf8");
+const i=s.indexOf("الملخص:");
+const t=s.slice(i+7);
+const a=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));
+const bad=a.filter((x)=>x.overflowPx>0||x.wider>0||x.small>0||x.clipped>0);
+console.log(bad.length+" "+bad.map((b)=>b.screen).join(","));
+' "$MAUDIT_LOG") || die "مش قادر أقرا قياس الموبايل"
+MBROKEN=${MOBILE_BROKEN%% *}
+echo "mobile_screens_broken=$MBROKEN"
+[ "$MBROKEN" -eq 0 ] || die "الموبايل فيه $MBROKEN شاشة مكسورة — شوف $MAUDIT_LOG"
+mark mobile
+fi
+
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/check-assets.mjs out 2>&1 | tail -2
 [ "${PIPESTATUS[0]}" -eq 0 ] || die "مراجع الأصول فيها ناقص"
 npm test 2>&1 | grep -E "^# (pass|fail)"

@@ -30,7 +30,13 @@ export function DownloadButton({ documentId, fileName, className }: { documentId
   }
 
   return (
-    <button type="button" onClick={onClick} disabled={busy} className={className ?? 'text-sm font-semibold text-gold'}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      // هدف اللمس ٤٤×٤٤ على التليفون: زرار «تحميل» كان ٣١×١٦، مش بيتلمس.
+      className={`${className ?? 'text-sm font-semibold text-gold'} inline-flex min-h-[44px] min-w-[44px] items-center justify-center`}
+    >
       {busy ? 'جارٍ التحميل…' : error ? 'تعذّر التحميل' : 'تحميل'}
     </button>
   );

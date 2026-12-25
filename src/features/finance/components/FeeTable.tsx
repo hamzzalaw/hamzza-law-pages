@@ -170,96 +170,158 @@ export function FeeTable({
           </Notice>
         </div>
       ) : (
-        <div className={s.tableWrap}>
-          <table className={`${s.table} ${s.cardsOnPhone}`}>
-            <thead>
-              <tr>
-                <th>البيان</th>
-                <th>القضية / الموكل</th>
-                <th>المبلغ</th>
-                <th>الحالة</th>
-                <th>الاستحقاق</th>
-                <th aria-label="إجراء" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((f) => {
-                // الليبل من الخادم الأول؛ ولو مش موجود مفيش كود خام في الشاشة.
-                const st = STATUS[f.status] ?? { label: f.statusLabel ?? 'حالة مش معروفة', tone: 'muted' as const };
-                const late = f.status !== 'PAID' && isOverdueDate(f.dueDate);
-                return (
-                  <tr key={f.id}>
-                    <td data-label="البيان">
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        <span style={{ fontWeight: 700 }}>{f.title}</span>
-                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{feeKindLabel(f.kind)}</span>
-                      </div>
-                    </td>
-                    <td data-label="القضية / الموكل">
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        <span className={s.num}>{f.caseNumber ?? '—'}</span>
-                        {f.clientName ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{f.clientName}</span> : null}
-                      </div>
-                    </td>
-                    <td data-label="المبلغ">
-                      <div className={s.num} style={{ fontWeight: 700 }}>
-                        {egp(f.amount)}
-                      </div>
-                      {paidOf(f) !== null ? (
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
-                          مدفوع {egp(paidOf(f) as string)}
-                          {f.remaining !== undefined && f.remaining !== null ? ` · متبقي ${egp(String(f.remaining))}` : ''}
+        <>
+          <div className={s.tableWrap}>
+            <table className={`${s.table} ${s.cardsOnPhone}`}>
+              <thead>
+                <tr>
+                  <th>البيان</th>
+                  <th>القضية / الموكل</th>
+                  <th>المبلغ</th>
+                  <th>الحالة</th>
+                  <th>الاستحقاق</th>
+                  <th aria-label="إجراء" />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((f) => {
+                  // الليبل من الخادم الأول؛ ولو مش موجود مفيش كود خام في الشاشة.
+                  const st = STATUS[f.status] ?? { label: f.statusLabel ?? 'حالة مش معروفة', tone: 'muted' as const };
+                  const late = f.status !== 'PAID' && isOverdueDate(f.dueDate);
+                  return (
+                    <tr key={f.id}>
+                      <td data-label="البيان">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                          <span style={{ fontWeight: 700 }}>{f.title}</span>
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{feeKindLabel(f.kind)}</span>
                         </div>
-                      ) : null}
-                    </td>
-                    <td data-label="الحالة">
-                      <div className={s.row} style={{ gap: 6 }}>
-                        <Pill tone={st.tone}>{st.label}</Pill>
-                        {late ? (
-                          <Pill tone="red" dot>
-                            متأخر
-                          </Pill>
+                      </td>
+                      <td data-label="القضية / الموكل">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                          <span className={s.num}>{f.caseNumber ?? '—'}</span>
+                          {f.clientName ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{f.clientName}</span> : null}
+                        </div>
+                      </td>
+                      <td data-label="المبلغ">
+                        <div className={s.num} style={{ fontWeight: 700 }}>
+                          {egp(f.amount)}
+                        </div>
+                        {paidOf(f) !== null ? (
+                          <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
+                            مدفوع {egp(paidOf(f) as string)}
+                            {f.remaining !== undefined && f.remaining !== null ? ` · متبقي ${egp(String(f.remaining))}` : ''}
+                          </div>
                         ) : null}
-                      </div>
-                    </td>
-                    <td data-label="الاستحقاق" data-late={late ? 'true' : undefined} className={late ? `${s.num} ${s.dangerText}` : s.num}>
-                      {f.dueDate ? dateOnlyUTC(f.dueDate) : '—'}
-                    </td>
-                    <td data-label="إجراء">
-                      {f.status === 'PAID' || f.status === 'CANCELLED' ? (
-                        <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
-                      ) : (
+                      </td>
+                      <td data-label="الحالة">
                         <div className={s.row} style={{ gap: 6 }}>
-                          <button
-                            type="button"
-                            className={s.btnGhost}
-                            style={{ padding: '0 12px', fontSize: 12.5 }}
-                            onClick={() => setPaying(f)}
-                          >
-                            تسجيل دفعة
-                          </button>
-                          {canCancel ? (
+                          <Pill tone={st.tone}>{st.label}</Pill>
+                          {late ? (
+                            <Pill tone="red" dot>
+                              متأخر
+                            </Pill>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td
+                        data-label="الاستحقاق"
+                        data-late={late ? 'true' : undefined}
+                        className={late ? `${s.num} ${s.dangerText}` : s.num}
+                      >
+                        {f.dueDate ? dateOnlyUTC(f.dueDate) : '—'}
+                      </td>
+                      <td data-label="إجراء">
+                        {f.status === 'PAID' || f.status === 'CANCELLED' ? (
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>—</span>
+                        ) : (
+                          <div className={s.row} style={{ gap: 6 }}>
                             <button
                               type="button"
                               className={s.btnGhost}
                               style={{ padding: '0 12px', fontSize: 12.5 }}
-                              onClick={() => {
-                                setCancelError(null);
-                                setCanceling(f);
-                              }}
+                              onClick={() => setPaying(f)}
                             >
-                              إلغاء البند
+                              تسجيل دفعة
                             </button>
-                          ) : null}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                            {canCancel ? (
+                              <button
+                                type="button"
+                                className={s.btnGhost}
+                                style={{ padding: '0 12px', fontSize: 12.5 }}
+                                onClick={() => {
+                                  setCancelError(null);
+                                  setCanceling(f);
+                                }}
+                              >
+                                إلغاء البند
+                              </button>
+                            ) : null}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* نفس الصفوف في شكل كارت على التليفون. */}
+          <ul className={s.cards}>
+            {rows.map((f) => {
+              const st = STATUS[f.status] ?? { label: f.statusLabel ?? 'حالة مش معروفة', tone: 'muted' as const };
+              const late = f.status !== 'PAID' && isOverdueDate(f.dueDate);
+              const done = f.status === 'PAID' || f.status === 'CANCELLED';
+              return (
+                <li key={f.id} className={s.card}>
+                  <div className={s.cardHead}>
+                    <span style={{ fontWeight: 700 }}>{f.title}</span>
+                    <Pill tone={st.tone}>{st.label}</Pill>
+                  </div>
+                  <div className={s.cardMeta}>
+                    <span>{feeKindLabel(f.kind)}</span>
+                    <span className={s.num}>{f.caseNumber ?? '—'}</span>
+                    {f.clientName ? <span>{f.clientName}</span> : null}
+                  </div>
+                  <div className={s.cardAmount}>
+                    <span className={s.num} style={{ fontWeight: 700 }}>
+                      {egp(f.amount)}
+                    </span>
+                    {paidOf(f) !== null ? (
+                      <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                        مدفوع {egp(paidOf(f) as string)}
+                        {f.remaining !== undefined && f.remaining !== null ? ` · متبقي ${egp(String(f.remaining))}` : ''}
+                      </span>
+                    ) : null}
+                    <span className={s.num} style={{ fontSize: 12, color: late ? 'var(--danger)' : 'var(--muted)' }}>
+                      الاستحقاق {f.dueDate ? dateOnlyUTC(f.dueDate) : '—'}
+                      {late ? ' · متأخر' : ''}
+                    </span>
+                  </div>
+                  {done ? null : (
+                    <div className={s.cardActions}>
+                      <button type="button" className={s.btnGold} onClick={() => setPaying(f)}>
+                        تسجيل دفعة
+                      </button>
+                      {canCancel ? (
+                        <button
+                          type="button"
+                          className={s.btnGhost}
+                          onClick={() => {
+                            setCancelError(null);
+                            setCanceling(f);
+                          }}
+                        >
+                          إلغاء البند
+                        </button>
+                      ) : null}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       {canceling ? (
