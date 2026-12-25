@@ -8,9 +8,13 @@ const TZ = 'Africa/Cairo';
 
 const numberFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
+// **الصفر ادعاء، مش فراغ.** الرقم المجهول بيتعرض «—»، والصفر الحقيقي بيفضل ٠.
+// قبل كده كانت الدالة بترجّع '0' لأي null/undefined/NaN — يعني أي شاشة بتقرا
+// مفتاح ناقص من الخادم كانت بتقول صفر بثقة، وده ادعاء عن الفلوس والعدد.
 export function num(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '—';
   const n = typeof value === 'string' ? Number(value) : value;
-  if (n === null || n === undefined || !Number.isFinite(n)) return '0';
+  if (!Number.isFinite(n)) return '—';
   return numberFmt.format(n);
 }
 
