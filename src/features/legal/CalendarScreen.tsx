@@ -220,7 +220,7 @@ export function CalendarScreen() {
             <Skeleton h={40} />
           </div>
         </Card>
-      ) : rows.length === 0 ? (
+      ) : rows.length === 0 && !error ? (
         <Card>
           <EmptyState
             title={`مفيش حركة في ${counted(Number(range), DAY_FORMS)}`}

@@ -56,7 +56,7 @@ export function BookmarksScreen() {
         })}
       </div>
 
-      {!loading && Object.keys(counts).length === 0 ? (
+      {!loading && !error && Object.keys(counts).length === 0 ? (
         <Card>
           <EmptyState title="مفيش علامات مسجلة" hint="العلامات بتتحسب من حالة القضايا نفسها — أول ما تتحرك قضية هتظهر هنا." />
         </Card>
