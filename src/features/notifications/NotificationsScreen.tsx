@@ -48,8 +48,10 @@ export function NotificationsScreen() {
   const load = useCallback(async () => {
     const res = await api<unknown>('/notifications');
     const items = listOf<Notification>(res);
+    // رد ٢٠٠ من غير قائمة تنبيهات مش «٠ غير مقروء من ٠».
+    const itemsKnown = Array.isArray(res) || Array.isArray((res as { items?: unknown } | null)?.items);
     const unread = Number((res as { unread?: number } | null)?.unread ?? items.filter((n) => !n.read && !n.readAt).length);
-    return { items, unread };
+    return { items, unread, itemsKnown };
   }, []);
 
   const { data, error, loading, reload } = useResource(load, []);
@@ -59,6 +61,7 @@ export function NotificationsScreen() {
   const [ok, setOk] = useState<string | null>(null);
 
   const items = data?.items ?? [];
+  const itemsKnown = data?.itemsKnown === true;
   const unread = data?.unread ?? 0;
 
   const isUnread = (n: Notification) => !n.read && !n.readAt;
@@ -126,7 +129,7 @@ export function NotificationsScreen() {
             : error
               ? // الصفر مش فراغ: في حالة الخطأ مفيش عدّاد خالص.
                 'العدّاد مش متاح لحد ما البيانات تتحمّل.'
-              : `${num(unread)} غير مقروء من ${num(items.length)} — التنبيهات بتتولّد على الخادم من مواعيد القضايا الحقيقية.`
+              : `${!itemsKnown ? '—' : num(unread)} غير مقروء من ${!itemsKnown ? '—' : num(items.length)} — التنبيهات بتتولّد على الخادم من مواعيد القضايا الحقيقية.`
         }
         actions={
           unread > 0 ? (

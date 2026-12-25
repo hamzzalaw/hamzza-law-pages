@@ -224,14 +224,15 @@ export function RolesScreen() {
           {roles.map((role) => {
             const isAdminRole = role.key === 'ADMIN';
             const isEditing = editing === role.id;
-            const perms = role.permissions ?? [];
+            // دور من غير مفتاح صلاحيات ≠ دور من غير صلاحيات.
+            const perms = role.permissions ?? null;
             return (
               <Card
                 key={role.id}
                 title={role.nameAr}
                 aside={
                   <div className={s.row} style={{ gap: 6 }}>
-                    <Pill tone={isAdminRole ? 'gold' : 'navy'}>{counted(perms.length, PERMISSION_FORMS)}</Pill>
+                    <Pill tone={isAdminRole ? 'gold' : 'navy'}>{perms === null ? '—' : counted(perms.length, PERMISSION_FORMS)}</Pill>
                     {isAdminRole ? <Pill tone="muted">مقفول</Pill> : null}
                   </div>
                 }
@@ -307,7 +308,9 @@ export function RolesScreen() {
                             </Accordion>
                           );
                         })}
-                        {perms.length === 0 ? <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>مفيش صلاحيات بعد.</span> : null}
+                        {perms !== null && perms.length === 0 ? (
+                          <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>مفيش صلاحيات بعد.</span>
+                        ) : null}
                       </div>
                       <div className={s.row} style={{ justifyContent: 'flex-end' }}>
                         <button type="button" className={s.btnGhost} onClick={() => startEdit(role)}>
