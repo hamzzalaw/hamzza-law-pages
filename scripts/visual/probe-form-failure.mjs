@@ -101,7 +101,15 @@ async function connect(url) {
   const cdp = new Cdp(ws);
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
-  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false });
+  // عرض الفحص: ١٢٨٠ افتراضيًا، و٣٩٠×٨٤٤ لما PROBE_MOBILE=1 (قياس الموبايل).
+  const VW = Number(process.env.PROBE_W ?? (process.env.PROBE_MOBILE === '1' ? 390 : 1280));
+  const VH = Number(process.env.PROBE_H ?? (process.env.PROBE_MOBILE === '1' ? 844 : 1000));
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: VW,
+    height: VH,
+    deviceScaleFactor: process.env.PROBE_MOBILE === '1' ? 2 : 1,
+    mobile: process.env.PROBE_MOBILE === '1',
+  });
   if (url) {
     await cdp.send('Page.navigate', { url });
     await sleep(2500);
