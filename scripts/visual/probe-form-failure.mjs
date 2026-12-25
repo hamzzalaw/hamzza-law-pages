@@ -1564,6 +1564,27 @@ judge(
   dashFile,
 );
 
+// ============ ٢٩) الدفعات: ملخّص من غير recentPayments = «مش معروف» مش «مفيش» ============
+// الشاشة بتقرا `summary?.recentPayments ?? []`، فمفتاح ناقص بيتحوّل لقايمة فاضية
+// والشاشة تقول «مفيش دفعات مسجلة» — وده ادعاء عن الفلوس مش فراغ.
+const SUMMARY_FIXTURE = JSON.parse(readFileSync('scripts/error-states/fixtures/finance__summary.json', 'utf8'));
+const summaryNoPayments = { ...SUMMARY_FIXTURE };
+delete summaryNoPayments.recentPayments;
+setFail({ 'GET /finance/summary': { code: 200, body: summaryNoPayments } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/finance/` });
+await sleep(3500);
+const paySt = await evalJs(cdp, READ_SCREEN);
+const payFile = await shot(cdp, `probe-${++n}-payments-missing`);
+judge(
+  '٢٩) الفواتير: ملخّص من غير recentPayments → «مش معروف»، مش «مفيش دفعات»',
+  [
+    ...(/مفيش دفعات مسجلة/.test(paySt?.body ?? '') ? ['الشاشة بتقول «مفيش دفعات مسجلة» ومفتاح الدفعات مش موجود'] : []),
+    ...(/تعذّر تحميل|مش معروف|مش متاح/.test(paySt?.body ?? '') ? [] : ['مفيش أي إشارة إن الدفعات مش معروفة']),
+  ],
+  { saw: (paySt?.body ?? '').slice(0, 260) },
+  payFile,
+);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 
