@@ -29,7 +29,17 @@ const PAY_STATUS: Record<string, { label: string; tone: 'ok' | 'gold' | 'red' }>
 
 const METHOD: Record<string, string> = { CASH: 'نقدي', BANK: 'بنك', TRANSFER: 'تحويل', CHEQUE: 'شيك' };
 
-export function PaymentsFeed({ payments }: { payments: Payment[] }) {
+export function PaymentsFeed({ payments }: { payments: Payment[] | null }) {
+  // null = الخادم مارجّعش الدفعات أصلًا. القايمة الفاضية معناها «مفيش»، ودي حاجة تانية.
+  if (payments === null) {
+    return (
+      <EmptyState
+        icon="₪"
+        title="تعذّر تحميل الدفعات"
+        body="الملخص وصل من غير قايمة الدفعات، فمش معروف إن كان فيه دفعات ولا لأ. أعد تحميل الصفحة قبل ما تعتمد على الرقم."
+      />
+    );
+  }
   if (payments.length === 0) {
     return <EmptyState icon="₪" title="مفيش دفعات مسجلة" body="أول ما تتسجل دفعة على أي بند، هتظهر هنا برقم إيصالها." />;
   }

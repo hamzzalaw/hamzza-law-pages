@@ -41,7 +41,10 @@ export function FinanceScreen() {
   const feesFailed = data?.feesFailed ?? false;
   const totals = summary?.totals;
   const byKind = summary?.byKind ?? [];
-  const payments = summary?.recentPayments ?? [];
+  // مفتاح ناقص مش قايمة فاضية: `?? []` بيحوّل «مش معروف» لـ«مفيش دفعات» — وده ادعاء
+  // عن الفلوس. بنحتفظ بالفرق: null = مش معروف، [] = معروف ومفيش.
+  const payments = summary?.recentPayments ?? null;
+  const paymentList = payments ?? [];
 
   const outstanding = Number(totals?.remainingTotal ?? 0);
   const collected = Number(totals?.paidTotal ?? 0);
@@ -49,7 +52,7 @@ export function FinanceScreen() {
   const collectedPct = total > 0 ? Math.min(100, Math.round((collected / total) * 100)) : 0;
   // الدفعة بتتسجل بحالة PENDING لحد ما تعتمد، والبند مش بيتحسب مدفوع قبل كده.
   // من غير السطر ده الشاشة بتقول «دفعة مسجلة» والمستخدم فاكر إن الفلوس اتحصّلت.
-  const pendingPayments = payments.filter((p) => p.status === 'PENDING');
+  const pendingPayments = paymentList.filter((p) => p.status === 'PENDING');
 
   // **الأرقام لازم تتقابل مع بعضها.** الملخص بيغطي كل بنود المكتب، والجدول بيعرض
   // اللي رجع من `/fees`. من غير السطر ده المكتب بيشوف «متبقي ٦٢٧٥٠» وتحته ٣ بنود
@@ -126,13 +129,15 @@ export function FinanceScreen() {
         />
         <StatCard
           label="دفعات مسجلة"
-          value={loading ? '…' : num(payments.length)}
+          value={loading ? '…' : payments === null ? '—' : num(paymentList.length)}
           hint={
             pendingPayments.length > 0
               ? `${num(pendingPayments.length)} مستنية اعتماد`
-              : payments[0]?.paidAt
-                ? `آخر دفعة ${egp(payments[0].amount)}`
-                : 'لسه مفيش دفعات'
+              : payments === null
+                ? 'الخادم مارجّعش الدفعات'
+                : paymentList[0]?.paidAt
+                  ? `آخر دفعة ${egp(paymentList[0].amount)}`
+                  : 'لسه مفيش دفعات'
           }
           tone="gold"
           icon="▦"
