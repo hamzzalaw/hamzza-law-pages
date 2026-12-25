@@ -55,6 +55,8 @@ export function HolidaysScreen() {
     // وحدها، بنعرض الرسمية كاملة مع لافتة بتقول إيه الناقص بالظبط.
     const calendar = await api<Envelope>(`/holidays?year=${year}`);
     const days = unwrap(calendar);
+    // رد ٢٠٠ من غير قايمة أيام مش «٠ يوم مسجّل» — ده «مش معروف».
+    const daysKnown = Array.isArray(calendar) || Array.isArray((calendar as Envelope | null)?.days);
     let items: Holiday[] = [];
     let proposedFailed = false;
     try {
@@ -63,11 +65,12 @@ export function HolidaysScreen() {
       proposedFailed = true;
     }
     const seen = new Set(days.map((d) => d.date));
-    return { rows: [...days, ...items.filter((i) => !seen.has(i.date))], proposedFailed };
+    return { rows: [...days, ...items.filter((i) => !seen.has(i.date))], proposedFailed, daysKnown };
   }, [year]);
 
   const { data, error, loading, reload } = useResource(load, [year]);
   const rows = data?.rows ?? [];
+  const daysKnown = data?.daysKnown === true;
   const proposedFailed = data?.proposedFailed ?? false;
 
   const byMonth = useMemo(() => {
@@ -165,9 +168,9 @@ export function HolidaysScreen() {
       </div>
 
       <div className={s.statGrid} style={error ? { display: 'none' } : undefined}>
-        <StatCard label="أيام مسجلة" value={loading ? '…' : num(rows.length)} hint={`في سنة ${year}`} tone="navy" />
-        <StatCard label="مؤكدة" value={loading ? '…' : num(counts.confirmed)} hint="بتوقف المواعيد" tone="ok" />
-        <StatCard label="مقترحة" value={loading ? '…' : num(counts.proposed)} hint="مستنية تأكيد المكتب" tone="gold" />
+        <StatCard label="أيام مسجلة" value={loading ? '…' : !daysKnown ? '—' : num(rows.length)} hint={`في سنة ${year}`} tone="navy" />
+        <StatCard label="مؤكدة" value={loading ? '…' : !daysKnown ? '—' : num(counts.confirmed)} hint="بتوقف المواعيد" tone="ok" />
+        <StatCard label="مقترحة" value={loading ? '…' : !daysKnown ? '—' : num(counts.proposed)} hint="مستنية تأكيد المكتب" tone="gold" />
         <StatCard label="تقديرية أو محسوبة" value={loading ? '…' : num(counts.estimated)} hint="مش مرسوم — محتاجة تأكيد" tone="warn" />
       </div>
 
