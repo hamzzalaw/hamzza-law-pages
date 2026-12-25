@@ -405,7 +405,7 @@ export default function DashboardPage() {
           <div className="px-4 pt-4"><CardHeader title="الجلسات القادمة" subtitle="أقرب ١٤ يومًا" icon={CalendarClock}
             action={<Link href="/calendar" className="inline-flex items-center text-[12px] font-semibold text-[var(--accent-ink)]" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>الكل ←</Link>} /></div>
           {agenda === null ? (
-            <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="70%" /></div>
+            failed.agenda ? <div className="px-4 pb-4"><ErrorState onRetry={() => setReloadKey((v) => v + 1)} /></div> : <div className="space-y-2 px-4 pb-4"><Skeleton h={14} /><Skeleton h={14} w="70%" /></div>
           ) : upcoming.length === 0 ? (
             <div className="px-4 pb-4"><EmptyState title="لا توجد جلسات قادمة" icon={CalendarClock} /></div>
           ) : (
