@@ -89,7 +89,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // مفيش رسم للشل قبل ما الحارس يحسم: تحميل → شاشة انتظار، مش مكتب. ومن غير
   // توكن مفيش مكتب أصلًا، حتى لو فيه مستخدم في الذاكرة.
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center"><Spinner label="جارٍ التحقق من الجلسة…" /></div>;
+    // المخرج ده **CSS مش JS**: لو الـchunk اللي فيه الـJS مابوصلش، مفيش React
+    // بيشتغل أصلًا، فأي مؤقّت في الكود مش هيلحق ينفّذ. الأنيميشن بيفتح الرسالة
+    // بعد ٨ ثواني من غير أي JS، والرابط بيريّح الصفحة.
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+        <Spinner label="جارٍ التحقق من الجلسة…" />
+        <div className="wait-escape" role="alert">
+          <p className="text-[15px] font-semibold">مش قادرين نكمّل التحميل</p>
+          <p className="max-w-sm text-[13px]" style={{ color: 'var(--muted)' }}>
+            الملفات اللي الصفحة محتاجاها ماجتش. لو الموقع اتحدّث قريب، الصفحة القديمة المحفوظة عندك بتشاور على ملفات اتشالت —
+            إعادة التحميل بتحلّها.
+          </p>
+          <a className="hl-btn" href="" style={{ minHeight: 44, padding: '0 20px', display: 'inline-flex', alignItems: 'center' }}>
+            إعادة تحميل الصفحة
+          </a>
+        </div>
+      </div>
+    );
   }
   // مسارات التوقيع العامة بتترسم من غير شل ومن غير جلسة. قبل كده كانت بترجع
   // null — يعني صفحة بيضا تمامًا، والمستخدم مش عارف إنه محتاج يسجّل دخول ولا

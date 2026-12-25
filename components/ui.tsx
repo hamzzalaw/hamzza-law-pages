@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { STATUS_LABEL, STATUS_STYLE } from '@/lib/format';
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
@@ -67,4 +68,40 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export function Spinner({ label = 'جارٍ التحميل…' }: { label?: string }) {
   return <div className="px-4 py-10 text-center text-sm" style={{ color: 'var(--muted)' }}>{label}</div>;
+}
+
+// انتظار مالوش سقف = شاشة بتستنى للأبد. بعد `afterMs` بنقول للمستخدم إيه اللي
+// بيحصل ونديله زرار يعمل حاجة. ده بيحصل فعلًا بعد كل نشر: HTML قديم في الكاش
+// بيشاور على chunk اتشال، والصفحة تفضل «جارٍ التحقق من الجلسة…» للأبد.
+export function WaitingTooLong({
+  what = 'الصفحة مش قادرة تكمّل التحميل',
+  afterMs = 8000,
+  active = true,
+}: {
+  what?: string;
+  afterMs?: number;
+  active?: boolean;
+}) {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setLate(false);
+      return;
+    }
+    const t = setTimeout(() => setLate(true), afterMs);
+    return () => clearTimeout(t);
+  }, [active, afterMs]);
+  if (!late) return null;
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center" role="alert">
+      <p className="text-[15px] font-semibold">{what}</p>
+      <p className="max-w-sm text-[13px]" style={{ color: 'var(--muted)' }}>
+        الملفات اللي الصفحة محتاجاها ماجتش. لو الموقع اتحدّث قريب، الصفحة القديمة المحفوظة عندك بتشاور على ملفات اتشالت — إعادة
+        التحميل بتحلّها.
+      </p>
+      <button type="button" className="hl-btn" style={{ minHeight: 44, padding: '0 20px' }} onClick={() => window.location.reload()}>
+        إعادة تحميل الصفحة
+      </button>
+    </div>
+  );
 }

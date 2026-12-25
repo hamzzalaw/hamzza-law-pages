@@ -1654,3 +1654,28 @@ input[type='checkbox'] {
   height: 17px;
   accent-color: var(--accent);
 }
+
+/* مخرج الانتظار: بيظهر بـCSS بعد ٨ ثواني، مش بـJS — لأن الحالة اللي بيلزمها
+   هي نفسها اللي فيها الـJS مش شغّال (chunk مقطوع بعد نشر). */
+.wait-escape {
+  opacity: 0;
+  visibility: hidden;
+  animation: wait-escape-reveal 0s linear 8s forwards;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes wait-escape-reveal {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait-escape {
+    animation: none;
+  }
+}

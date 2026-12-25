@@ -111,13 +111,28 @@ const state = async () => {
 await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
 await send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
 await sleep(6000);
+// بنستنى أطول من سقف الانتظار (٨ ثواني) عشان نشوف هل الشاشة بتخرج بحالة ولا بتفضل معلّقة.
+await sleep(9000);
 const broken = await state();
+const stuckHasEscape = await send('Runtime.evaluate', {
+  returnByValue: true,
+  expression: `(() => {
+    const b = [...document.querySelectorAll('button, a')].find((x) => /إعادة تحميل/.test(x.textContent || '') && x.offsetParent !== null);
+    const r = b ? b.getBoundingClientRect() : null;
+    return JSON.stringify({ found: Boolean(b), h: r ? Math.round(r.height) : 0 });
+  })()`,
+});
+let escape = {};
+try {
+  escape = JSON.parse(stuckHasEscape.result?.value ?? '{}');
+} catch {}
 const brokenShot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
 writeFileSync(`${SHOT_DIR}/net-chunk-blocked.png`, Buffer.from(brokenShot.data, 'base64'));
 await send('Fetch.disable');
 console.log('\n١) chunk مقطوع على /cases/:');
 console.log(`  نص ظاهر: ${broken.textLen} حرف · skeleton: ${broken.skeletons} · شاشات فاضية: ${broken.empties?.length ?? 0}`);
 console.log(`  اللي المستخدم شايفه: «${(broken.text || '(فاضي)').slice(0, 120)}»`);
+console.log(`  مخرج للمستخدم: ${escape.found ? `زرار «إعادة تحميل» ${escape.h}px ✓` : 'مفيش ✗ — الشاشة بتستنى للأبد'}`);
 
 // ---- ٢) Slow 3G + ٤× معالج ----
 await send('Network.emulateNetworkConditions', {
@@ -164,6 +179,12 @@ for (const sc of SCREENS) {
 
 writeFileSync('/tmp/network-audit.json', JSON.stringify({ broken, timings }, null, 1));
 const notReady = timings.filter((t) => t.ttiMs === null).length;
-console.log(`\nالملخص: chunk مقطوع → نص ${broken.textLen} حرف · ${notReady} من ${timings.length} شاشة ماجاهزتش في ٣٠ ثانية`);
+console.log(
+  `\nالملخص: chunk مقطوع → نص ${broken.textLen} حرف · مخرج ${escape.found ? 'موجود' : 'مفيش'} · ${notReady} من ${timings.length} شاشة ماجاهزتش في ٣٠ ثانية`,
+);
 chrome.kill();
+if (!escape.found) {
+  console.error('\n✗ chunk مقطوع: الشاشة بتستنى للأبد ومفيش زرار إعادة تحميل — انتظار بلا سقف ممنوع.');
+  process.exit(1);
+}
 process.exit(0);
