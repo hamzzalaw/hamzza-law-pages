@@ -1673,6 +1673,8 @@ for (const c of ZERO_CASES) {
     if (v?.found && /^0$/.test(v.value)) checks.push(`«${label}» بتقول ٠ والمفتاح مش موجود`);
   }
   if (c.key === 'experts-total' && /٠ مكتب مسجّل/.test(body)) checks.push('«٠ مكتب مسجّل» والمفتاح مش موجود');
+  // عدّاد سجل النسخ تحت كان لسه بيقول «0 طلب» بعد ما الكارتين بقوا «—».
+  if (c.key === 'backup' && /(^|\s)0 طلب/.test(body)) checks.push('عدّاد سجل النسخ بيقول «0 طلب» والقايمة مش موجودة');
   judge(`٣٠.${c.key}) ${c.name}: ٢٠٠ من غير المفتاح → مش معروف، مش صفر`, checks, { stats: seen, saw: body.slice(0, 200) }, file);
 }
 

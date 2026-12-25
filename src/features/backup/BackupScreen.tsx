@@ -254,7 +254,9 @@ export function BackupScreen() {
         <Card
           title="سجل النسخ"
           bodyless
-          aside={<span className={s.statHint}>{loading ? 'جارٍ التحميل…' : `${counted(runs.length, REQUEST_FORMS)}`}</span>}
+          aside={
+            <span className={s.statHint}>{loading ? 'جارٍ التحميل…' : !runsKnown ? '—' : `${counted(runs.length, REQUEST_FORMS)}`}</span>
+          }
         >
           {loading ? (
             <div style={{ padding: 18 }}>
