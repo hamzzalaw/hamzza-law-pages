@@ -192,14 +192,25 @@ for (const sc of SCREENS) {
 }
 
 // ---- اختبار الأداة نفسها: لازم تمسك كسر معروف، وإلا «صفر مشاكل» مش دليل ----
-// بنحقن عنصر أعرض من الشاشة ونتأكد إن القياس بيشوفه. لو الاختبار ده فشل،
-// يبقى كل الأرقام اللي فوق مالهاش معنى.
-await send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
-await sleep(2500);
-await send('Runtime.evaluate', {
-  expression: `(() => { const d = document.createElement('div'); d.id = 'selftest-wide'; d.style.cssText = 'width:600px;height:20px;background:red'; document.body.appendChild(d); const t = document.createElement('div'); t.id='selftest-clip'; t.style.cssText='width:60px;overflow:hidden;white-space:nowrap'; t.textContent='نص طويل جدًا المفروض يتقطع'; document.body.appendChild(t); return true; })()`,
+// على about:blank مش على شاشة التطبيق: أول ما جرّبته على /cases/ فشل، والسبب إن
+// React بيعيد الرسم فيمسح العنصر المحقون قبل القياس. الاختبار لازم يكون معزول
+// ومتكرر النتيجة، مش معتمد على توقيت صفحة حيّة.
+await send('Page.navigate', { url: 'about:blank' });
+await sleep(500);
+// التنقّل بيلغي override المقاس، فبنعيده قبل الحقن. و`mobile: false` هنا مقصودة:
+// على about:blank مفيش <meta viewport>، فمع mobile:true العرض التخطيطي بيرجع ٩٨٠
+// والعنصر ٦٠٠px مابيبقاش «كسر» أصلًا — الاختبار كان بيفشل بسبب الإعداد مش الأداة.
+await send('Emulation.setDeviceMetricsOverride', {
+  width: WIDTH,
+  height: HEIGHT,
+  deviceScaleFactor: 1,
+  mobile: false,
 });
-await sleep(300);
+await sleep(200);
+await send('Runtime.evaluate', {
+  expression: `(() => { const d = document.createElement('div'); d.id = 'selftest-wide'; d.style.cssText = 'width:600px;height:20px;background:red'; document.body.appendChild(d); return true; })()`,
+});
+await sleep(200);
 const { result: selfRes } = await send('Runtime.evaluate', { expression: MEASURE, returnByValue: true });
 const self = selfRes?.value ?? {};
 const selfOk = (self.wider?.length ?? 0) > 0;
