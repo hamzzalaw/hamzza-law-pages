@@ -14,11 +14,11 @@ export const metadata: Metadata = {
   // المانيفست بيتقرا من نفس المسار النسبي، فبيشتغل تحت مسار المشروع على Pages.
   manifest: asset('/manifest.webmanifest'),
   icons: {
+    // ١٩٢ و٥١٢ مابيتكرّروش هنا: المانيفست بيعرّفهم، والقايمة دي كانت بتخلّي
+    // المتصفح ينزّل icon-192 مرتين (٢٠.٥ KB ×٢ = ٤١ KB على شبكة ضعيفة).
     icon: [
       { url: asset('/favicon.ico'), sizes: 'any' },
       { url: asset('/favicon-32.png'), sizes: '32x32', type: 'image/png' },
-      { url: asset('/icon-192.png'), sizes: '192x192', type: 'image/png' },
-      { url: asset('/icon-512.png'), sizes: '512x512', type: 'image/png' },
     ],
     apple: [{ url: asset('/apple-touch-icon.png'), sizes: '180x180' }],
   },
@@ -70,10 +70,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             بتستخدم `style=` كتير. اللي الـCSP بيمنعه فعلًا: أي origin تالت
             للسكربتات والخطوط والصور، و`eval`، و`object`/`embed`. */}
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
-        {/* Amiri هو خط الطباعة: تحميله مسبقًا بيضمن إن الورقة المطبوعة ماتطلعش
-            بخط بديل لو المستخدم داس «اطبع» قبل ما الخط يتحمّل. */}
-        <link rel="preload" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/fonts/1bb63954e0.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/fonts/5c784647e4.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* Amiri هو خط الطباعة، والـpreload بيضمن إن الورقة المطبوعة ماتطلعش بخط
+            بديل لو المستخدم داس «اطبع» قبل ما الخط يتحمّل. بس وزنه ٤٠٠ (جسم
+            المستند المطبوع) مش مستخدم على الشاشة أصلًا — `.display` و`.h-title`
+            الاتنين ٧٠٠. فتحميله على الشاشة كان ١٠٦ KB (١٩٪ من الصفحة) بلا فايدة.
+            `media="print"` بيخلّيه يتنزّل وقت الطباعة بس. */}
+        <link rel="preload" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/fonts/1bb63954e0.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" media="print" />
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
       <body>

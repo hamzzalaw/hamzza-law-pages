@@ -91,10 +91,22 @@ const state = async () => {
   const r = await send('Runtime.evaluate', {
     returnByValue: true,
     expression: `(() => {
+      const esc = document.querySelector('.wait-escape');
+      const cs = esc ? getComputedStyle(esc) : null;
+      const escapeVisible = Boolean(esc) && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05;
+      // نص المحتوى الحقيقي = الـinnerText من غير رسالة الانتظار. الرسالة بتظهر بعد ٨ ثواني
+      // بـCSS، فلو حسبناها «محتوى» بنقيس وقت ظهورها مش وقت جاهزية الشاشة — وده كان
+      // بيخلّي /cases يطلع «جاهز» عند ٨.٦ ثانية وهو لسه بيعرض رسالة انتظار.
+      const prev = esc ? esc.style.display : null;
+      if (esc) esc.style.display = 'none';
+      const content = (document.body?.innerText || '').replace(/\\s+/g, ' ').trim();
+      if (esc) esc.style.display = prev || '';
       const body = (document.body?.innerText || '').replace(/\\s+/g, ' ').trim();
       return JSON.stringify({
         textLen: body.length,
-        text: body.slice(0, 200),
+        contentLen: content.length,
+        escapeVisible,
+        text: content.slice(0, 200),
         skeletons: document.querySelectorAll('.ds-skel').length,
         empties: [...document.querySelectorAll('.ds-empty')].map((e) => (e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60)),
       });
@@ -150,14 +162,22 @@ for (const sc of SCREENS) {
   const started = Date.now();
   await send('Page.navigate', { url: `${SITE}${PREFIX}${sc.url}` });
   // وقت أول محتوى حقيقي: نص في الصفحة + مفيش skeleton
+  // معيارين، والفرق بينهم مقصود:
+  //  - أي نص > ٦٠ حرف: ده بيلمس رسالة الانتظار نفسها، فمش دليل جاهزية.
+  //  - محتوى حقيقي (من غير رسالة الانتظار) + مفيش skeleton: ده اللي بيتحسب.
   let tti = null;
+  let ttiContent = null;
+  let escapeAt = null;
   let last = null;
   for (let i = 0; i < 60; i++) {
     await sleep(500);
     const s = await state();
     last = s;
-    if ((s.textLen ?? 0) > 60 && (s.skeletons ?? 0) === 0) {
-      tti = Date.now() - started;
+    const t = Date.now() - started;
+    if (escapeAt === null && s.escapeVisible) escapeAt = t;
+    if (tti === null && (s.textLen ?? 0) > 60 && (s.skeletons ?? 0) === 0) tti = t;
+    if ((s.contentLen ?? 0) > 60 && (s.skeletons ?? 0) === 0) {
+      ttiContent = t;
       break;
     }
   }
@@ -171,16 +191,30 @@ for (const sc of SCREENS) {
   } catch {}
   const shot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
   writeFileSync(`${SHOT_DIR}/net-slow-${sc.key}.png`, Buffer.from(shot.data, 'base64'));
-  timings.push({ screen: sc.key, name: sc.name, ttiMs: tti, ...navData, textLen: last?.textLen ?? 0, skeletons: last?.skeletons ?? 0 });
+  timings.push({
+    screen: sc.key,
+    name: sc.name,
+    ttiMs: tti,
+    ttiContentMs: ttiContent,
+    escapeVisibleAt: escapeAt,
+    ...navData,
+    textLen: last?.textLen ?? 0,
+    contentLen: last?.contentLen ?? 0,
+    skeletons: last?.skeletons ?? 0,
+  });
   console.log(
-    `\n${sc.name}: TTI ${tti === null ? 'لسه مش جاهز بعد ٣٠ ثانية ✗' : `${(tti / 1000).toFixed(1)} ثانية`} · DCL ${navData.dcl}ms · load ${navData.load}ms · skeleton ${last?.skeletons ?? 0}`,
+    `\n${sc.name}: محتوى حقيقي ${ttiContent === null ? 'لسه مش جاهز بعد ٣٠ ثانية ✗' : `${(ttiContent / 1000).toFixed(1)} ثانية`}` +
+      ` · «أي نص>٦٠» ${tti === null ? '—' : `${(tti / 1000).toFixed(1)}s`}` +
+      ` · رسالة الانتظار ${escapeAt === null ? 'ماظهرتش' : `${(escapeAt / 1000).toFixed(1)}s`}` +
+      ` · DCL ${navData.dcl}ms · load ${navData.load}ms · skeleton ${last?.skeletons ?? 0}`,
   );
 }
 
 writeFileSync('/tmp/network-audit.json', JSON.stringify({ broken, timings }, null, 1));
-const notReady = timings.filter((t) => t.ttiMs === null).length;
+const notReady = timings.filter((t) => t.ttiContentMs === null).length;
 console.log(
-  `\nالملخص: chunk مقطوع → نص ${broken.textLen} حرف · مخرج ${escape.found ? 'موجود' : 'مفيش'} · ${notReady} من ${timings.length} شاشة ماجاهزتش في ٣٠ ثانية`,
+  `\nالملخص: chunk مقطوع → نص ${broken.textLen} حرف · مخرج ${escape.found ? 'موجود' : 'مفيش'} · ${notReady} من ${timings.length} شاشة محتواها ماجاش في ٣٠ ثانية` +
+    ` · أبطأ محتوى ${Math.max(...timings.map((t) => t.ttiContentMs ?? 30000))}ms`,
 );
 chrome.kill();
 if (!escape.found) {

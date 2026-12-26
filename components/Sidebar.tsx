@@ -170,6 +170,7 @@ export function Sidebar({ unread, onNavigate, forceExpanded = false }: { unread:
                 const link = (
                   <Link
                     href={item.href}
+                    prefetch={false}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={`group relative flex items-center rounded-[10px] text-[12.5px] transition ${collapsed ? 'justify-center' : 'gap-2.5 px-2.5'} ${active ? 'bg-white/12 font-semibold text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}
