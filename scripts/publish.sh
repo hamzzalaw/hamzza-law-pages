@@ -85,6 +85,10 @@ if ! npm run build > /tmp/pub-build.log 2>&1; then
 fi
 echo "build_exit=0"
 NEXT_PUBLIC_BASE_PATH="$BASE_PATH" node scripts/postbuild.mjs >/dev/null || die "postbuild فشل"
+# أحجام الباندل: حتمي، من ./out، بلا شبكة — بيمسك «أصل دخل الشاشة» أو «ملف اتضاعف»
+# في ثانية. الجولة الكاملة على شبكة مبطّئة (audit-network) بتاخد ~٩٠ ثانية، فمكانها
+# فحص دوري مش بوابة نشر.
+node scripts/check-asset-sizes.mjs out scripts/visual/baseline-sizes.txt || die "أحجام الباندل زادت عن الـbaseline — الفئة والملفات في اللوج فوق"
 mark build
 fi
 
