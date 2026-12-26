@@ -7,7 +7,7 @@
 //
 // بيقوم بالسيرفرين بنفسه (mock ٨٤٤٤ + سايت ٨٠٩٩) زي run-network-audit.sh.
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { createConnection } from 'node:net';
 
 const SITE = process.env.SITE_URL ?? 'http://127.0.0.1:8099';
@@ -268,6 +268,15 @@ const rows = list.map((r) => ({
   cache: r.fromDiskCache ? 'disk' : r.fromServiceWorker ? 'sw' : null,
   failed: r.failed ?? null,
   redirects: r.redirects,
+  // حجم الملف على القرص — بيتطبع جنب اللي على السلك. عمود واحد اسمه «الحجم»
+  // هو اللي خلّى ٢١١ KB على السلك تتحسب ٦٧٦ KB (السيرفر المحلي ماكانش بيضغط).
+  raw: (() => {
+    try {
+      return statSync(`${OUT}${r.url.replace(`${SITE}${PREFIX}`, '')}`).size;
+    } catch {
+      return null;
+    }
+  })(),
 }));
 
 const byType = {};
@@ -300,6 +309,7 @@ const routeOf = (u) => {
 };
 const foreignRoutes = rows.filter((r) => routeOf(r.url) && routeOf(r.url) !== 'cases');
 const totalBytes = rows.reduce((s, r) => s + (r.bytes ?? 0), 0);
+const totalRaw = rows.reduce((s, r) => s + (r.raw ?? 0), 0);
 const afterBytes = after.reduce((s, r) => s + (r.bytes ?? 0), 0);
 
 const report = {
@@ -312,6 +322,7 @@ const report = {
   escapeVisibleAt: escapeAt,
   requests: rows.length,
   totalBytes,
+  totalRaw,
   afterDcl: { count: after.length, bytes: afterBytes },
   byType,
   repeated,
@@ -332,7 +343,10 @@ for (const r of rows) protos[r.protocol ?? '?'] = (protos[r.protocol ?? '?'] ?? 
 const encs = {};
 for (const r of rows) encs[r.encoding ?? 'none'] = (encs[r.encoding ?? 'none'] ?? 0) + 1;
 console.log(`بروتوكول: ${JSON.stringify(protos)} · ترميز: ${JSON.stringify(encs)}`);
-console.log(`طلبات: ${rows.length} · إجمالي ${kb(totalBytes)} · بعد الـDCL: ${after.length} طلب / ${kb(afterBytes)}`);
+console.log(
+  `طلبات: ${rows.length} · على السلك ${kb(totalBytes)} · خام ${kb(totalRaw)} (${totalRaw ? (totalBytes / totalRaw).toFixed(2) : '?'}×)`,
+);
+console.log(`بعد الـDCL: ${after.length} طلب / ${kb(afterBytes)}`);
 console.log(
   `قبل أول رسم (FCP ${navData.fcp ?? '—'}ms): ${beforePaint.length} طلب / ${kb(beforePaint.reduce((x, y) => x + (y.bytes ?? 0), 0))}` +
     ` · قبل أول محتوى حقيقي: ${beforeContent.length} طلب / ${kb(beforeContent.reduce((x, y) => x + (y.bytes ?? 0), 0))}`,
