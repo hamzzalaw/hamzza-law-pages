@@ -1,0 +1,18 @@
+{
+  "name": "HAMZZA LAW — مكتب محمد حمزة مهدي للمحاماة",
+  "short_name": "HAMZZA LAW",
+  "description": "كل قضية في مكانها، وكل موعد تحت السيطرة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F3EA",
+  "theme_color": "#0A1626",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

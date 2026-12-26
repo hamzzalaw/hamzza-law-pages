@@ -1,0 +1,19 @@
+# ⚠️ الملف ده مش مفعّل على الاستضافة الحالية.
+#
+# الموقع بيتنشر على GitHub Pages (فرع `gh-pages`)، وGitHub Pages مابيقراش `_headers`
+# خالص — الملف ده اصطلاح Cloudflare Pages وNetlify بس. موجود هنا جاهز عشان لما
+# الاستضافة تتنقل (app.hamzza.com.eg + api.hamzza.com.eg) الهيدرز تشتغل من غير شغل تاني.
+#
+# اللي مش ممكن على GitHub Pages وممكن هنا:
+#   - Content-Security-Policy كهيدر (بدل <meta> اللي في app/layout.tsx)
+#   - frame-ancestors 'none'  (مستحيل في <meta>)
+#   - X-Frame-Options: DENY
+#   - X-Content-Type-Options: nosniff
+#
+# الـorigins من الشبكة الفعلية: نفس أصل الواجهة + الـAPI. مفيش CDN ولا خطوط خارجية.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hamzza-law.info-hamzzalaw.workers.dev; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
