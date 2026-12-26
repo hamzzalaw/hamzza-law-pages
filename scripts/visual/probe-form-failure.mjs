@@ -157,10 +157,14 @@ const evalJs = async (c, expression) => {
   return r.result?.value;
 };
 
+// اسم اللقطة بيقول الظرف اللي اتقاست فيه. قبل كده تشغيل الموبايل كان بيكتب على
+// نفس اسم الديسكتوب، فبيمسح دليله بصمت — وتقرير «عدّى» من غير أثر تشوفه.
+const SHOT_SUFFIX = process.env.PROBE_MOBILE === '1' ? '-mobile' : '-desktop';
+
 async function shot(c, name) {
   touch();
   const s = await c.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-  const file = `${SHOT_DIR}/${name}.png`;
+  const file = `${SHOT_DIR}/${name}${SHOT_SUFFIX}.png`;
   writeFileSync(file, Buffer.from(s.data, 'base64'));
   return file;
 }
