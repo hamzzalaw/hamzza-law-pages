@@ -38,6 +38,9 @@ export function CommandPalette() {
   const [term, setTerm] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [busy, setBusy] = useState(false);
+  // فشل البحث مش «مفيش نتيجة». الاتنين كانوا بيتشافوا زي بعض.
+  const [failed, setFailed] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   // نفس قاعدة القائمة الجانبية: الظهور بالصلاحية، وكل بند بصلاحيته.
@@ -110,14 +113,18 @@ export function CommandPalette() {
           })),
         ];
         setHits(list);
+        setFailed(false);
       } catch {
-        if (alive) setHits([]);
+        if (alive) {
+          setHits([]);
+          setFailed(true);
+        }
       } finally {
         if (alive) setBusy(false);
       }
     }, 220);
     return () => { alive = false; clearTimeout(t); };
-  }, [term, open]);
+  }, [term, open, retryKey]);
 
   const rows = useMemo(() => {
     const out: { key: string; label: string; group: string; icon: React.ElementType; go: () => void; hint?: string }[] = [];
@@ -173,7 +180,22 @@ export function CommandPalette() {
         <ul className="max-h-[52vh] overflow-y-auto py-1">
           {rows.length === 0 ? (
             <li className="px-4 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
-              {busy ? 'جارٍ البحث…' : 'مفيش نتيجة مطابقة.'}
+              {busy ? (
+                'جارٍ البحث…'
+              ) : failed ? (
+                <span className="flex items-center justify-center gap-2">
+                  تعذّر البحث.
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => setRetryKey((k) => k + 1)}
+                  >
+                    إعادة المحاولة
+                  </button>
+                </span>
+              ) : (
+                'مفيش نتيجة مطابقة.'
+              )}
             </li>
           ) : rows.map((r, i) => {
             const header = r.group !== lastGroup ? r.group : null;

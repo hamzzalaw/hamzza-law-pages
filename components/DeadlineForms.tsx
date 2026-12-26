@@ -13,6 +13,7 @@ import { clearDraft, readDraft, saveDraft } from '@/lib/session-draft';
 import { Field } from '@/components/ui';
 import { DateField } from '@/components/DateField';
 import { d } from '@/lib/format';
+import { LoadFailed } from '@/features/ui/kit';
 
 export type DeadlineRule = {
   procedureKey: string;
@@ -67,6 +68,11 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
   // إعلان الحكم هو التاريخ الحقيقي لبداية الميعاد لما البداية تكون إعلانًا:
   // الخادم بيرفض تاريخ مكتوب بإيد في الحالة دي، فالشاشة بتختار الإعلان نفسه.
   const [notices, setNotices] = useState<Array<{ id: string; notifiedAt: string; method?: string | null; referenceNo?: string | null }>>([]);
+  // فشل تحميل الأحكام/الإعلانات كان بيبان «مفيش أحكام على القضية» — وده بيغيّر قرار المستخدم.
+  const [judgmentsFailed, setJudgmentsFailed] = useState(false);
+  const [noticesFailed, setNoticesFailed] = useState(false);
+  const [judgmentsRetry, setJudgmentsRetry] = useState(0);
+  const [noticesRetry, setNoticesRetry] = useState(0);
   const [noticeId, setNoticeId] = useState('');
   const [notes, setNotes] = useState('');
   const [caseCategoryId] = useState<string | null>(null);
@@ -88,7 +94,7 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
     return () => {
       alive = false;
     };
-  }, [caseId, chosenCase]);
+  }, [caseId, chosenCase, judgmentsRetry]);
 
   useEffect(() => {
     let alive = true;
@@ -120,9 +126,13 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         if (!alive) return;
         const list = res.judgments ?? [];
         setJudgments(list);
+        setJudgmentsFailed(false);
         setJudgmentId((current) => (list.some((j) => j.id === current) ? current : list[0]?.id ?? ''));
       } catch {
-        if (alive) setJudgments([]);
+        if (alive) {
+          setJudgments([]);
+          setJudgmentsFailed(true);
+        }
       }
     })();
     return () => {
@@ -145,15 +155,19 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         if (!alive) return;
         const list = (res.items ?? []).filter((n) => !n.cancelled);
         setNotices(list);
+        setNoticesFailed(false);
         setNoticeId((cur) => (list.some((n) => n.id === cur) ? cur : res.activeNotificationId ?? list[0]?.id ?? ''));
       } catch {
-        if (alive) setNotices([]);
+        if (alive) {
+          setNotices([]);
+          setNoticesFailed(true);
+        }
       }
     })();
     return () => {
       alive = false;
     };
-  }, [needsNotice, judgmentId]);
+  }, [needsNotice, judgmentId, noticesRetry]);
 
   const submit = useCallback(
     async (event: React.FormEvent) => {
@@ -255,7 +269,9 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         </Field>
         {needsJudgment ? (
           <Field label="الحكم اللي بدأ الميعاد — إجباري">
-            {judgments.length === 0 ? (
+            {judgmentsFailed ? (
+              <LoadFailed what="أحكام القضية" onRetry={() => setJudgmentsRetry((k) => k + 1)} />
+            ) : judgments.length === 0 ? (
               <p className="text-xs text-[var(--text)]/60">
                 مفيش أحكام مسجلة على القضية دي، والبداية دي لازم تحمل حكم. سجّل الحكم الأول من «الأحكام»، أو اختار «إعلان صحيفة / تسليم / جلسة». 
               </p>
@@ -273,7 +289,9 @@ export function CreateDeadlineForm({ caseId, onDone }: { caseId?: string; onDone
         ) : null}
         {needsNotice ? (
           <Field label="إعلان الحكم اللي بدأ الميعاد — إجباري">
-            {notices.length === 0 ? (
+            {noticesFailed ? (
+              <LoadFailed what="إعلانات الحكم" onRetry={() => setNoticesRetry((k) => k + 1)} />
+            ) : notices.length === 0 ? (
               <p className="text-xs text-[var(--text)]/60">
                 مفيش إعلان ساري على الحكم ده. سجّل الإعلان من «الأحكام» الأول، أو غيّر حدث البداية.
               </p>

@@ -5,6 +5,7 @@ import { api, ApiError, errorText } from '@/lib/api';
 import { dt, STATUS_LABEL } from '@/lib/format';
 import { DECISION_TYPE, label } from '@/lib/enums';
 import { DateField, TimeField } from '@/components/DateField';
+import { Notice } from '@/features/ui/kit';
 
 export type DecisionResult = { decisionId: string; nextSessionId: string | null; caseStatus: string };
 
@@ -53,6 +54,8 @@ export function DecisionForm({
   const [error, setError] = useState<string | null>(null);
   const [dateMissing, setDateMissing] = useState(false);
   const [result, setResult] = useState<DecisionResult | null>(null);
+  // مسح المسودة بعد تسجيل القرار: فشله مايتقالش عليه «خلص».
+  const [draftLeftBehind, setDraftLeftBehind] = useState<string | null>(null);
   // A clash with another session of the same lawyer: the server lists what it
   // clashed with, and the only way past it is a written reason on the record.
   const [clashes, setClashes] = useState<Clash[]>([]);
@@ -168,8 +171,9 @@ export function DecisionForm({
     try {
       const res = await send(false);
       setResult(res);
-      // The decision is on the record now; the draft has done its job.
-      api(`/sessions/${sessionId}/draft`, { method: 'DELETE' }).catch(() => {});
+      // القرار اتسجل فعلًا. المسودة بقت بلا لزوم — بس «خلص» ماتتقالش قبل ما
+      // السيرفر يأكد المسح. مسح فاشل بصمت بيسيب مسودة على السيرفر والمستخدم فاكرها راحت.
+      await dropDraft();
       setClashes([]);
       setOpen(false);
       onDone?.(res);
@@ -220,6 +224,15 @@ export function DecisionForm({
     }
   }
 
+  const dropDraft = useCallback(async () => {
+    try {
+      await api(`/sessions/${sessionId}/draft`, { method: 'DELETE' });
+      setDraftLeftBehind(null);
+    } catch (e) {
+      setDraftLeftBehind(errorText(e));
+    }
+  }, [sessionId]);
+
   const formRef = useRef<HTMLFormElement | null>(null);
   useEffect(() => {
     // The form replaces the button in place; bring it into view so pressing the
@@ -235,6 +248,20 @@ export function DecisionForm({
           حالة القضية الآن: {STATUS_LABEL[result.caseStatus] ?? result.caseStatus}
           {result.nextSessionId ? ' — الجلسة القادمة اتسجلت في الأجندة' : ''}
         </div>
+        {draftLeftBehind ? (
+          <div className="mt-2">
+            <Notice
+              tone="error"
+              action={
+                <button type="button" className="btn-ghost" onClick={() => void dropDraft()}>
+                  إعادة المحاولة
+                </button>
+              }
+            >
+              مسح المسودة فشل — المسودة لسه محفوظة على السيرفر. القرار نفسه اتسجل.
+            </Notice>
+          </div>
+        ) : null}
       </div>
     );
   }

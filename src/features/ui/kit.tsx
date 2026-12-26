@@ -175,6 +175,25 @@ export function Notice({
   );
 }
 
+// فشل التحميل ≠ فراغ. القايمة اللي فشلت لو سيبناها [] بتبان «مفيش حاجة»،
+// والمستخدم بياخد قرار على بيانات ناقصة وهو فاكرها كاملة — وده أسوأ من رسالة خطأ.
+export function LoadFailed({ what, onRetry }: { what: string; onRetry?: () => void }) {
+  return (
+    <Notice
+      tone="error"
+      action={
+        onRetry ? (
+          <button type="button" className={s.btnGhost} onClick={onRetry}>
+            إعادة المحاولة
+          </button>
+        ) : undefined
+      }
+    >
+      تعذّر تحميل {what} — اللي شايفه ناقص، مش إن مفيش حاجة.
+    </Notice>
+  );
+}
+
 /* ── empty / loading ─────────────────────────────────────────── */
 export function EmptyState({
   title,

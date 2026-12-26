@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '@/lib/api';
 import { dt } from '@/lib/format';
 import { MINUTE_FORMS, arNum, counted } from '@/lib/ar';
+import { LoadFailed } from '@/features/ui/kit';
 
 // A link that leaves the office. POST /api/documents/:id/share-link takes
 // {expiresInMinutes, reason} and answers {url, tokenId, expiresAt,
@@ -44,6 +45,8 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
   const [made, setMade] = useState<{ url: string; expiresAt?: string; expiresInMinutes?: number; maxExpiresInMinutes?: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [links, setLinks] = useState<ShareLink[] | null>(null);
+  // فشل التحميل كان بيبان «مفيش روابط» — يعني رابط شغّال بيبان كأنه مش موجود.
+  const [linksFailed, setLinksFailed] = useState(false);
   const [revoking, setRevoking] = useState<string | null>(null);
   const [revokeReason, setRevokeReason] = useState('');
 
@@ -51,8 +54,9 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
     try {
       const res = await api<{ items?: ShareLink[]; links?: ShareLink[] }>(`/documents/${documentId}/share-links`);
       setLinks(res?.items ?? res?.links ?? []);
+      setLinksFailed(false);
     } catch {
-      setLinks([]);
+      setLinksFailed(true);
     }
   }, [documentId]);
 
@@ -168,7 +172,9 @@ export function ShareLinkButton({ documentId }: { documentId: string }) {
 
       <div className="mt-3">
         <div className="font-semibold">الروابط الصادرة</div>
-        {links === null ? (
+        {linksFailed ? (
+          <LoadFailed what="روابط المشاركة" onRetry={() => void loadLinks()} />
+        ) : links === null ? (
           <p className="muted mt-1">جارٍ التحميل…</p>
         ) : links.length === 0 ? (
           <p className="muted mt-1">مفيش روابط صادرة للمستند ده.</p>

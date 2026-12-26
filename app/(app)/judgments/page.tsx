@@ -24,6 +24,7 @@ import { d, STATUS_LABEL } from '@/lib/format';
 import { Empty, Field, Section, Spinner } from '@/components/ui';
 import { DateField } from '@/components/DateField';
 import { APPEAL_FORMS, DAY_FORMS, counted } from '@/lib/ar';
+import { LoadFailed } from '@/features/ui/kit';
 
 type Preview = {
   caseId: string;
@@ -80,6 +81,8 @@ type CaseHit = { id: string; caseNumber: string; caseYear: number; internalNumbe
 function CasePicker({ excludeId, chosenId, onPick }: { excludeId: string; chosenId: string; onPick: (id: string) => void }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<CaseHit[] | null>(null);
+  // فشل البحث كان بيبان «لا توجد قضية مطابقة».
+  const [resultsFailed, setResultsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chosen, setChosen] = useState<CaseHit | null>(null);
 
@@ -94,9 +97,15 @@ function CasePicker({ excludeId, chosenId, onPick }: { excludeId: string; chosen
     const timer = setTimeout(async () => {
       try {
         const res = await api<{ cases: CaseHit[] }>(`/search?q=${encodeURIComponent(term)}&limit=10`);
-        if (!cancelled) setResults(res.cases ?? []);
+        if (!cancelled) {
+          setResults(res.cases ?? []);
+          setResultsFailed(false);
+        }
       } catch {
-        if (!cancelled) setResults([]);
+        if (!cancelled) {
+          setResults([]);
+          setResultsFailed(true);
+        }
       } finally {
         if (!cancelled) setBusy(false);
       }
@@ -132,7 +141,8 @@ function CasePicker({ excludeId, chosenId, onPick }: { excludeId: string; chosen
     <div className="space-y-1">
       <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="رقم القضية أو اسم الموكل" autoComplete="off" />
       {busy ? <p className="text-xs text-[var(--text)]/50">جارٍ البحث…</p> : null}
-      {results && results.filter((row) => row.id !== excludeId).length === 0 && !busy ? <p className="text-xs text-[var(--text)]/60">لا توجد قضية مطابقة لهذا البحث.</p> : null}
+      {resultsFailed ? <LoadFailed what="نتايج البحث" onRetry={() => setQ((v) => v + ' ')} /> : null}
+      {!resultsFailed && results && results.filter((row) => row.id !== excludeId).length === 0 && !busy ? <p className="text-xs text-[var(--text)]/60">لا توجد قضية مطابقة لهذا البحث.</p> : null}
       {results && results.length > 0 ? (
         <ul className="max-h-48 space-y-1 overflow-y-auto">
           {results

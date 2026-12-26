@@ -230,7 +230,16 @@ for (;;) {
 }
 const nav = await send('Runtime.evaluate', {
   returnByValue: true,
-  expression: `(() => { const n = performance.getEntriesByType('navigation')[0]; return JSON.stringify({ dcl: n ? Math.round(n.domContentLoadedEventEnd) : null, load: n ? Math.round(n.loadEventEnd) : null, responseEnd: n ? Math.round(n.responseEnd) : null }); })()`,
+  expression: `(() => {
+    const n = performance.getEntriesByType('navigation')[0];
+    const fcp = performance.getEntriesByType('paint').find((e) => e.name === 'first-contentful-paint');
+    return JSON.stringify({
+      dcl: n ? Math.round(n.domContentLoadedEventEnd) : null,
+      load: n ? Math.round(n.loadEventEnd) : null,
+      responseEnd: n ? Math.round(n.responseEnd) : null,
+      fcp: fcp ? Math.round(fcp.startTime) : null,
+    });
+  })()`,
 });
 let navData = {};
 try {
@@ -254,6 +263,8 @@ const rows = list.map((r) => ({
   endMs: r.tEnd ? Math.round(r.tEnd - t0) : null,
   durMs: r.tEnd ? Math.round(r.tEnd - r.tStart) : null,
   afterDcl: navData.dcl !== null && navData.dcl !== undefined ? r.tStart - t0 > navData.dcl : null,
+  beforeFcp: navData.fcp ? r.tEnd !== undefined && r.tEnd - t0 <= navData.fcp : null,
+  beforeContent: tti !== null ? r.tEnd !== undefined && r.tEnd - t0 <= tti : null,
   cache: r.fromDiskCache ? 'disk' : r.fromServiceWorker ? 'sw' : null,
   failed: r.failed ?? null,
   redirects: r.redirects,
@@ -280,6 +291,14 @@ const repeated = Object.entries(dupes)
   .sort((a, b) => b.bytes - a.bytes);
 
 const after = rows.filter((r) => r.afterDcl);
+const beforePaint = rows.filter((r) => r.beforeFcp === true);
+const beforeContent = rows.filter((r) => r.beforeContent === true);
+// chunks بتاعة مسارات تانية: اسم المسار بيبان في مسار الـpage chunk
+const routeOf = (u) => {
+  const m = /chunks\/app\/\(app\)\/([^/]+)\/page-/.exec(u);
+  return m ? m[1] : null;
+};
+const foreignRoutes = rows.filter((r) => routeOf(r.url) && routeOf(r.url) !== 'cases');
 const totalBytes = rows.reduce((s, r) => s + (r.bytes ?? 0), 0);
 const afterBytes = after.reduce((s, r) => s + (r.bytes ?? 0), 0);
 
@@ -314,7 +333,15 @@ const encs = {};
 for (const r of rows) encs[r.encoding ?? 'none'] = (encs[r.encoding ?? 'none'] ?? 0) + 1;
 console.log(`بروتوكول: ${JSON.stringify(protos)} · ترميز: ${JSON.stringify(encs)}`);
 console.log(`طلبات: ${rows.length} · إجمالي ${kb(totalBytes)} · بعد الـDCL: ${after.length} طلب / ${kb(afterBytes)}`);
-console.log('\nبالنوع:');
+console.log(
+  `قبل أول رسم (FCP ${navData.fcp ?? '—'}ms): ${beforePaint.length} طلب / ${kb(beforePaint.reduce((x, y) => x + (y.bytes ?? 0), 0))}` +
+    ` · قبل أول محتوى حقيقي: ${beforeContent.length} طلب / ${kb(beforeContent.reduce((x, y) => x + (y.bytes ?? 0), 0))}`,
+);
+if (foreignRoutes.length) {
+  console.log('\nchunks بتاعة مسارات تانية اتحمّلت على /cases:');
+  for (const r of foreignRoutes) console.log(`  ${kb(r.bytes).padStart(9)} · ${routeOf(r.url)} · ${r.url}`);
+}
+console.log(`\nبالنوع:`);
 for (const [k, v] of Object.entries(byType).sort((a, b) => b[1].bytes - a[1].bytes)) console.log(`  ${k}: ${v.count} طلب · ${kb(v.bytes)}`);
 if (repeated.length) {
   console.log('\nمكرر (نفس المسار أكتر من مرة):');

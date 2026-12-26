@@ -10,12 +10,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { dt } from '@/lib/format';
 import { api, ApiError, errorText } from '@/lib/api';
 import { DateField, TimeField } from '@/components/DateField';
+import { LoadFailed } from '@/features/ui/kit';
 
 type CaseChoice = { type: string; id: string; label: string; secondary?: string | null };
 
 export function NewSessionForm({ onDone }: { onDone?: () => void }) {
   const [q, setQ] = useState('');
   const [options, setOptions] = useState<CaseChoice[]>([]);
+  // فشل البحث كان بيبان «مفيش قضايا مطابقة».
+  const [optionsFailed, setOptionsFailed] = useState(false);
   const [picked, setPicked] = useState<CaseChoice | null>(null);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('09:00');
@@ -36,8 +39,12 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
       const res = await api<{ choices?: CaseChoice[] }>(`/search?q=${encodeURIComponent(term.trim())}`);
       if (mySeq !== seq.current) return;
       setOptions((res.choices ?? []).filter((c) => c.type === 'case').slice(0, 6));
+      setOptionsFailed(false);
     } catch {
-      if (mySeq === seq.current) setOptions([]);
+      if (mySeq === seq.current) {
+        setOptions([]);
+        setOptionsFailed(true);
+      }
     }
   }, []);
 
@@ -123,7 +130,9 @@ export function NewSessionForm({ onDone }: { onDone?: () => void }) {
                   كتبت «{q}» بس لسه مختارتش — دوس على القضية من القايمة تحت.
                 </span>
               ) : null}
-              {options.length > 0 ? (
+              {optionsFailed ? (
+                <LoadFailed what="نتايج البحث عن القضايا" onRetry={() => void search(q)} />
+              ) : options.length > 0 ? (
                 <ul className="mt-1 space-y-1">
                   {options.map((c) => (
                     <li key={c.id}>

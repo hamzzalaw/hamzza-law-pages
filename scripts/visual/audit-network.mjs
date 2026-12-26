@@ -17,6 +17,11 @@ const PORT = Number(process.env.NET_PORT ?? 9367);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(SHOT_DIR, { recursive: true });
 
+// مسار اختبار القطع **مش** من مسارات القياس. قبل كده كان على /cases، فكل الـJS
+// بتاع /cases كان فشل لسه قبل ما يتقاس — يعني رقمها كان بيتقاس على شاشة اتكسرت
+// للتو. أي قياس بيتأثر بخطوة قبله في نفس الجولة مش قياس.
+const BLOCKED_ROUTE = process.env.BLOCKED_ROUTE ?? '/tasks/';
+
 const SCREENS = [
   { key: 'login', name: 'الدخول', url: '/login/' },
   { key: 'cases', name: 'قايمة القضايا', url: '/cases/' },
@@ -121,7 +126,7 @@ const state = async () => {
 
 // ---- ١) chunk مقطوع ----
 await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-await send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
+await send('Page.navigate', { url: `${SITE}${PREFIX}${BLOCKED_ROUTE}` });
 await sleep(6000);
 // بنستنى أطول من سقف الانتظار (٨ ثواني) عشان نشوف هل الشاشة بتخرج بحالة ولا بتفضل معلّقة.
 await sleep(9000);
@@ -141,7 +146,11 @@ try {
 const brokenShot = await send('Page.captureScreenshot', { format: 'png', fromSurface: true });
 writeFileSync(`${SHOT_DIR}/net-chunk-blocked.png`, Buffer.from(brokenShot.data, 'base64'));
 await send('Fetch.disable');
-console.log('\n١) chunk مقطوع على /cases/:');
+// كاش نضيف قبل حلقة القياس: طلبات فشلت مش المفروض تفضل في الكاش تلوّث الأرقام.
+await send('Network.clearBrowserCache');
+await send('Page.navigate', { url: 'about:blank' });
+await sleep(500);
+console.log(`\n١) chunk مقطوع على ${BLOCKED_ROUTE}:`);
 console.log(`  نص ظاهر: ${broken.textLen} حرف · skeleton: ${broken.skeletons} · شاشات فاضية: ${broken.empties?.length ?? 0}`);
 console.log(`  اللي المستخدم شايفه: «${(broken.text || '(فاضي)').slice(0, 120)}»`);
 console.log(`  مخرج للمستخدم: ${escape.found ? `زرار «إعادة تحميل» ${escape.h}px ✓` : 'مفيش ✗ — الشاشة بتستنى للأبد'}`);
