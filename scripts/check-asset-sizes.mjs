@@ -61,7 +61,9 @@ for (const cat of Object.keys(totals)) {
   }
   const delta = totals[cat] - base[cat];
   const sign = delta > 0 ? `+${kb(delta)}` : delta < 0 ? `−${kb(-delta)}` : '±0';
-  console.log(`${cat.padEnd(10)} ${String(counts[cat]).padStart(3)} ملف · ${kb(totals[cat]).padStart(9)} · baseline ${kb(base[cat]).padStart(9)} · ${sign}`);
+  console.log(
+    `${cat.padEnd(10)} ${String(counts[cat]).padStart(3)} ملف · ${kb(totals[cat]).padStart(9)} · baseline ${kb(base[cat]).padStart(9)} · ${sign}`,
+  );
   if (delta > 0) {
     failed = true;
     biggest[cat]
@@ -71,7 +73,9 @@ for (const cat of Object.keys(totals)) {
   }
 }
 if (failed) {
-  console.error('\n✗ الباندل زاد عن الـbaseline — النشر واقف. لو الزيادة مقصودة، حدّث scripts/visual/baseline-sizes.txt في نفس الكوميت واكتب السبب.');
+  console.error(
+    '\n✗ الباندل زاد عن الـbaseline — النشر واقف. لو الزيادة مقصودة، حدّث scripts/visual/baseline-sizes.txt في نفس الكوميت واكتب السبب.',
+  );
   process.exit(1);
 }
 console.log('\n✓ أحجام الباندل في الحدود');
