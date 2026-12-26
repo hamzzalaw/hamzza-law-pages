@@ -15,22 +15,31 @@ const CATS = {
   fonts: ['.woff2', '.woff', '.ttf', '.otf'],
   images: ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.svg', '.ico'],
 };
-const catOf = (ext) => Object.keys(CATS).find((k) => CATS[k].includes(ext)) ?? null;
+// خطوط PDF.js الافتراضية (pdfjs/standard_fonts) مابيتحمّلش على الشاشة — بتتنزّل
+// لما مستند PDF يتفتح. فصلها عن «fonts» بيخلّي سقف الخطوط يقيس اللي المستخدم
+// بيستناه فعلًا، ومانع إن ٤٢٨ KB مش بتتحمّل على الشاشة تغطّي على خط موقع بيدخل.
+const catOf = (ext, rel) => {
+  const base = Object.keys(CATS).find((k) => CATS[k].includes(ext)) ?? null;
+  // الفصل بيخص ملفات الخطوط بس — باقي حاجات pdfjs (js/css/صور) بتفضل في فئتها.
+  if (base === 'fonts' && /\bpdfjs\b/.test(rel)) return 'pdf-fonts';
+  return base;
+};
 
-const totals = { js: 0, css: 0, fonts: 0, images: 0 };
-const counts = { js: 0, css: 0, fonts: 0, images: 0 };
-const biggest = { js: [], css: [], fonts: [], images: [] };
+const totals = { js: 0, css: 0, fonts: 0, 'pdf-fonts': 0, images: 0 };
+const counts = { js: 0, css: 0, fonts: 0, 'pdf-fonts': 0, images: 0 };
+const biggest = { js: [], css: [], fonts: [], 'pdf-fonts': [], images: [] };
 const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) walk(p);
     else {
-      const cat = catOf(extname(entry.name).toLowerCase());
+      const rel = relative(OUT, p);
+      const cat = catOf(extname(entry.name).toLowerCase(), rel);
       if (!cat) continue;
       const size = statSync(p).size;
       totals[cat] += size;
       counts[cat] += 1;
-      biggest[cat].push({ file: relative(OUT, p), size });
+      biggest[cat].push({ file: rel, size });
     }
   }
 };
@@ -38,7 +47,7 @@ walk(OUT);
 
 const base = {};
 for (const line of readFileSync(BASELINE, 'utf8').split('\n')) {
-  const m = line.match(/^\s*([a-z]+)\s*=\s*(\d+)\s*$/);
+  const m = line.match(/^\s*([a-z-]+)\s*=\s*(\d+)\s*$/);
   if (m) base[m[1]] = Number(m[2]);
 }
 
@@ -52,7 +61,7 @@ for (const cat of Object.keys(totals)) {
   }
   const delta = totals[cat] - base[cat];
   const sign = delta > 0 ? `+${kb(delta)}` : delta < 0 ? `−${kb(-delta)}` : '±0';
-  console.log(`${cat.padEnd(7)} ${String(counts[cat]).padStart(3)} ملف · ${kb(totals[cat]).padStart(9)} · baseline ${kb(base[cat]).padStart(9)} · ${sign}`);
+  console.log(`${cat.padEnd(10)} ${String(counts[cat]).padStart(3)} ملف · ${kb(totals[cat]).padStart(9)} · baseline ${kb(base[cat]).padStart(9)} · ${sign}`);
   if (delta > 0) {
     failed = true;
     biggest[cat]
