@@ -1678,6 +1678,54 @@ for (const c of ZERO_CASES) {
   judge(`٣٠.${c.key}) ${c.name}: ٢٠٠ من غير المفتاح → مش معروف، مش صفر`, checks, { stats: seen, saw: body.slice(0, 200) }, file);
 }
 
+// ٣١) فشل التحميل مش فراغ — الشكل لازم يبان، والزرار لازم يبقى ليه حجم.
+// الفاحص الاستاتيكي (check-silent-catch) بيثبت إن مفيش catch بيبلع؛ ده بيثبت إن
+// الحالة اللي المفروض تظهر بتظهر فعلًا على الشاشة، وزرار «إعادة المحاولة» مش ٠×٠.
+setFail({ 'GET /search*': { code: 500, message: 'تعذّر البحث — جرّب تاني' } });
+await cdp.send('Page.navigate', { url: `${SITE}${PREFIX}/cases/` });
+await sleep(3000);
+await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'k', code: 'KeyK', modifiers: 2, windowsVirtualKeyCode: 75 });
+await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'k', code: 'KeyK', modifiers: 2, windowsVirtualKeyCode: 75 });
+await sleep(600);
+const paletteOpen = await evalJs(
+  cdp,
+  `(() => { const i = document.querySelector('input[aria-label="لوحة الأوامر"]'); if (!i) return '{}'; i.focus(); return JSON.stringify({ open: true }); })()`,
+);
+let palette = {};
+try {
+  palette = JSON.parse(paletteOpen ?? '{}');
+} catch {}
+await cdp.send('Input.insertText', { text: 'محمد' });
+await sleep(2200);
+const failStateRaw = await evalJs(
+  cdp,
+  `(() => {
+    const t = (document.body.innerText || '').replace(/\\s+/g, ' ');
+    const b = [...document.querySelectorAll('button')].find((x) => /إعادة المحاولة/.test(x.textContent || ''));
+    const r = b ? b.getBoundingClientRect() : null;
+    return JSON.stringify({
+      sawFail: /تعذّر البحث/.test(t),
+      sawEmptyClaim: /مفيش نتيجة مطابقة/.test(t),
+      retry: Boolean(b),
+      w: r ? Math.round(r.width) : 0,
+      h: r ? Math.round(r.height) : 0,
+      text: t.slice(0, 160),
+    });
+  })()`,
+);
+let fs = {};
+try {
+  fs = JSON.parse(failStateRaw ?? '{}');
+} catch {}
+const failShot = await shot(cdp, `probe-${++n}-search-fail-retry`);
+const failChecks = [];
+if (!palette.open) failChecks.push('لوحة الأوامر ماتفتحتش بـCtrl+K — السيناريو ماقاسش حاجة');
+if (!fs.sawFail) failChecks.push('مفيش نص «تعذّر البحث» — الفشل بيتحوّل لفراغ');
+if (fs.sawEmptyClaim) failChecks.push('الشاشة بتقول «مفيش نتيجة مطابقة» والطلب فشل');
+if (!fs.retry) failChecks.push('مفيش زرار «إعادة المحاولة»');
+if (fs.retry && (fs.h < 44 || fs.w < 44)) failChecks.push(`زرار «إعادة المحاولة» ${fs.w}×${fs.h} — أصغر من ٤٤×٤٤`);
+judge('٣١) فشل البحث: «تعذّر البحث» + زرار إعادة محاولة بحجم حقيقي', failChecks, { ...fs }, failShot);
+
 rmSync(FAIL_FILE, { force: true });
 chrome.kill();
 

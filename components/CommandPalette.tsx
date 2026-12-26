@@ -183,11 +183,14 @@ export function CommandPalette() {
               {busy ? (
                 'جارٍ البحث…'
               ) : failed ? (
-                <span className="flex items-center justify-center gap-2">
-                  تعذّر البحث.
+                <span className="flex flex-col items-center justify-center gap-1">
+                  <span>تعذّر البحث.</span>
+                  {/* ٤٤×٤٤ مش زينة: الزرار ده اتقاس ٧٤×٢٢ في الفحص البصري،
+                      وهدف لمس ٢٢px بيتضرب غلط على الموبايل. */}
                   <button
                     type="button"
-                    className="underline"
+                    className="rounded-md border px-3 text-[12.5px] font-semibold"
+                    style={{ minHeight: 44, minWidth: 44, borderColor: 'var(--border)' }}
                     onClick={() => setRetryKey((k) => k + 1)}
                   >
                     إعادة المحاولة
